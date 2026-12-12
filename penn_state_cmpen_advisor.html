@@ -1,0 +1,2328 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Penn State Computer Engineering Advisor — EECS CMPEN B.S. (WebLLM / WebGPU &amp; Groq LPU)</title>
+  <style>
+    :root {
+      --psu-navy: #041e42;
+      --psu-blue: #1e407c;
+      --psu-blue-hover: #29549e;
+      --psu-blue-soft: #e7eef9;
+      --psu-sky: #009cde;
+      --psu-sky-soft: #e3f5fd;
+      --psu-accent: #1e407c;
+
+      --bg: #f4f6fa;
+      --bg-subtle: #e9edf5;
+      --surface: #ffffff;
+      --surface-elevated: #fafbfe;
+      --border: #d5dceb;
+      --border-strong: #b4c2dc;
+      --text: #0b1628;
+      --text-muted: #4a5a75;
+      --text-faint: #7888a3;
+
+      --sage: #13795b;
+      --sage-soft: #e4f6f0;
+      --gold: #a66a00;
+      --gold-soft: #fff5df;
+      --crimson: #c22e36;
+      --crimson-soft: #fdecec;
+      --purple: #6339b5;
+      --purple-soft: #f0eafc;
+
+      --radius-sm: 6px;
+      --radius: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 2px rgba(4, 30, 66, 0.06);
+      --shadow: 0 8px 24px rgba(4, 30, 66, 0.09);
+      --font-serif: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --psu-navy: #021126;
+      --psu-blue: #5b9bff;
+      --psu-blue-hover: #7db1ff;
+      --psu-blue-soft: rgba(91, 155, 255, 0.16);
+      --psu-sky: #38bdf8;
+      --psu-sky-soft: rgba(56, 189, 248, 0.16);
+
+      --bg: #080f1d;
+      --bg-subtle: #111b30;
+      --surface: #0e1628;
+      --surface-elevated: #142038;
+      --border: #233354;
+      --border-strong: #374e7a;
+      --text: #eef3fc;
+      --text-muted: #9eb0cf;
+      --text-faint: #6c80a3;
+
+      --sage: #34d399;
+      --sage-soft: rgba(52, 211, 153, 0.14);
+      --gold: #fbbf24;
+      --gold-soft: rgba(251, 191, 36, 0.15);
+      --crimson: #f87171;
+      --crimson-soft: rgba(248, 113, 113, 0.15);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.15);
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* TOP HEADER */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 18px;
+      background: linear-gradient(90deg, #041e42 0%, #122f60 65%, #1e407c 100%);
+      color: #ffffff;
+      border-bottom: 3px solid #96bee6;
+      flex-wrap: wrap;
+      z-index: 30;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-crest {
+      width: 40px;
+      height: 38px;
+      border-radius: 10px;
+      background: #ffffff;
+      color: #041e42;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-serif);
+      font-weight: 900;
+      font-size: 15px;
+      letter-spacing: -0.4px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 17px;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.15;
+    }
+
+    .brand-text p {
+      margin: 0;
+      font-size: 11.5px;
+      color: rgba(255, 255, 255, 0.84);
+    }
+
+    .engine-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.84);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+    .seg-btn:hover { color: #ffffff; }
+    .seg-btn.active {
+      background: #ffffff;
+      color: #041e42;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(2, 17, 38, 0.55);
+      color: #ffffff;
+      max-width: 260px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #94a3b8;
+      flex-shrink: 0;
+    }
+    .dot.ready { background: #34d399; box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.28); }
+    .dot.loading { background: #38bdf8; animation: pulse 1.2s infinite; }
+    .dot.error { background: #f87171; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    /* 3-OPTION PATHWAY BAR */
+    .pathway-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      padding: 10px 16px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .pathway-card {
+      text-align: left;
+      border: 1.5px solid var(--border);
+      background: var(--surface-elevated);
+      border-radius: var(--radius);
+      padding: 9px 12px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      font-family: inherit;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .pathway-card:hover {
+      border-color: var(--psu-blue);
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-sm);
+    }
+    .pathway-card.active {
+      border-color: var(--psu-blue);
+      background: var(--psu-blue-soft);
+      box-shadow: 0 0 0 2px rgba(30, 64, 124, 0.15);
+    }
+    .pathway-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .pathway-tag {
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+    }
+    .pathway-card.active .pathway-tag {
+      background: var(--psu-blue);
+      color: #ffffff;
+    }
+    .pathway-title { font-size: 13px; font-weight: 700; color: var(--text); }
+    .pathway-desc { font-size: 11.5px; color: var(--text-muted); line-height: 1.35; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--border-strong); background: var(--bg-subtle); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--psu-blue);
+      border-color: var(--psu-blue);
+      color: #ffffff;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--psu-blue-hover); border-color: var(--psu-blue-hover); }
+    .btn-accent {
+      background: var(--psu-sky-soft);
+      border-color: rgba(0, 156, 222, 0.35);
+      color: var(--psu-blue);
+    }
+    .btn-accent:hover:not(:disabled) { background: var(--psu-blue); color: #ffffff; }
+    .btn-header {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+    }
+    .btn-header:hover:not(:disabled) { background: rgba(255, 255, 255, 0.25); }
+    .btn-danger {
+      background: var(--crimson-soft);
+      border-color: rgba(194, 46, 54, 0.35);
+      color: var(--crimson);
+    }
+    .btn-sm { padding: 4px 9px; font-size: 11.5px; }
+    .btn-icon { width: 32px; height: 32px; padding: 0; }
+
+    /* WORKSPACE */
+    .workspace {
+      display: grid;
+      grid-template-columns: 300px 1fr 315px;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .panel {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+      background: var(--surface);
+    }
+    .panel-left { border-right: 1px solid var(--border); background: var(--surface-elevated); }
+    .panel-right { border-left: 1px solid var(--border); background: var(--surface-elevated); }
+    .panel-scroll { flex: 1; overflow-y: auto; padding: 13px; }
+
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 9px;
+      gap: 6px;
+    }
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .field { margin-bottom: 8px; }
+    .field:last-child { margin-bottom: 0; }
+    .field label { display: block; font-size: 11.5px; font-weight: 600; color: var(--text-muted); margin-bottom: 3px; }
+    .input, .select {
+      width: 100%;
+      padding: 6.5px 9px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-elevated);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+    }
+    .input:focus, .select:focus { outline: none; border-color: var(--psu-blue); }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    /* Audit */
+    .audit-summary { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+    .ring-wrap { position: relative; width: 62px; height: 62px; flex-shrink: 0; }
+    .ring-wrap svg { transform: rotate(-90deg); width: 62px; height: 62px; }
+    .ring-bg { fill: none; stroke: var(--bg-subtle); stroke-width: 7; }
+    .ring-fg { fill: none; stroke: var(--psu-blue); stroke-width: 7; stroke-linecap: round; transition: stroke-dashoffset 0.35s ease; }
+    .ring-label { position: absolute; inset: 0; display: grid; place-items: center; font-size: 12.5px; font-weight: 700; }
+    .audit-stats .big { font-family: var(--font-serif); font-size: 15.5px; font-weight: 700; }
+    .audit-stats .sub { font-size: 11.5px; color: var(--text-muted); }
+
+    .bar-row { margin-bottom: 7px; }
+    .bar-row:last-child { margin-bottom: 0; }
+    .bar-meta { display: flex; justify-content: space-between; font-size: 11.5px; margin-bottom: 3px; }
+    .bar-track { height: 6px; border-radius: 999px; background: var(--bg-subtle); overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; background: var(--psu-blue); transition: width 0.3s ease; }
+    .bar-fill.sage { background: var(--sage); }
+    .bar-fill.sky { background: var(--psu-sky); }
+    .bar-fill.purple { background: var(--purple); }
+
+    .gateway-alert {
+      font-size: 11.5px;
+      padding: 7px 9px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 8px;
+      border: 1px solid rgba(19, 121, 91, 0.3);
+      background: var(--sage-soft);
+      color: var(--sage);
+    }
+    .gateway-alert.warn {
+      border-color: rgba(194, 46, 54, 0.35);
+      background: var(--crimson-soft);
+      color: var(--crimson);
+    }
+
+    .course-chip-list { display: flex; flex-direction: column; gap: 5px; max-height: 230px; overflow-y: auto; padding-right: 2px; }
+    .course-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5.5px 7px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .course-row:hover { border-color: var(--border-strong); }
+    .course-row.completed { border-color: rgba(19, 121, 91, 0.35); background: var(--sage-soft); }
+    .course-code { font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; color: var(--psu-blue); flex-shrink: 0; }
+    .course-row.completed .course-code { color: var(--sage); }
+    .course-name { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .course-cr { font-size: 10px; font-weight: 700; color: var(--text-muted); background: var(--surface); padding: 1px 5px; border-radius: 4px; border: 1px solid var(--border); }
+
+    /* CENTER STAGE */
+    .center-stage { display: flex; flex-direction: column; min-height: 0; background: var(--bg); }
+    .stage-tabs {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 16px 0;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .tab-group { display: flex; gap: 4px; flex-wrap: wrap; }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 8px 13px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      font-family: inherit;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active { color: var(--psu-blue); border-bottom-color: var(--psu-blue); }
+
+    .engine-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 16px;
+      background: var(--surface-elevated);
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      flex-wrap: wrap;
+    }
+    .engine-banner-left { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 220px; flex-wrap: wrap; }
+    .engine-banner-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .progress-wrap { width: 100%; margin-top: 5px; display: none; }
+    .progress-wrap.visible { display: block; }
+    .progress-bar-bg { height: 6px; border-radius: 999px; background: var(--bg-subtle); overflow: hidden; }
+    .progress-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--psu-blue), var(--psu-sky)); transition: width 0.2s ease; }
+    .progress-text { font-size: 11px; color: var(--text-muted); margin-top: 3px; font-family: var(--font-mono); }
+
+    .view { display: none; flex: 1; min-height: 0; flex-direction: column; }
+    .view.active { display: flex; }
+
+    /* Chat */
+    .chat-feed { flex: 1; overflow-y: auto; padding: 16px 20px; display: flex; flex-direction: column; gap: 13px; }
+    .msg { display: flex; gap: 10px; max-width: 860px; width: 100%; margin: 0 auto; }
+    .msg.user { flex-direction: row-reverse; }
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .msg.assistant .avatar { background: #041e42; color: #96bee6; font-family: var(--font-serif); }
+    .msg.user .avatar { background: var(--psu-sky-soft); color: var(--psu-blue); border: 1px solid rgba(0, 156, 222, 0.3); }
+    .bubble {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px 15px;
+      box-shadow: var(--shadow-sm);
+      max-width: calc(100% - 46px);
+      overflow-wrap: break-word;
+    }
+    .msg.user .bubble { background: #041e42; color: #ffffff; border-color: #041e42; }
+    .msg-meta { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--text-faint); margin-bottom: 5px; }
+    .msg.user .msg-meta { color: rgba(255, 255, 255, 0.78); }
+
+    .md-content p { margin: 0 0 8px; }
+    .md-content p:last-child { margin-bottom: 0; }
+    .md-content h3, .md-content h4 { font-family: var(--font-serif); margin: 11px 0 5px; line-height: 1.25; }
+    .md-content h3 { font-size: 15px; }
+    .md-content h4 { font-size: 13.5px; }
+    .md-content ul, .md-content ol { margin: 4px 0 8px; padding-left: 20px; }
+    .md-content li { margin-bottom: 3px; }
+    .md-content code { font-family: var(--font-mono); font-size: 12px; padding: 1px 5px; border-radius: 4px; background: var(--bg-subtle); }
+    .msg.user .md-content code { background: rgba(255, 255, 255, 0.2); }
+    .md-content pre { background: var(--bg-subtle); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px; overflow-x: auto; margin: 8px 0; }
+    .md-content pre code { background: transparent; padding: 0; }
+    .md-content table { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 12.5px; }
+    .md-content th, .md-content td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; }
+    .md-content th { background: var(--bg-subtle); font-weight: 700; }
+    .md-content blockquote { margin: 8px 0; padding: 7px 12px; border-left: 3px solid var(--psu-sky); background: var(--psu-sky-soft); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+
+    .composer-area { background: var(--surface); border-top: 1px solid var(--border); padding: 10px 18px 13px; }
+    .quick-prompts { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; max-width: 860px; margin-left: auto; margin-right: auto; }
+    .prompt-chip {
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text-muted);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .prompt-chip:hover { border-color: var(--psu-blue); color: var(--psu-blue); background: var(--psu-blue-soft); }
+    .composer-box { display: flex; gap: 8px; align-items: flex-end; max-width: 860px; margin: 0 auto; }
+    .composer-box textarea {
+      flex: 1;
+      resize: none;
+      min-height: 44px;
+      max-height: 130px;
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-elevated);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13.5px;
+    }
+    .composer-box textarea:focus { outline: none; border-color: var(--psu-blue); box-shadow: 0 0 0 3px var(--psu-blue-soft); }
+
+    /* Planner, ECs & Careers Views */
+    .scroll-view { flex: 1; overflow-y: auto; padding: 16px 20px; }
+    .view-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+    .view-header h2 { margin: 0; font-family: var(--font-serif); font-size: 18px; }
+
+    .semester-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .term-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: var(--shadow-sm);
+    }
+    .term-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 7px; border-bottom: 1px solid var(--border); }
+    .credit-badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--sage-soft); color: var(--sage); }
+    .credit-badge.warn { background: var(--gold-soft); color: var(--gold); }
+    .credit-badge.danger { background: var(--crimson-soft); color: var(--crimson); }
+
+    .planned-course { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 9px; background: var(--surface-elevated); display: flex; flex-direction: column; gap: 4px; }
+    .planned-course.prereq-error { border-color: rgba(194, 46, 54, 0.5); background: var(--crimson-soft); }
+    .planned-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .prereq-tag { font-size: 10.5px; font-weight: 600; color: var(--crimson); }
+    .prereq-ok { font-size: 10.5px; color: var(--sage); }
+
+    .kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 11px 13px; }
+    .kpi-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); font-weight: 700; }
+    .kpi-val { font-family: var(--font-serif); font-size: 22px; font-weight: 700; margin-top: 2px; }
+
+    .ec-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(275px, 1fr)); gap: 11px; }
+    .ec-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 11px 12px;
+      cursor: pointer;
+      transition: all 0.14s;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .ec-card:hover { border-color: var(--psu-blue); }
+    .ec-card.selected { border-color: var(--psu-blue); background: var(--psu-blue-soft); }
+
+    /* Career Directions */
+    .career-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 13px; }
+    .career-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: var(--shadow-sm);
+    }
+    .career-card.active {
+      border-color: var(--psu-blue);
+      box-shadow: 0 0 0 2px rgba(30, 64, 124, 0.15);
+      background: var(--surface-elevated);
+    }
+    .career-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .career-title { font-family: var(--font-serif); font-size: 15px; font-weight: 700; line-height: 1.25; margin: 0; }
+    .career-match { font-family: var(--font-mono); font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--sage-soft); color: var(--sage); flex-shrink: 0; }
+    .career-sublabel { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-faint); margin-bottom: 4px; }
+    .chip-wrap { display: flex; flex-wrap: wrap; gap: 5px; }
+    .link-chip {
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text);
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: var(--font-mono);
+      transition: all 0.13s;
+    }
+    .link-chip:hover { border-color: var(--psu-blue); color: var(--psu-blue); }
+    .link-chip.done { background: var(--sage-soft); border-color: rgba(19, 121, 91, 0.35); color: var(--sage); }
+    .link-chip.planned { background: var(--psu-blue-soft); border-color: rgba(30, 64, 124, 0.3); color: var(--psu-blue); }
+    .link-chip.ec-chip { font-family: var(--font-sans); font-size: 11px; }
+    .ext-links { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 4px; border-top: 1px solid var(--border); }
+    .ext-link { font-size: 11.5px; font-weight: 600; color: var(--psu-blue); text-decoration: none; }
+    .ext-link:hover { text-decoration: underline; }
+
+    /* Pills & Catalog */
+    .pill { display: inline-block; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 4px; background: var(--psu-blue-soft); color: var(--psu-blue); }
+    .pill.gold { background: var(--gold-soft); color: var(--gold); }
+    .pill.sage { background: var(--sage-soft); color: var(--sage); }
+    .pill.crimson { background: var(--crimson-soft); color: var(--crimson); }
+    .pill.purple { background: var(--purple-soft); color: var(--purple); }
+    .pill.sky { background: var(--psu-sky-soft); color: var(--psu-blue); }
+
+    .badge-inline { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 999px; background: var(--bg-subtle); color: var(--text-muted); }
+
+    .filter-pills { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 8px; }
+    .filter-btn { border: 1px solid var(--border); background: var(--surface-elevated); color: var(--text-muted); padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 600; cursor: pointer; font-family: inherit; }
+    .filter-btn.active { background: var(--psu-blue); border-color: var(--psu-blue); color: #ffffff; }
+
+    .catalog-item { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 9px; background: var(--surface); margin-bottom: 8px; }
+    .catalog-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 3px; }
+    .catalog-desc { font-size: 11.5px; color: var(--text-muted); margin: 3px 0 5px; }
+    .catalog-actions { display: flex; gap: 5px; flex-wrap: wrap; }
+
+    .context-pre {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      line-height: 1.45;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px;
+      white-space: pre-wrap;
+      max-height: 220px;
+      overflow-y: auto;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 1150px) {
+      .workspace { grid-template-columns: 270px 1fr; }
+      .panel-right { display: none; }
+    }
+    @media (max-width: 860px) {
+      .app-shell { height: auto; min-height: 100vh; overflow: visible; }
+      .pathway-bar { grid-template-columns: 1fr; }
+      .workspace { grid-template-columns: 1fr; overflow: visible; }
+      .panel-left { border-right: none; border-bottom: 1px solid var(--border); }
+      .center-stage { min-height: 70vh; }
+      .kpi-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-crest" aria-hidden="true">PSU</div>
+        <div class="brand-text">
+          <h1>Penn State — Computer Engineering (CMPEN B.S.) Advisor</h1>
+          <p>School of EECS Official CMPEN Curriculum, ETM Gate &amp; Career Pathways &bull; WebLLM/WebGPU &amp; Groq LPU</p>
+        </div>
+      </div>
+
+      <div class="engine-controls">
+        <div class="segmented" role="tablist" aria-label="AI Engine">
+          <button class="seg-btn active" id="eng-btn-webllm" onclick="selectEngine('webllm')">&#9889; WebLLM + WebGPU</button>
+          <button class="seg-btn" id="eng-btn-groq" onclick="selectEngine('groq')">&#128640; Groq LPU</button>
+        </div>
+        <div class="status-pill" id="engine-status-pill">
+          <span class="dot" id="engine-status-dot"></span>
+          <span id="engine-status-text">Checking WebGPU...</span>
+        </div>
+        <button class="btn btn-header btn-sm" onclick="exportPlan()">Export Report</button>
+        <button class="btn btn-header btn-icon" id="theme-toggle" onclick="toggleTheme()" title="Toggle Theme">&#9789;</button>
+      </div>
+    </header>
+
+    <!-- 3-OPTION STUDENT PATHWAY SELECTOR -->
+    <section class="pathway-bar" aria-label="Student Advising Pathway Options">
+      <button class="pathway-card" id="opt-academic_depth" onclick="selectTrack('academic_depth')">
+        <div class="pathway-top">
+          <span class="pathway-tag">Option 1</span>
+          <span class="pill">Silicon / PhD / Schreyer Rigor</span>
+        </div>
+        <div class="pathway-title">Depth in Academic Only</div>
+        <div class="pathway-desc">Max CMPEN hardware &amp; systems depth (CMPEN 431, 411 VLSI, 417 FPGA, 472/473, CMPSC 473 OS, 494H Thesis), minimal outside club load.</div>
+      </button>
+
+      <button class="pathway-card active" id="opt-hybrid_depth_breadth" onclick="selectTrack('hybrid_depth_breadth')">
+        <div class="pathway-top">
+          <span class="pathway-tag">Option 2</span>
+          <span class="pill sky">Balanced EECS + Industry Track</span>
+        </div>
+        <div class="pathway-title">Depth in Academic + Breadth in Extracurricular</div>
+        <div class="pathway-desc">Strong CMPEN/CMPSC/EE core &amp; targeted 400-level electives paired with IEEE, HKN, HackPSU, Formula SAE/Robotics &amp; EECS research.</div>
+      </button>
+
+      <button class="pathway-card" id="opt-extracurricular_breadth" onclick="selectTrack('extracurricular_breadth')">
+        <div class="pathway-top">
+          <span class="pathway-tag">Option 3</span>
+          <span class="pill sage">Max Hands-On &amp; Startup Breadth</span>
+        </div>
+        <div class="pathway-title">Breadth in Extracurricular Only</div>
+        <div class="pathway-desc">Maximize HackPSU, Nittany AI Challenge, Formula SAE, CCSO, Co-op &amp; Happy Valley LaunchBox while streamlining CMPEN B.S. load (12&ndash;15 cr/term).</div>
+      </button>
+    </section>
+
+    <!-- MAIN 3-COLUMN WORKSPACE -->
+    <main class="workspace">
+      <!-- LEFT PANEL: PENN STATE STUDENT DOSSIER & CMPEN AUDIT -->
+      <aside class="panel panel-left">
+        <div class="panel-scroll">
+          <div class="section-card">
+            <div class="section-head">
+              <h2 class="section-title">Penn State Student Dossier</h2>
+              <button class="btn btn-sm" onclick="resetProfile()">Reset</button>
+            </div>
+            <div class="field">
+              <label for="stu-name">Student Name</label>
+              <input class="input" id="stu-name" value="Alex Chen" oninput="updateProfile()" />
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="stu-standing">Class Year</label>
+                <select class="select" id="stu-standing" onchange="updateProfile()">
+                  <option>First-Year (ENGR)</option>
+                  <option selected>Sophomore</option>
+                  <option>Junior</option>
+                  <option>Senior</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="stu-gpa">PSU Cum. GPA</label>
+                <input class="input" id="stu-gpa" type="number" step="0.01" min="0" max="4.0" value="3.54" oninput="updateProfile()" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="stu-career">Career Direction</label>
+              <select class="select" id="stu-career" onchange="selectCareer(this.value)">
+                <option value="silicon_arch">Silicon, Architecture, RTL &amp; VLSI</option>
+                <option value="embedded_robotics" selected>Embedded Systems, Firmware &amp; Robotics</option>
+                <option value="systems_os">Systems Software, OS &amp; Cloud Infra</option>
+                <option value="edge_ai_cv">Edge AI, Computer Vision &amp; Accelerators</option>
+                <option value="cyber_defense">Hardware/Network Security &amp; Defense</option>
+                <option value="product_ventures">Tech Product, SE &amp; Deep-Tech Ventures</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Penn State CMPEN B.S. Audit -->
+          <div class="section-card">
+            <div class="section-head">
+              <h2 class="section-title">Penn State CMPEN B.S. Audit</h2>
+              <span class="pill sage" id="audit-pill">On Track</span>
+            </div>
+            <div class="gateway-alert" id="etm-box"></div>
+            <div class="audit-summary">
+              <div class="ring-wrap">
+                <svg viewBox="0 0 64 64">
+                  <circle class="ring-bg" cx="32" cy="32" r="25"></circle>
+                  <circle class="ring-fg" id="audit-ring" cx="32" cy="32" r="25" stroke-dasharray="157.08" stroke-dashoffset="157.08"></circle>
+                </svg>
+                <div class="ring-label" id="audit-pct">0%</div>
+              </div>
+              <div class="audit-stats">
+                <div class="big"><span id="major-credits-earned">0</span> / 96 cr</div>
+                <div class="sub">Tech Major Core (<span id="major-credits-planned">0</span> cr planned)</div>
+              </div>
+            </div>
+            <div id="audit-bars"></div>
+          </div>
+
+          <!-- Completed Penn State Courses -->
+          <div class="section-card">
+            <div class="section-head">
+              <h2 class="section-title">Completed PSU Courses</h2>
+              <span class="badge-inline" id="completed-count">0 done</span>
+            </div>
+            <div class="course-chip-list" id="completed-list"></div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- CENTER STAGE -->
+      <section class="center-stage">
+        <div class="stage-tabs">
+          <div class="tab-group">
+            <button class="tab-btn active" id="tab-chat" onclick="switchView('chat')">PSU CMPEN Advisor Chat</button>
+            <button class="tab-btn" id="tab-planner" onclick="switchView('planner')">CMPEN 4-Term Planner <span class="pill crimson" id="prereq-badge" style="display:none; margin-left:4px;">0</span></button>
+            <button class="tab-btn" id="tab-ec" onclick="switchView('ec')">PSU EECS &amp; Campus Orgs <span class="pill sky" id="ec-hrs-badge" style="margin-left:4px;">0h/wk</span></button>
+            <button class="tab-btn" id="tab-careers" onclick="switchView('careers')">Career Directions</button>
+          </div>
+          <div style="display:flex; align-items:center; gap:7px; padding-bottom:5px;">
+            <span class="badge-inline" id="telemetry-badge">Engine idle</span>
+            <button class="btn btn-sm" onclick="clearChat()">New Chat</button>
+          </div>
+        </div>
+
+        <!-- Engine Strip -->
+        <div class="engine-banner">
+          <div class="engine-banner-left" id="cfg-webllm">
+            <span style="font-weight:700; color:var(--psu-blue);">WebGPU Local Model:</span>
+            <select class="select" id="webllm-model-select" style="width:auto; max-width:280px;">
+              <option value="Llama-3.2-1B-Instruct-q4f16_1-MLC">Llama-3.2-1B-Instruct (~0.9 GB, Fastest)</option>
+              <option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC" selected>Qwen2.5-1.5B-Instruct (~1.3 GB, Sharp)</option>
+              <option value="Llama-3.2-3B-Instruct-q4f16_1-MLC">Llama-3.2-3B-Instruct (~2.2 GB, Balanced)</option>
+              <option value="Qwen2.5-3B-Instruct-q4f16_1-MLC">Qwen2.5-3B-Instruct (~2.5 GB, Strong)</option>
+              <option value="Phi-3.5-mini-instruct-q4f16_1-MLC">Phi-3.5-mini-instruct (~2.5 GB, Detailed)</option>
+            </select>
+            <button class="btn btn-primary btn-sm" id="btn-load-webllm" onclick="initWebLLM()">Load Model on GPU</button>
+            <span id="webgpu-hw-info" style="font-size:11px; color:var(--text-muted);"></span>
+          </div>
+
+          <div class="engine-banner-left" id="cfg-groq" style="display:none;">
+            <span style="font-weight:700; color:var(--psu-blue);">Groq LPU:</span>
+            <select class="select" id="groq-model-select" style="width:auto;" onchange="saveEnginePrefs()">
+              <option value="llama-3.3-70b-versatile">llama-3.3-70b-versatile</option>
+              <option value="llama-3.1-8b-instant">llama-3.1-8b-instant</option>
+              <option value="qwen/qwen3-32b">qwen/qwen3-32b</option>
+              <option value="openai/gpt-oss-20b">openai/gpt-oss-20b</option>
+              <option value="custom">Custom Model ID...</option>
+            </select>
+            <input class="input" id="groq-custom-model" placeholder="custom model id" style="width:140px; display:none;" oninput="saveEnginePrefs()" />
+            <input class="input" id="groq-api-key" type="password" placeholder="gsk_... (saved locally)" style="width:185px;" oninput="saveEnginePrefs()" />
+            <button class="btn btn-sm" id="btn-toggle-key" onclick="toggleKeyVisibility()">Show</button>
+            <a href="https://console.groq.com/keys" target="_blank" rel="noopener" style="font-size:11.5px; color:var(--psu-blue); font-weight:600; text-decoration:none;">Get Key &nearr;</a>
+          </div>
+
+          <div class="engine-banner-right">
+            <label style="display:inline-flex; align-items:center; gap:5px; font-size:11.5px; color:var(--text-muted); cursor:pointer;">
+              <input type="checkbox" id="chk-grounding" checked onchange="renderContextPreview()" />
+              Ground in PSU Audit &amp; Option
+            </label>
+          </div>
+
+          <div class="progress-wrap" id="webllm-progress-wrap">
+            <div class="progress-bar-bg"><div class="progress-bar-fill" id="webllm-progress-bar"></div></div>
+            <div class="progress-text" id="webllm-progress-text">Initializing WebLLM...</div>
+          </div>
+        </div>
+
+        <!-- VIEW 1: ADVISOR CHAT -->
+        <div class="view active" id="view-chat">
+          <div class="chat-feed" id="chat-feed"></div>
+          <div class="composer-area">
+            <div class="quick-prompts" id="quick-prompts"></div>
+            <div class="composer-box">
+              <textarea id="chat-input" rows="2" placeholder="Ask about Penn State CMPEN ETM (3.20 GPA), CMPEN 331/431/472/482W prerequisites, EE 210/310, HackPSU, EECS labs, or your selected Option 1/2/3..."></textarea>
+              <button class="btn btn-danger" id="btn-stop" style="display:none; height:44px;" onclick="stopGeneration()">Stop</button>
+              <button class="btn btn-primary" id="btn-send" style="height:44px; padding:0 18px;" onclick="handleSend()">Ask PSU Advisor</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW 2: CMPEN 4-TERM PLANNER -->
+        <div class="view" id="view-planner">
+          <div class="scroll-view">
+            <div class="view-header">
+              <div>
+                <h2>Penn State CMPEN 4-Semester Course Planner</h2>
+                <p style="margin:2px 0 0; font-size:12px; color:var(--text-muted);">
+                  Validates official Penn State EECS prerequisites (including CMPEN 270 &rarr; 331 &rarr; 431/472, CMPSC 311 + EE 310 + EE 353 + concurrent CMPSC 473 for CMPEN 482W Capstone).
+                </p>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn btn-accent" onclick="askAiOptimizePlan()">&#10024; Ask AI to Optimize for Current Option</button>
+                <button class="btn" onclick="applyTrackPreset(true)">Apply Selected Option Preset</button>
+              </div>
+            </div>
+            <div class="semester-grid" id="semester-grid"></div>
+          </div>
+        </div>
+
+        <!-- VIEW 3: PSU EECS & CAMPUS EXTRACURRICULARS -->
+        <div class="view" id="view-ec">
+          <div class="scroll-view">
+            <div class="view-header">
+              <div>
+                <h2>Penn State EECS &amp; Engineering Extracurricular Portfolio</h2>
+                <p style="margin:2px 0 0; font-size:12px; color:var(--text-muted);" id="ec-track-guidance"></p>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn btn-accent" onclick="askAiExtracurricularStrategy()">&#10024; Ask AI to Tailor Extracurriculars</button>
+                <button class="btn" onclick="applyTrackPreset(true)">Reset to Option Defaults</button>
+              </div>
+            </div>
+
+            <div class="kpi-row">
+              <div class="kpi-card">
+                <div class="kpi-label">Active PSU Orgs / Labs</div>
+                <div class="kpi-val" id="ec-count-kpi" style="color:var(--psu-blue);">0</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Weekly Time Commitment</div>
+                <div class="kpi-val" id="ec-hours-kpi" style="color:var(--gold);">0 hrs/wk</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Breadth Pillars Covered</div>
+                <div class="kpi-val" id="ec-pillars-kpi" style="color:var(--sage);">0 / 5</div>
+              </div>
+            </div>
+
+            <div class="ec-grid" id="ec-grid"></div>
+          </div>
+        </div>
+
+        <!-- VIEW 4: CAREER DIRECTIONS -->
+        <div class="view" id="view-careers">
+          <div class="scroll-view">
+            <div class="view-header">
+              <div>
+                <h2>Penn State Computer Engineering Career Directions &amp; Mapping</h2>
+                <p style="margin:2px 0 0; font-size:12px; color:var(--text-muted);">
+                  Link your CMPEN/CMPSC/EE courses, Penn State clubs/labs, and Option 1/2/3 strategy to 6 real engineering career paths. Click any chip to add it to your plan.
+                </p>
+              </div>
+              <button class="btn btn-accent" onclick="askAiCareerRoadmap()">&#10024; Ask AI for Career Gap Analysis</button>
+            </div>
+            <div class="career-grid" id="career-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT PANEL: OFFICIAL PENN STATE CMPEN CATALOG & GROUNDING -->
+      <aside class="panel panel-right">
+        <div class="panel-scroll">
+          <div class="section-card">
+            <div class="section-head">
+              <h2 class="section-title">PSU CMPEN / CMPSC / EE Catalog</h2>
+              <span class="badge-inline" id="catalog-count">0</span>
+            </div>
+            <input class="input" id="catalog-search" placeholder="Search CMPEN 431, FPGA, VLSI, EE 310..." oninput="renderCatalog()" style="margin-bottom:7px;" />
+            <div class="filter-pills" id="catalog-filters">
+              <button class="filter-btn active" onclick="setCatalogFilter('all')">All</button>
+              <button class="filter-btn" onclick="setCatalogFilter('cmpen')">CMPEN Core</button>
+              <button class="filter-btn" onclick="setCatalogFilter('cmpsc_ee')">CMPSC &amp; EE</button>
+              <button class="filter-btn" onclick="setCatalogFilter('elective')">400-Lvl Tech</button>
+              <button class="filter-btn" onclick="setCatalogFilter('etm')">ETM / Math</button>
+            </div>
+            <div id="catalog-list" style="max-height:365px; overflow-y:auto;"></div>
+          </div>
+
+          <div class="section-card">
+            <div class="section-head">
+              <h2 class="section-title">Live Advisor Grounding</h2>
+              <span class="pill sage" id="grounding-pill">Injected</span>
+            </div>
+            <p style="margin:0 0 6px; font-size:11px; color:var(--text-muted);">
+              Exact Penn State CMPEN audit, ETM status, Option 1/2/3 directive, career gaps, and orgs injected into the AI.
+            </p>
+            <div class="context-pre" id="context-preview"></div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script type="module">
+    /* =========================================================================
+       ACTUAL PENN STATE UNIVERSITY COMPUTER ENGINEERING (CMPEN B.S.) CURRICULUM
+       ========================================================================= */
+    const PSU_COURSES = [
+      // ETM & MATH / SCIENCE FOUNDATION
+      { code: "CHEM 110", title: "Chemical Principles I (ETM)", credits: 3, cat: "etm", etm: true, diff: 3, terms: ["Fall", "Spring"], prereqs: [], desc: "Required Entrance-to-Major (ETM) science foundation; requires C or better." },
+      { code: "MATH 140", title: "Calculus with Analytic Geometry I (ETM)", credits: 4, cat: "etm", etm: true, diff: 3, terms: ["Fall", "Spring"], prereqs: [], desc: "ETM gateway calculus course; requires C or better." },
+      { code: "MATH 141", title: "Calculus with Analytic Geometry II (ETM)", credits: 4, cat: "etm", etm: true, diff: 4, terms: ["Fall", "Spring"], prereqs: ["MATH 140"], desc: "Integration, series, and polar calculus; ETM course requiring C or better." },
+      { code: "PHYS 211", title: "General Physics: Mechanics (ETM)", credits: 4, cat: "etm", etm: true, diff: 4, terms: ["Fall", "Spring"], prereqs: ["MATH 140"], desc: "Calculus-based mechanics; ETM course requiring C or better." },
+      { code: "CMPSC 131", title: "Programming & Computation I (ETM)", credits: 3, cat: "etm", etm: true, diff: 2, terms: ["Fall", "Spring"], prereqs: [], desc: "Foundational Python programming & algorithmic problem solving (or CMPSC 121); ETM requires C or better." },
+      { code: "PHYS 212", title: "General Physics: Electricity & Magnetism", credits: 4, cat: "etm", diff: 4, terms: ["Fall", "Spring"], prereqs: ["PHYS 211", "MATH 141"], desc: "Electrostatics, circuits, magnetism, and Maxwell's equations; prereq for EE 210 & CMPEN 270." },
+      { code: "MATH 220", title: "Matrices", credits: 2, cat: "etm", diff: 3, terms: ["Fall", "Spring"], prereqs: ["MATH 140"], desc: "Linear algebra, matrix transformations, eigenvalues — essential for CV, ML, and graphics." },
+      { code: "MATH 230", title: "Calculus and Vector Analysis", credits: 4, cat: "etm", diff: 4, terms: ["Fall", "Spring"], prereqs: ["MATH 141"], desc: "Multivariable calculus, gradients, divergence, and vector integrals." },
+      { code: "MATH 251", title: "Ordinary & Partial Differential Equations", credits: 4, cat: "etm", diff: 4, terms: ["Fall", "Spring"], prereqs: ["MATH 141"], desc: "ODEs, Laplace transforms, Fourier series — prereq for EE 350/353 signals & circuits." },
+      { code: "STAT 318", title: "Elementary Probability", credits: 3, cat: "etm", diff: 3, terms: ["Fall", "Spring"], prereqs: ["MATH 141"], desc: "Probability distributions, random variables, stochastic modeling for systems & AI." },
+
+      // CMPEN CORE HARDWARE & ARCHITECTURE
+      { code: "CMPEN 270", title: "Digital Design: Theory and Practice", credits: 4, cat: "cmpen", diff: 3, terms: ["Fall", "Spring"], prereqs: ["CMPSC 131", "PHYS 212"], desc: "Boolean algebra, combinational/sequential logic, Verilog/HDL, and hands-on digital hardware lab." },
+      { code: "CMPEN 331", title: "Computer Organization and Design", credits: 3, cat: "cmpen", diff: 4, terms: ["Fall", "Spring"], prereqs: ["CMPEN 270", "CMPSC 131"], desc: "ISA design, Verilog pipelined CPU implementation, hazard handling, and memory hierarchy." },
+      { code: "CMPEN 362", title: "Communication Networks", credits: 3, cat: "cmpen", diff: 3, terms: ["Fall", "Spring"], prereqs: ["CMPEN 331", "CMPSC 221"], desc: "Layered network protocols, TCP/IP, routing, link-layer framing, and network security." },
+      { code: "CMPEN 431", title: "Introduction to Computer Architecture", credits: 3, cat: "cmpen", diff: 5, terms: ["Fall", "Spring"], prereqs: ["CMPEN 331"], desc: "Superscalar out-of-order CPUs, branch prediction, cache coherence, multicore & GPU architecture." },
+      { code: "CMPEN 472", title: "Microprocessors and Embedded Systems", credits: 3, cat: "cmpen", diff: 4, terms: ["Fall", "Spring"], prereqs: ["CMPEN 331"], desc: "Low-level microcontroller architecture, assembly/C firmware, interrupts, timers, and interfacing." },
+      { code: "CMPEN 482W", title: "Computer Engineering Project Design (Capstone W)", credits: 3, cat: "cmpen", diff: 5, terms: ["Fall", "Spring"], prereqs: ["CMPSC 311", "EE 310", "EE 353", "ENGL 202C"], concurrent: ["CMPSC 473"], desc: "Senior team hardware/software engineering capstone & writing-intensive (W) design course at Penn State." },
+
+      // CMPSC & EE PRESCRIBED CORE
+      { code: "CMPSC 132", title: "Programming & Computation II: Data Structures", credits: 3, cat: "cmpsc_ee", diff: 3, terms: ["Fall", "Spring"], prereqs: ["CMPSC 131"], desc: "Linked structures, trees, hashing, recursion, and object-oriented data abstractions." },
+      { code: "CMPSC 221", title: "Object Oriented Programming with Web Apps", credits: 3, cat: "cmpsc_ee", diff: 3, terms: ["Fall", "Spring"], prereqs: ["CMPSC 132"], desc: "Java OOP, GUI/event architecture, databases, and multithreaded software design." },
+      { code: "CMPSC 311", title: "Introduction to Systems Programming", credits: 3, cat: "cmpsc_ee", diff: 4, terms: ["Fall", "Spring"], prereqs: ["CMPSC 221"], desc: "C systems programming, pointers, heap allocators, POSIX I/O, sockets, and Linux build tooling." },
+      { code: "CMPSC 360", title: "Discrete Mathematics for Computer Science", credits: 3, cat: "cmpsc_ee", diff: 3, terms: ["Fall", "Spring"], prereqs: ["CMPSC 132"], desc: "Formal proofs, induction, number theory, graphs, combinatorics, and discrete probability." },
+      { code: "CMPSC 465", title: "Data Structures and Algorithms", credits: 3, cat: "cmpsc_ee", diff: 4, terms: ["Fall", "Spring"], prereqs: ["CMPSC 132", "CMPSC 360"], desc: "Divide-and-conquer, dynamic programming, greedy proofs, shortest paths, and NP-completeness (must be taken at PSU)." },
+      { code: "CMPSC 473", title: "Operating Systems Design & Construction", credits: 3, cat: "cmpsc_ee", diff: 5, terms: ["Fall", "Spring"], prereqs: ["CMPSC 311", "CMPEN 331"], desc: "Processes, threads, synchronization, virtual memory, file systems, and kernel internals (must be taken at PSU)." },
+      { code: "EE 210", title: "Circuits and Devices", credits: 4, cat: "cmpsc_ee", diff: 4, terms: ["Fall", "Spring"], prereqs: ["PHYS 212", "MATH 141"], desc: "Circuit analysis, op-amps, diodes, MOSFET/BJT switching, and hardware instrumentation lab." },
+      { code: "EE 310", title: "Electronic Circuit Design I", credits: 4, cat: "cmpsc_ee", diff: 4, terms: ["Fall", "Spring"], prereqs: ["EE 210"], desc: "Analog & digital transistor circuit design, CMOS inverters, amplifier frequency response, and lab." },
+      { code: "EE 353", title: "Signals and Systems: Continuous & Discrete", credits: 3, cat: "cmpsc_ee", diff: 4, terms: ["Fall", "Spring"], prereqs: ["EE 210", "MATH 251"], desc: "LTI systems, convolution, Fourier/Laplace/Z-transforms, sampling, and digital filtering." },
+      { code: "ENGL 202C", title: "Effective Writing: Technical Writing", credits: 3, cat: "cmpsc_ee", diff: 2, terms: ["Fall", "Spring"], prereqs: [], desc: "Engineering specs, design reports, and technical documentation (prep for CMPEN 482W)." },
+
+      // 400-LEVEL CMPEN / CMPSC TECHNICAL ELECTIVES & RESEARCH
+      { code: "CMPEN 411", title: "VLSI Digital Circuits", credits: 3, cat: "elective", diff: 5, terms: ["Fall"], prereqs: ["CMPEN 270", "EE 310"], desc: "CMOS physical layout, transistor sizing, timing closure, power analysis, and Cadence ASIC design flow." },
+      { code: "CMPEN 417", title: "Digital Design Using Field Programmable Devices", credits: 3, cat: "elective", diff: 4, terms: ["Spring"], prereqs: ["CMPEN 270", "CMPEN 331"], desc: "FPGA architecture, SystemVerilog/HLS hardware synthesis, pipelined accelerators, and rapid prototyping." },
+      { code: "CMPEN 454", title: "Fundamentals of Computer Vision", credits: 3, cat: "elective", diff: 4, terms: ["Fall"], prereqs: ["CMPSC 132", "MATH 220", "MATH 230"], desc: "Image formation, feature extraction, stereo geometry, motion, and deep visual recognition." },
+      { code: "CMPEN 455", title: "Introduction to Digital Image Processing", credits: 3, cat: "elective", diff: 4, terms: ["Spring"], prereqs: ["EE 353", "MATH 220"], desc: "2D filtering, frequency-domain enhancement, compression, and edge-ready visual pipelines." },
+      { code: "CMPEN 461", title: "Communication Networks II", credits: 3, cat: "elective", diff: 4, terms: ["Spring"], prereqs: ["CMPEN 362"], desc: "High-speed switching, congestion control, SDN, wireless protocols, and datacenter networking." },
+      { code: "CMPEN 473", title: "Microcomputer Laboratory", credits: 3, cat: "elective", diff: 5, terms: ["Spring"], prereqs: ["CMPEN 472"], desc: "Project-intensive embedded hardware/firmware lab building real-time robot/sensor systems on bare metal." },
+      { code: "CMPEN 494H", title: "Schreyer Honors Research / Thesis", credits: 3, cat: "elective", diff: 5, terms: ["Fall", "Spring"], prereqs: ["CMPEN 331"], desc: "Senior Schreyer Honors thesis in EECS architecture, VLSI, embedded AI, or cybersecurity labs." },
+      { code: "CMPEN 496", title: "Independent Studies (EECS Lab Research)", credits: 3, cat: "elective", diff: 4, terms: ["Fall", "Spring"], prereqs: ["CMPEN 331"], desc: "Faculty-mentored undergraduate research credit in Westgate / EE East & West EECS laboratories." },
+      { code: "CMPSC 442", title: "Artificial Intelligence", credits: 3, cat: "elective", diff: 4, terms: ["Fall", "Spring"], prereqs: ["CMPSC 465"], desc: "Heuristic search, probabilistic reasoning, MDPs, reinforcement learning, and autonomous agents." },
+      { code: "CMPSC 443", title: "Intro to Computer & Network Security", credits: 3, cat: "elective", diff: 4, terms: ["Fall", "Spring"], prereqs: ["CMPSC 311", "CMPEN 331"], desc: "Memory exploitation, cryptography, OS isolation, network defense, and hardware-rooted security." },
+      { code: "CMPSC 448", title: "Machine Learning & Algorithmic AI", credits: 3, cat: "elective", diff: 4, terms: ["Fall", "Spring"], prereqs: ["CMPSC 132", "MATH 220", "STAT 318"], desc: "Supervised/unsupervised learning, optimization, neural networks, and generalization bounds." },
+      { code: "CMPSC 450", title: "Concurrent Scientific Computing", credits: 3, cat: "elective", diff: 4, terms: ["Spring"], prereqs: ["CMPSC 311", "MATH 220"], desc: "Parallel computing, OpenMP/MPI, SIMD vectorization, cache blocking, and GPU performance tuning." }
+    ];
+
+    const PSU_EXTRACURRICULARS = [
+      { id: "eecs_lab", name: "EECS Undergraduate Research Lab (Westgate / EE East)", pillar: "Research", hours: 10, desc: "Join Penn State EECS faculty labs in computer architecture, VLSI/RTL, embedded ML, or hardware security." },
+      { id: "schreyer", name: "Schreyer Honors College Cohort & Thesis Track", pillar: "Research", hours: 5, desc: "Honors-designated EECS courses, priority registration, and senior honors thesis (CMPEN 494H)." },
+      { id: "ieee_psu", name: "IEEE Student Branch at Penn State", pillar: "Leadership", hours: 3, desc: "PCB design & soldering workshops, industry recruiter nights, and hardware project showcases." },
+      { id: "hkn_psu", name: "Eta Kappa Nu (HKN — IEEE Honor Society)", pillar: "Leadership", hours: 2, desc: "Top-tier EECS honor society offering EE West peer tutoring, faculty socials, and leadership." },
+      { id: "acm_psu", name: "ACM @ Penn State (Computing Society)", pillar: "Leadership", hours: 3, desc: "Algorithms workshops, ICPC prep, systems talks, and technical interview mentorship." },
+      { id: "awc_psu", name: "Association of Women in Computing (AWC @ PSU)", pillar: "Leadership", hours: 2, desc: "Mentorship, technical workshops, and Grace Hopper / industry networking across EECS." },
+      { id: "fsae_robotics", name: "Penn State Formula SAE / Robotics / Lunar Lion", pillar: "Hardware", hours: 8, desc: "Hands-on embedded ECU firmware, CAN-bus telemetry, custom PCBs, and real-time sensor fusion." },
+      { id: "hackpsu", name: "HackPSU (Organizing Team / Hardware-Software Hackathons)", pillar: "Competition", hours: 4, desc: "Penn State's flagship 24-hour collegiate hackathon for rapid IoT, embedded, and AI builds." },
+      { id: "ccso_psu", name: "Competitive Cyber Security Organization (CCSO @ PSU)", pillar: "Competition", hours: 4, desc: "Collegiate Cyber Defense Competition (CCDC), CTF challenges, and OS/hardware defense labs." },
+      { id: "nittany_ai", name: "Nittany AI Alliance & Nittany AI Challenge", pillar: "Innovation", hours: 5, desc: "Multidisciplinary AI engineering teams competing for prototype funding and real-world deployment." },
+      { id: "coop_envoys", name: "PSU Engineering Co-op & Career Envoys", pillar: "Innovation", hours: 4, desc: "Multi-term industry co-ops (NVIDIA, Intel, AMD, TI, Lockheed) plus College of Engineering outreach." },
+      { id: "launchbox", name: "Happy Valley LaunchBox / Invent Penn State", pillar: "Innovation", hours: 4, desc: "Deep-tech hardware/software startup accelerator, customer discovery, and pitch competitions." }
+    ];
+
+    /* =========================================================================
+       3 EXPLICIT STUDENT PATHWAY OPTIONS
+       ========================================================================= */
+    const TRACKS = {
+      academic_depth: {
+        id: "academic_depth",
+        label: "Option 1: Depth in Academic Only",
+        shortLabel: "Academic Depth Only",
+        targetCreditsRange: [15, 18],
+        guidance: "Maximize Penn State EECS hardware, architecture, and systems rigor: CMPEN 431, CMPEN 411 (VLSI), CMPEN 417 (FPGA), CMPEN 472/473, CMPSC 473 (OS), CMPSC 450, and CMPEN 494H/496 EECS research. Minimize non-academic club commitments to protect GPA and silicon/grad-school depth.",
+        defaultPlan: {
+          "Fall 2026": ["CMPEN 270", "EE 210", "CMPSC 221", "MATH 251", "STAT 318"],
+          "Spring 2027": ["CMPEN 331", "EE 310", "EE 353", "CMPSC 311", "ENGL 202C"],
+          "Fall 2027": ["CMPEN 431", "CMPEN 411", "CMPEN 472", "CMPSC 465", "CMPEN 496"],
+          "Spring 2028": ["CMPSC 473", "CMPEN 482W", "CMPEN 417", "CMPEN 473", "CMPEN 494H"]
+        },
+        defaultEC: ["eecs_lab"],
+        quickPrompts: [
+          "Build the highest-rigor Penn State CMPEN silicon & computer architecture sequence using CMPEN 431, 411 VLSI, 417 FPGA, and 494H Thesis.",
+          "Audit my prerequisites for CMPEN 482W Capstone and check if pairing CMPSC 473 + CMPEN 473 is overloaded.",
+          "Which 400-level CMPEN & CMPSC electives best prepare me for top PhD programs or NVIDIA/Apple architecture roles?",
+          "Check my Penn State ETM status (3.20 GPA gate) and MATH/EE sequencing."
+        ]
+      },
+      hybrid_depth_breadth: {
+        id: "hybrid_depth_breadth",
+        label: "Option 2: Depth in Academic + Breadth in Extracurricular",
+        shortLabel: "Academic Depth + EC Breadth",
+        targetCreditsRange: [14, 16],
+        guidance: "Pair strong Penn State CMPEN/CMPSC/EE core & targeted 400-level electives (e.g., CMPEN 431, 472, 417, CMPSC 448/443) with high-impact Penn State breadth across EECS Labs, Formula SAE/Robotics, IEEE/HKN, and HackPSU/Nittany AI. Avoid stacking EE 310 + CMPSC 473 + peak competition weeks.",
+        defaultPlan: {
+          "Fall 2026": ["CMPEN 270", "EE 210", "CMPSC 221", "MATH 251"],
+          "Spring 2027": ["CMPEN 331", "EE 310", "EE 353", "CMPSC 311", "ENGL 202C"],
+          "Fall 2027": ["CMPEN 431", "CMPEN 472", "CMPEN 362", "CMPSC 465", "STAT 318"],
+          "Spring 2028": ["CMPSC 473", "CMPEN 482W", "CMPEN 417", "CMPEN 473"]
+        },
+        defaultEC: ["eecs_lab", "fsae_robotics", "ieee_psu", "hackpsu"],
+        quickPrompts: [
+          "Audit my Option 2 plan: how do I balance CMPEN 331 + EE 310 + CMPSC 311 alongside Formula SAE and HackPSU?",
+          "Recommend the best 400-level CMPEN electives + PSU orgs for Embedded Systems & Hardware Engineering internships.",
+          "Evaluate my weekly hours across Penn State credits and EECS/club commitments to prevent burnout.",
+          "How should I sequence a Penn State Engineering Co-op rotation without delaying CMPEN 482W graduation?"
+        ]
+      },
+      extracurricular_breadth: {
+        id: "extracurricular_breadth",
+        label: "Option 3: Breadth in Extracurricular Only",
+        shortLabel: "Extracurricular Breadth Only",
+        targetCreditsRange: [12, 15],
+        guidance: "Maximize hands-on Penn State experiential breadth across all 5 pillars (Formula SAE/Robotics, HackPSU, Nittany AI Challenge, IEEE/ACM Leadership, CCSO, Engineering Co-op & Happy Valley LaunchBox). Keep CMPEN scheduling clean, modular, and strictly baseline-compliant (12-15 cr/term) to protect 18-24+ hrs/wk for real-world building.",
+        defaultPlan: {
+          "Fall 2026": ["CMPEN 270", "EE 210", "CMPSC 221", "MATH 251"],
+          "Spring 2027": ["CMPEN 331", "EE 310", "CMPSC 311", "ENGL 202C"],
+          "Fall 2027": ["EE 353", "CMPEN 362", "CMPEN 431", "CMPSC 465"],
+          "Spring 2028": ["CMPSC 473", "CMPEN 482W", "CMPEN 472"]
+        },
+        defaultEC: ["fsae_robotics", "hackpsu", "nittany_ai", "ieee_psu", "coop_envoys", "launchbox"],
+        quickPrompts: [
+          "Design the broadest Penn State hands-on portfolio (Formula SAE, HackPSU, Nittany AI, LaunchBox, Co-op) while keeping CMPEN coursework streamlined.",
+          "How do I avoid brutal credit bottlenecks around EE 310, CMPSC 473, and CMPEN 482W so I keep 20+ hrs/wk free for building?",
+          "Build a weekly time budget balancing 13-14 CMPEN credits with 6 active Penn State engineering organizations.",
+          "How do I turn my HackPSU, Nittany AI, and LaunchBox breadth into standout product/engineering offers?"
+        ]
+      }
+    };
+
+    /* =========================================================================
+       6 LINKED PENN STATE COMPUTER ENGINEERING CAREER DIRECTIONS
+       ========================================================================= */
+    const CAREER_DIRECTIONS = {
+      silicon_arch: {
+        id: "silicon_arch",
+        title: "Silicon, Computer Architecture, RTL & VLSI Design",
+        recommendedTrack: "academic_depth",
+        summary: "CPU/GPU microarchitecture, ASIC/VLSI physical design, and FPGA verification roles (NVIDIA, AMD, Apple, Intel, Arm).",
+        courses: ["CMPEN 270", "CMPEN 331", "CMPEN 431", "CMPEN 411", "CMPEN 417", "EE 210", "EE 310", "CMPSC 473", "CMPEN 482W", "CMPEN 494H"],
+        ecs: ["eecs_lab", "schreyer", "ieee_psu", "hkn_psu"],
+        links: [
+          { label: "Penn State EECS Dept.", url: "https://www.eecs.psu.edu/" },
+          { label: "PSU CMPEN Bulletin", url: "https://bulletins.psu.edu/undergraduate/colleges/engineering/computer-engineering-bs/" },
+          { label: "Schreyer Honors College", url: "https://www.shc.psu.edu/" }
+        ]
+      },
+      embedded_robotics: {
+        id: "embedded_robotics",
+        title: "Embedded Systems, Firmware, Robotics & IoT",
+        recommendedTrack: "hybrid_depth_breadth",
+        summary: "Bare-metal C/RTOS firmware, PCB bring-up, autonomous vehicles, and cyber-physical control (Tesla, SpaceX, TI, Lockheed Martin).",
+        courses: ["CMPEN 270", "CMPEN 331", "CMPEN 472", "CMPEN 473", "CMPEN 417", "CMPSC 311", "EE 210", "EE 310", "EE 353", "CMPEN 482W"],
+        ecs: ["fsae_robotics", "ieee_psu", "hackpsu", "eecs_lab", "coop_envoys"],
+        links: [
+          { label: "Penn State Engineering Co-op", url: "https://career.engr.psu.edu/" },
+          { label: "IEEE @ Penn State", url: "https://www.eecs.psu.edu/students/undergraduate/student-organizations.aspx" },
+          { label: "Penn State Formula SAE", url: "https://www.engr.psu.edu/" }
+        ]
+      },
+      systems_os: {
+        id: "systems_os",
+        title: "Systems Software, Operating Systems & Cloud Infrastructure",
+        recommendedTrack: "hybrid_depth_breadth",
+        summary: "OS kernels, distributed storage, high-performance networking, compilers, and low-latency C/C++/Rust systems (Google, AWS, Microsoft, Meta).",
+        courses: ["CMPSC 311", "CMPSC 465", "CMPSC 473", "CMPSC 450", "CMPEN 331", "CMPEN 362", "CMPEN 431", "CMPEN 461", "CMPSC 443", "CMPEN 482W"],
+        ecs: ["acm_psu", "eecs_lab", "hackpsu", "coop_envoys"],
+        links: [
+          { label: "PSU EECS Research Labs", url: "https://www.eecs.psu.edu/research/" },
+          { label: "Engineering Career Resources", url: "https://career.engr.psu.edu/" },
+          { label: "HackPSU", url: "https://hackpsu.org/" }
+        ]
+      },
+      edge_ai_cv: {
+        id: "edge_ai_cv",
+        title: "Edge AI, Computer Vision & Hardware Accelerators",
+        recommendedTrack: "academic_depth",
+        summary: "Hardware-software co-design for neural accelerators, FPGA/GPU inference, and real-time computer vision (NVIDIA, Qualcomm, Waymo, Meta).",
+        courses: ["CMPEN 431", "CMPEN 417", "CMPEN 454", "CMPEN 455", "CMPSC 442", "CMPSC 448", "CMPSC 450", "MATH 220", "STAT 318", "CMPEN 496"],
+        ecs: ["eecs_lab", "nittany_ai", "fsae_robotics", "schreyer"],
+        links: [
+          { label: "Nittany AI Alliance", url: "https://nittanyai.psu.edu/" },
+          { label: "Penn State ICDS / AI Hub", url: "https://www.icds.psu.edu/" },
+          { label: "PSU EECS Dept.", url: "https://www.eecs.psu.edu/" }
+        ]
+      },
+      cyber_defense: {
+        id: "cyber_defense",
+        title: "Hardware & Network Cybersecurity / Defense Systems",
+        recommendedTrack: "hybrid_depth_breadth",
+        summary: "Embedded firmware security, side-channel defense, secure networks, and aerospace/defense R&D (PSU ARL, CrowdStrike, MIT LL, Northrop).",
+        courses: ["CMPSC 443", "CMPSC 311", "CMPSC 473", "CMPEN 331", "CMPEN 362", "CMPEN 461", "CMPEN 472", "CMPEN 431", "CMPEN 482W"],
+        ecs: ["ccso_psu", "eecs_lab", "ieee_psu", "coop_envoys"],
+        links: [
+          { label: "PSU Applied Research Lab (ARL)", url: "https://www.arl.psu.edu/" },
+          { label: "PSU Cybersecurity Orgs", url: "https://www.eecs.psu.edu/students/undergraduate/student-organizations.aspx" },
+          { label: "PSU EECS Security Research", url: "https://www.eecs.psu.edu/research/" }
+        ]
+      },
+      product_ventures: {
+        id: "product_ventures",
+        title: "Tech Product, Solutions Engineering & Deep-Tech Startups",
+        recommendedTrack: "extracurricular_breadth",
+        summary: "Technical product management, field/solutions engineering, and founding hardware/AI ventures through Invent Penn State & Happy Valley LaunchBox.",
+        courses: ["CMPEN 270", "CMPEN 331", "CMPEN 362", "CMPEN 472", "CMPSC 221", "CMPSC 311", "ENGL 202C", "CMPEN 482W"],
+        ecs: ["launchbox", "nittany_ai", "hackpsu", "coop_envoys", "ieee_psu", "awc_psu"],
+        links: [
+          { label: "Happy Valley LaunchBox", url: "https://launchbox.psu.edu/" },
+          { label: "Invent Penn State", url: "https://invent.psu.edu/" },
+          { label: "Nittany AI Challenge", url: "https://nittanyai.psu.edu/" }
+        ]
+      }
+    };
+
+    const STORAGE_KEY = "psu_cmpen_advisor_v1";
+
+    /* =========================================================================
+       APP STATE
+       ========================================================================= */
+    let state = loadState();
+    let catalogFilter = "all";
+    let webllmLib = null;
+    let mlcEngine = null;
+    let loadedWebLlmModel = null;
+    let webllmStatus = "idle";
+    let isGenerating = false;
+    let abortController = null;
+    let webgpuInfoText = "";
+
+    function defaultState() {
+      const tr = TRACKS.hybrid_depth_breadth;
+      return {
+        theme: "light",
+        engine: "webllm",
+        track: "hybrid_depth_breadth",
+        webllmModel: "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+        groqModel: "llama-3.3-70b-versatile",
+        groqCustomModel: "",
+        groqKey: "",
+        profile: {
+          name: "Alex Chen",
+          standing: "Sophomore",
+          gpa: 3.54,
+          career: "embedded_robotics"
+        },
+        completed: ["CHEM 110", "MATH 140", "MATH 141", "PHYS 211", "PHYS 212", "CMPSC 131", "CMPSC 132", "CMPSC 360", "MATH 220", "MATH 230"],
+        plan: structuredClone(tr.defaultPlan),
+        extracurriculars: [...tr.defaultEC],
+        messages: [
+          {
+            role: "assistant",
+            meta: "PSU EECS CMPEN Advisor &bull; Welcome",
+            content:
+              "We Are! Welcome to the **Penn State University Computer Engineering (CMPEN B.S.) Advisor**.\n\n" +
+              "Select one of the **3 Student Advising Options** at the top:\n" +
+              "1. **Depth in Academic Only** — maximum CMPEN hardware/VLSI/FPGA/architecture & Schreyer research rigor.\n" +
+              "2. **Depth in Academic + Breadth in Extracurricular** — balanced CMPEN core/electives paired with EECS labs, Formula SAE/Robotics, IEEE/HKN, and HackPSU.\n" +
+              "3. **Breadth in Extracurricular Only** — streamlined CMPEN B.S. load freeing up 18–24+ hrs/wk for HackPSU, Nittany AI, Formula SAE, Co-op, and Happy Valley LaunchBox.\n\n" +
+              "Use the **Career Directions** tab to map courses and PSU orgs to 6 engineering careers. Load a local **WebLLM + WebGPU** model or enter a **Groq LPU** key above to start streaming."
+          }
+        ]
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        return { ...defaultState(), ...JSON.parse(raw) };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    function findCourse(code) {
+      return PSU_COURSES.find(c => c.code === code) || {
+        code, title: "PSU Elective", credits: 3, cat: "elective", diff: 3, terms: ["Fall", "Spring"], prereqs: [], desc: ""
+      };
+    }
+
+    function getTrack() { return TRACKS[state.track] || TRACKS.hybrid_depth_breadth; }
+    function getCareer() { return CAREER_DIRECTIONS[state.profile.career] || CAREER_DIRECTIONS.embedded_robotics; }
+
+    function computeCareerMatch(career) {
+      const done = new Set(state.completed);
+      const planned = new Set(Object.values(state.plan).flat());
+      const ecSet = new Set(state.extracurriculars);
+      const courseHits = career.courses.filter(c => done.has(c) || planned.has(c)).length;
+      const ecHits = career.ecs.filter(id => ecSet.has(id)).length;
+      const total = career.courses.length + career.ecs.length;
+      return {
+        pct: total ? Math.round(((courseHits + ecHits) / total) * 100) : 0,
+        courseHits, courseTotal: career.courses.length,
+        ecHits, ecTotal: career.ecs.length,
+        missingCourses: career.courses.filter(c => !done.has(c) && !planned.has(c)),
+        missingEcs: career.ecs.filter(id => !ecSet.has(id))
+      };
+    }
+
+    /* =========================================================================
+       PENN STATE CMPEN AUDIT, ETM GATE & PREREQUISITE VALIDATOR
+       ========================================================================= */
+    function checkEtmStatus() {
+      const etmCodes = ["CHEM 110", "MATH 140", "MATH 141", "PHYS 211", "CMPSC 131"];
+      const done = new Set(state.completed);
+      const missing = etmCodes.filter(c => !done.has(c));
+      const gpaOk = Number(state.profile.gpa) >= 3.20;
+      return { ok: missing.length === 0 && gpaOk, missing, gpaOk };
+    }
+
+    function computeAudit() {
+      const done = new Set(state.completed);
+      const cats = {
+        etm: { label: "ETM + Math/Physics Foundation", required: 35, earned: 0, planned: 0 },
+        cmpen: { label: "CMPEN Core + 482W Capstone", required: 19, earned: 0, planned: 0 },
+        cmpsc_ee: { label: "CMPSC & EE Prescribed Core", required: 33, earned: 0, planned: 0 },
+        elective: { label: "400-Level Technical Electives", required: 9, earned: 0, planned: 0 }
+      };
+
+      let earnedTotal = 0;
+      for (const code of done) {
+        const c = findCourse(code);
+        earnedTotal += c.credits;
+        if (cats[c.cat]) cats[c.cat].earned += c.credits;
+      }
+
+      let plannedTotal = 0;
+      const seen = new Set();
+      for (const list of Object.values(state.plan)) {
+        for (const code of list) {
+          if (done.has(code) || seen.has(code)) continue;
+          seen.add(code);
+          const c = findCourse(code);
+          plannedTotal += c.credits;
+          if (cats[c.cat]) cats[c.cat].planned += c.credits;
+        }
+      }
+
+      // Topological Prerequisite + Concurrent + Term Offering Validation
+      const prior = new Set(state.completed);
+      const violations = [];
+      const termStats = {};
+
+      for (const [term, list] of Object.entries(state.plan)) {
+        let cr = 0, diffSum = 0;
+        const termViol = [];
+        const season = term.split(" ")[0];
+        const thisTermSet = new Set(list);
+
+        for (const code of list) {
+          const c = findCourse(code);
+          cr += c.credits;
+          diffSum += c.diff || 3;
+          const missing = (c.prereqs || []).filter(p => !prior.has(p));
+          if (missing.length) {
+            const v = { term, code, msg: `Missing prereq: ${missing.join(", ")}` };
+            violations.push(v); termViol.push(v);
+          }
+          const missingConc = (c.concurrent || []).filter(p => !prior.has(p) && !thisTermSet.has(p));
+          if (missingConc.length) {
+            const v = { term, code, msg: `Needs prior/concurrent: ${missingConc.join(", ")}` };
+            violations.push(v); termViol.push(v);
+          }
+          if (c.terms && !c.terms.includes(season)) {
+            const v = { term, code, msg: `Typically offered ${c.terms.join("/")} only` };
+            violations.push(v); termViol.push(v);
+          }
+        }
+        termStats[term] = {
+          credits: cr,
+          avgDiff: list.length ? (diffSum / list.length).toFixed(1) : "0.0",
+          violations: termViol
+        };
+        for (const code of list) prior.add(code);
+      }
+
+      const selectedECs = PSU_EXTRACURRICULARS.filter(e => state.extracurriculars.includes(e.id));
+      const ecHours = selectedECs.reduce((acc, e) => acc + e.hours, 0);
+      const pillars = [...new Set(selectedECs.map(e => e.pillar))];
+      const pct = Math.min(100, Math.round((earnedTotal / 96) * 100));
+
+      return { earnedTotal, plannedTotal, pct, categories: cats, violations, termStats, selectedECs, ecHours, pillars };
+    }
+
+    function buildAdvisorContextText() {
+      const a = computeAudit();
+      const tr = getTrack();
+      const cr = getCareer();
+      const cm = computeCareerMatch(cr);
+      const etm = checkEtmStatus();
+      const p = state.profile;
+      const lines = [
+        `UNIVERSITY: Penn State University — Computer Engineering B.S. (School of EECS)`,
+        `SELECTED ADVISING OPTION: ${tr.label}`,
+        `OPTION STRATEGY DIRECTIVE: ${tr.guidance}`,
+        `TARGET CAREER DIRECTION: ${cr.title} (Readiness Fit: ${cm.pct}% | Best Option Fit: ${TRACKS[cr.recommendedTrack].shortLabel})`,
+        `  - Missing Career-Linked PSU Courses: ${cm.missingCourses.join(", ") || "None (all covered!)"}`,
+        `  - Missing Career-Linked PSU Orgs/Labs: ${cm.missingEcs.map(id => PSU_EXTRACURRICULARS.find(e => e.id === id)?.name || id).join(", ") || "None"}`,
+        `STUDENT: ${p.name} | Standing: ${p.standing} | PSU GPA: ${p.gpa} | ETM Gate (>=3.20 + 5 ETM courses): ${etm.ok ? "MET" : "PENDING (" + (etm.missing.length ? "missing " + etm.missing.join(", ") : "") + (!etm.gpaOk ? " GPA < 3.20" : "") + ")"}`,
+        `MAJOR TECH CREDITS: ${a.earnedTotal}/96 earned (+${a.plannedTotal} planned)`,
+        `REQUIREMENT BREAKDOWN:`
+      ];
+      for (const cat of Object.values(a.categories)) {
+        lines.push(`  - ${cat.label}: ${cat.earned}/${cat.required} cr earned (+${cat.planned} planned)`);
+      }
+      lines.push(`COMPLETED PSU COURSES: ${state.completed.join(", ") || "None"}`);
+      lines.push(`4-SEMESTER PLAN:`);
+      for (const [term, list] of Object.entries(state.plan)) {
+        const st = a.termStats[term];
+        lines.push(`  - ${term} (${st.credits} cr, avg diff ${st.avgDiff}/5): ${list.join(", ") || "(empty)"}`);
+      }
+      if (a.violations.length) {
+        lines.push(`PREREQUISITE / CAPSTONE WARNINGS (${a.violations.length}):`);
+        for (const v of a.violations) lines.push(`  ! ${v.term} -> ${v.code}: ${v.msg}`);
+      } else {
+        lines.push(`PREREQUISITE / CAPSTONE WARNINGS: None (all Penn State EECS prerequisites satisfied)`);
+      }
+      lines.push(`PSU EECS & CAMPUS EXTRACURRICULARS (${a.selectedECs.length} active, ${a.ecHours} hrs/wk, ${a.pillars.length}/5 pillars [${a.pillars.join(", ") || "None"}]):`);
+      for (const ec of a.selectedECs) lines.push(`  - ${ec.name} [${ec.pillar}, ${ec.hours}h/wk]`);
+      return lines.join("\n");
+    }
+
+    function buildSystemPrompt() {
+      const tr = getTrack();
+      const base =
+        "You are an expert Penn State University Computer Engineering (CMPEN B.S.) Academic Advisor in the School of EECS (Westgate / EE East & West).\n" +
+        "ONLY recommend actual Penn State courses (CMPEN 270, 331, 362, 411, 417, 431, 454, 455, 461, 472, 473, 482W, 494H, 496; CMPSC 131, 132, 221, 311, 360, 442, 443, 448, 450, 465, 473; EE 210, 310, 353; MATH 140, 141, 220, 230, 251; PHYS 211, 212; CHEM 110; STAT 318; ENGL 202C) and real Penn State orgs/resources (EECS faculty labs, Schreyer Honors, IEEE @ PSU, HKN, ACM, AWC, HackPSU, Formula SAE/Robotics, CCSO, Nittany AI Alliance, PSU Engineering Co-op, Happy Valley LaunchBox).\n" +
+        `CRITICAL — STRICTLY HONOR THE STUDENT'S CHOSEN PATHWAY OPTION: "${tr.label}".\n` +
+        `  - Option 1 (Depth in Academic Only): maximize silicon/architecture/VLSI/FPGA/OS/research rigor (CMPEN 431, 411, 417, 472/473, CMPSC 473, 494H/496) with minimal club load.\n` +
+        `  - Option 2 (Depth in Academic + Breadth in Extracurricular): balance strong CMPEN core & targeted 400-level electives with multi-pillar Penn State orgs/labs/competitions while preventing brutal lab stacking.\n` +
+        `  - Option 3 (Breadth in Extracurricular Only): focus primarily on maximizing hands-on breadth across Formula SAE, HackPSU, Nittany AI, Co-op, IEEE, and LaunchBox while keeping CMPEN coursework streamlined (12-15 cr/term).\n` +
+        "Enforce Penn State ETM controlled-major rules (C+ in CHEM 110, MATH 140/141, PHYS 211, CMPSC 131 + >=3.20 GPA), PSU-residency rules (CMPSC 465, CMPSC 473, CMPEN 482W must be taken at Penn State), and CMPEN 482W prerequisites (CMPSC 311, EE 310, EE 353, concurrent CMPSC 473). Connect recommendations directly to the student's Career Direction. Use clean Markdown.";
+
+      if (!document.getElementById("chk-grounding")?.checked) return base;
+      return base + "\n\n=== LIVE PENN STATE STUDENT CONTEXT ===\n" + buildAdvisorContextText();
+    }
+
+    /* =========================================================================
+       WEBLLM / WEBGPU & GROQ LPU ENGINES
+       ========================================================================= */
+    async function detectWebGPU() {
+      if (!("gpu" in navigator)) {
+        webllmStatus = "unsupported";
+        webgpuInfoText = "WebGPU unavailable (try Chrome/Edge 113+ or switch to Groq LPU).";
+        updateStatusUI();
+        return;
+      }
+      try {
+        const adapter = await navigator.gpu.requestAdapter();
+        if (!adapter) {
+          webllmStatus = "unsupported";
+          webgpuInfoText = "No WebGPU adapter found. Switch to Groq LPU.";
+        } else {
+          const info = adapter.info || (adapter.requestAdapterInfo ? await adapter.requestAdapterInfo() : null);
+          const desc = info ? [info.vendor, info.architecture, info.description].filter(Boolean).join(" ") : "WebGPU Adapter Ready";
+          webgpuInfoText = desc ? `GPU: ${desc}` : "WebGPU Ready";
+        }
+      } catch {
+        webgpuInfoText = "WebGPU Ready";
+      }
+      const el = document.getElementById("webgpu-hw-info");
+      if (el) el.textContent = webgpuInfoText;
+      updateStatusUI();
+    }
+
+    async function initWebLLM() {
+      if (webllmStatus === "loading") return;
+      if (!("gpu" in navigator)) {
+        alert("WebGPU is unavailable in this browser. Switch to Groq LPU or open in Chrome/Edge on localhost/HTTPS.");
+        return;
+      }
+      const sel = document.getElementById("webllm-model-select");
+      let desired = sel.value;
+      state.webllmModel = desired;
+      saveState();
+
+      const progWrap = document.getElementById("webllm-progress-wrap");
+      const progBar = document.getElementById("webllm-progress-bar");
+      const progText = document.getElementById("webllm-progress-text");
+      const btn = document.getElementById("btn-load-webllm");
+
+      progWrap.classList.add("visible");
+      progBar.style.width = "5%";
+      progText.textContent = "Loading @mlc-ai/web-llm...";
+      webllmStatus = "loading";
+      btn.disabled = true;
+      btn.textContent = "Loading...";
+      updateStatusUI();
+
+      try {
+        if (!webllmLib) webllmLib = await import("https://esm.run/@mlc-ai/web-llm");
+        const list = webllmLib.prebuiltAppConfig?.model_list || [];
+        if (list.length && !list.some(m => m.model_id === desired)) {
+          const fallbacks = [
+            "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+            "Llama-3.2-1B-Instruct-q4f16_1-MLC",
+            "Llama-3.2-3B-Instruct-q4f16_1-MLC",
+            "Phi-3.5-mini-instruct-q4f16_1-MLC"
+          ];
+          desired = fallbacks.find(id => list.some(m => m.model_id === id))
+            || list.find(m => !/embed/i.test(m.model_id))?.model_id || desired;
+        }
+        if (mlcEngine) {
+          try { await mlcEngine.unload(); } catch {}
+          mlcEngine = null;
+        }
+        mlcEngine = await webllmLib.CreateMLCEngine(desired, {
+          initProgressCallback: (r) => {
+            const pct = Math.round((r.progress || 0) * 100);
+            progBar.style.width = `${Math.max(4, pct)}%`;
+            progText.textContent = r.text || `Loading ${desired} (${pct}%)...`;
+          }
+        });
+        loadedWebLlmModel = desired;
+        webllmStatus = "ready";
+        progBar.style.width = "100%";
+        progText.textContent = `Ready on WebGPU: ${desired}`;
+        setTimeout(() => progWrap.classList.remove("visible"), 2400);
+      } catch (err) {
+        webllmStatus = "error";
+        progText.textContent = `Error: ${err?.message || err}`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = webllmStatus === "ready" ? "Switch Model" : "Load Model on GPU";
+        updateStatusUI();
+      }
+    }
+
+    async function streamWebLLM(messages, onToken) {
+      const t0 = performance.now();
+      let ttft = null, tok = 0;
+      const chunks = await mlcEngine.chat.completions.create({
+        messages, temperature: 0.4, max_tokens: 950, stream: true
+      });
+      let full = "";
+      for await (const chunk of chunks) {
+        if (abortController?.signal.aborted) {
+          try { await mlcEngine.interruptGenerate(); } catch {}
+          break;
+        }
+        const delta = chunk.choices?.[0]?.delta?.content || "";
+        if (delta) {
+          if (ttft === null) ttft = Math.round(performance.now() - t0);
+          tok++; full += delta; onToken(full);
+        }
+      }
+      const sec = Math.max(0.05, (performance.now() - t0) / 1000);
+      return { text: full, meta: `WebGPU (${loadedWebLlmModel?.split("-q4")[0] || "Local"}) &bull; TTFT ${ttft ?? 0}ms &bull; ${(tok / sec).toFixed(1)} tok/s` };
+    }
+
+    function getActiveGroqModel() {
+      const sel = document.getElementById("groq-model-select").value;
+      return sel === "custom" ? (document.getElementById("groq-custom-model").value.trim() || "llama-3.3-70b-versatile") : sel;
+    }
+
+    async function streamGroq(messages, onToken) {
+      const key = document.getElementById("groq-api-key").value.trim();
+      if (!key) throw new Error("Enter your Groq API key (gsk_...) in the top bar.");
+      const model = getActiveGroqModel();
+      const t0 = performance.now();
+      let ttft = null, tok = 0;
+
+      const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: { "Authorization": `Bearer ${key}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ model, messages, temperature: 0.4, max_tokens: 1200, stream: true }),
+        signal: abortController.signal
+      });
+      if (!res.ok) {
+        let msg = `Groq API error (${res.status})`;
+        try { const j = await res.json(); if (j?.error?.message) msg = j.error.message; } catch {}
+        throw new Error(msg);
+      }
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder("utf-8");
+      let buf = "", full = "";
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buf += decoder.decode(value, { stream: true });
+        const lines = buf.split("\n");
+        buf = lines.pop() || "";
+        for (const line of lines) {
+          const t = line.trim();
+          if (!t.startsWith("data:")) continue;
+          const p = t.slice(5).trim();
+          if (p === "[DONE]") break;
+          try {
+            const delta = JSON.parse(p).choices?.[0]?.delta?.content || "";
+            if (delta) {
+              if (ttft === null) ttft = Math.round(performance.now() - t0);
+              tok++; full += delta; onToken(full);
+            }
+          } catch {}
+        }
+      }
+      const sec = Math.max(0.05, (performance.now() - t0) / 1000);
+      return { text: full, meta: `Groq LPU (${model}) &bull; TTFT ${ttft ?? 0}ms &bull; ~${Math.round(tok / sec)} tok/s` };
+    }
+
+    function buildOfflineFallbackReply(userText) {
+      const a = computeAudit();
+      const tr = getTrack();
+      const cr = getCareer();
+      const cm = computeCareerMatch(cr);
+      const viol = a.violations.length
+        ? a.violations.map(v => `- **${v.term} — \`${v.code}\`**: ${v.msg}`).join("\n")
+        : "- All official Penn State CMPEN/CMPSC/EE prerequisites and CMPEN 482W Capstone rules are satisfied in your 4-semester plan.";
+
+      return (
+        `> **Instant Penn State CMPEN Audit Preview** *(Click **Load Model on GPU** or switch to **Groq LPU** for full AI reasoning)*\n\n` +
+        `### Active Pathway: ${tr.label}\n${tr.guidance}\n\n` +
+        `### Career Alignment: ${cr.title} (${cm.pct}% Fit)\n` +
+        `- **Missing Career-Linked PSU Courses:** ${cm.missingCourses.length ? cm.missingCourses.map(c => `\`${c}\``).join(", ") : "None — all covered!"}\n` +
+        `- **Active PSU EECS Orgs/Labs (${a.ecHours} hrs/wk, ${a.pillars.length}/5 pillars):** ${a.selectedECs.map(e => e.name).join("; ") || "None"}\n\n` +
+        `### Prerequisite & Capstone Check (${a.earnedTotal}/96 Major Tech cr)\n${viol}\n\n` +
+        `_Load a WebGPU model or enter a Groq API key above for a tailored answer to: "${userText.slice(0, 85)}${userText.length > 85 ? "..." : ""}"_`
+      );
+    }
+
+    /* =========================================================================
+       SAFE MARKDOWN & CHAT
+       ========================================================================= */
+    function escapeJsStr(s) {
+      return String(s).replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, "&quot;");
+    }
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function renderMarkdown(md) {
+      if (!md) return "";
+      const blocks = [];
+      let text = escapeHtml(md).replace(/```([\w-]*)\n([\s\S]*?)```/g, (_, _lang, code) => {
+        const idx = blocks.length;
+        blocks.push(`<pre><code>${code.trimEnd()}</code></pre>`);
+        return `@@CODEBLOCK_${idx}@@`;
+      });
+      const lines = text.split("\n");
+      let html = "", inUl = false, inOl = false, inTable = false;
+      const closeLists = () => { if (inUl) { html += "</ul>"; inUl = false; } if (inOl) { html += "</ol>"; inOl = false; } };
+      const closeTable = () => { if (inTable) { html += "</tbody></table>"; inTable = false; } };
+      const fmt = (str) => str
+        .replace(/`([^`]+)`/g, "<code>$1</code>")
+        .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+        .replace(/\*([^*]+)\*/g, "<em>$1</em>")
+        .replace(/(^|\s)_([^_\n]+)_(?=\s|[.,!?;:]|$)/g, "$1<em>$2</em>");
+
+      for (let i = 0; i < lines.length; i++) {
+        const t = lines[i].trim();
+        if (!t) { closeLists(); closeTable(); continue; }
+        if (/^@@CODEBLOCK_\d+@@$/.test(t)) { closeLists(); closeTable(); html += t; continue; }
+        if (t.startsWith("|") && t.endsWith("|")) {
+          closeLists();
+          const cells = t.slice(1, -1).split("|").map(c => c.trim());
+          const next = (lines[i + 1] || "").trim();
+          if (!inTable && /^\|[\s:-]+(\|[\s:-]+)+\|$/.test(next)) {
+            html += "<table><thead><tr>" + cells.map(c => `<th>${fmt(c)}</th>`).join("") + "</tr></thead><tbody>";
+            inTable = true; i++; continue;
+          } else if (inTable) {
+            html += "<tr>" + cells.map(c => `<td>${fmt(c)}</td>`).join("") + "</tr>"; continue;
+          }
+        } else { closeTable(); }
+        const hm = t.match(/^(#{1,4})\s+(.+)$/);
+        if (hm) { closeLists(); const lvl = Math.min(4, Math.max(3, hm[1].length + 1)); html += `<h${lvl}>${fmt(hm[2])}</h${lvl}>`; continue; }
+        if (t.startsWith("&gt; ")) { closeLists(); html += `<blockquote>${fmt(t.slice(5))}</blockquote>`; continue; }
+        if (/^[-*]\s+/.test(t)) { if (inOl) { html += "</ol>"; inOl = false; } if (!inUl) { html += "<ul>"; inUl = true; } html += `<li>${fmt(t.replace(/^[-*]\s+/, ""))}</li>`; continue; }
+        if (/^\d+\.\s+/.test(t)) { if (inUl) { html += "</ul>"; inUl = false; } if (!inOl) { html += "<ol>"; inOl = true; } html += `<li>${fmt(t.replace(/^\d+\.\s+/, ""))}</li>`; continue; }
+        closeLists();
+        html += `<p>${fmt(t)}</p>`;
+      }
+      closeLists(); closeTable();
+      return html.replace(/@@CODEBLOCK_(\d+)@@/g, (_, idx) => blocks[Number(idx)] || "");
+    }
+
+    function renderChat() {
+      const feed = document.getElementById("chat-feed");
+      feed.innerHTML = state.messages.map((m, i) => `
+        <div class="msg ${m.role}" id="msg-${i}">
+          <div class="avatar">${m.role === "assistant" ? "PSU" : (state.profile.name || "S").slice(0, 2).toUpperCase()}</div>
+          <div class="bubble">
+            <div class="msg-meta"><span>${m.role === "assistant" ? (m.meta || "PSU CMPEN Advisor") : escapeHtml(state.profile.name || "Student")}</span></div>
+            <div class="md-content">${renderMarkdown(m.content)}</div>
+          </div>
+        </div>
+      `).join("");
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    async function handleSend(overrideText) {
+      if (isGenerating) return;
+      const inp = document.getElementById("chat-input");
+      const text = (overrideText !== undefined ? overrideText : inp.value).trim();
+      if (!text) return;
+
+      switchView("chat");
+      if (overrideText === undefined) inp.value = "";
+
+      state.messages.push({ role: "user", content: text });
+      const idx = state.messages.length;
+      state.messages.push({
+        role: "assistant",
+        meta: state.engine === "groq" ? "Groq LPU &bull; Thinking..." : "WebGPU &bull; Thinking...",
+        content: "_Analyzing your Penn State CMPEN curriculum, ETM status, and career pathway..._"
+      });
+      renderChat();
+
+      const groqReady = state.engine === "groq" && Boolean(document.getElementById("groq-api-key").value.trim());
+      const webllmReady = state.engine === "webllm" && webllmStatus === "ready" && Boolean(mlcEngine);
+
+      if (!groqReady && !webllmReady) {
+        state.messages[idx] = {
+          role: "assistant",
+          meta: `PSU CMPEN Engine &bull; ${getTrack().shortLabel}`,
+          content: buildOfflineFallbackReply(text)
+        };
+        saveState();
+        renderChat();
+        return;
+      }
+
+      isGenerating = true;
+      abortController = new AbortController();
+      document.getElementById("btn-send").disabled = true;
+      document.getElementById("btn-stop").style.display = "inline-flex";
+      document.getElementById("telemetry-badge").textContent = state.engine === "groq" ? "Streaming Groq LPU..." : "Streaming WebGPU...";
+
+      const history = state.messages
+        .slice(0, idx)
+        .filter((m, i) => !(i === 0 && m.role === "assistant"))
+        .slice(-10)
+        .map(m => ({ role: m.role, content: m.content }));
+
+      const payload = [{ role: "system", content: buildSystemPrompt() }, ...history];
+      const onToken = (partial) => {
+        state.messages[idx].content = partial;
+        const el = document.querySelector(`#msg-${idx} .md-content`);
+        if (el) {
+          el.innerHTML = renderMarkdown(partial);
+          const feed = document.getElementById("chat-feed");
+          feed.scrollTop = feed.scrollHeight;
+        }
+      };
+
+      try {
+        const res = state.engine === "groq" ? await streamGroq(payload, onToken) : await streamWebLLM(payload, onToken);
+        state.messages[idx].content = res.text || "(Stopped)";
+        state.messages[idx].meta = res.meta;
+        document.getElementById("telemetry-badge").innerHTML = res.meta;
+      } catch (err) {
+        if (err?.name === "AbortError") state.messages[idx].meta = "Generation stopped";
+        else {
+          state.messages[idx].meta = "Advisor Notice";
+          state.messages[idx].content = `**AI Error:** \`${err?.message || err}\`\n\n` + buildOfflineFallbackReply(text);
+        }
+      } finally {
+        isGenerating = false;
+        abortController = null;
+        document.getElementById("btn-send").disabled = false;
+        document.getElementById("btn-stop").style.display = "none";
+        saveState();
+        renderChat();
+      }
+    }
+
+    function stopGeneration() { if (abortController) abortController.abort(); }
+    function sendQuickPrompt(p) { handleSend(p); }
+    function clearChat() { state.messages = [defaultState().messages[0]]; saveState(); renderChat(); }
+
+    /* =========================================================================
+       RENDER PANELS
+       ========================================================================= */
+    function renderAll() {
+      syncInputs();
+      renderTrackCards();
+      renderAudit();
+      renderCompleted();
+      renderQuickPrompts();
+      renderPlanner();
+      renderExtracurriculars();
+      renderCareers();
+      renderCatalog();
+      renderContextPreview();
+      renderChat();
+      updateStatusUI();
+    }
+
+    function syncInputs() {
+      document.getElementById("stu-name").value = state.profile.name;
+      document.getElementById("stu-standing").value = state.profile.standing;
+      document.getElementById("stu-gpa").value = state.profile.gpa;
+      document.getElementById("stu-career").value = state.profile.career || "embedded_robotics";
+
+      document.getElementById("webllm-model-select").value = state.webllmModel;
+      document.getElementById("groq-model-select").value = state.groqModel;
+      document.getElementById("groq-custom-model").value = state.groqCustomModel || "";
+      document.getElementById("groq-custom-model").style.display = state.groqModel === "custom" ? "inline-block" : "none";
+      document.getElementById("groq-api-key").value = state.groqKey || "";
+
+      document.documentElement.setAttribute("data-theme", state.theme || "light");
+      document.getElementById("theme-toggle").innerHTML = state.theme === "dark" ? "&#9788;" : "&#9789;";
+    }
+
+    function renderTrackCards() {
+      ["academic_depth", "hybrid_depth_breadth", "extracurricular_breadth"].forEach(id => {
+        document.getElementById(`opt-${id}`).classList.toggle("active", state.track === id);
+      });
+    }
+
+    function renderQuickPrompts() {
+      const tr = getTrack();
+      document.getElementById("quick-prompts").innerHTML = tr.quickPrompts.map(q =>
+        `<button class="prompt-chip" onclick="sendQuickPrompt('${escapeJsStr(q)}')">${escapeHtml(q.length > 58 ? q.slice(0, 56) + "..." : q)}</button>`
+      ).join("");
+    }
+
+    function renderAudit() {
+      const a = computeAudit();
+      const etm = checkEtmStatus();
+      document.getElementById("major-credits-earned").textContent = a.earnedTotal;
+      document.getElementById("major-credits-planned").textContent = a.plannedTotal;
+      document.getElementById("audit-pct").textContent = `${a.pct}%`;
+
+      const circ = 2 * Math.PI * 25;
+      document.getElementById("audit-ring").style.strokeDashoffset = (circ - (a.pct / 100) * circ).toFixed(1);
+
+      const box = document.getElementById("etm-box");
+      if (etm.ok) {
+        box.className = "gateway-alert";
+        box.innerHTML = `<strong>&#10003; Penn State ETM Gate Met</strong> (GPA ${Number(state.profile.gpa).toFixed(2)} &ge; 3.20 + all 5 ETM courses completed).`;
+      } else {
+        box.className = "gateway-alert warn";
+        const parts = [];
+        if (!etm.gpaOk) parts.push(`GPA ${Number(state.profile.gpa).toFixed(2)} < 3.20`);
+        if (etm.missing.length) parts.push(`Missing ETM: ${etm.missing.join(", ")}`);
+        box.innerHTML = `<strong>&#9888; Controlled Major ETM Pending:</strong> ${escapeHtml(parts.join(" • "))}.`;
+      }
+
+      const pill = document.getElementById("audit-pill");
+      if (a.violations.length > 0) {
+        pill.className = "pill crimson";
+        pill.textContent = `${a.violations.length} Alert${a.violations.length > 1 ? "s" : ""}`;
+      } else {
+        pill.className = "pill sage";
+        pill.textContent = "On Track";
+      }
+
+      const pb = document.getElementById("prereq-badge");
+      pb.style.display = a.violations.length ? "inline-block" : "none";
+      pb.textContent = a.violations.length;
+      document.getElementById("ec-hrs-badge").textContent = `${a.ecHours}h/wk`;
+
+      const colors = ["sky", "", "purple", "sage"];
+      document.getElementById("audit-bars").innerHTML = Object.values(a.categories).map((cat, idx) => {
+        const pct = Math.min(100, Math.round((cat.earned / cat.required) * 100));
+        return `
+          <div class="bar-row">
+            <div class="bar-meta">
+              <span>${escapeHtml(cat.label)}</span>
+              <span style="font-family:var(--font-mono); color:var(--text-muted);">${cat.earned}/${cat.required}cr</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill ${colors[idx]}" style="width:${pct}%"></div></div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderCompleted() {
+      const done = new Set(state.completed);
+      document.getElementById("completed-count").textContent = `${state.completed.length} done`;
+      document.getElementById("completed-list").innerHTML = PSU_COURSES.map(c => {
+        const ok = done.has(c.code);
+        return `
+          <div class="course-row ${ok ? "completed" : ""}" onclick="toggleCompleted('${escapeJsStr(c.code)}')">
+            <input type="checkbox" ${ok ? "checked" : ""} onclick="event.stopPropagation(); toggleCompleted('${escapeJsStr(c.code)}')" />
+            <span class="course-code">${escapeHtml(c.code)}</span>
+            <span class="course-name" title="${escapeHtml(c.title)}">${escapeHtml(c.title)}</span>
+            <span class="course-cr">${c.credits}cr</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderPlanner() {
+      const a = computeAudit();
+      const tr = getTrack();
+      const done = new Set(state.completed);
+      const [minCr, maxCr] = tr.targetCreditsRange;
+
+      document.getElementById("semester-grid").innerHTML = Object.entries(state.plan).map(([term, list]) => {
+        const st = a.termStats[term];
+        const crClass = st.credits > maxCr ? "danger" : (st.credits < minCr && st.credits > 0 ? "warn" : "");
+        const crHint = st.credits > maxCr ? ` >${maxCr} cr` : (st.credits < minCr && st.credits > 0 ? ` <${minCr} cr` : "");
+
+        const cards = list.map(code => {
+          const c = findCourse(code);
+          const errs = st.violations.filter(v => v.code === code);
+          const hasErr = errs.length > 0;
+          return `
+            <div class="planned-course ${hasErr ? "prereq-error" : ""}">
+              <div class="planned-top">
+                <div>
+                  <span class="course-code">${escapeHtml(c.code)}</span>
+                  <span style="font-size:12px; font-weight:600; margin-left:4px;">${escapeHtml(c.title)}</span>
+                </div>
+                <button class="btn btn-sm" style="padding:1px 6px;" onclick="removeCourseFromTerm('${escapeJsStr(term)}', '${escapeJsStr(c.code)}')">&times;</button>
+              </div>
+              <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--text-muted); gap:6px;">
+                <span>${c.credits} cr &bull; Diff ${c.diff}/5</span>
+                ${hasErr
+                  ? `<span class="prereq-tag">&#9888; ${escapeHtml(errs.map(e => e.msg).join(" • "))}</span>`
+                  : `<span class="prereq-ok">&#10003; Prereqs met</span>`}
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        const opts = PSU_COURSES
+          .filter(c => !done.has(c.code) && !list.includes(c.code))
+          .map(c => `<option value="${escapeHtml(c.code)}">${escapeHtml(c.code)} — ${escapeHtml(c.title)} (${c.credits}cr)</option>`)
+          .join("");
+
+        return `
+          <div class="term-card">
+            <div class="term-head">
+              <div>
+                <div style="font-weight:700; font-size:13.5px;">${escapeHtml(term)}</div>
+                <div style="font-size:11px; color:var(--text-muted);">Avg Difficulty: ${st.avgDiff}/5 &bull; Target ${minCr}-${maxCr} cr</div>
+              </div>
+              <span class="credit-badge ${crClass}">${st.credits} cr${crHint}</span>
+            </div>
+            ${cards || `<div style="font-size:12px; color:var(--text-faint); padding:12px 4px; text-align:center;">No Penn State courses scheduled</div>`}
+            <div style="display:flex; gap:6px; margin-top:auto; padding-top:6px;">
+              <select class="select" id="add-sel-${term.replace(/\s+/g, '-')}" style="flex:1; font-size:11.5px;">
+                <option value="">+ Add PSU course...</option>
+                ${opts}
+              </select>
+              <button class="btn btn-sm" onclick="addSelectedCourseToTerm('${escapeJsStr(term)}')">Add</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderExtracurriculars() {
+      const a = computeAudit();
+      const tr = getTrack();
+      document.getElementById("ec-track-guidance").textContent = `${tr.label}: ${tr.guidance}`;
+      document.getElementById("ec-count-kpi").textContent = a.selectedECs.length;
+      document.getElementById("ec-hours-kpi").textContent = `${a.ecHours} hrs/wk`;
+      document.getElementById("ec-pillars-kpi").textContent = `${a.pillars.length} / 5`;
+
+      const pillColor = { Research: "", Hardware: "sage", Leadership: "gold", Competition: "purple", Innovation: "sky" };
+      document.getElementById("ec-grid").innerHTML = PSU_EXTRACURRICULARS.map(ec => {
+        const active = state.extracurriculars.includes(ec.id);
+        return `
+          <div class="ec-card ${active ? "selected" : ""}" onclick="toggleEC('${escapeJsStr(ec.id)}')">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+              <span class="pill ${pillColor[ec.pillar] || ""}">${escapeHtml(ec.pillar)}</span>
+              <span style="font-size:11px; font-weight:700; color:var(--text-muted);">${ec.hours} hrs/wk</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:7px; font-weight:700; font-size:13px;">
+              <input type="checkbox" ${active ? "checked" : ""} onclick="event.stopPropagation(); toggleEC('${escapeJsStr(ec.id)}')" />
+              <span>${escapeHtml(ec.name)}</span>
+            </div>
+            <div style="font-size:11.5px; color:var(--text-muted);">${escapeHtml(ec.desc)}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderCareers() {
+      const done = new Set(state.completed);
+      const planned = new Set(Object.values(state.plan).flat());
+      const ecSet = new Set(state.extracurriculars);
+      const firstTerm = Object.keys(state.plan)[0] || "Fall 2026";
+
+      document.getElementById("career-grid").innerHTML = Object.values(CAREER_DIRECTIONS).map(c => {
+        const active = (state.profile.career || "embedded_robotics") === c.id;
+        const m = computeCareerMatch(c);
+        const recTr = TRACKS[c.recommendedTrack];
+
+        const courseChips = c.courses.map(code => {
+          const cls = done.has(code) ? "done" : (planned.has(code) ? "planned" : "");
+          const title = done.has(code) ? "Completed" : (planned.has(code) ? "In 4-Term Plan" : `Click to add ${code} to ${firstTerm}`);
+          return `<button class="link-chip ${cls}" title="${escapeHtml(title)}" onclick="addCourseToTerm('${escapeJsStr(firstTerm)}', '${escapeJsStr(code)}')">${done.has(code) ? "&#10003; " : ""}${escapeHtml(code)}</button>`;
+        }).join("");
+
+        const ecChips = c.ecs.map(id => {
+          const ec = PSU_EXTRACURRICULARS.find(e => e.id === id);
+          if (!ec) return "";
+          const isOn = ecSet.has(id);
+          return `<button class="link-chip ec-chip ${isOn ? "done" : ""}" title="Click to toggle ${escapeHtml(ec.name)}" onclick="toggleEC('${escapeJsStr(id)}')">${isOn ? "&#10003; " : "+ "}${escapeHtml(ec.name.split(" (")[0])}</button>`;
+        }).join("");
+
+        const extLinks = c.links.map(l =>
+          `<a class="ext-link" href="${escapeHtml(l.url)}" target="_blank" rel="noopener">${escapeHtml(l.label)} &nearr;</a>`
+        ).join("");
+
+        return `
+          <div class="career-card ${active ? "active" : ""}">
+            <div class="career-top">
+              <h3 class="career-title">${escapeHtml(c.title)}</h3>
+              <span class="career-match">${m.pct}% Fit</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <span class="pill sky">Best Fit: ${escapeHtml(recTr.shortLabel)}</span>
+              ${active ? `<span class="pill">Active Target</span>` : ""}
+            </div>
+            <div style="font-size:12px; color:var(--text-muted);">${escapeHtml(c.summary)}</div>
+            <div>
+              <div class="career-sublabel">Linked PSU Courses (${m.courseHits}/${m.courseTotal} done/planned &bull; click to add)</div>
+              <div class="chip-wrap">${courseChips}</div>
+            </div>
+            <div>
+              <div class="career-sublabel">Linked PSU Orgs &amp; Labs (${m.ecHits}/${m.ecTotal} active &bull; click to toggle)</div>
+              <div class="chip-wrap">${ecChips}</div>
+            </div>
+            <div class="ext-links">${extLinks}</div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:auto; padding-top:4px;">
+              <button class="btn btn-sm ${active ? "btn-primary" : ""}" onclick="selectCareer('${escapeJsStr(c.id)}')">${active ? "Selected Career" : "Set as Target"}</button>
+              <button class="btn btn-sm btn-accent" onclick="activateCareerAndTrack('${escapeJsStr(c.id)}')">Align Option + Plan</button>
+              <button class="btn btn-sm" onclick="askAiCareerSpecific('${escapeJsStr(c.id)}')">Ask AI</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderCatalog() {
+      const q = (document.getElementById("catalog-search")?.value || "").trim().toLowerCase();
+      const filtered = PSU_COURSES.filter(c => {
+        const catOk = catalogFilter === "all" || c.cat === catalogFilter;
+        const qOk = !q || c.code.toLowerCase().includes(q) || c.title.toLowerCase().includes(q) || c.desc.toLowerCase().includes(q);
+        return catOk && qOk;
+      });
+
+      document.getElementById("catalog-count").textContent = `${filtered.length}`;
+      const done = new Set(state.completed);
+      const careerCourses = new Set(getCareer().courses);
+      const firstTerm = Object.keys(state.plan)[0] || "Fall 2026";
+
+      document.getElementById("catalog-list").innerHTML = filtered.map(c => `
+        <div class="catalog-item">
+          <div class="catalog-top">
+            <span class="course-code">${escapeHtml(c.code)}</span>
+            <div style="display:flex; gap:4px; flex-wrap:wrap;">
+              ${done.has(c.code) ? `<span class="pill sage">Done</span>` : ""}
+              ${careerCourses.has(c.code) ? `<span class="pill purple">Career Fit</span>` : ""}
+              <span class="pill">${c.credits} cr</span>
+              <span class="pill gold">Diff ${c.diff}/5</span>
+            </div>
+          </div>
+          <div style="font-size:12px; font-weight:600;">${escapeHtml(c.title)}</div>
+          <div class="catalog-desc">${escapeHtml(c.desc)}</div>
+          <div style="font-size:10.5px; color:var(--text-faint); margin-bottom:5px;">
+            Prereqs: ${c.prereqs.length ? c.prereqs.join(", ") : "None"}${c.concurrent?.length ? ` + conc: ${c.concurrent.join(", ")}` : ""} &bull; ${c.terms.join("/")}
+          </div>
+          <div class="catalog-actions">
+            <button class="btn btn-sm" onclick="addCourseToTerm('${escapeJsStr(firstTerm)}', '${escapeJsStr(c.code)}')">+ ${escapeHtml(firstTerm)}</button>
+            <button class="btn btn-sm" onclick="sendQuickPrompt('Under ${escapeJsStr(getTrack().label)} for ${escapeJsStr(getCareer().title)}, should I take ${escapeJsStr(c.code)} (${escapeJsStr(c.title)}) at Penn State? Explain prereqs, workload, and career value.')">Ask AI</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderContextPreview() {
+      const on = document.getElementById("chk-grounding")?.checked;
+      const p = document.getElementById("grounding-pill");
+      if (p) { p.textContent = on ? "Injected" : "Paused"; p.className = on ? "pill sage" : "pill gold"; }
+      const pre = document.getElementById("context-preview");
+      if (pre) pre.textContent = on ? buildAdvisorContextText() : "(Grounding disabled)";
+    }
+
+    /* =========================================================================
+       ACTIONS & INTERACTIVITY
+       ========================================================================= */
+    function selectTrack(trackId) {
+      if (!TRACKS[trackId]) return;
+      state.track = trackId;
+      applyTrackPreset(false);
+      saveState();
+      renderAll();
+    }
+
+    function applyTrackPreset(forceRender) {
+      const tr = getTrack();
+      const done = new Set(state.completed);
+      const nextPlan = structuredClone(tr.defaultPlan);
+      for (const term of Object.keys(nextPlan)) {
+        nextPlan[term] = nextPlan[term].filter(c => !done.has(c));
+      }
+      state.plan = nextPlan;
+      state.extracurriculars = [...tr.defaultEC];
+      if (forceRender) { saveState(); renderAll(); }
+    }
+
+    function selectEngine(eng) {
+      state.engine = eng;
+      saveState();
+      document.getElementById("eng-btn-webllm").classList.toggle("active", eng === "webllm");
+      document.getElementById("eng-btn-groq").classList.toggle("active", eng === "groq");
+      document.getElementById("cfg-webllm").style.display = eng === "webllm" ? "flex" : "none";
+      document.getElementById("cfg-groq").style.display = eng === "groq" ? "flex" : "none";
+      updateStatusUI();
+    }
+
+    function updateStatusUI() {
+      const dot = document.getElementById("engine-status-dot");
+      const txt = document.getElementById("engine-status-text");
+      if (state.engine === "groq") {
+        const hasKey = Boolean(state.groqKey && state.groqKey.trim());
+        dot.className = hasKey ? "dot ready" : "dot";
+        txt.textContent = hasKey ? `Groq Ready (${getActiveGroqModel()})` : "Groq LPU: Add API Key";
+      } else {
+        if (webllmStatus === "ready") { dot.className = "dot ready"; txt.textContent = `WebGPU Ready (${loadedWebLlmModel?.split("-q4")[0] || "Local"})`; }
+        else if (webllmStatus === "loading") { dot.className = "dot loading"; txt.textContent = "Loading WebGPU Model..."; }
+        else if (webllmStatus === "unsupported") { dot.className = "dot error"; txt.textContent = "WebGPU Unavailable"; }
+        else if (webllmStatus === "error") { dot.className = "dot error"; txt.textContent = "WebLLM Error"; }
+        else { dot.className = "dot"; txt.textContent = "WebGPU Ready — Click Load"; }
+      }
+    }
+
+    function saveEnginePrefs() {
+      state.groqModel = document.getElementById("groq-model-select").value;
+      state.groqCustomModel = document.getElementById("groq-custom-model").value;
+      state.groqKey = document.getElementById("groq-api-key").value;
+      document.getElementById("groq-custom-model").style.display = state.groqModel === "custom" ? "inline-block" : "none";
+      saveState();
+      updateStatusUI();
+    }
+
+    function toggleKeyVisibility() {
+      const inp = document.getElementById("groq-api-key");
+      const btn = document.getElementById("btn-toggle-key");
+      const isPass = inp.type === "password";
+      inp.type = isPass ? "text" : "password";
+      btn.textContent = isPass ? "Hide" : "Show";
+    }
+
+    function switchView(v) {
+      ["chat", "planner", "ec", "careers"].forEach(id => {
+        document.getElementById(`view-${id}`).classList.toggle("active", id === v);
+        document.getElementById(`tab-${id}`).classList.toggle("active", id === v);
+      });
+    }
+
+    function selectCareer(careerId) {
+      if (!CAREER_DIRECTIONS[careerId]) return;
+      state.profile.career = careerId;
+      saveState();
+      syncInputs();
+      renderCareers();
+      renderCatalog();
+      renderContextPreview();
+    }
+
+    function activateCareerAndTrack(careerId) {
+      const c = CAREER_DIRECTIONS[careerId];
+      if (!c) return;
+      state.profile.career = careerId;
+      state.track = c.recommendedTrack;
+      applyTrackPreset(false);
+      state.extracurriculars = c.recommendedTrack === "academic_depth"
+        ? c.ecs.slice(0, 2)
+        : [...c.ecs];
+      saveState();
+      renderAll();
+    }
+
+    function askAiCareerRoadmap() {
+      const c = getCareer();
+      const tr = getTrack();
+      sendQuickPrompt(
+        `Perform a Penn State Computer Engineering Career Gap Analysis for "${c.title}" under my active pathway "${tr.label}". Recommend the exact missing CMPEN/CMPSC/EE 400-level courses, EECS labs, HackPSU/Formula SAE/Co-op milestones, and CMPEN 482W Capstone topic I should target.`
+      );
+    }
+
+    function askAiCareerSpecific(careerId) {
+      selectCareer(careerId);
+      askAiCareerRoadmap();
+    }
+
+    function updateProfile() {
+      state.profile.name = document.getElementById("stu-name").value;
+      state.profile.standing = document.getElementById("stu-standing").value;
+      state.profile.gpa = Math.min(4.0, Math.max(0, Number(document.getElementById("stu-gpa").value) || 0));
+      state.profile.career = document.getElementById("stu-career").value;
+      saveState();
+      renderAudit();
+      renderPlanner();
+      renderCareers();
+      renderCatalog();
+      renderContextPreview();
+    }
+
+    function toggleCompleted(code) {
+      const idx = state.completed.indexOf(code);
+      if (idx >= 0) state.completed.splice(idx, 1);
+      else {
+        state.completed.push(code);
+        for (const t of Object.keys(state.plan)) state.plan[t] = state.plan[t].filter(c => c !== code);
+      }
+      saveState();
+      renderAudit(); renderCompleted(); renderPlanner(); renderCareers(); renderCatalog(); renderContextPreview();
+    }
+
+    function addCourseToTerm(term, code) {
+      if (!code || !state.plan[term]) return;
+      if (!state.completed.includes(code) && !state.plan[term].includes(code)) {
+        state.plan[term].push(code);
+        saveState();
+        renderAudit(); renderPlanner(); renderCareers(); renderContextPreview();
+      }
+      switchView("planner");
+    }
+
+    function addSelectedCourseToTerm(term) {
+      const sel = document.getElementById(`add-sel-${term.replace(/\s+/g, "-")}`);
+      if (sel && sel.value) addCourseToTerm(term, sel.value);
+    }
+
+    function removeCourseFromTerm(term, code) {
+      if (!state.plan[term]) return;
+      state.plan[term] = state.plan[term].filter(c => c !== code);
+      saveState();
+      renderAudit(); renderPlanner(); renderCareers(); renderContextPreview();
+    }
+
+    function toggleEC(id) {
+      const idx = state.extracurriculars.indexOf(id);
+      if (idx >= 0) state.extracurriculars.splice(idx, 1);
+      else state.extracurriculars.push(id);
+      saveState();
+      renderAudit(); renderExtracurriculars(); renderCareers(); renderContextPreview();
+    }
+
+    function setCatalogFilter(f) {
+      catalogFilter = f;
+      const btns = document.querySelectorAll("#catalog-filters .filter-btn");
+      const map = ["all", "cmpen", "cmpsc_ee", "elective", "etm"];
+      btns.forEach((b, i) => b.classList.toggle("active", map[i] === f));
+      renderCatalog();
+    }
+
+    function askAiOptimizePlan() {
+      const tr = getTrack();
+      sendQuickPrompt(
+        `Optimize my 4-semester Penn State CMPEN course plan strictly for "${tr.label}" and my target career "${getCareer().title}". Fix any prerequisite/concurrent issues (especially CMPEN 482W + CMPSC 473), balance lab-heavy courses (EE 310, CMPEN 473, CMPSC 473), and output a clean Markdown semester table.`
+      );
+    }
+
+    function askAiExtracurricularStrategy() {
+      const tr = getTrack();
+      sendQuickPrompt(
+        `Evaluate my Penn State EECS & campus extracurricular portfolio under "${tr.label}" for "${getCareer().title}". Recommend which PSU orgs, labs, HackPSU/Formula SAE/Nittany AI/Co-op activities to add, keep, or drop given my credit load.`
+      );
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      saveState();
+      syncInputs();
+    }
+
+    function resetProfile() {
+      const k = state.groqKey, e = state.engine;
+      state = defaultState();
+      state.groqKey = k; state.engine = e;
+      saveState();
+      selectEngine(state.engine);
+      renderAll();
+    }
+
+    function exportPlan() {
+      const lines = [
+        `# Penn State University — Computer Engineering (CMPEN B.S.) Advising Plan`,
+        `Generated: ${new Date().toLocaleString()}`,
+        ``,
+        `## Grounded Penn State CMPEN Audit, Option & Career Summary`,
+        "```",
+        buildAdvisorContextText(),
+        "```",
+        ``,
+        `## Advising Transcript`
+      ];
+      for (const m of state.messages) {
+        lines.push(`\n### ${m.role === "assistant" ? "PSU CMPEN Advisor" : state.profile.name}\n${m.content}`);
+      }
+      const blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `psu_cmpen_advising_${state.track}.md`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    Object.assign(window, {
+      selectEngine, initWebLLM, saveEnginePrefs, toggleKeyVisibility,
+      selectTrack, applyTrackPreset, switchView, selectCareer, activateCareerAndTrack,
+      askAiCareerRoadmap, askAiCareerSpecific, updateProfile, toggleCompleted,
+      addCourseToTerm, addSelectedCourseToTerm, removeCourseFromTerm, toggleEC,
+      setCatalogFilter, renderCatalog, renderContextPreview, askAiOptimizePlan,
+      askAiExtracurricularStrategy, handleSend, stopGeneration, sendQuickPrompt,
+      clearChat, toggleTheme, resetProfile, exportPlan
+    });
+
+    document.getElementById("chat-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        handleSend();
+      }
+    });
+
+    selectEngine(state.engine);
+    renderAll();
+    detectWebGPU();
+  </script>
+</body>
+</html>
