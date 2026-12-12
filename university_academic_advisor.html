@@ -1,0 +1,2616 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Veritas — University Academic Advisor (WebLLM / WebGPU &amp; Groq LPU)</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --bg-subtle: #edeae2;
+      --surface: #ffffff;
+      --surface-elevated: #fcfbf8;
+      --border: #ddd7cb;
+      --border-strong: #c5bdb0;
+      --text: #162032;
+      --text-muted: #556070;
+      --text-faint: #7f8896;
+
+      --navy: #0f2544;
+      --navy-hover: #193864;
+      --navy-soft: #e8eef6;
+      --gold: #a87919;
+      --gold-soft: #fbf4e2;
+      --sage: #1d6b52;
+      --sage-soft: #e6f4ee;
+      --crimson: #b53434;
+      --crimson-soft: #fcebeb;
+      --purple: #633ea8;
+      --purple-soft: #f0ebfa;
+
+      --radius-sm: 6px;
+      --radius: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 2px rgba(15, 37, 68, 0.06);
+      --shadow: 0 6px 20px rgba(15, 37, 68, 0.08);
+      --font-serif: Georgia, "Palatino Linotype", "Book Antiqua", Palatino, serif;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0c121e;
+      --bg-subtle: #141c2c;
+      --surface: #111827;
+      --surface-elevated: #172033;
+      --border: #253147;
+      --border-strong: #374763;
+      --text: #edf2f9;
+      --text-muted: #a1b0c7;
+      --text-faint: #6f809c;
+
+      --navy: #3b82f6;
+      --navy-hover: #60a5fa;
+      --navy-soft: rgba(59, 130, 246, 0.14);
+      --gold: #eab308;
+      --gold-soft: rgba(234, 179, 8, 0.14);
+      --sage: #34d399;
+      --sage-soft: rgba(52, 211, 153, 0.14);
+      --crimson: #f87171;
+      --crimson-soft: rgba(248, 113, 113, 0.14);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.14);
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* App Shell */
+    .app-shell {
+      display: grid;
+      grid-template-rows: auto 1fr;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 18px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      z-index: 20;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-crest {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #0f2544, #1e4276);
+      color: #f3d285;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: -0.5px;
+      box-shadow: inset 0 0 0 1px rgba(243, 210, 133, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      line-height: 1.15;
+    }
+
+    .brand-text p {
+      margin: 0;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    /* Engine Switcher Bar */
+    .engine-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.16s ease;
+    }
+
+    .seg-btn:hover { color: var(--text); }
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--navy);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text-muted);
+      max-width: 280px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-faint);
+      flex-shrink: 0;
+    }
+    .dot.ready { background: var(--sage); box-shadow: 0 0 0 3px var(--sage-soft); }
+    .dot.loading { background: var(--gold); animation: pulse 1.2s infinite; }
+    .dot.error { background: var(--crimson); }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: inherit;
+    }
+    .btn:hover:not(:disabled) {
+      border-color: var(--border-strong);
+      background: var(--bg-subtle);
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #ffffff;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--navy-hover);
+      border-color: var(--navy-hover);
+    }
+    .btn-gold {
+      background: var(--gold-soft);
+      border-color: rgba(168, 121, 25, 0.35);
+      color: var(--gold);
+    }
+    .btn-gold:hover:not(:disabled) {
+      background: var(--gold);
+      color: #fff;
+    }
+    .btn-danger {
+      background: var(--crimson-soft);
+      border-color: rgba(181, 52, 52, 0.3);
+      color: var(--crimson);
+    }
+    .btn-sm { padding: 4px 9px; font-size: 11.5px; }
+    .btn-icon { width: 32px; height: 32px; padding: 0; }
+
+    /* Main 3-Column Workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: 300px 1fr 310px;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .panel {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+      background: var(--surface);
+    }
+
+    .panel-left {
+      border-right: 1px solid var(--border);
+      background: var(--surface-elevated);
+    }
+
+    .panel-right {
+      border-left: 1px solid var(--border);
+      background: var(--surface-elevated);
+    }
+
+    .panel-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+    }
+
+    .section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    /* Form Controls */
+    .field { margin-bottom: 8px; }
+    .field:last-child { margin-bottom: 0; }
+    .field label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 7px 9px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-elevated);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+      transition: border-color 0.15s;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      outline: none;
+      border-color: var(--navy);
+    }
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* Progress Ring & Bars */
+    .audit-summary {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+    .ring-wrap {
+      position: relative;
+      width: 64px;
+      height: 64px;
+      flex-shrink: 0;
+    }
+    .ring-wrap svg { transform: rotate(-90deg); width: 64px; height: 64px; }
+    .ring-bg { fill: none; stroke: var(--bg-subtle); stroke-width: 7; }
+    .ring-fg { fill: none; stroke: var(--sage); stroke-width: 7; stroke-linecap: round; transition: stroke-dashoffset 0.35s ease; }
+    .ring-label {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .audit-stats { flex: 1; }
+    .audit-stats .big {
+      font-family: var(--font-serif);
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    .audit-stats .sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .bar-row { margin-bottom: 7px; }
+    .bar-row:last-child { margin-bottom: 0; }
+    .bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      margin-bottom: 3px;
+    }
+    .bar-track {
+      height: 6px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--navy);
+      transition: width 0.3s ease;
+    }
+    .bar-fill.sage { background: var(--sage); }
+    .bar-fill.gold { background: var(--gold); }
+    .bar-fill.purple { background: var(--purple); }
+
+    /* Course Checklist */
+    .course-chip-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 230px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .course-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      cursor: pointer;
+      transition: border-color 0.14s, background 0.14s;
+      font-size: 12px;
+    }
+    .course-row:hover { border-color: var(--border-strong); }
+    .course-row.completed {
+      border-color: rgba(29, 107, 82, 0.35);
+      background: var(--sage-soft);
+    }
+    .course-code {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--navy);
+      flex-shrink: 0;
+    }
+    .course-row.completed .course-code { color: var(--sage); }
+    .course-name {
+      flex: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .course-cr {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--surface);
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+
+    /* Center Stage */
+    .center-stage {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      background: var(--bg);
+    }
+
+    .stage-tabs {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 16px 0;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tab-group { display: flex; gap: 4px; }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active {
+      color: var(--navy);
+      border-bottom-color: var(--navy);
+    }
+
+    /* Engine Setup Banner inside Center */
+    .engine-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 16px;
+      background: var(--surface-elevated);
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      flex-wrap: wrap;
+    }
+    .engine-banner-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 240px;
+      flex-wrap: wrap;
+    }
+    .engine-banner-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .progress-wrap {
+      width: 100%;
+      margin-top: 6px;
+      display: none;
+    }
+    .progress-wrap.visible { display: block; }
+    .progress-bar-bg {
+      height: 6px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--navy), var(--gold));
+      transition: width 0.2s ease;
+    }
+    .progress-text {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 3px;
+      font-family: var(--font-mono);
+    }
+
+    /* Views */
+    .view { display: none; flex: 1; min-height: 0; flex-direction: column; }
+    .view.active { display: flex; }
+
+    /* Chat View */
+    .chat-feed {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .msg {
+      display: flex;
+      gap: 10px;
+      max-width: 860px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .msg.user { flex-direction: row-reverse; }
+
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .msg.assistant .avatar {
+      background: var(--navy);
+      color: #f3d285;
+      font-family: var(--font-serif);
+    }
+    .msg.user .avatar {
+      background: var(--gold-soft);
+      color: var(--gold);
+      border: 1px solid rgba(168, 121, 25, 0.3);
+    }
+
+    .bubble {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px 15px;
+      box-shadow: var(--shadow-sm);
+      max-width: calc(100% - 46px);
+      overflow-wrap: break-word;
+    }
+    .msg.user .bubble {
+      background: var(--navy);
+      color: #ffffff;
+      border-color: var(--navy);
+    }
+    .msg-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 10.5px;
+      color: var(--text-faint);
+      margin-bottom: 6px;
+    }
+    .msg.user .msg-meta { color: rgba(255, 255, 255, 0.72); }
+
+    .md-content p { margin: 0 0 8px; }
+    .md-content p:last-child { margin-bottom: 0; }
+    .md-content h1, .md-content h2, .md-content h3, .md-content h4 {
+      font-family: var(--font-serif);
+      margin: 12px 0 6px;
+      line-height: 1.25;
+    }
+    .md-content h3 { font-size: 15px; }
+    .md-content h4 { font-size: 13.5px; }
+    .md-content ul, .md-content ol { margin: 4px 0 8px; padding-left: 20px; }
+    .md-content li { margin-bottom: 3px; }
+    .md-content code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--bg-subtle);
+    }
+    .msg.user .md-content code { background: rgba(255,255,255,0.18); }
+    .md-content pre {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      overflow-x: auto;
+      margin: 8px 0;
+    }
+    .md-content pre code { background: transparent; padding: 0; }
+    .md-content table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 8px 0;
+      font-size: 12.5px;
+    }
+    .md-content th, .md-content td {
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+      text-align: left;
+    }
+    .md-content th { background: var(--bg-subtle); font-weight: 700; }
+    .md-content blockquote {
+      margin: 8px 0;
+      padding: 6px 12px;
+      border-left: 3px solid var(--gold);
+      background: var(--gold-soft);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    }
+
+    /* Quick Prompt Chips & Composer */
+    .composer-area {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 10px 18px 14px;
+    }
+    .quick-prompts {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+      max-width: 860px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .prompt-chip {
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text-muted);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.14s;
+      font-family: inherit;
+    }
+    .prompt-chip:hover {
+      border-color: var(--navy);
+      color: var(--navy);
+      background: var(--navy-soft);
+    }
+
+    .composer-box {
+      display: flex;
+      gap: 8px;
+      align-items: flex-end;
+      max-width: 860px;
+      margin: 0 auto;
+    }
+    .composer-box textarea {
+      flex: 1;
+      resize: none;
+      min-height: 44px;
+      max-height: 140px;
+      padding: 10px 12px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-elevated);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13.5px;
+      line-height: 1.45;
+    }
+    .composer-box textarea:focus {
+      outline: none;
+      border-color: var(--navy);
+      box-shadow: 0 0 0 3px var(--navy-soft);
+    }
+
+    /* Semester Planner View */
+    .planner-wrap {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 20px;
+    }
+    .planner-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .planner-header h2 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 18px;
+    }
+    .semester-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .term-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: var(--shadow-sm);
+    }
+    .term-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .term-title { font-weight: 700; font-size: 13.5px; }
+    .credit-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--sage-soft);
+      color: var(--sage);
+    }
+    .credit-badge.warn { background: var(--gold-soft); color: var(--gold); }
+    .credit-badge.danger { background: var(--crimson-soft); color: var(--crimson); }
+
+    .planned-course {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 9px;
+      background: var(--surface-elevated);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .planned-course.prereq-error {
+      border-color: rgba(181, 52, 52, 0.5);
+      background: var(--crimson-soft);
+    }
+    .planned-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .prereq-tag {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--crimson);
+    }
+    .prereq-ok {
+      font-size: 10.5px;
+      color: var(--sage);
+    }
+
+    /* GPA Simulator View */
+    .gpa-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 14px;
+      max-width: 920px;
+    }
+    .gpa-hero {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+    }
+    .kpi-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); font-weight: 700; }
+    .kpi-val { font-family: var(--font-serif); font-size: 24px; font-weight: 700; margin-top: 3px; }
+    .gpa-row {
+      display: grid;
+      grid-template-columns: 1.8fr 0.7fr 0.9fr auto;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    /* Right Panel Catalog & Context */
+    .catalog-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      background: var(--surface);
+      margin-bottom: 8px;
+    }
+    .catalog-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 3px;
+    }
+    .pill {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--navy-soft);
+      color: var(--navy);
+    }
+    .pill.gold { background: var(--gold-soft); color: var(--gold); }
+    .pill.sage { background: var(--sage-soft); color: var(--sage); }
+    .pill.crimson { background: var(--crimson-soft); color: var(--crimson); }
+
+    .catalog-desc {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin: 4px 0 6px;
+    }
+    .catalog-actions {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .context-pre {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      line-height: 1.45;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px;
+      white-space: pre-wrap;
+      max-height: 240px;
+      overflow-y: auto;
+      color: var(--text-muted);
+    }
+
+    .badge-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+    }
+
+    /* Responsive */
+    @media (max-width: 1120px) {
+      .workspace { grid-template-columns: 270px 1fr; }
+      .panel-right { display: none; }
+    }
+    @media (max-width: 820px) {
+      .app-shell { height: auto; min-height: 100vh; overflow: visible; }
+      .workspace { grid-template-columns: 1fr; overflow: visible; }
+      .panel-left { border-right: none; border-bottom: 1px solid var(--border); }
+      .center-stage { min-height: 70vh; }
+      .gpa-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-crest" aria-hidden="true">V</div>
+        <div class="brand-text">
+          <h1>Veritas Academic Advisor</h1>
+          <p>Grounded Degree Audit, Prerequisite Planning &amp; AI Advising &bull; 100% Frontend HTML</p>
+        </div>
+      </div>
+
+      <div class="engine-controls">
+        <div class="segmented" role="tablist" aria-label="Inference Engine">
+          <button class="seg-btn active" id="eng-btn-webllm" onclick="selectEngine('webllm')">
+            <span>&#9889;</span> WebLLM + WebGPU
+          </button>
+          <button class="seg-btn" id="eng-btn-groq" onclick="selectEngine('groq')">
+            <span>&#128640;</span> Groq LPU
+          </button>
+        </div>
+
+        <div class="status-pill" id="engine-status-pill" title="Inference Engine Status">
+          <span class="dot" id="engine-status-dot"></span>
+          <span id="engine-status-text">Checking WebGPU...</span>
+        </div>
+
+        <button class="btn btn-sm" onclick="exportSession()" title="Export Advising Transcript &amp; Plan">Export</button>
+        <button class="btn btn-icon" id="theme-toggle" onclick="toggleTheme()" title="Toggle Light/Dark Theme">&#9789;</button>
+      </div>
+    </header>
+
+    <!-- MAIN 3-COLUMN WORKSPACE -->
+    <main class="workspace">
+      <!-- LEFT PANEL: STUDENT PROFILE & DEGREE AUDIT -->
+      <aside class="panel panel-left">
+        <div class="panel-scroll">
+          <!-- Student Dossier -->
+          <div class="section-card">
+            <div class="section-head">
+              <h2 class="section-title">Student Dossier</h2>
+              <button class="btn btn-sm" onclick="resetDemoData()" title="Reset to sample student">Reset</button>
+            </div>
+            <div class="field">
+              <label for="stu-name">Student Name</label>
+              <input class="input" id="stu-name" value="Maya Lin" oninput="updateProfile()" />
+            </div>
+            <div class="field">
+              <label for="stu-major">Declared Major</label>
+              <select class="select" id="stu-major" onchange="changeMajor(this.value)">
+                <option value="cs">Computer Science (B.S.)</option>
+                <option value="ds">Data Science &amp; Economics (B.S.)</option>
+                <option value="bme">Biomedical Engineering (B.S.)</option>
+                <option value="psych">Psychology &amp; Cognitive Sci (B.A.)</option>
+              </select>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="stu-standing">Standing</label>
+                <select class="select" id="stu-standing" onchange="updateProfile()">
+                  <option>Freshman</option>
+                  <option selected>Sophomore</option>
+                  <option>Junior</option>
+                  <option>Senior</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="stu-gpa">Cum. GPA</label>
+                <input class="input" id="stu-gpa" type="number" step="0.01" min="0" max="4.0" value="3.62" oninput="updateProfile()" />
+              </div>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label for="stu-grad">Target Grad</label>
+                <input class="input" id="stu-grad" value="Spring 2028" oninput="updateProfile()" />
+              </div>
+              <div class="field">
+                <label for="stu-goal">Post-Grad Goal</label>
+                <input class="input" id="stu-goal" value="ML Systems / MS CS" oninput="updateProfile()" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Degree Progress Audit -->
+          <div class="section-card">
+            <div class="section-head">
+              <h2 class="section-title">Live Degree Audit</h2>
+              <span class="pill sage" id="audit-standing-pill">On Track</span>
+            </div>
+            <div class="audit-summary">
+              <div class="ring-wrap">
+                <svg viewBox="0 0 64 64">
+                  <circle class="ring-bg" cx="32" cy="32" r="26"></circle>
+                  <circle class="ring-fg" id="audit-ring" cx="32" cy="32" r="26" stroke-dasharray="163.36" stroke-dashoffset="163.36"></circle>
+                </svg>
+                <div class="ring-label" id="audit-pct">0%</div>
+              </div>
+              <div class="audit-stats">
+                <div class="big"><span id="credits-earned">0</span> / 120 cr</div>
+                <div class="sub"><span id="credits-planned">0</span> cr planned &bull; <span id="credits-rem">120</span> left</div>
+              </div>
+            </div>
+
+            <div id="audit-bars"></div>
+          </div>
+
+          <!-- Completed Courses Toggle -->
+          <div class="section-card">
+            <div class="section-head">
+              <h2 class="section-title">Completed Courses</h2>
+              <span class="badge-inline" id="completed-count-badge">0 done</span>
+            </div>
+            <div class="course-chip-list" id="completed-list"></div>
+            <div style="display:flex; gap:6px; margin-top:8px;">
+              <input class="input" id="custom-course-code" placeholder="Add code e.g. HIST-110" style="flex:1;" />
+              <button class="btn btn-sm" onclick="addCustomCompletedCourse()">+ Add</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- CENTER STAGE: ENGINE BAR + TABS (CHAT / PLANNER / GPA) -->
+      <section class="center-stage">
+        <div class="stage-tabs">
+          <div class="tab-group">
+            <button class="tab-btn active" id="tab-chat" onclick="switchView('chat')">Advisor Chat</button>
+            <button class="tab-btn" id="tab-planner" onclick="switchView('planner')">4-Semester Planner <span class="pill crimson" id="prereq-alert-count" style="display:none; margin-left:4px;">0</span></button>
+            <button class="tab-btn" id="tab-gpa" onclick="switchView('gpa')">GPA What-If</button>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; padding-bottom:6px;">
+            <span class="badge-inline" id="telemetry-badge">Engine idle</span>
+            <button class="btn btn-sm" onclick="clearChat()">New Chat</button>
+          </div>
+        </div>
+
+        <!-- Engine Configuration Strip -->
+        <div class="engine-banner" id="engine-banner">
+          <!-- WebLLM Controls -->
+          <div class="engine-banner-left" id="cfg-webllm">
+            <span style="font-weight:700; color:var(--navy);">Local WebGPU Model:</span>
+            <select class="select" id="webllm-model-select" style="width:auto; max-width:290px;">
+              <option value="Llama-3.2-1B-Instruct-q4f16_1-MLC">Llama-3.2-1B-Instruct (~0.9 GB, Fastest)</option>
+              <option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC" selected>Qwen2.5-1.5B-Instruct (~1.3 GB, Sharp)</option>
+              <option value="Llama-3.2-3B-Instruct-q4f16_1-MLC">Llama-3.2-3B-Instruct (~2.2 GB, Balanced)</option>
+              <option value="Qwen2.5-3B-Instruct-q4f16_1-MLC">Qwen2.5-3B-Instruct (~2.5 GB, Strong)</option>
+              <option value="Phi-3.5-mini-instruct-q4f16_1-MLC">Phi-3.5-mini-instruct (~2.5 GB, Detailed)</option>
+            </select>
+            <button class="btn btn-primary btn-sm" id="btn-load-webllm" onclick="initWebLLM()">Load Model on GPU</button>
+            <span id="webgpu-hw-info" style="color:var(--text-muted); font-size:11.5px;"></span>
+          </div>
+
+          <!-- Groq LPU Controls -->
+          <div class="engine-banner-left" id="cfg-groq" style="display:none;">
+            <span style="font-weight:700; color:var(--navy);">Groq LPU:</span>
+            <select class="select" id="groq-model-select" style="width:auto;" onchange="saveEnginePrefs()">
+              <option value="llama-3.3-70b-versatile">llama-3.3-70b-versatile</option>
+              <option value="llama-3.1-8b-instant">llama-3.1-8b-instant</option>
+              <option value="qwen/qwen3-32b">qwen/qwen3-32b</option>
+              <option value="openai/gpt-oss-20b">openai/gpt-oss-20b</option>
+              <option value="custom">Custom Model ID...</option>
+            </select>
+            <input class="input" id="groq-custom-model" placeholder="model id" style="width:150px; display:none;" oninput="saveEnginePrefs()" />
+            <input class="input" id="groq-api-key" type="password" placeholder="gsk_... (saved locally)" style="width:190px;" oninput="saveEnginePrefs()" />
+            <button class="btn btn-sm" onclick="toggleKeyVisibility()" id="btn-toggle-key">Show</button>
+            <a href="https://console.groq.com/keys" target="_blank" rel="noopener" style="font-size:11.5px; color:var(--navy); font-weight:600; text-decoration:none;">Get Key &nearr;</a>
+          </div>
+
+          <div class="engine-banner-right">
+            <label style="display:inline-flex; align-items:center; gap:5px; font-size:11.5px; color:var(--text-muted); cursor:pointer;">
+              <input type="checkbox" id="chk-grounding" checked onchange="renderContextPreview()" />
+              Ground in Audit &amp; Plan
+            </label>
+          </div>
+
+          <div class="progress-wrap" id="webllm-progress-wrap">
+            <div class="progress-bar-bg"><div class="progress-bar-fill" id="webllm-progress-bar"></div></div>
+            <div class="progress-text" id="webllm-progress-text">Initializing WebLLM runtime...</div>
+          </div>
+        </div>
+
+        <!-- VIEW 1: ADVISOR CHAT -->
+        <div class="view active" id="view-chat">
+          <div class="chat-feed" id="chat-feed"></div>
+
+          <div class="composer-area">
+            <div class="quick-prompts">
+              <button class="prompt-chip" onclick="sendQuickPrompt('Audit my current degree progress, highlight any prerequisite blockers in my plan, and tell me what I should prioritize next semester.')">Audit my degree &amp; prereqs</button>
+              <button class="prompt-chip" onclick="sendQuickPrompt('Recommend a balanced 15-credit schedule for my next semester that fits my career goal without overloading technical difficulty.')">Build balanced 15-cr term</button>
+              <button class="prompt-chip" onclick="sendQuickPrompt('Can I graduate on time while adding an Ethics or Mathematics minor? Show a concrete path.')">On-time grad + minor check</button>
+              <button class="prompt-chip" onclick="sendQuickPrompt('What electives, research opportunities, and internships should I target over the next 3 semesters for my post-grad goal?')">Career &amp; grad school roadmap</button>
+            </div>
+            <div class="composer-box">
+              <textarea id="chat-input" rows="2" placeholder="Ask Dr. Veritas about course sequencing, prerequisites, GPA recovery, minors, grad school prep, or credit loads... (Enter to send, Shift+Enter for newline)"></textarea>
+              <button class="btn btn-danger" id="btn-stop" style="display:none; height:44px;" onclick="stopGeneration()">Stop</button>
+              <button class="btn btn-primary" id="btn-send" style="height:44px; padding:0 18px;" onclick="handleSend()">Ask Advisor</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW 2: 4-SEMESTER PLANNER -->
+        <div class="view" id="view-planner">
+          <div class="planner-wrap">
+            <div class="planner-header">
+              <div>
+                <h2>4-Semester Course Plan &amp; Prerequisite Validator</h2>
+                <p style="margin:2px 0 0; font-size:12.5px; color:var(--text-muted);">
+                  Real-time topological check against completed courses &amp; prior semesters. Ideal full-time load: 12&ndash;17 credits.
+                </p>
+              </div>
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button class="btn btn-gold" onclick="askAiToOptimizePlan()">&#10024; Ask AI to Critique &amp; Optimize Plan</button>
+                <button class="btn" onclick="autoFillRecommendedPlan()">Auto-Fill Major Path</button>
+              </div>
+            </div>
+            <div class="semester-grid" id="semester-grid"></div>
+          </div>
+        </div>
+
+        <!-- VIEW 3: GPA WHAT-IF SIMULATOR -->
+        <div class="view" id="view-gpa">
+          <div class="planner-wrap">
+            <div class="planner-header">
+              <div>
+                <h2>GPA &amp; Academic Standing What-If Simulator</h2>
+                <p style="margin:2px 0 0; font-size:12.5px; color:var(--text-muted);">
+                  Model upcoming term grades to forecast cumulative GPA, Dean's List eligibility (&ge;3.50), and Summa/Magna Cum Laude trajectories.
+                </p>
+              </div>
+              <button class="btn btn-gold" onclick="askAiGpaStrategy()">&#10024; Ask AI for Study &amp; GPA Strategy</button>
+            </div>
+
+            <div class="gpa-hero">
+              <div class="kpi-card">
+                <div class="kpi-label">Projected Term GPA</div>
+                <div class="kpi-val" id="sim-term-gpa" style="color:var(--navy);">3.75</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">New Cumulative GPA</div>
+                <div class="kpi-val" id="sim-cum-gpa" style="color:var(--sage);">3.65</div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-label">Projected Honors Tier</div>
+                <div class="kpi-val" id="sim-honors" style="font-size:18px; color:var(--gold); padding-top:5px;">Magna Cum Laude</div>
+              </div>
+            </div>
+
+            <div class="gpa-grid">
+              <div class="section-card">
+                <div class="section-head">
+                  <h3 class="section-title">Hypothetical Next-Term Courses</h3>
+                  <button class="btn btn-sm" onclick="addGpaRow()">+ Add Course</button>
+                </div>
+                <div id="gpa-rows"></div>
+              </div>
+
+              <div class="section-card">
+                <div class="section-head">
+                  <h3 class="section-title">Target Cumulative GPA Solver</h3>
+                </div>
+                <div class="field">
+                  <label for="target-gpa-input">Desired Graduation GPA</label>
+                  <input class="input" id="target-gpa-input" type="number" step="0.05" min="2.0" max="4.0" value="3.75" oninput="recalcGpa()" />
+                </div>
+                <div class="field">
+                  <label for="target-rem-credits">Remaining Graded Credits</label>
+                  <input class="input" id="target-rem-credits" type="number" step="3" min="3" max="120" value="60" oninput="recalcGpa()" />
+                </div>
+                <div id="gpa-solver-result" style="margin-top:10px; padding:10px; border-radius:8px; background:var(--navy-soft); font-size:12.5px;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT PANEL: CATALOG & LIVE GROUNDING CONTEXT -->
+      <aside class="panel panel-right">
+        <div class="panel-scroll">
+          <div class="section-card">
+            <div class="section-head">
+              <h2 class="section-title">University Course Catalog</h2>
+              <span class="badge-inline" id="catalog-count">0 courses</span>
+            </div>
+            <input class="input" id="catalog-search" placeholder="Search code, title, or topic..." oninput="renderCatalog()" style="margin-bottom:8px;" />
+            <div id="catalog-list" style="max-height:360px; overflow-y:auto;"></div>
+          </div>
+
+          <div class="section-card">
+            <div class="section-head">
+              <h2 class="section-title">Live Advisor Context</h2>
+              <span class="pill" id="grounding-pill">Active</span>
+            </div>
+            <p style="margin:0 0 6px; font-size:11.5px; color:var(--text-muted);">
+              Structured student dossier, audit metrics, and prerequisite warnings injected into the AI advisor's system prompt.
+            </p>
+            <div class="context-pre" id="context-preview"></div>
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script type="module">
+    /* =========================================================================
+       CURRICULUM DATA & UNIVERSITY COURSE CATALOGS
+       ========================================================================= */
+    const MAJORS = {
+      cs: {
+        name: "Computer Science (B.S.)",
+        totalRequired: 120,
+        requirements: {
+          core: { label: "CS Core", credits: 42 },
+          math: { label: "Math & Stats", credits: 20 },
+          electives: { label: "Upper-Div CS Electives", credits: 24 },
+          gened: { label: "General Education & Ethics", credits: 34 }
+        },
+        catalog: [
+          { code: "CS-101", title: "Intro to Computer Science", credits: 4, cat: "core", diff: 2, terms: ["Fall", "Spring"], prereqs: [], desc: "Python programming, algorithmic thinking, decomposition, and recursion." },
+          { code: "CS-201", title: "Data Structures & Algorithms", credits: 4, cat: "core", diff: 3, terms: ["Fall", "Spring"], prereqs: ["CS-101"], desc: "Trees, graphs, hashing, sorting, asymptotic complexity, and Java/C++." },
+          { code: "CS-210", title: "Computer Systems & Architecture", credits: 4, cat: "core", diff: 4, terms: ["Fall", "Spring"], prereqs: ["CS-201"], desc: "C programming, memory hierarchy, assembly, caching, and processes." },
+          { code: "CS-240", title: "Discrete Mathematics for CS", credits: 4, cat: "math", diff: 3, terms: ["Fall", "Spring"], prereqs: ["CS-101"], desc: "Logic, induction, combinatorics, graph theory, and discrete probability." },
+          { code: "MATH-151", title: "Calculus I", credits: 4, cat: "math", diff: 3, terms: ["Fall", "Spring"], prereqs: [], desc: "Limits, derivatives, optimization, and fundamental theorem of calculus." },
+          { code: "MATH-152", title: "Calculus II", credits: 4, cat: "math", diff: 3, terms: ["Fall", "Spring"], prereqs: ["MATH-151"], desc: "Integration techniques, infinite series, Taylor polynomials, and polar curves." },
+          { code: "MATH-240", title: "Linear Algebra", credits: 4, cat: "math", diff: 3, terms: ["Fall", "Spring"], prereqs: ["MATH-152"], desc: "Vector spaces, eigenvalues, SVD, orthogonality, and matrix decompositions." },
+          { code: "STAT-210", title: "Probability & Statistical Inference", credits: 4, cat: "math", diff: 3, terms: ["Fall", "Spring"], prereqs: ["MATH-152"], desc: "Random variables, Bayes theorem, distributions, hypothesis testing." },
+          { code: "CS-301", title: "Algorithms Design & Analysis", credits: 4, cat: "core", diff: 4, terms: ["Fall", "Spring"], prereqs: ["CS-201", "CS-240"], desc: "Dynamic programming, greedy proofs, network flow, and NP-completeness." },
+          { code: "CS-320", title: "Operating Systems", credits: 4, cat: "core", diff: 5, terms: ["Fall", "Spring"], prereqs: ["CS-210"], desc: "Concurrency, virtual memory, file systems, and kernel scheduling." },
+          { code: "CS-340", title: "Database Management Systems", credits: 4, cat: "electives", diff: 3, terms: ["Fall", "Spring"], prereqs: ["CS-201"], desc: "Relational algebra, SQL query optimization, B+ trees, ACID transactions." },
+          { code: "CS-360", title: "Software Engineering Studio", credits: 4, cat: "core", diff: 3, terms: ["Fall", "Spring"], prereqs: ["CS-201"], desc: "Agile team architecture, CI/CD, testing, and maintainable design." },
+          { code: "CS-410", title: "Machine Learning Foundations", credits: 4, cat: "electives", diff: 4, terms: ["Fall", "Spring"], prereqs: ["CS-201", "MATH-240", "STAT-210"], desc: "Supervised/unsupervised learning, regularization, neural nets, and generalization." },
+          { code: "CS-425", title: "Distributed Systems", credits: 4, cat: "electives", diff: 5, terms: ["Spring"], prereqs: ["CS-320"], desc: "Raft consensus, replication, fault tolerance, and sharded storage." },
+          { code: "CS-445", title: "Deep Learning & LLMs", credits: 4, cat: "electives", diff: 5, terms: ["Fall"], prereqs: ["CS-410"], desc: "Transformers, attention scaling, RLHF, quantization, and GPU inference." },
+          { code: "CS-490", title: "Senior Capstone Thesis", credits: 4, cat: "core", diff: 4, terms: ["Spring"], prereqs: ["CS-301", "CS-360"], desc: "Two-semester faculty-mentored research or production engineering capstone." },
+          { code: "WRIT-101", title: "Academic Writing & Rhetoric", credits: 4, cat: "gened", diff: 2, terms: ["Fall", "Spring"], prereqs: [], desc: "Analytical writing, argumentation, and research synthesis." },
+          { code: "PHIL-220", title: "Ethics in Computing & AI", credits: 4, cat: "gened", diff: 2, terms: ["Fall", "Spring"], prereqs: [], desc: "Algorithmic fairness, privacy, alignment, and technology policy." },
+          { code: "ECON-101", title: "Principles of Microeconomics", credits: 4, cat: "gened", diff: 2, terms: ["Fall", "Spring"], prereqs: [], desc: "Supply/demand, game theory basics, market incentives, and welfare." },
+          { code: "HIST-205", title: "History of Science & Innovation", credits: 4, cat: "gened", diff: 2, terms: ["Fall"], prereqs: [], desc: "Scientific revolutions from Galileo through modern computing." }
+        ],
+        defaultCompleted: ["CS-101", "CS-201", "CS-240", "MATH-151", "MATH-152", "WRIT-101", "ECON-101", "PHIL-220"],
+        defaultPlan: {
+          "Fall 2026": ["CS-210", "MATH-240", "STAT-210", "HIST-205"],
+          "Spring 2027": ["CS-301", "CS-360", "CS-410", "CS-340"],
+          "Fall 2027": ["CS-320", "CS-445"],
+          "Spring 2028": ["CS-425", "CS-490"]
+        }
+      },
+      ds: {
+        name: "Data Science & Economics (B.S.)",
+        totalRequired: 120,
+        requirements: {
+          core: { label: "Data Science Core", credits: 40 },
+          math: { label: "Math, Stats & Econometrics", credits: 28 },
+          electives: { label: "Domain Electives", credits: 20 },
+          gened: { label: "General Education", credits: 32 }
+        },
+        catalog: [
+          { code: "DS-101", title: "Foundations of Data Science", credits: 4, cat: "core", diff: 2, terms: ["Fall", "Spring"], prereqs: [], desc: "Python, pandas, visualization, exploratory analysis, and causal intuition." },
+          { code: "DS-201", title: "Data Wrangling & Pipelines", credits: 4, cat: "core", diff: 3, terms: ["Fall", "Spring"], prereqs: ["DS-101"], desc: "SQL, ETL pipelines, schema modeling, and reproducible workflows." },
+          { code: "MATH-151", title: "Calculus I", credits: 4, cat: "math", diff: 3, terms: ["Fall", "Spring"], prereqs: [], desc: "Single-variable differential calculus." },
+          { code: "MATH-152", title: "Calculus II", credits: 4, cat: "math", diff: 3, terms: ["Fall", "Spring"], prereqs: ["MATH-151"], desc: "Integration and infinite series." },
+          { code: "MATH-240", title: "Linear Algebra", credits: 4, cat: "math", diff: 3, terms: ["Fall", "Spring"], prereqs: ["MATH-152"], desc: "Matrix theory, SVD, and vector spaces." },
+          { code: "STAT-210", title: "Probability & Statistical Inference", credits: 4, cat: "math", diff: 3, terms: ["Fall", "Spring"], prereqs: ["MATH-152"], desc: "Likelihood, estimation, and hypothesis testing." },
+          { code: "ECON-101", title: "Principles of Microeconomics", credits: 4, cat: "core", diff: 2, terms: ["Fall", "Spring"], prereqs: [], desc: "Consumer/firm theory and market equilibria." },
+          { code: "ECON-202", title: "Intermediate Macroeconomics", credits: 4, cat: "core", diff: 3, terms: ["Fall", "Spring"], prereqs: ["ECON-101"], desc: "Monetary policy, inflation, growth models, and business cycles." },
+          { code: "ECON-310", title: "Econometrics & Causal Inference", credits: 4, cat: "math", diff: 4, terms: ["Fall", "Spring"], prereqs: ["ECON-101", "STAT-210"], desc: "OLS, instrumental variables, DiD, regression discontinuity." },
+          { code: "DS-320", title: "Statistical Machine Learning", credits: 4, cat: "core", diff: 4, terms: ["Fall", "Spring"], prereqs: ["DS-201", "MATH-240", "STAT-210"], desc: "Trees, boosting, regularization, and model validation." },
+          { code: "DS-410", title: "Bayesian Data Analysis", credits: 4, cat: "electives", diff: 4, terms: ["Spring"], prereqs: ["STAT-210", "MATH-240"], desc: "Hierarchical models, MCMC, and decision theory." },
+          { code: "ECON-415", title: "Market Design & Game Theory", credits: 4, cat: "electives", diff: 4, terms: ["Fall"], prereqs: ["ECON-101", "MATH-152"], desc: "Auctions, matching markets, and strategic equilibria." },
+          { code: "DS-490", title: "Applied Data Science Capstone", credits: 4, cat: "core", diff: 4, terms: ["Spring"], prereqs: ["DS-320", "ECON-310"], desc: "Partner-sponsored empirical policy or industry analytics project." },
+          { code: "WRIT-101", title: "Academic Writing & Rhetoric", credits: 4, cat: "gened", diff: 2, terms: ["Fall", "Spring"], prereqs: [], desc: "Clear analytical and persuasive communication." },
+          { code: "PHIL-220", title: "Data Ethics & Governance", credits: 4, cat: "gened", diff: 2, terms: ["Fall", "Spring"], prereqs: [], desc: "Privacy, fairness, and statistical accountability." }
+        ],
+        defaultCompleted: ["DS-101", "MATH-151", "MATH-152", "ECON-101", "WRIT-101", "PHIL-220"],
+        defaultPlan: {
+          "Fall 2026": ["DS-201", "MATH-240", "STAT-210", "ECON-202"],
+          "Spring 2027": ["DS-320", "ECON-310"],
+          "Fall 2027": ["ECON-415"],
+          "Spring 2028": ["DS-410", "DS-490"]
+        }
+      },
+      bme: {
+        name: "Biomedical Engineering (B.S.)",
+        totalRequired: 120,
+        requirements: {
+          core: { label: "BME Core & Lab", credits: 44 },
+          math: { label: "Math, Physics & Bio/Chem", credits: 36 },
+          electives: { label: "Technical Electives", credits: 16 },
+          gened: { label: "Humanities & Bioethics", credits: 24 }
+        },
+        catalog: [
+          { code: "BME-101", title: "Intro to Biomedical Engineering", credits: 4, cat: "core", diff: 2, terms: ["Fall"], prereqs: [], desc: "Medical devices, biomechanics, and quantitative physiology." },
+          { code: "BIO-110", title: "Cell & Molecular Biology", credits: 4, cat: "math", diff: 3, terms: ["Fall", "Spring"], prereqs: [], desc: "Genetics, cellular signaling, metabolism, and lab methods." },
+          { code: "CHEM-120", title: "General Chemistry I", credits: 4, cat: "math", diff: 3, terms: ["Fall", "Spring"], prereqs: [], desc: "Stoichiometry, thermodynamics, bonding, and equilibria." },
+          { code: "MATH-151", title: "Calculus I", credits: 4, cat: "math", diff: 3, terms: ["Fall", "Spring"], prereqs: [], desc: "Differential calculus for engineers." },
+          { code: "MATH-152", title: "Calculus II", credits: 4, cat: "math", diff: 3, terms: ["Fall", "Spring"], prereqs: ["MATH-151"], desc: "Integral calculus and differential equations intro." },
+          { code: "PHYS-180", title: "Mechanics & Electromagnetism", credits: 4, cat: "math", diff: 4, terms: ["Fall", "Spring"], prereqs: ["MATH-151"], desc: "Calculus-based physics for engineering majors." },
+          { code: "BME-220", title: "Biomechanics & Statics", credits: 4, cat: "core", diff: 4, terms: ["Fall"], prereqs: ["PHYS-180", "MATH-152"], desc: "Tissue mechanics, joint kinematics, and continuum forces." },
+          { code: "BME-240", title: "Bioinstrumentation & Signals", credits: 4, cat: "core", diff: 4, terms: ["Spring"], prereqs: ["PHYS-180", "MATH-152"], desc: "ECG/EEG circuits, biosensors, and digital signal processing." },
+          { code: "BME-310", title: "Biomaterials & Tissue Eng", credits: 4, cat: "core", diff: 4, terms: ["Fall"], prereqs: ["CHEM-120", "BIO-110"], desc: "Polymers, biocompatibility, scaffolds, and regenerative medicine." },
+          { code: "BME-410", title: "Medical Imaging & AI Diagnostics", credits: 4, cat: "electives", diff: 4, terms: ["Spring"], prereqs: ["BME-240"], desc: "MRI/CT reconstruction and clinical computer vision." },
+          { code: "BME-490", title: "Senior Biodesign Capstone", credits: 4, cat: "core", diff: 4, terms: ["Spring"], prereqs: ["BME-220", "BME-240", "BME-310"], desc: "FDA regulatory path, prototyping, and clinical validation." },
+          { code: "PHIL-235", title: "Bioethics & Clinical Trials", credits: 4, cat: "gened", diff: 2, terms: ["Fall", "Spring"], prereqs: [], desc: "IRB standards, informed consent, and gene editing ethics." }
+        ],
+        defaultCompleted: ["BME-101", "BIO-110", "CHEM-120", "MATH-151", "MATH-152", "PHYS-180"],
+        defaultPlan: {
+          "Fall 2026": ["BME-220", "BME-310", "PHIL-235"],
+          "Spring 2027": ["BME-240"],
+          "Fall 2027": ["BME-410"],
+          "Spring 2028": ["BME-490"]
+        }
+      },
+      psych: {
+        name: "Psychology & Cognitive Sci (B.A.)",
+        totalRequired: 120,
+        requirements: {
+          core: { label: "Psychology Core", credits: 36 },
+          math: { label: "Research Methods & Stats", credits: 16 },
+          electives: { label: "Cognitive & Clinical Electives", credits: 24 },
+          gened: { label: "Liberal Arts & Breadth", credits: 44 }
+        },
+        catalog: [
+          { code: "PSYC-101", title: "Introductory Psychology", credits: 4, cat: "core", diff: 2, terms: ["Fall", "Spring"], prereqs: [], desc: "Perception, memory, development, social behavior, and psychopathology." },
+          { code: "PSYC-210", title: "Research Methods & Experimental Design", credits: 4, cat: "math", diff: 3, terms: ["Fall", "Spring"], prereqs: ["PSYC-101"], desc: "Operationalization, validity, IRB ethics, and APA reporting." },
+          { code: "STAT-140", title: "Behavioral Statistics", credits: 4, cat: "math", diff: 3, terms: ["Fall", "Spring"], prereqs: [], desc: "ANOVA, regression, effect sizes, and R programming." },
+          { code: "PSYC-240", title: "Cognitive Neuroscience", credits: 4, cat: "core", diff: 4, terms: ["Fall", "Spring"], prereqs: ["PSYC-101"], desc: "Neural basis of attention, language, memory, and executive control." },
+          { code: "PSYC-315", title: "Developmental Psychology", credits: 4, cat: "electives", diff: 3, terms: ["Fall"], prereqs: ["PSYC-101"], desc: "Cognitive and socioemotional growth across the lifespan." },
+          { code: "PSYC-330", title: "Clinical & Abnormal Psychology", credits: 4, cat: "electives", diff: 3, terms: ["Spring"], prereqs: ["PSYC-101", "PSYC-210"], desc: "Diagnostic frameworks, evidence-based therapies, and etiology." },
+          { code: "COGS-360", title: "Human-AI Interaction & Decision Making", credits: 4, cat: "electives", diff: 3, terms: ["Fall", "Spring"], prereqs: ["PSYC-240"], desc: "Heuristics, mental models, trust calibration, and UX research." },
+          { code: "PSYC-480", title: "Senior Empirical Thesis", credits: 4, cat: "core", diff: 4, terms: ["Spring"], prereqs: ["PSYC-210", "STAT-140"], desc: "Independent laboratory study and faculty defense." },
+          { code: "WRIT-101", title: "Academic Writing & Rhetoric", credits: 4, cat: "gened", diff: 2, terms: ["Fall", "Spring"], prereqs: [], desc: "Academic inquiry and structured argumentation." }
+        ],
+        defaultCompleted: ["PSYC-101", "STAT-140", "WRIT-101"],
+        defaultPlan: {
+          "Fall 2026": ["PSYC-210", "PSYC-240", "PSYC-315"],
+          "Spring 2027": ["PSYC-330", "COGS-360"],
+          "Fall 2027": [],
+          "Spring 2028": ["PSYC-480"]
+        }
+      }
+    };
+
+    const GRADE_POINTS = {
+      "A": 4.0, "A-": 3.7, "B+": 3.3, "B": 3.0, "B-": 2.7,
+      "C+": 2.3, "C": 2.0, "C-": 1.7, "D": 1.0, "F": 0.0
+    };
+
+    const STORAGE_KEY = "veritas_academic_advisor_v1";
+
+    /* =========================================================================
+       STATE MANAGEMENT
+       ========================================================================= */
+    let state = loadState();
+    let webllmLib = null;
+    let mlcEngine = null;
+    let loadedWebLlmModel = null;
+    let webllmStatus = "idle"; // idle | loading | ready | unsupported | error
+    let isGenerating = false;
+    let abortController = null;
+    let webgpuInfoText = "";
+
+    function defaultState() {
+      const m = MAJORS.cs;
+      return {
+        theme: "light",
+        engine: "webllm",
+        webllmModel: "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+        groqModel: "llama-3.3-70b-versatile",
+        groqCustomModel: "",
+        groqKey: "",
+        profile: {
+          name: "Maya Lin",
+          major: "cs",
+          standing: "Sophomore",
+          gpa: 3.62,
+          gradTerm: "Spring 2028",
+          goal: "ML Systems / MS CS"
+        },
+        completed: [...m.defaultCompleted],
+        customCourses: [],
+        plan: structuredClone(m.defaultPlan),
+        gpaRows: [
+          { name: "CS-210 Systems", credits: 4, grade: "A-" },
+          { name: "MATH-240 Linear Algebra", credits: 4, grade: "A" },
+          { name: "STAT-210 Probability", credits: 4, grade: "B+" },
+          { name: "HIST-205 History of Sci", credits: 4, grade: "A" }
+        ],
+        messages: [
+          {
+            role: "assistant",
+            meta: "Dr. Veritas &bull; Welcome",
+            content:
+              "Welcome to **Veritas Academic Advising**! I have loaded your student dossier, degree audit, and 4-semester plan.\n\n" +
+              "Choose your preferred AI backend at the top:\n" +
+              "- **WebLLM + WebGPU**: 100% local, private inference right in your browser GPU (no API key needed — click **Load Model on GPU**).\n" +
+              "- **Groq LPU**: Ultra-fast cloud streaming with 70B/32B reasoning models (paste a Groq API key).\n\n" +
+              "You can also explore the **4-Semester Planner** or **GPA What-If** tabs right away, or click a quick prompt below to start advising."
+          }
+        ]
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return { ...defaultState(), ...parsed };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn("Could not persist state:", e);
+      }
+    }
+
+    function getMajor() {
+      return MAJORS[state.profile.major] || MAJORS.cs;
+    }
+
+    function getAllCatalogCourses() {
+      return [...getMajor().catalog, ...(state.customCourses || [])];
+    }
+
+    function findCourse(code) {
+      return getAllCatalogCourses().find(c => c.code === code) || {
+        code, title: "Transfer / Custom Elective", credits: 4, cat: "gened", diff: 2, terms: ["Fall", "Spring"], prereqs: [], desc: "Custom course."
+      };
+    }
+
+    /* =========================================================================
+       DEGREE AUDIT & PREREQUISITE ENGINE (DETERMINISTIC)
+       ========================================================================= */
+    function computeAudit() {
+      const major = getMajor();
+      const completedSet = new Set(state.completed);
+      const cats = {};
+      for (const [k, v] of Object.entries(major.requirements)) {
+        cats[k] = { label: v.label, required: v.credits, earned: 0, planned: 0 };
+      }
+
+      let earnedTotal = 0;
+      for (const code of completedSet) {
+        const c = findCourse(code);
+        earnedTotal += c.credits;
+        if (cats[c.cat]) cats[c.cat].earned += c.credits;
+      }
+
+      let plannedTotal = 0;
+      const seenPlanned = new Set();
+      for (const courses of Object.values(state.plan)) {
+        for (const code of courses) {
+          if (completedSet.has(code) || seenPlanned.has(code)) continue;
+          seenPlanned.add(code);
+          const c = findCourse(code);
+          plannedTotal += c.credits;
+          if (cats[c.cat]) cats[c.cat].planned += c.credits;
+        }
+      }
+
+      // Topological Prerequisite Validation across semesters
+      const termNames = Object.keys(state.plan);
+      const priorSet = new Set(state.completed);
+      const violations = [];
+      const termStats = {};
+
+      for (const term of termNames) {
+        const list = state.plan[term] || [];
+        let termCr = 0;
+        let diffSum = 0;
+        const termViolations = [];
+        for (const code of list) {
+          const c = findCourse(code);
+          termCr += c.credits;
+          diffSum += c.diff || 3;
+          const missing = (c.prereqs || []).filter(p => !priorSet.has(p));
+          if (missing.length > 0) {
+            const v = { term, code, missing };
+            violations.push(v);
+            termViolations.push(v);
+          }
+          // Season check
+          const season = term.split(" ")[0];
+          if (c.terms && c.terms.length && !c.terms.includes(season)) {
+            const v = { term, code, missing: [], note: `Usually offered ${c.terms.join("/")} only` };
+            violations.push(v);
+            termViolations.push(v);
+          }
+        }
+        termStats[term] = {
+          credits: termCr,
+          avgDiff: list.length ? (diffSum / list.length).toFixed(1) : "0.0",
+          violations: termViolations
+        };
+        for (const code of list) priorSet.add(code);
+      }
+
+      const pct = Math.min(100, Math.round((earnedTotal / major.totalRequired) * 100));
+      return {
+        majorName: major.name,
+        totalRequired: major.totalRequired,
+        earnedTotal,
+        plannedTotal,
+        remainingTotal: Math.max(0, major.totalRequired - earnedTotal),
+        pct,
+        categories: cats,
+        violations,
+        termStats
+      };
+    }
+
+    function buildAdvisorContextText() {
+      const audit = computeAudit();
+      const p = state.profile;
+      const lines = [
+        `STUDENT: ${p.name} | Major: ${audit.majorName} | Standing: ${p.standing}`,
+        `CUMULATIVE GPA: ${p.gpa} | Target Graduation: ${p.gradTerm} | Goal: ${p.goal}`,
+        `CREDITS: ${audit.earnedTotal} earned, ${audit.plannedTotal} planned, ${audit.remainingTotal} remaining (120 required)`,
+        `CATEGORY PROGRESS:`
+      ];
+      for (const cat of Object.values(audit.categories)) {
+        lines.push(`  - ${cat.label}: ${cat.earned}/${cat.required} cr earned (+${cat.planned} planned)`);
+      }
+      lines.push(`COMPLETED COURSES (${state.completed.length}): ${state.completed.join(", ") || "None"}`);
+      lines.push(`4-SEMESTER PLAN:`);
+      for (const [term, list] of Object.entries(state.plan)) {
+        const st = audit.termStats[term];
+        lines.push(`  - ${term} (${st.credits} cr, avg diff ${st.avgDiff}/5): ${list.join(", ") || "(empty)"}`);
+      }
+      if (audit.violations.length) {
+        lines.push(`DETECTED PLAN WARNINGS (${audit.violations.length}):`);
+        for (const v of audit.violations) {
+          if (v.missing.length) {
+            lines.push(`  ! ${v.term} -> ${v.code} missing prereq(s): ${v.missing.join(", ")}`);
+          } else if (v.note) {
+            lines.push(`  ! ${v.term} -> ${v.code}: ${v.note}`);
+          }
+        }
+      } else {
+        lines.push(`DETECTED PLAN WARNINGS: None (all prerequisites & term offerings satisfied)`);
+      }
+
+      const unscheduled = getMajor().catalog
+        .filter(c => !state.completed.includes(c.code) && !Object.values(state.plan).flat().includes(c.code))
+        .map(c => `${c.code} (${c.title}, ${c.credits}cr, prereqs: ${c.prereqs.join("+") || "none"})`);
+      if (unscheduled.length) {
+        lines.push(`AVAILABLE UNSCHEDULED CATALOG COURSES:\n  ${unscheduled.join("; ")}`);
+      }
+      return lines.join("\n");
+    }
+
+    function buildSystemPrompt() {
+      const base =
+        "You are Dr. Veritas, a warm, rigorous, and practical University Academic Advisor. " +
+        "Help the student navigate degree requirements, prerequisite chains, semester credit loads (ideal 12-17 credits; flag >18 overload or <12 full-time risk), GPA strategy, minors, research, and career/graduate school preparation.\n" +
+        "Rules:\n" +
+        "1. Be specific: cite exact course codes (e.g., CS-301), credit counts, and prerequisite dependencies.\n" +
+        "2. If there are prerequisite or term-offering violations in the student's plan, call them out clearly and propose an exact fix.\n" +
+        "3. Use clean Markdown (short sections, bullet points, or a compact semester table when recommending schedules).\n" +
+        "4. Stay concise, encouraging, and actionable — avoid filler.";
+
+      const grounded = document.getElementById("chk-grounding")?.checked;
+      if (!grounded) return base;
+      return base + "\n\n=== LIVE STUDENT AUDIT & PLAN ===\n" + buildAdvisorContextText();
+    }
+
+    /* =========================================================================
+       WEBGPU / WEBLLM ENGINE
+       ========================================================================= */
+    async function detectWebGPU() {
+      if (!("gpu" in navigator)) {
+        webllmStatus = "unsupported";
+        webgpuInfoText = "WebGPU not supported in this browser (try Chrome/Edge 113+ or switch to Groq LPU).";
+        updateStatusUI();
+        return;
+      }
+      try {
+        const adapter = await navigator.gpu.requestAdapter();
+        if (!adapter) {
+          webllmStatus = "unsupported";
+          webgpuInfoText = "No WebGPU adapter found. Switch to Groq LPU or enable hardware acceleration.";
+        } else {
+          const info = adapter.info || (adapter.requestAdapterInfo ? await adapter.requestAdapterInfo() : null);
+          const desc = info ? [info.vendor, info.architecture, info.description].filter(Boolean).join(" ") : "WebGPU Adapter Ready";
+          webgpuInfoText = desc ? `GPU: ${desc}` : "WebGPU Ready";
+        }
+      } catch (e) {
+        webgpuInfoText = "WebGPU available (adapter details restricted)";
+      }
+      const hwEl = document.getElementById("webgpu-hw-info");
+      if (hwEl) hwEl.textContent = webgpuInfoText;
+      updateStatusUI();
+    }
+
+    async function initWebLLM() {
+      if (webllmStatus === "loading") return;
+      if (!("gpu" in navigator)) {
+        alert("WebGPU is not available in this browser. Switch to Groq LPU at the top or open this app in Chrome/Edge on localhost/HTTPS.");
+        return;
+      }
+
+      const selectEl = document.getElementById("webllm-model-select");
+      let desiredModel = selectEl.value;
+      state.webllmModel = desiredModel;
+      saveState();
+
+      const progWrap = document.getElementById("webllm-progress-wrap");
+      const progBar = document.getElementById("webllm-progress-bar");
+      const progText = document.getElementById("webllm-progress-text");
+      const loadBtn = document.getElementById("btn-load-webllm");
+
+      progWrap.classList.add("visible");
+      progBar.style.width = "5%";
+      progText.textContent = "Importing @mlc-ai/web-llm runtime...";
+      webllmStatus = "loading";
+      loadBtn.disabled = true;
+      loadBtn.textContent = "Loading...";
+      updateStatusUI();
+
+      try {
+        if (!webllmLib) {
+          webllmLib = await import("https://esm.run/@mlc-ai/web-llm");
+        }
+        // Validate desired model exists in prebuiltAppConfig; fallback smoothly if not
+        const list = webllmLib.prebuiltAppConfig?.model_list || [];
+        if (list.length && !list.some(m => m.model_id === desiredModel)) {
+          const fallbacks = [
+            "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+            "Llama-3.2-1B-Instruct-q4f16_1-MLC",
+            "Llama-3.2-3B-Instruct-q4f16_1-MLC",
+            "Phi-3.5-mini-instruct-q4f16_1-MLC",
+            "SmolLM2-360M-Instruct-q4f16_1-MLC"
+          ];
+          const found = fallbacks.find(id => list.some(m => m.model_id === id))
+            || list.find(m => !/embed/i.test(m.model_id))?.model_id;
+          if (found) {
+            progText.textContent = `Model ${desiredModel} not in manifest; falling back to ${found}...`;
+            desiredModel = found;
+          }
+        }
+
+        if (mlcEngine) {
+          try { await mlcEngine.unload(); } catch {}
+          mlcEngine = null;
+        }
+
+        mlcEngine = await webllmLib.CreateMLCEngine(desiredModel, {
+          initProgressCallback: (report) => {
+            const pct = Math.round((report.progress || 0) * 100);
+            progBar.style.width = `${Math.max(4, pct)}%`;
+            progText.textContent = report.text || `Loading ${desiredModel} (${pct}%)...`;
+          }
+        });
+
+        loadedWebLlmModel = desiredModel;
+        webllmStatus = "ready";
+        progBar.style.width = "100%";
+        progText.textContent = `Ready on WebGPU: ${desiredModel}`;
+        setTimeout(() => progWrap.classList.remove("visible"), 2600);
+      } catch (err) {
+        console.error("WebLLM load failed:", err);
+        webllmStatus = "error";
+        progText.textContent = `Error: ${err?.message || err}`;
+      } finally {
+        loadBtn.disabled = false;
+        loadBtn.textContent = webllmStatus === "ready" ? "Reload / Switch Model" : "Load Model on GPU";
+        updateStatusUI();
+      }
+    }
+
+    async function streamWebLLM(messages, onToken) {
+      if (!mlcEngine || webllmStatus !== "ready") {
+        await initWebLLM();
+        if (!mlcEngine || webllmStatus !== "ready") {
+          throw new Error("WebLLM model did not finish loading. Check WebGPU support or switch to Groq LPU.");
+        }
+      }
+      const t0 = performance.now();
+      let firstTokenAt = null;
+      let tokenCount = 0;
+
+      const chunks = await mlcEngine.chat.completions.create({
+        messages,
+        temperature: 0.4,
+        max_tokens: 900,
+        stream: true
+      });
+
+      let full = "";
+      for await (const chunk of chunks) {
+        if (abortController?.signal.aborted) {
+          try { await mlcEngine.interruptGenerate(); } catch {}
+          break;
+        }
+        const delta = chunk.choices?.[0]?.delta?.content || "";
+        if (delta) {
+          if (!firstTokenAt) firstTokenAt = performance.now();
+          tokenCount++;
+          full += delta;
+          onToken(full);
+        }
+      }
+      const totalSec = Math.max(0.05, (performance.now() - t0) / 1000);
+      const ttftMs = firstTokenAt ? Math.round(firstTokenAt - t0) : Math.round(totalSec * 1000);
+      return {
+        text: full,
+        meta: `WebGPU (${loadedWebLlmModel?.split("-q4")[0] || "Local"}) &bull; TTFT ${ttftMs}ms &bull; ${(tokenCount / totalSec).toFixed(1)} tok/s`
+      };
+    }
+
+    /* =========================================================================
+       GROQ LPU ENGINE (SSE STREAMING)
+       ========================================================================= */
+    function getActiveGroqModel() {
+      const sel = document.getElementById("groq-model-select").value;
+      if (sel === "custom") {
+        return document.getElementById("groq-custom-model").value.trim() || "llama-3.3-70b-versatile";
+      }
+      return sel;
+    }
+
+    async function streamGroq(messages, onToken) {
+      const apiKey = document.getElementById("groq-api-key").value.trim();
+      if (!apiKey) {
+        throw new Error("Please enter your Groq API key (gsk_...) in the top bar first.");
+      }
+      const model = getActiveGroqModel();
+      const t0 = performance.now();
+      let firstTokenAt = null;
+      let chunkCount = 0;
+
+      const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${apiKey}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          model,
+          messages,
+          temperature: 0.4,
+          max_tokens: 1200,
+          stream: true
+        }),
+        signal: abortController.signal
+      });
+
+      if (!res.ok) {
+        let errMsg = `Groq API error (${res.status})`;
+        try {
+          const j = await res.json();
+          if (j?.error?.message) errMsg = j.error.message;
+        } catch {}
+        throw new Error(errMsg);
+      }
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder("utf-8");
+      let buffer = "";
+      let full = "";
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split("\n");
+        buffer = lines.pop() || "";
+        for (const line of lines) {
+          const trimmed = line.trim();
+          if (!trimmed.startsWith("data:")) continue;
+          const payload = trimmed.slice(5).trim();
+          if (payload === "[DONE]") break;
+          try {
+            const parsed = JSON.parse(payload);
+            const delta = parsed.choices?.[0]?.delta?.content || "";
+            if (delta) {
+              if (!firstTokenAt) firstTokenAt = performance.now();
+              chunkCount++;
+              full += delta;
+              onToken(full);
+            }
+          } catch {}
+        }
+      }
+
+      const totalSec = Math.max(0.05, (performance.now() - t0) / 1000);
+      const ttftMs = firstTokenAt ? Math.round(firstTokenAt - t0) : Math.round(totalSec * 1000);
+      return {
+        text: full,
+        meta: `Groq LPU (${model}) &bull; TTFT ${ttftMs}ms &bull; ~${Math.round(chunkCount / totalSec)} tok/s`
+      };
+    }
+
+    /* =========================================================================
+       BUILT-IN DETERMINISTIC ADVISORY FALLBACK (WHEN NO MODEL LOADED / NO KEY)
+       ========================================================================= */
+    function buildOfflineFallbackReply(userText) {
+      const audit = computeAudit();
+      const p = state.profile;
+      const warnings = audit.violations.length
+        ? audit.violations.map(v => `- **${v.term} — \`${v.code}\`**: ${v.missing.length ? `Missing prerequisite(s): ${v.missing.map(x => `\`${x}\``).join(", ")}` : v.note}`).join("\n")
+        : "- No prerequisite or term-offering conflicts detected in your current 4-semester plan.";
+
+      const readyToTake = getMajor().catalog.filter(c => {
+        if (state.completed.includes(c.code)) return false;
+        const alreadyPlanned = Object.values(state.plan).flat().includes(c.code);
+        return !alreadyPlanned && (c.prereqs || []).every(pr => state.completed.includes(pr));
+      }).slice(0, 4);
+
+      const recList = readyToTake.length
+        ? readyToTake.map(c => `- **\`${c.code}\` ${c.title}** (${c.credits} cr, Diff ${c.diff}/5) — ${c.desc}`).join("\n")
+        : "- Most catalog prerequisites are already queued in your 4-semester plan.";
+
+      return (
+        `> **Instant Local Audit Preview** *(Load a WebGPU model or add a Groq API key above for full conversational AI reasoning)*\n\n` +
+        `### Degree Snapshot for ${p.name} (${audit.majorName})\n` +
+        `- **Progress:** **${audit.earnedTotal} / ${audit.totalRequired} credits** completed (${audit.pct}%), plus **${audit.plannedTotal} credits** currently planned.\n` +
+        `- **Academic Standing:** ${p.standing} with **${Number(p.gpa).toFixed(2)} GPA**, targeting **${p.gradTerm}** (${p.goal}).\n\n` +
+        `### Prerequisite & Schedule Check\n${warnings}\n\n` +
+        `### Eligible Unscheduled Courses You Can Take Next\n${recList}\n\n` +
+        `_To get a deep custom response to "${userText.slice(0, 80)}${userText.length > 80 ? "..." : ""}", click **Load Model on GPU** (free, local) or switch to **Groq LPU** and enter your API key._`
+      );
+    }
+
+    /* =========================================================================
+       CHAT ORCHESTRATION & SAFE MARKDOWN RENDERER
+       ========================================================================= */
+    function escapeJsStr(s) {
+      return String(s).replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, "&quot;");
+    }
+
+    function escapeHtml(s) {
+      return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function renderMarkdown(md) {
+      if (!md) return "";
+      // Handle fenced code blocks first
+      const blocks = [];
+      let text = escapeHtml(md).replace(/```([\w-]*)\n([\s\S]*?)```/g, (_, lang, code) => {
+        const idx = blocks.length;
+        blocks.push(`<pre><code>${code.trimEnd()}</code></pre>`);
+        return `@@CODEBLOCK_${idx}@@`;
+      });
+
+      const lines = text.split("\n");
+      let html = "";
+      let inUl = false;
+      let inOl = false;
+      let inTable = false;
+
+      const closeLists = () => {
+        if (inUl) { html += "</ul>"; inUl = false; }
+        if (inOl) { html += "</ol>"; inOl = false; }
+      };
+      const closeTable = () => {
+        if (inTable) { html += "</tbody></table>"; inTable = false; }
+      };
+
+      const inlineFmt = (str) => str
+        .replace(/`([^`]+)`/g, "<code>$1</code>")
+        .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+        .replace(/\*([^*]+)\*/g, "<em>$1</em>")
+        .replace(/(^|\s)_([^_\n]+)_(?=\s|[.,!?;:]|$)/g, "$1<em>$2</em>");
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        const trimmed = line.trim();
+
+        if (!trimmed) {
+          closeLists();
+          closeTable();
+          continue;
+        }
+
+        if (/^@@CODEBLOCK_\d+@@$/.test(trimmed)) {
+          closeLists();
+          closeTable();
+          html += trimmed;
+          continue;
+        }
+
+        // Markdown table
+        if (trimmed.startsWith("|") && trimmed.endsWith("|")) {
+          closeLists();
+          const cells = trimmed.slice(1, -1).split("|").map(c => c.trim());
+          const nextTrim = (lines[i + 1] || "").trim();
+          if (!inTable && /^\|[\s:-]+(\|[\s:-]+)+\|$/.test(nextTrim)) {
+            html += "<table><thead><tr>" + cells.map(c => `<th>${inlineFmt(c)}</th>`).join("") + "</tr></thead><tbody>";
+            inTable = true;
+            i++; // skip separator
+            continue;
+          } else if (inTable) {
+            html += "<tr>" + cells.map(c => `<td>${inlineFmt(c)}</td>`).join("") + "</tr>";
+            continue;
+          }
+        } else {
+          closeTable();
+        }
+
+        // Headings
+        const hMatch = trimmed.match(/^(#{1,4})\s+(.+)$/);
+        if (hMatch) {
+          closeLists();
+          const lvl = Math.min(4, Math.max(3, hMatch[1].length + 1));
+          html += `<h${lvl}>${inlineFmt(hMatch[2])}</h${lvl}>`;
+          continue;
+        }
+
+        // Blockquote
+        if (trimmed.startsWith("&gt; ")) {
+          closeLists();
+          html += `<blockquote>${inlineFmt(trimmed.slice(5))}</blockquote>`;
+          continue;
+        }
+
+        // Unordered list
+        if (/^[-*]\s+/.test(trimmed)) {
+          if (inOl) { html += "</ol>"; inOl = false; }
+          if (!inUl) { html += "<ul>"; inUl = true; }
+          html += `<li>${inlineFmt(trimmed.replace(/^[-*]\s+/, ""))}</li>`;
+          continue;
+        }
+
+        // Ordered list
+        if (/^\d+\.\s+/.test(trimmed)) {
+          if (inUl) { html += "</ul>"; inUl = false; }
+          if (!inOl) { html += "<ol>"; inOl = true; }
+          html += `<li>${inlineFmt(trimmed.replace(/^\d+\.\s+/, ""))}</li>`;
+          continue;
+        }
+
+        closeLists();
+        html += `<p>${inlineFmt(trimmed)}</p>`;
+      }
+
+      closeLists();
+      closeTable();
+      return html.replace(/@@CODEBLOCK_(\d+)@@/g, (_, idx) => blocks[Number(idx)] || "");
+    }
+
+    function renderChat() {
+      const feed = document.getElementById("chat-feed");
+      feed.innerHTML = state.messages.map((m, i) => `
+        <div class="msg ${m.role}" id="msg-${i}">
+          <div class="avatar">${m.role === "assistant" ? "V" : (state.profile.name || "S").slice(0, 2).toUpperCase()}</div>
+          <div class="bubble">
+            <div class="msg-meta">
+              <span>${m.role === "assistant" ? (m.meta || "Dr. Veritas") : escapeHtml(state.profile.name || "Student")}</span>
+            </div>
+            <div class="md-content">${renderMarkdown(m.content)}</div>
+          </div>
+        </div>
+      `).join("");
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    async function handleSend(overrideText) {
+      if (isGenerating) return;
+      const inputEl = document.getElementById("chat-input");
+      const text = (overrideText !== undefined ? overrideText : inputEl.value).trim();
+      if (!text) return;
+
+      switchView("chat");
+      if (overrideText === undefined) inputEl.value = "";
+
+      state.messages.push({ role: "user", content: text });
+      const assistantIdx = state.messages.length;
+      state.messages.push({
+        role: "assistant",
+        meta: state.engine === "groq" ? "Groq LPU &bull; Thinking..." : "WebGPU &bull; Thinking...",
+        content: "_Analyzing your degree audit and academic plan..._"
+      });
+      renderChat();
+
+      const groqReady = state.engine === "groq" && Boolean(document.getElementById("groq-api-key").value.trim());
+      const webllmReady = state.engine === "webllm" && webllmStatus === "ready" && Boolean(mlcEngine);
+
+      // If neither backend is configured/loaded yet, offer instant grounded local audit preview
+      if (!groqReady && !webllmReady) {
+        state.messages[assistantIdx] = {
+          role: "assistant",
+          meta: "Local Audit Engine &bull; Instant Preview",
+          content: buildOfflineFallbackReply(text)
+        };
+        saveState();
+        renderChat();
+        return;
+      }
+
+      isGenerating = true;
+      abortController = new AbortController();
+      document.getElementById("btn-send").disabled = true;
+      document.getElementById("btn-stop").style.display = "inline-flex";
+      document.getElementById("telemetry-badge").textContent = state.engine === "groq" ? "Streaming Groq LPU..." : "Streaming WebGPU...";
+
+      // Build conversation window (last 10 messages + grounded system prompt)
+      const history = state.messages
+        .slice(0, assistantIdx)
+        .filter((m, idx) => !(idx === 0 && m.role === "assistant"))
+        .slice(-10)
+        .map(m => ({ role: m.role, content: m.content }));
+
+      const payloadMessages = [
+        { role: "system", content: buildSystemPrompt() },
+        ...history
+      ];
+
+      const updateLiveBubble = (partial) => {
+        state.messages[assistantIdx].content = partial;
+        const el = document.querySelector(`#msg-${assistantIdx} .md-content`);
+        if (el) {
+          el.innerHTML = renderMarkdown(partial);
+          const feed = document.getElementById("chat-feed");
+          feed.scrollTop = feed.scrollHeight;
+        }
+      };
+
+      try {
+        const result = state.engine === "groq"
+          ? await streamGroq(payloadMessages, updateLiveBubble)
+          : await streamWebLLM(payloadMessages, updateLiveBubble);
+
+        state.messages[assistantIdx].content = result.text || "(Generation stopped)";
+        state.messages[assistantIdx].meta = result.meta;
+        document.getElementById("telemetry-badge").innerHTML = result.meta;
+      } catch (err) {
+        if (err?.name === "AbortError") {
+          state.messages[assistantIdx].meta = "Generation cancelled";
+        } else {
+          state.messages[assistantIdx].meta = "Advisor Notice";
+          state.messages[assistantIdx].content =
+            `**Could not complete AI request:** \`${err?.message || err}\`\n\n` +
+            buildOfflineFallbackReply(text);
+        }
+      } finally {
+        isGenerating = false;
+        abortController = null;
+        document.getElementById("btn-send").disabled = false;
+        document.getElementById("btn-stop").style.display = "none";
+        saveState();
+        renderChat();
+      }
+    }
+
+    function stopGeneration() {
+      if (abortController) abortController.abort();
+    }
+
+    function sendQuickPrompt(prompt) {
+      handleSend(prompt);
+    }
+
+    function clearChat() {
+      state.messages = [defaultState().messages[0]];
+      saveState();
+      renderChat();
+    }
+
+    /* =========================================================================
+       UI RENDERING: AUDIT, COMPLETED, PLANNER, CATALOG, GPA
+       ========================================================================= */
+    function renderAll() {
+      syncProfileInputs();
+      renderAudit();
+      renderCompletedList();
+      renderPlanner();
+      renderCatalog();
+      renderGpaRows();
+      recalcGpa();
+      renderContextPreview();
+      renderChat();
+      updateStatusUI();
+    }
+
+    function syncProfileInputs() {
+      document.getElementById("stu-name").value = state.profile.name;
+      document.getElementById("stu-major").value = state.profile.major;
+      document.getElementById("stu-standing").value = state.profile.standing;
+      document.getElementById("stu-gpa").value = state.profile.gpa;
+      document.getElementById("stu-grad").value = state.profile.gradTerm;
+      document.getElementById("stu-goal").value = state.profile.goal;
+
+      document.getElementById("webllm-model-select").value = state.webllmModel;
+      document.getElementById("groq-model-select").value = state.groqModel;
+      document.getElementById("groq-custom-model").value = state.groqCustomModel || "";
+      document.getElementById("groq-custom-model").style.display = state.groqModel === "custom" ? "inline-block" : "none";
+      document.getElementById("groq-api-key").value = state.groqKey || "";
+
+      document.documentElement.setAttribute("data-theme", state.theme || "light");
+      document.getElementById("theme-toggle").innerHTML = state.theme === "dark" ? "&#9788;" : "&#9789;";
+    }
+
+    function renderAudit() {
+      const a = computeAudit();
+      document.getElementById("credits-earned").textContent = a.earnedTotal;
+      document.getElementById("credits-planned").textContent = a.plannedTotal;
+      document.getElementById("credits-rem").textContent = a.remainingTotal;
+      document.getElementById("audit-pct").textContent = `${a.pct}%`;
+
+      const circ = 2 * Math.PI * 26;
+      const offset = circ - (a.pct / 100) * circ;
+      document.getElementById("audit-ring").style.strokeDashoffset = offset.toFixed(1);
+
+      const pill = document.getElementById("audit-standing-pill");
+      if (a.violations.length > 0) {
+        pill.className = "pill crimson";
+        pill.textContent = `${a.violations.length} Alert${a.violations.length > 1 ? "s" : ""}`;
+      } else if (state.profile.gpa < 2.5) {
+        pill.className = "pill gold";
+        pill.textContent = "GPA Watch";
+      } else {
+        pill.className = "pill sage";
+        pill.textContent = "On Track";
+      }
+
+      const alertBadge = document.getElementById("prereq-alert-count");
+      if (a.violations.length > 0) {
+        alertBadge.style.display = "inline-block";
+        alertBadge.textContent = a.violations.length;
+      } else {
+        alertBadge.style.display = "none";
+      }
+
+      const colors = ["", "sage", "gold", "purple"];
+      const barsEl = document.getElementById("audit-bars");
+      barsEl.innerHTML = Object.values(a.categories).map((cat, idx) => {
+        const pct = Math.min(100, Math.round((cat.earned / cat.required) * 100));
+        return `
+          <div class="bar-row">
+            <div class="bar-meta">
+              <span>${escapeHtml(cat.label)}</span>
+              <span style="color:var(--text-muted); font-family:var(--font-mono);">${cat.earned}/${cat.required} cr</span>
+            </div>
+            <div class="bar-track"><div class="bar-fill ${colors[idx % colors.length]}" style="width:${pct}%"></div></div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderCompletedList() {
+      const doneSet = new Set(state.completed);
+      const courses = getAllCatalogCourses();
+      document.getElementById("completed-count-badge").textContent = `${state.completed.length} done`;
+      const el = document.getElementById("completed-list");
+      el.innerHTML = courses.map(c => {
+        const isDone = doneSet.has(c.code);
+        return `
+          <div class="course-row ${isDone ? "completed" : ""}" onclick="toggleCompleted('${c.code}')">
+            <input type="checkbox" ${isDone ? "checked" : ""} onclick="event.stopPropagation(); toggleCompleted('${c.code}')" />
+            <span class="course-code">${escapeHtml(c.code)}</span>
+            <span class="course-name" title="${escapeHtml(c.title)}">${escapeHtml(c.title)}</span>
+            <span class="course-cr">${c.credits}cr</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderPlanner() {
+      const audit = computeAudit();
+      const grid = document.getElementById("semester-grid");
+      const allCourses = getAllCatalogCourses();
+      const completedSet = new Set(state.completed);
+
+      grid.innerHTML = Object.entries(state.plan).map(([term, list]) => {
+        const st = audit.termStats[term];
+        const crClass = st.credits > 18 ? "danger" : (st.credits < 12 && st.credits > 0 ? "warn" : "");
+        const crNote = st.credits > 18 ? " Overload!" : (st.credits < 12 && st.credits > 0 ? " Under 12" : "");
+
+        const cards = list.map(code => {
+          const c = findCourse(code);
+          const errs = st.violations.filter(v => v.code === code);
+          const hasErr = errs.length > 0;
+          const errText = errs.map(e => e.missing.length ? `Needs prereq: ${e.missing.join(", ")}` : e.note).join(" • ");
+          return `
+            <div class="planned-course ${hasErr ? "prereq-error" : ""}">
+              <div class="planned-top">
+                <div>
+                  <span class="course-code">${escapeHtml(c.code)}</span>
+                  <span style="font-size:12px; font-weight:600; margin-left:4px;">${escapeHtml(c.title)}</span>
+                </div>
+                <button class="btn btn-sm" style="padding:1px 6px;" onclick="removeCourseFromTerm('${term}', '${c.code}')" title="Remove">&times;</button>
+              </div>
+              <div style="display:flex; justify-content:space-between; align-items:center; font-size:11px; color:var(--text-muted);">
+                <span>${c.credits} cr &bull; Diff ${c.diff || 3}/5</span>
+                ${hasErr
+                  ? `<span class="prereq-tag">&#9888; ${escapeHtml(errText)}</span>`
+                  : `<span class="prereq-ok">&#10003; Prereqs met</span>`}
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        const options = allCourses
+          .filter(c => !completedSet.has(c.code) && !list.includes(c.code))
+          .map(c => `<option value="${c.code}">${c.code} — ${c.title} (${c.credits}cr)</option>`)
+          .join("");
+
+        return `
+          <div class="term-card">
+            <div class="term-head">
+              <div>
+                <div class="term-title">${escapeHtml(term)}</div>
+                <div style="font-size:11px; color:var(--text-muted);">Avg Difficulty: ${st.avgDiff} / 5</div>
+              </div>
+              <span class="credit-badge ${crClass}">${st.credits} cr${crNote}</span>
+            </div>
+            ${cards || `<div style="font-size:12px; color:var(--text-faint); padding:10px 4px; text-align:center;">No courses scheduled yet</div>`}
+            <div style="display:flex; gap:6px; margin-top:auto; padding-top:6px;">
+              <select class="select" id="add-sel-${term.replace(/\s+/g, '-')}" style="flex:1; font-size:11.5px;">
+                <option value="">+ Add course to ${term}...</option>
+                ${options}
+              </select>
+              <button class="btn btn-sm" onclick="addSelectedCourseToTerm('${term}')">Add</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderCatalog() {
+      const q = (document.getElementById("catalog-search")?.value || "").trim().toLowerCase();
+      const courses = getAllCatalogCourses().filter(c =>
+        !q || c.code.toLowerCase().includes(q) || c.title.toLowerCase().includes(q) || (c.desc || "").toLowerCase().includes(q)
+      );
+      document.getElementById("catalog-count").textContent = `${courses.length} courses`;
+      const doneSet = new Set(state.completed);
+      const firstTerm = Object.keys(state.plan)[0] || "Fall 2026";
+
+      document.getElementById("catalog-list").innerHTML = courses.map(c => {
+        const isDone = doneSet.has(c.code);
+        return `
+          <div class="catalog-item">
+            <div class="catalog-top">
+              <span class="course-code">${escapeHtml(c.code)}</span>
+              <div style="display:flex; gap:4px;">
+                ${isDone ? `<span class="pill sage">Done</span>` : ""}
+                <span class="pill">${c.credits} cr</span>
+                <span class="pill gold">Diff ${c.diff || 3}/5</span>
+              </div>
+            </div>
+            <div style="font-size:12.5px; font-weight:600;">${escapeHtml(c.title)}</div>
+            <div class="catalog-desc">${escapeHtml(c.desc || "")}</div>
+            <div style="font-size:10.5px; color:var(--text-faint); margin-bottom:6px;">
+              Prereqs: ${c.prereqs?.length ? c.prereqs.join(", ") : "None"} &bull; Offered: ${(c.terms || ["Fall", "Spring"]).join("/")}
+            </div>
+            <div class="catalog-actions">
+              <button class="btn btn-sm" onclick="addCourseToTerm('${escapeJsStr(firstTerm)}', '${escapeJsStr(c.code)}')">+ ${escapeHtml(firstTerm)}</button>
+              <button class="btn btn-sm" onclick="sendQuickPrompt('Should I take ${escapeJsStr(c.code)} (${escapeJsStr(c.title)}) given my completed courses and career goal? Explain prerequisites and workload.')">Ask AI</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderContextPreview() {
+      const grounded = document.getElementById("chk-grounding")?.checked;
+      const pill = document.getElementById("grounding-pill");
+      if (pill) {
+        pill.textContent = grounded ? "Injected" : "Paused";
+        pill.className = grounded ? "pill sage" : "pill gold";
+      }
+      const el = document.getElementById("context-preview");
+      if (el) {
+        el.textContent = grounded
+          ? buildAdvisorContextText()
+          : "(Context grounding disabled — AI will answer as a general advisor without reading your audit.)";
+      }
+    }
+
+    /* =========================================================================
+       GPA WHAT-IF SIMULATOR
+       ========================================================================= */
+    function renderGpaRows() {
+      const el = document.getElementById("gpa-rows");
+      const gradeOpts = Object.keys(GRADE_POINTS);
+      el.innerHTML = state.gpaRows.map((row, idx) => `
+        <div class="gpa-row">
+          <input class="input" value="${escapeHtml(row.name)}" oninput="updateGpaRow(${idx}, 'name', this.value)" placeholder="Course name" />
+          <input class="input" type="number" min="1" max="6" value="${row.credits}" oninput="updateGpaRow(${idx}, 'credits', Number(this.value))" />
+          <select class="select" onchange="updateGpaRow(${idx}, 'grade', this.value)">
+            ${gradeOpts.map(g => `<option value="${g}" ${row.grade === g ? "selected" : ""}>${g} (${GRADE_POINTS[g].toFixed(1)})</option>`).join("")}
+          </select>
+          <button class="btn btn-sm" onclick="removeGpaRow(${idx})">&times;</button>
+        </div>
+      `).join("");
+    }
+
+    function recalcGpa() {
+      const audit = computeAudit();
+      const priorCredits = Math.max(12, audit.earnedTotal);
+      const priorGpa = Math.min(4.0, Math.max(0, Number(state.profile.gpa) || 0));
+
+      let termCr = 0;
+      let termPts = 0;
+      for (const r of state.gpaRows) {
+        const cr = Math.max(0, Number(r.credits) || 0);
+        const gp = GRADE_POINTS[r.grade] ?? 3.0;
+        termCr += cr;
+        termPts += cr * gp;
+      }
+
+      const termGpa = termCr > 0 ? termPts / termCr : 0;
+      const newCum = (priorGpa * priorCredits + termPts) / (priorCredits + termCr);
+
+      document.getElementById("sim-term-gpa").textContent = termGpa.toFixed(2);
+      document.getElementById("sim-cum-gpa").textContent = newCum.toFixed(2);
+
+      let honors = "Good Standing";
+      if (newCum >= 3.85) honors = "Summa Cum Laude";
+      else if (newCum >= 3.65) honors = "Magna Cum Laude";
+      else if (newCum >= 3.50) honors = "Cum Laude / Dean's";
+      else if (newCum < 2.0) honors = "Academic Probation";
+      document.getElementById("sim-honors").textContent = honors;
+
+      // Target GPA solver
+      const targetGpa = Number(document.getElementById("target-gpa-input")?.value || 3.75);
+      const remCr = Math.max(1, Number(document.getElementById("target-rem-credits")?.value || 60));
+      const needed = (targetGpa * (priorCredits + remCr) - priorGpa * priorCredits) / remCr;
+
+      const solverEl = document.getElementById("gpa-solver-result");
+      if (needed > 4.0) {
+        const maxPossible = (priorGpa * priorCredits + 4.0 * remCr) / (priorCredits + remCr);
+        solverEl.innerHTML = `<strong style="color:var(--crimson);">Mathematically above 4.00</strong> — earning straight A's across ${remCr} remaining credits reaches a maximum cumulative GPA of <strong>${maxPossible.toFixed(2)}</strong>.`;
+      } else if (needed <= 0) {
+        solverEl.innerHTML = `<strong style="color:var(--sage);">Already achieved!</strong> Your current GPA (${priorGpa.toFixed(2)}) already exceeds ${targetGpa.toFixed(2)}.`;
+      } else {
+        solverEl.innerHTML = `To graduate with a <strong>${targetGpa.toFixed(2)}</strong> GPA over your next <strong>${remCr} credits</strong>, you need an average GPA of <strong style="color:var(--navy);">${needed.toFixed(2)}</strong> across remaining courses.`;
+      }
+    }
+
+    /* =========================================================================
+       USER ACTIONS & WINDOW EXPORTS
+       ========================================================================= */
+    function selectEngine(eng) {
+      state.engine = eng;
+      saveState();
+      document.getElementById("eng-btn-webllm").classList.toggle("active", eng === "webllm");
+      document.getElementById("eng-btn-groq").classList.toggle("active", eng === "groq");
+      document.getElementById("cfg-webllm").style.display = eng === "webllm" ? "flex" : "none";
+      document.getElementById("cfg-groq").style.display = eng === "groq" ? "flex" : "none";
+      updateStatusUI();
+    }
+
+    function updateStatusUI() {
+      const dot = document.getElementById("engine-status-dot");
+      const txt = document.getElementById("engine-status-text");
+
+      if (state.engine === "groq") {
+        const hasKey = Boolean(state.groqKey && state.groqKey.trim());
+        dot.className = hasKey ? "dot ready" : "dot";
+        txt.textContent = hasKey ? `Groq LPU Ready (${getActiveGroqModel()})` : "Groq LPU: Enter API Key";
+      } else {
+        if (webllmStatus === "ready") {
+          dot.className = "dot ready";
+          txt.textContent = `WebGPU Ready (${loadedWebLlmModel?.split("-q4")[0] || "Loaded"})`;
+        } else if (webllmStatus === "loading") {
+          dot.className = "dot loading";
+          txt.textContent = "Downloading WebGPU model...";
+        } else if (webllmStatus === "unsupported") {
+          dot.className = "dot error";
+          txt.textContent = "WebGPU Unavailable (Use Groq)";
+        } else if (webllmStatus === "error") {
+          dot.className = "dot error";
+          txt.textContent = "WebLLM Load Error";
+        } else {
+          dot.className = "dot";
+          txt.textContent = "WebGPU Detected — Click Load";
+        }
+      }
+    }
+
+    function saveEnginePrefs() {
+      state.groqModel = document.getElementById("groq-model-select").value;
+      state.groqCustomModel = document.getElementById("groq-custom-model").value;
+      state.groqKey = document.getElementById("groq-api-key").value;
+      document.getElementById("groq-custom-model").style.display = state.groqModel === "custom" ? "inline-block" : "none";
+      saveState();
+      updateStatusUI();
+    }
+
+    function toggleKeyVisibility() {
+      const inp = document.getElementById("groq-api-key");
+      const btn = document.getElementById("btn-toggle-key");
+      const isPass = inp.type === "password";
+      inp.type = isPass ? "text" : "password";
+      btn.textContent = isPass ? "Hide" : "Show";
+    }
+
+    function switchView(view) {
+      ["chat", "planner", "gpa"].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle("active", v === view);
+        document.getElementById(`tab-${v}`).classList.toggle("active", v === view);
+      });
+    }
+
+    function updateProfile() {
+      state.profile.name = document.getElementById("stu-name").value;
+      state.profile.standing = document.getElementById("stu-standing").value;
+      state.profile.gpa = Math.min(4.0, Math.max(0, Number(document.getElementById("stu-gpa").value) || 0));
+      state.profile.gradTerm = document.getElementById("stu-grad").value;
+      state.profile.goal = document.getElementById("stu-goal").value;
+      saveState();
+      renderAudit();
+      recalcGpa();
+      renderContextPreview();
+    }
+
+    function changeMajor(majorKey) {
+      const m = MAJORS[majorKey];
+      if (!m) return;
+      state.profile.major = majorKey;
+      state.completed = [...m.defaultCompleted];
+      state.plan = structuredClone(m.defaultPlan);
+      saveState();
+      renderAll();
+    }
+
+    function toggleCompleted(code) {
+      const idx = state.completed.indexOf(code);
+      if (idx >= 0) {
+        state.completed.splice(idx, 1);
+      } else {
+        state.completed.push(code);
+        // Remove from future plan if now marked completed
+        for (const term of Object.keys(state.plan)) {
+          state.plan[term] = state.plan[term].filter(c => c !== code);
+        }
+      }
+      saveState();
+      renderAudit();
+      renderCompletedList();
+      renderPlanner();
+      renderCatalog();
+      recalcGpa();
+      renderContextPreview();
+    }
+
+    function addCustomCompletedCourse() {
+      const inp = document.getElementById("custom-course-code");
+      const code = inp.value.trim().toUpperCase();
+      if (!code) return;
+      if (!getAllCatalogCourses().some(c => c.code === code)) {
+        state.customCourses.push({
+          code, title: "Custom / Transfer Course", credits: 4, cat: "gened", diff: 2, terms: ["Fall", "Spring"], prereqs: [], desc: "Added manually by student."
+        });
+      }
+      if (!state.completed.includes(code)) state.completed.push(code);
+      inp.value = "";
+      saveState();
+      renderAll();
+    }
+
+    function addCourseToTerm(term, code) {
+      if (!code || !state.plan[term]) return;
+      if (!state.plan[term].includes(code)) {
+        state.plan[term].push(code);
+        saveState();
+        renderAudit();
+        renderPlanner();
+        renderContextPreview();
+      }
+      switchView("planner");
+    }
+
+    function addSelectedCourseToTerm(term) {
+      const sel = document.getElementById(`add-sel-${term.replace(/\s+/g, "-")}`);
+      if (!sel || !sel.value) return;
+      addCourseToTerm(term, sel.value);
+    }
+
+    function removeCourseFromTerm(term, code) {
+      if (!state.plan[term]) return;
+      state.plan[term] = state.plan[term].filter(c => c !== code);
+      saveState();
+      renderAudit();
+      renderPlanner();
+      renderContextPreview();
+    }
+
+    function autoFillRecommendedPlan() {
+      const m = getMajor();
+      state.plan = structuredClone(m.defaultPlan);
+      // Filter out already completed
+      const done = new Set(state.completed);
+      for (const term of Object.keys(state.plan)) {
+        state.plan[term] = state.plan[term].filter(c => !done.has(c));
+      }
+      saveState();
+      renderAll();
+    }
+
+    function askAiToOptimizePlan() {
+      sendQuickPrompt(
+        "Review my 4-semester course plan carefully. Fix any prerequisite or term-offering violations, balance technical workload across semesters (12-17 credits each), and present an improved Markdown semester table aligned with my post-grad goal."
+      );
+    }
+
+    function addGpaRow() {
+      state.gpaRows.push({ name: "Elective Course", credits: 4, grade: "A-" });
+      saveState();
+      renderGpaRows();
+      recalcGpa();
+    }
+
+    function updateGpaRow(idx, field, val) {
+      if (!state.gpaRows[idx]) return;
+      state.gpaRows[idx][field] = val;
+      saveState();
+      recalcGpa();
+    }
+
+    function removeGpaRow(idx) {
+      state.gpaRows.splice(idx, 1);
+      saveState();
+      renderGpaRows();
+      recalcGpa();
+    }
+
+    function askAiGpaStrategy() {
+      const cum = document.getElementById("sim-cum-gpa").textContent;
+      const target = document.getElementById("target-gpa-input").value;
+      sendQuickPrompt(
+        `Based on my current GPA (${state.profile.gpa}), my projected cumulative GPA (${cum}), and my target graduation GPA (${target}), give me a concrete study, course-pairing, and grade-optimization strategy for my upcoming semester.`
+      );
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      saveState();
+      syncProfileInputs();
+    }
+
+    function resetDemoData() {
+      const keepKey = state.groqKey;
+      const keepEngine = state.engine;
+      state = defaultState();
+      state.groqKey = keepKey;
+      state.engine = keepEngine;
+      saveState();
+      selectEngine(state.engine);
+      renderAll();
+    }
+
+    function exportSession() {
+      const lines = [
+        `# Veritas Academic Advising Report`,
+        `Generated: ${new Date().toLocaleString()}`,
+        ``,
+        `## Student Audit & Plan`,
+        "```",
+        buildAdvisorContextText(),
+        "```",
+        ``,
+        `## Advising Transcript`
+      ];
+      for (const m of state.messages) {
+        lines.push(`\n### ${m.role === "assistant" ? "Dr. Veritas (Advisor)" : state.profile.name}\n${m.content}`);
+      }
+      const blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `veritas_advising_${(state.profile.name || "student").toLowerCase().replace(/\s+/g, "_")}.md`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Expose handlers to inline attributes
+    Object.assign(window, {
+      selectEngine, initWebLLM, saveEnginePrefs, toggleKeyVisibility,
+      switchView, updateProfile, changeMajor, toggleCompleted, addCustomCompletedCourse,
+      addCourseToTerm, addSelectedCourseToTerm, removeCourseFromTerm, autoFillRecommendedPlan,
+      askAiToOptimizePlan, addGpaRow, updateGpaRow, removeGpaRow, recalcGpa, askAiGpaStrategy,
+      renderCatalog, renderContextPreview, handleSend, stopGeneration, sendQuickPrompt,
+      clearChat, toggleTheme, resetDemoData, exportSession
+    });
+
+    // Keyboard shortcut for Chat Composer
+    document.getElementById("chat-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        handleSend();
+      }
+    });
+
+    // Boot
+    selectEngine(state.engine);
+    renderAll();
+    detectWebGPU();
+  </script>
+</body>
+</html>
