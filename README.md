@@ -1,19 +1,12 @@
-﻿# CharleyAI — Veritas University Academic Advisor
+﻿# CharleyAI — In-Browser University Academic Advisors
 
-A 100% frontend, single-file HTML university academic advisor powered by **WebLLM + WebGPU** (local in-browser GPU inference, no API key required) or **Groq LPU** (ultra-fast cloud streaming).
+100% frontend, single-file HTML academic advising web apps powered by **WebLLM + WebGPU** (local in-browser GPU inference, zero API key required) or **Groq LPU** (ultra-fast cloud streaming).
 
-## Features
-- **Dual AI Backends**: Switch seamlessly between local **WebLLM + WebGPU** (`@mlc-ai/web-llm`) and **Groq LPU** (`llama-3.3-70b-versatile`, `llama-3.1-8b-instant`, `qwen/qwen3-32b`, `openai/gpt-oss-20b`, or custom model ID).
-- **Live Student Dossier & Degree Audit**: Editable student profile, 4 built-in major curricula (CS, Data Science & Economics, Biomedical Engineering, Psychology & Cognitive Science), credit progress ring, and completed-course checklist.
-- **4-Semester Planner & Prerequisite Validator**: Topological prerequisite checking, Fall/Spring term-offering alerts, credit-load warnings, and one-click AI schedule optimization.
-- **GPA What-If Simulator**: Forecast term/cumulative GPA, honors tier, and target graduation GPA requirements.
-- **Live Context Grounding & Course Catalog**: Inspect the exact structured student audit injected into the AI advisor's system prompt and export advising sessions as Markdown.
-
-## Usage
-Open `university_academic_advisor.html` over a local server (required by browsers for WebGPU):
-
-```bash
-python -m http.server 8000
-```
-
-Then visit `http://localhost:8000/university_academic_advisor.html`.
+## Live Apps (GitHub Pages)
+- **Portal:** https://cosmosanalytics.github.io/CharleyAI/
+- **Pitt Department of Neuroscience Advisor:** https://cosmosanalytics.github.io/CharleyAI/pitt_neuroscience_advisor.html
+  - Real University of Pittsburgh `NROSCI` core, advanced electives, writing/capstone, and science co-requisite courses + prerequisite & `NROSCI 1000` B- gate validation.
+  - **3 Student Pathway Options**: *Depth in Academic Only*, *Depth in Academic + Breadth in Extracurricular*, and *Breadth in Extracurricular Only*.
+  - **6 Linked Career Directions** (MD/Clinical, PhD/MD-PhD, NeuroTech/BCI, Biotech/Pharma, Allied Health, Neuroethics/Policy) with live readiness scoring, clickable Pitt course & UPMC/CNUP activity chips, and official Pitt resource links.
+- **Veritas University Academic Advisor:** https://cosmosanalytics.github.io/CharleyAI/university_academic_advisor.html
+  - Multi-major degree audit, 4-semester planner, and GPA what-if simulator.
