@@ -1,13 +1,14 @@
-﻿# CharleyAI — In-Browser University Academic Advisors
+﻿# CharleyAI — In-Browser University Academic & Career Advisors
 
-100% frontend, single-file HTML academic advising web apps powered by **WebLLM + WebGPU** (local in-browser GPU inference, zero API key required) or **Groq LPU** (ultra-fast cloud streaming).
+100% frontend, single-file HTML advising web apps powered by **WebLLM + WebGPU** (local in-browser GPU inference, zero API key required) or **Groq LPU** (ultra-fast cloud streaming).
 
 ## Live Apps (GitHub Pages)
-- **Portal:** https://cosmosanalytics.github.io/CharleyAI/
+- **Portal (All 4 Apps):** https://cosmosanalytics.github.io/CharleyAI/
+- **Compass Career Path Advisor:** https://cosmosanalytics.github.io/CharleyAI/career_path_advisor.html
+  - Enter any major, up to 5 minors, and up to 5 extracurricular activities + tune a Financial vs. Interests slider to generate **3 balanced career paths** (High-Financial Anchor, Balanced Equilibrium, Passion-Led + Asymmetric Upside) with a live Financial × Interest matrix and follow-up AI advisor chat.
 - **Penn State Computer Engineering (CMPEN B.S.) Advisor:** https://cosmosanalytics.github.io/CharleyAI/penn_state_cmpen_advisor.html
-  - Real Penn State EECS `CMPEN`, `CMPSC`, `EE`, and ETM courses + controlled-major ETM (`>= 3.20` GPA) and `CMPEN 482W` capstone validation.
-  - 3 student pathway options (*Academic Depth Only*, *Academic Depth + Extracurricular Breadth*, *Extracurricular Breadth Only*) & 6 linked engineering career directions.
+  - Real Penn State EECS `CMPEN`, `CMPSC`, `EE`, and ETM courses + controlled-major ETM (`>= 3.20` GPA) and `CMPEN 482W` capstone validation, 3 pathway options & 6 linked careers.
 - **Pitt Department of Neuroscience (NROSCI B.S.) Advisor:** https://cosmosanalytics.github.io/CharleyAI/pitt_neuroscience_advisor.html
-  - Real University of Pittsburgh `NROSCI` courses + `NROSCI 1000` B- gate, CNUP/UPMC extracurriculars, 3 pathway options & 6 linked career directions.
+  - Real University of Pittsburgh `NROSCI` courses + `NROSCI 1000` B- gate, CNUP/UPMC extracurriculars, 3 pathway options & 6 linked careers.
 - **Veritas University Academic Advisor:** https://cosmosanalytics.github.io/CharleyAI/university_academic_advisor.html
   - Multi-major degree audit, 4-semester planner, and GPA what-if simulator.
