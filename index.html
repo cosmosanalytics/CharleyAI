@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CharleyAI — In-Browser Academic &amp; Career Advisors (WebLLM / WebGPU &amp; Groq LPU)</title>
+  <title>CharleyAI — In-Browser Academic, Career &amp; Social Radar Apps (WebLLM / WebGPU &amp; Groq LPU)</title>
   <style>
     :root {
       --bg: #f5f7fb;
@@ -15,6 +15,7 @@
       --pitt-gold: #ffb81c;
       --psu-navy: #041e42;
       --forest: #164435;
+      --emerald: #0f6b4b;
     }
     * { box-sizing: border-box; }
     body {
@@ -27,7 +28,7 @@
       place-items: center;
       padding: 28px 18px;
     }
-    .wrap { max-width: 1080px; width: 100%; }
+    .wrap { max-width: 1120px; width: 100%; }
     header { margin-bottom: 24px; text-align: center; }
     h1 { font-family: Georgia, serif; font-size: 30px; margin: 0 0 8px; color: var(--psu-navy); }
     header p { margin: 0; color: var(--muted); font-size: 15px; }
@@ -46,6 +47,7 @@
       transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
     }
     .card:hover { transform: translateY(-3px); border-color: var(--pitt-blue); box-shadow: 0 12px 28px rgba(4, 30, 66, 0.12); }
+    .card.pulse { border-top: 4px solid var(--emerald); }
     .card.compass { border-top: 4px solid var(--forest); }
     .card.psu { border-top: 4px solid var(--psu-navy); }
     .card.pitt { border-top: 4px solid var(--pitt-gold); }
@@ -61,20 +63,28 @@
       background: #e6eefc;
       color: var(--pitt-blue);
     }
+    .card.pulse .badge { background: #e3f5ee; color: var(--emerald); }
     .card.compass .badge { background: #e6f2ed; color: var(--forest); }
     .card h2 { font-family: Georgia, serif; font-size: 18.5px; margin: 0; line-height: 1.25; }
     .card p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
     .cta { margin-top: auto; padding-top: 8px; font-size: 13px; font-weight: 700; color: var(--pitt-blue); }
+    .card.pulse .cta { color: var(--emerald); }
     .card.compass .cta { color: var(--forest); }
   </style>
 </head>
 <body>
   <main class="wrap">
     <header>
-      <h1>CharleyAI — Academic &amp; Career Advising Apps</h1>
+      <h1>CharleyAI — University AI Apps</h1>
       <p>100% frontend single-file HTML apps powered by <strong>WebLLM + WebGPU</strong> (local GPU) &amp; <strong>Groq LPU</strong> streaming.</p>
     </header>
     <div class="grid">
+      <a class="card pulse" href="university_social_guardrails.html">
+        <span class="badge">Social Radar &bull; Guardrails</span>
+        <h2>PulseGuard University Social Guardrail Radar</h2>
+        <p>Pull live high-visibility university social media (Bluesky, Mastodon, Hacker News, Lemmy), enforce safety &amp; policy guardrails, and list compliant ranked topics with a transparent audit log.</p>
+        <span class="cta">Launch PulseGuard Social Radar &rarr;</span>
+      </a>
       <a class="card compass" href="career_path_advisor.html">
         <span class="badge">Major + 5 Minors + 5 ECs</span>
         <h2>Compass Career Path Advisor</h2>

@@ -1,9 +1,11 @@
-﻿# CharleyAI — In-Browser University Academic & Career Advisors
+﻿# CharleyAI — In-Browser University AI Web Apps
 
-100% frontend, single-file HTML advising web apps powered by **WebLLM + WebGPU** (local in-browser GPU inference, zero API key required) or **Groq LPU** (ultra-fast cloud streaming).
+100% frontend, single-file HTML web apps powered by **WebLLM + WebGPU** (local in-browser GPU inference, zero API key required) or **Groq LPU** (ultra-fast cloud streaming).
 
 ## Live Apps (GitHub Pages)
-- **Portal (All 4 Apps):** https://cosmosanalytics.github.io/CharleyAI/
+- **Portal (All 5 Apps):** https://cosmosanalytics.github.io/CharleyAI/
+- **PulseGuard University Social Media Guardrail Radar:** https://cosmosanalytics.github.io/CharleyAI/university_social_guardrails.html
+  - Pulls live high-visibility university social media from Bluesky, Mastodon, Hacker News, and Lemmy, enforces configurable safety & policy guardrails (harassment, PII/doxxing, spam, rumors, university relevance, non-partisan, custom allow/deny lists), audits blocked posts, and lists ranked guardrail-compliant topics with an interactive AI analyst.
 - **Compass Career Path Advisor:** https://cosmosanalytics.github.io/CharleyAI/career_path_advisor.html
   - Enter any major, up to 5 minors, and up to 5 extracurricular activities + tune a Financial vs. Interests slider to generate **3 balanced career paths** (High-Financial Anchor, Balanced Equilibrium, Passion-Led + Asymmetric Upside) with a live Financial × Interest matrix and follow-up AI advisor chat.
 - **Penn State Computer Engineering (CMPEN B.S.) Advisor:** https://cosmosanalytics.github.io/CharleyAI/penn_state_cmpen_advisor.html

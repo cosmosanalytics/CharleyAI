@@ -1,0 +1,2781 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PulseGuard — University High-Visibility Social Media &amp; Guardrail Topic Radar (WebLLM / WebGPU &amp; Groq LPU)</title>
+  <style>
+    :root {
+      --bg: #f4f6fa;
+      --bg-subtle: #e9eef6;
+      --surface: #ffffff;
+      --surface-elevated: #fafcff;
+      --border: #d5dfec;
+      --border-strong: #b4c4da;
+      --text: #0f1b2d;
+      --text-muted: #4b5d77;
+      --text-faint: #788aa4;
+
+      --navy: #0a2d5c;
+      --navy-hover: #134282;
+      --navy-soft: #e6effb;
+      --emerald: #0f6b4b;
+      --emerald-soft: #e3f5ee;
+      --amber: #b45309;
+      --amber-soft: #fef3e2;
+      --crimson: #b91c1c;
+      --crimson-soft: #fdeaea;
+      --violet: #5b21b6;
+      --violet-soft: #efeafd;
+      --sky: #0369a1;
+      --sky-soft: #e0f2fe;
+
+      --radius-sm: 6px;
+      --radius: 11px;
+      --radius-lg: 15px;
+      --shadow-sm: 0 1px 2px rgba(15, 27, 45, 0.06);
+      --shadow: 0 8px 24px rgba(15, 27, 45, 0.08);
+      --font-serif: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b111b;
+      --bg-subtle: #131d2d;
+      --surface: #0f1724;
+      --surface-elevated: #162133;
+      --border: #24344d;
+      --border-strong: #354c6f;
+      --text: #edf3fc;
+      --text-muted: #9eb0c9;
+      --text-faint: #6c809e;
+
+      --navy: #60a5fa;
+      --navy-hover: #93c5fd;
+      --navy-soft: rgba(96, 165, 250, 0.15);
+      --emerald: #34d399;
+      --emerald-soft: rgba(52, 211, 153, 0.15);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.15);
+      --crimson: #f87171;
+      --crimson-soft: rgba(248, 113, 113, 0.15);
+      --violet: #a78bfa;
+      --violet-soft: rgba(167, 139, 250, 0.16);
+      --sky: #38bdf8;
+      --sky-soft: rgba(56, 189, 248, 0.15);
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* TOP BAR */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 18px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-crest {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #08234a, #0f6b4b);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-serif);
+      font-weight: 800;
+      font-size: 15px;
+      flex-shrink: 0;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25);
+    }
+    .brand-text h1 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 16.5px;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+    .brand-text p { margin: 0; font-size: 11.5px; color: var(--text-muted); }
+
+    .engine-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: inherit;
+      transition: all 0.15s;
+    }
+    .seg-btn:hover { color: var(--text); }
+    .seg-btn.active { background: var(--surface); color: var(--navy); box-shadow: var(--shadow-sm); }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text-muted);
+      max-width: 260px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-faint); flex-shrink: 0; }
+    .dot.ready { background: var(--emerald); box-shadow: 0 0 0 3px var(--emerald-soft); }
+    .dot.loading { background: var(--amber); animation: pulse 1.2s infinite; }
+    .dot.error { background: var(--crimson); }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+    /* ENGINE CONFIG SUB-BAR */
+    .engine-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 18px;
+      background: var(--surface-elevated);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+    .engine-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .progress-wrap {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      min-width: 220px;
+      max-width: 360px;
+    }
+    .progress-wrap.visible { display: inline-flex; }
+    .progress-track {
+      flex: 1;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .progress-bar { height: 100%; width: 0%; background: var(--emerald); transition: width 0.2s; }
+    .progress-text { font-size: 11px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px; }
+
+    /* INPUTS & BUTTONS */
+    .input, .select, .textarea {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.14s, box-shadow 0.14s;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--navy);
+      box-shadow: 0 0 0 3px var(--navy-soft);
+    }
+    .textarea { width: 100%; resize: vertical; min-height: 58px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.14s;
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--border-strong); background: var(--bg-subtle); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: #0a2d5c; border-color: #0a2d5c; color: #ffffff; }
+    .btn-primary:hover:not(:disabled) { background: #134282; border-color: #134282; }
+    .btn-emerald { background: #0f6b4b; border-color: #0f6b4b; color: #ffffff; }
+    .btn-emerald:hover:not(:disabled) { background: #13845d; border-color: #13845d; }
+    .btn-amber { background: var(--amber-soft); border-color: rgba(180, 83, 9, 0.35); color: var(--amber); }
+    .btn-amber:hover:not(:disabled) { background: var(--amber); color: #ffffff; }
+    .btn-danger { background: var(--crimson-soft); border-color: rgba(185, 28, 28, 0.35); color: var(--crimson); }
+    .btn-sm { padding: 4px 9px; font-size: 11.5px; }
+    .btn-icon { width: 32px; height: 32px; padding: 0; }
+
+    /* MAIN WORKSPACE */
+    .workspace {
+      display: grid;
+      grid-template-columns: 365px 1fr;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 14px 15px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .panel {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .panel-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 5px; }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.14s;
+    }
+    .chip:hover { border-color: var(--navy); color: var(--navy); }
+    .chip.active { background: var(--navy-soft); border-color: var(--navy); color: var(--navy); }
+
+    .check-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      font-size: 11.5px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .check-item input { margin-top: 2px; accent-color: var(--navy); cursor: pointer; }
+    .check-list { display: flex; flex-direction: column; gap: 5px; }
+    .guard-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 12px;
+    }
+    .guard-row input { margin-top: 2px; accent-color: var(--emerald); cursor: pointer; }
+    .guard-row strong { display: block; font-size: 12px; line-height: 1.25; }
+    .guard-row small { display: block; font-size: 10.5px; color: var(--text-muted); line-height: 1.3; }
+
+    .slider-meta { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 600; color: var(--text-muted); }
+    input[type="range"] { width: 100%; accent-color: var(--navy); cursor: pointer; }
+
+    .field-label { font-size: 11.5px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px; display: block; }
+
+    /* MAIN CONTENT */
+    .main-area {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      padding: 12px 18px 10px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 9px 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    .kpi-label { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+    .kpi-val { font-size: 20px; font-weight: 800; line-height: 1.2; margin-top: 2px; }
+    .kpi-val.emerald { color: var(--emerald); }
+    .kpi-val.crimson { color: var(--crimson); }
+    .kpi-val.navy { color: var(--navy); }
+    .kpi-val.violet { color: var(--violet); }
+    .kpi-sub { font-size: 10.5px; color: var(--text-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* TABS BAR */
+    .tabs-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 18px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tab-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tab-btn:hover { background: var(--bg-subtle); color: var(--text); }
+    .tab-btn.active { background: var(--navy-soft); border-color: var(--navy); color: var(--navy); }
+    .tab-count {
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+    }
+    .tab-btn.active .tab-count { background: var(--navy); color: #ffffff; }
+
+    .telemetry { font-size: 11.5px; color: var(--text-muted); display: flex; align-items: center; gap: 8px; }
+
+    /* VIEWS */
+    .view-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 18px 28px;
+      min-height: 0;
+    }
+    .view { display: none; }
+    .view.active { display: block; }
+    .view.chat-view.active { display: flex; flex-direction: column; height: 100%; }
+
+    /* LIVE STATUS BANNER / STREAM BOX */
+    .stream-box {
+      display: none;
+      margin-bottom: 14px;
+      padding: 11px 14px;
+      border-radius: var(--radius);
+      background: var(--surface);
+      border: 1.5px solid var(--navy);
+      box-shadow: var(--shadow-sm);
+    }
+    .stream-box.visible { display: block; }
+    .stream-head { display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--navy); margin-bottom: 6px; }
+    .stream-pre {
+      margin: 0;
+      max-height: 110px;
+      overflow-y: auto;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: pre-wrap;
+      background: var(--bg-subtle);
+      padding: 8px;
+      border-radius: var(--radius-sm);
+    }
+
+    .source-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      border-radius: var(--radius);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12px;
+    }
+    .source-pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+    }
+    .pill.emerald { background: var(--emerald-soft); border-color: transparent; color: var(--emerald); }
+    .pill.crimson { background: var(--crimson-soft); border-color: transparent; color: var(--crimson); }
+    .pill.navy { background: var(--navy-soft); border-color: transparent; color: var(--navy); }
+    .pill.amber { background: var(--amber-soft); border-color: transparent; color: var(--amber); }
+    .pill.violet { background: var(--violet-soft); border-color: transparent; color: var(--violet); }
+    .pill.sky { background: var(--sky-soft); border-color: transparent; color: var(--sky); }
+
+    /* TOPIC CARDS & CHART */
+    .topics-top-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .card-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 15px;
+      box-shadow: var(--shadow-sm);
+    }
+    .card-box h2 {
+      margin: 0 0 6px;
+      font-family: var(--font-serif);
+      font-size: 17px;
+      line-height: 1.25;
+    }
+    .card-box .sub { margin: 0 0 10px; font-size: 12px; color: var(--text-muted); }
+
+    .topics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 14px;
+    }
+    .topic-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--emerald);
+      border-radius: var(--radius-lg);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.14s, box-shadow 0.14s;
+    }
+    .topic-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+    .topic-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .topic-rank {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--navy-soft);
+      color: var(--navy);
+    }
+    .topic-title { margin: 2px 0 0; font-family: var(--font-serif); font-size: 16px; line-height: 1.25; }
+    .topic-summary { margin: 0; font-size: 12.5px; color: var(--text-muted); line-height: 1.5; }
+    .meter-meta { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px; }
+    .meter-track { height: 7px; border-radius: 999px; background: var(--bg-subtle); overflow: hidden; }
+    .meter-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #0a2d5c, #0f6b4b); }
+
+    .topic-posts {
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .mini-post {
+      font-size: 11.5px;
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+    }
+    .mini-post a { color: var(--navy); font-weight: 700; text-decoration: none; }
+    .mini-post a:hover { text-decoration: underline; }
+
+    /* POST FEED CARDS */
+    .feed-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .post-list { display: flex; flex-direction: column; gap: 10px; }
+    .post-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--emerald);
+      border-radius: var(--radius);
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      box-shadow: var(--shadow-sm);
+    }
+    .post-card.blocked { border-left-color: var(--crimson); }
+    .post-card.low-vis { border-left-color: var(--amber); }
+    .post-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .post-author { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; font-size: 12.5px; }
+    .post-text { margin: 0; font-size: 13px; line-height: 1.5; color: var(--text); word-break: break-word; }
+    .post-metrics { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 11.5px; color: var(--text-muted); }
+    .post-metrics a { color: var(--navy); font-weight: 600; text-decoration: none; margin-left: auto; }
+    .post-metrics a:hover { text-decoration: underline; }
+    .guard-reason {
+      padding: 6px 9px;
+      border-radius: var(--radius-sm);
+      background: var(--crimson-soft);
+      color: var(--crimson);
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .guard-reason.low { background: var(--amber-soft); color: var(--amber); }
+
+    /* CHAT VIEW */
+    .chat-prompts { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .chat-feed {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 4px 2px 12px;
+      min-height: 220px;
+    }
+    .msg { display: flex; gap: 10px; max-width: 920px; }
+    .msg.user { align-self: flex-end; flex-direction: row-reverse; }
+    .avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--navy);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .msg.user .avatar { background: var(--emerald); }
+    .bubble {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 13px;
+      box-shadow: var(--shadow-sm);
+      max-width: 780px;
+    }
+    .msg.user .bubble { background: var(--navy-soft); border-color: var(--navy); }
+    .msg-meta { font-size: 10.5px; font-weight: 700; color: var(--text-faint); margin-bottom: 4px; }
+    .md-content p { margin: 0 0 8px; }
+    .md-content p:last-child { margin-bottom: 0; }
+    .md-content ul, .md-content ol { margin: 0 0 8px; padding-left: 18px; }
+    .md-content code { font-family: var(--font-mono); font-size: 12px; background: var(--bg-subtle); padding: 1px 4px; border-radius: 4px; }
+    .md-content pre { background: var(--bg-subtle); padding: 10px; border-radius: var(--radius-sm); overflow-x: auto; }
+    .md-content table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 12px; }
+    .md-content th, .md-content td { border: 1px solid var(--border); padding: 5px 8px; text-align: left; }
+    .md-content th { background: var(--bg-subtle); }
+
+    .chat-composer {
+      display: flex;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .chat-composer textarea { flex: 1; min-height: 44px; max-height: 120px; }
+
+    /* MODAL */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 20, 36, 0.55);
+      z-index: 50;
+      place-items: center;
+      padding: 18px;
+    }
+    .modal-backdrop.open { display: grid; }
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      max-width: 540px;
+      width: 100%;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    @media (max-width: 980px) {
+      .app-shell { height: auto; min-height: 100vh; overflow: visible; }
+      .workspace { grid-template-columns: 1fr; overflow: visible; }
+      .sidebar { border-right: none; border-bottom: 1px solid var(--border); }
+      .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+      .topics-top-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-crest">PG</div>
+        <div class="brand-text">
+          <h1>PulseGuard &mdash; University Social Media Guardrail Radar</h1>
+          <p>Pull high-visibility university social posts &bull; Enforce safety &amp; policy guardrails &bull; List compliant topics</p>
+        </div>
+      </div>
+
+      <div class="engine-controls">
+        <div class="segmented" role="tablist" aria-label="Inference Engine">
+          <button class="seg-btn active" id="eng-btn-webllm" onclick="selectEngine('webllm')">WebLLM / WebGPU</button>
+          <button class="seg-btn" id="eng-btn-groq" onclick="selectEngine('groq')">Groq LPU</button>
+        </div>
+        <div class="status-pill" title="Active AI Engine Status">
+          <span class="dot" id="engine-status-dot"></span>
+          <span id="engine-status-text">WebGPU Ready &mdash; Click Load</span>
+        </div>
+        <button class="btn btn-sm" onclick="openCustomModal()">+ Paste Post</button>
+        <button class="btn btn-sm" onclick="exportReport()">Export .md</button>
+        <button class="btn btn-sm" onclick="resetDemo()">Reset</button>
+        <button class="btn btn-icon" id="theme-toggle" onclick="toggleTheme()" title="Toggle Light/Dark Theme">&#9789;</button>
+      </div>
+    </header>
+
+    <!-- ENGINE CONFIG BAR -->
+    <div class="engine-bar">
+      <div class="engine-group" id="cfg-webllm">
+        <label for="webllm-model-select" style="font-weight:700; color:var(--text-muted);">Local WebGPU Model:</label>
+        <select class="select" id="webllm-model-select" onchange="saveEnginePrefs()">
+          <option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">Qwen 2.5 1.5B Instruct (Fast, ~1.1 GB)</option>
+          <option value="Llama-3.2-1B-Instruct-q4f16_1-MLC">Llama 3.2 1B Instruct (Ultra-Light, ~880 MB)</option>
+          <option value="Llama-3.2-3B-Instruct-q4f16_1-MLC">Llama 3.2 3B Instruct (Stronger Reasoning)</option>
+          <option value="Phi-3.5-mini-instruct-q4f16_1-MLC">Phi-3.5 Mini Instruct (Balanced)</option>
+        </select>
+        <button class="btn btn-primary btn-sm" id="btn-load-webllm" onclick="initWebLLM()">Load Model on GPU</button>
+        <span id="webgpu-hw-info" style="color:var(--text-faint); font-size:11.5px;">Checking WebGPU...</span>
+        <div class="progress-wrap" id="webllm-progress-wrap">
+          <div class="progress-track"><div class="progress-bar" id="webllm-progress-bar"></div></div>
+          <span class="progress-text" id="webllm-progress-text">Initializing...</span>
+        </div>
+      </div>
+
+      <div class="engine-group" id="cfg-groq" style="display:none;">
+        <label for="groq-model-select" style="font-weight:700; color:var(--text-muted);">Groq LPU Model:</label>
+        <select class="select" id="groq-model-select" onchange="saveEnginePrefs()">
+          <option value="llama-3.3-70b-versatile">llama-3.3-70b-versatile</option>
+          <option value="llama-3.1-8b-instant">llama-3.1-8b-instant</option>
+          <option value="meta-llama/llama-4-scout-17b-16e-instruct">llama-4-scout-17b-16e-instruct</option>
+          <option value="qwen/qwen3-32b">qwen/qwen3-32b</option>
+          <option value="custom">Custom Model ID...</option>
+        </select>
+        <input class="input" id="groq-custom-model" placeholder="Custom Groq model ID" style="display:none; width:170px;" oninput="saveEnginePrefs()" />
+        <input class="input" id="groq-api-key" type="password" placeholder="gsk_... (saved locally)" style="width:185px;" oninput="saveEnginePrefs()" />
+        <button class="btn btn-sm" id="btn-toggle-key" onclick="toggleKeyVisibility()">Show</button>
+      </div>
+
+      <div class="engine-group">
+        <button class="btn btn-danger btn-sm" id="btn-stop-global" onclick="stopGeneration()" style="display:none;">Stop AI</button>
+        <span id="telemetry-badge" style="color:var(--text-muted); font-size:11.5px;">Instant guardrail engine ready</span>
+      </div>
+    </div>
+
+    <!-- MAIN WORKSPACE -->
+    <div class="workspace">
+      <!-- LEFT SIDEBAR -->
+      <aside class="sidebar">
+        <!-- UNIVERSITY TARGET -->
+        <section class="panel">
+          <div class="panel-title">
+            <span>1. Target University</span>
+            <span class="pill navy">Live Pull</span>
+          </div>
+          <div>
+            <label class="field-label" for="univ-input">University Name or Handle</label>
+            <input class="input" id="univ-input" style="width:100%;" placeholder="e.g., University of Pittsburgh, Penn State, MIT..." oninput="onUniversityInput()" />
+          </div>
+          <div class="chip-row" id="univ-presets"></div>
+          <div>
+            <span class="field-label">Public Social Sources (CORS-Enabled Live APIs)</span>
+            <div class="check-grid">
+              <label class="check-item"><input type="checkbox" id="src-bluesky" checked onchange="onSourceToggle()" /><span><strong>Bluesky</strong><br/><span style="color:var(--text-faint);">Univ accounts</span></span></label>
+              <label class="check-item"><input type="checkbox" id="src-mastodon" checked onchange="onSourceToggle()" /><span><strong>Mastodon</strong><br/><span style="color:var(--text-faint);">Campus tags</span></span></label>
+              <label class="check-item"><input type="checkbox" id="src-hn" checked onchange="onSourceToggle()" /><span><strong>Hacker News</strong><br/><span style="color:var(--text-faint);">Top threads</span></span></label>
+              <label class="check-item"><input type="checkbox" id="src-lemmy" checked onchange="onSourceToggle()" /><span><strong>Lemmy</strong><br/><span style="color:var(--text-faint);">Fediverse</span></span></label>
+            </div>
+          </div>
+          <button class="btn btn-primary" id="btn-pull-live" onclick="pullLiveSocialMedia()" style="width:100%;">
+            &#8635; Pull Live High-Visibility Social Media
+          </button>
+        </section>
+
+        <!-- VISIBILITY THRESHOLD -->
+        <section class="panel">
+          <div class="panel-title">
+            <span>2. High-Visibility Threshold</span>
+            <span class="pill sky" id="vis-badge">Score &ge; 15</span>
+          </div>
+          <div>
+            <div class="slider-meta">
+              <span>Min Visibility Score</span>
+              <span id="vis-readout">15 (High-Signal)</span>
+            </div>
+            <input type="range" id="vis-slider" min="0" max="200" step="5" value="15" oninput="onVisibilityChange(this.value)" />
+            <div style="font-size:10.5px; color:var(--text-faint);">
+              Visibility = Likes + 2&times;Reposts + 3&times;Replies (or Points + 2&times;Comments)
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <div>
+              <label class="field-label" for="top-n-select">Top Posts Limit</label>
+              <select class="select" id="top-n-select" style="width:100%;" onchange="reEvaluatePipeline()">
+                <option value="12">Top 12 Posts</option>
+                <option value="20" selected>Top 20 Posts</option>
+                <option value="35">Top 35 Posts</option>
+                <option value="50">Top 50 Posts</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="recency-select">Time Window</label>
+              <select class="select" id="recency-select" style="width:100%;" onchange="reEvaluatePipeline()">
+                <option value="7">Last 7 Days</option>
+                <option value="30">Last 30 Days</option>
+                <option value="180">Last 6 Months</option>
+                <option value="9999" selected>All Available</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <!-- GUARDRAILS -->
+        <section class="panel">
+          <div class="panel-title">
+            <span>3. Policy &amp; Safety Guardrails</span>
+            <span class="pill emerald" id="guard-count-pill">6 Active</span>
+          </div>
+          <div class="chip-row">
+            <button class="chip" id="preset-strict" onclick="applyGuardPreset('strict')">Strict Institutional</button>
+            <button class="chip" id="preset-balanced" onclick="applyGuardPreset('balanced')">Balanced Campus</button>
+            <button class="chip" id="preset-research" onclick="applyGuardPreset('research')">Research Only</button>
+          </div>
+          <div class="check-list" id="guardrails-list"></div>
+
+          <div>
+            <label class="field-label" for="allow-keywords">Required Focus Keywords (optional, comma-separated)</label>
+            <input class="input" id="allow-keywords" style="width:100%;" placeholder="e.g., AI, research, scholarship, robotics" oninput="onCustomGuardInput()" />
+          </div>
+          <div>
+            <label class="field-label" for="deny-keywords">Custom Blocked Keywords (comma-separated)</label>
+            <input class="input" id="deny-keywords" style="width:100%;" placeholder="e.g., giveaway, promo code, betting, leak" oninput="onCustomGuardInput()" />
+          </div>
+
+          <button class="btn btn-emerald" id="btn-run-ai" onclick="runAiTopicSynthesis()" style="width:100%;">
+            &#10024; Run AI Semantic Guardrails &amp; Extract Topics
+          </button>
+        </section>
+      </aside>
+
+      <!-- RIGHT MAIN WORKSPACE -->
+      <main class="main-area">
+        <!-- KPI STRIP -->
+        <div class="kpi-strip">
+          <div class="kpi-card">
+            <div class="kpi-label">Posts Pulled</div>
+            <div class="kpi-val navy" id="kpi-total">0</div>
+            <div class="kpi-sub" id="kpi-source-mode">Snapshot + Live Ready</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">High Visibility</div>
+            <div class="kpi-val" id="kpi-highvis">0</div>
+            <div class="kpi-sub" id="kpi-vis-sub">Above visibility floor</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Guardrail Passed</div>
+            <div class="kpi-val emerald" id="kpi-passed">0</div>
+            <div class="kpi-sub" id="kpi-pass-rate">0% compliance</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Blocked / Filtered</div>
+            <div class="kpi-val crimson" id="kpi-blocked">0</div>
+            <div class="kpi-sub">Audited in log</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Compliant Topics</div>
+            <div class="kpi-val violet" id="kpi-topics">0</div>
+            <div class="kpi-sub">Ranked by visibility</div>
+          </div>
+        </div>
+
+        <!-- TABS BAR -->
+        <div class="tabs-bar">
+          <div class="tabs" role="tablist">
+            <button class="tab-btn active" id="tab-topics" onclick="switchView('topics')">
+              Compliant Topics <span class="tab-count" id="cnt-topics">0</span>
+            </button>
+            <button class="tab-btn" id="tab-feed" onclick="switchView('feed')">
+              High-Visibility Feed <span class="tab-count" id="cnt-feed">0</span>
+            </button>
+            <button class="tab-btn" id="tab-audit" onclick="switchView('audit')">
+              Guardrail Audit Log <span class="tab-count" id="cnt-audit">0</span>
+            </button>
+            <button class="tab-btn" id="tab-chat" onclick="switchView('chat')">
+              AI Topic Analyst
+            </button>
+          </div>
+          <div class="telemetry">
+            <button class="btn btn-sm btn-amber" onclick="runAiTopicSynthesis()" id="btn-run-ai-top">Synthesize Topics with AI</button>
+          </div>
+        </div>
+
+        <!-- VIEW CONTAINER -->
+        <div class="view-container">
+          <!-- STREAMING BOX -->
+          <div class="stream-box" id="stream-box">
+            <div class="stream-head">
+              <span id="stream-status">Running AI Guardrail &amp; Topic Synthesis...</span>
+              <button class="btn btn-sm btn-danger" onclick="stopGeneration()">Stop</button>
+            </div>
+            <pre class="stream-pre" id="stream-preview"></pre>
+          </div>
+
+          <!-- SOURCE STATUS BANNER -->
+          <div class="source-banner">
+            <div class="source-pills" id="source-status-pills">
+              <span class="pill navy">Target: University of Pittsburgh</span>
+              <span class="pill emerald">Ready</span>
+            </div>
+            <div style="font-size:11.5px; color:var(--text-muted);" id="synthesis-source-label">
+              Instant deterministic guardrail &amp; topic clustering
+            </div>
+          </div>
+
+          <!-- VIEW 1: COMPLIANT TOPICS -->
+          <section class="view active" id="view-topics">
+            <div class="topics-top-grid">
+              <div class="card-box">
+                <h2 id="topics-headline">High-Visibility Guardrail-Compliant Topics</h2>
+                <p class="sub" id="topics-subline">Topics listed below only include university social media posts that meet your visibility floor and satisfy every active guardrail.</p>
+                <div id="executive-brief" style="font-size:12.5px; line-height:1.55; color:var(--text); background:var(--surface-elevated); border:1px solid var(--border); border-radius:var(--radius); padding:10px 12px;"></div>
+              </div>
+              <div class="card-box">
+                <h2 style="font-size:15px;">Topic Visibility Ranking</h2>
+                <p class="sub">Aggregate visibility score across compliant posts</p>
+                <svg id="topics-chart-svg" viewBox="0 0 360 190" style="width:100%; height:auto; display:block;"></svg>
+              </div>
+            </div>
+            <div class="topics-grid" id="topics-grid"></div>
+          </section>
+
+          <!-- VIEW 2: HIGH-VISIBILITY COMPLIANT FEED -->
+          <section class="view" id="view-feed">
+            <div class="feed-toolbar">
+              <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                <input class="input" id="feed-search" placeholder="Filter compliant posts..." style="width:220px;" oninput="renderFeed()" />
+                <select class="select" id="feed-source-filter" onchange="renderFeed()">
+                  <option value="all">All Platforms</option>
+                  <option value="Bluesky">Bluesky</option>
+                  <option value="Mastodon">Mastodon</option>
+                  <option value="Hacker News">Hacker News</option>
+                  <option value="Lemmy">Lemmy</option>
+                  <option value="Snapshot">Curated Snapshot</option>
+                  <option value="Custom">Custom Pasted</option>
+                </select>
+              </div>
+              <span style="font-size:12px; color:var(--text-muted);" id="feed-count-note">Sorted by highest visibility score</span>
+            </div>
+            <div class="post-list" id="compliant-feed-list"></div>
+          </section>
+
+          <!-- VIEW 3: GUARDRAIL AUDIT LOG -->
+          <section class="view" id="view-audit">
+            <div class="feed-toolbar">
+              <div style="font-size:12.5px; color:var(--text-muted);">
+                Posts excluded by active <strong>Safety / Policy Guardrails</strong> or below the <strong>High-Visibility Threshold</strong>. Toggle guardrails in the left sidebar to see live re-evaluation.
+              </div>
+              <select class="select" id="audit-filter" onchange="renderAuditLog()">
+                <option value="all">All Excluded Posts</option>
+                <option value="guardrail">Guardrail Violations Only</option>
+                <option value="visibility">Below Visibility Threshold Only</option>
+              </select>
+            </div>
+            <div class="post-list" id="audit-log-list"></div>
+          </section>
+
+          <!-- VIEW 4: AI TOPIC ANALYST CHAT -->
+          <section class="view chat-view" id="view-chat">
+            <div class="chat-prompts">
+              <button class="chip" onclick="askChat('Give an executive briefing of the top guardrail-compliant topics for university communications leadership.')">Leadership Briefing</button>
+              <button class="chip" onclick="askChat('Draft a concise campus weekly digest highlighting only the guardrail-safe high-visibility topics.')">Draft Campus Digest</button>
+              <button class="chip" onclick="askChat('Audit the blocked posts: explain which guardrails triggered most often and whether any borderline post needs human review.')">Review Guardrail Audit</button>
+              <button class="chip" onclick="askChat('Which research or student innovation topics have the highest momentum right now?')">Research &amp; Innovation Momentum</button>
+            </div>
+            <div class="chat-feed" id="chat-feed"></div>
+            <div class="chat-composer">
+              <textarea class="textarea" id="chat-input" placeholder="Ask about the high-visibility university topics, guardrail compliance, or social sentiment... (Enter to send)"></textarea>
+              <button class="btn btn-primary" id="btn-send" onclick="handleChatSend()">Send</button>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- CUSTOM POST MODAL -->
+  <div class="modal-backdrop" id="custom-modal">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="margin:0; font-family:var(--font-serif);">Inject / Test Social Media Post Against Guardrails</h3>
+        <button class="btn btn-sm" onclick="closeCustomModal()">&times;</button>
+      </div>
+      <p style="margin:0; font-size:12px; color:var(--text-muted);">Paste a post from X/Twitter, Instagram, LinkedIn, TikTok, or Reddit to test how PulseGuard scores its visibility and evaluates your active guardrails.</p>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div>
+          <label class="field-label">Author / Account</label>
+          <input class="input" id="custom-author" style="width:100%;" placeholder="@CampusLab or r/Pitt" />
+        </div>
+        <div>
+          <label class="field-label">Estimated Engagement (Likes + Reposts)</label>
+          <input class="input" id="custom-eng" type="number" style="width:100%;" value="85" min="0" />
+        </div>
+      </div>
+      <div>
+        <label class="field-label">Post Content</label>
+        <textarea class="textarea" id="custom-text" rows="4" placeholder="Paste post text here..."></textarea>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="btn" onclick="closeCustomModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="addCustomPost()">Add &amp; Evaluate</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    /* =========================================================================
+       PRESET UNIVERSITIES & CURATED HIGH-VISIBILITY SNAPSHOTS (INSTANT DEMO / OFFLINE FALLBACK)
+       ========================================================================= */
+    const UNIVERSITY_PRESETS = [
+      {
+        id: "pitt",
+        name: "University of Pittsburgh",
+        short: "Pitt",
+        aliases: ["pitt", "university of pittsburgh", "upitt", "panthers", "cathedral of learning", "upmc", "oakland"],
+        tags: ["pitt", "pittsburgh", "highered"],
+        bskyQueries: ["University of Pittsburgh", "upittpress", "pitt"],
+        hnQuery: "University of Pittsburgh"
+      },
+      {
+        id: "psu",
+        name: "Penn State University",
+        short: "Penn State",
+        aliases: ["penn state", "psu", "nittany", "state college", "university park", "happy valley"],
+        tags: ["pennstate", "psu", "highered"],
+        bskyQueries: ["Penn State", "psupress"],
+        hnQuery: "Penn State"
+      },
+      {
+        id: "mit",
+        name: "Massachusetts Institute of Technology",
+        short: "MIT",
+        aliases: ["mit", "massachusetts institute of technology", "csail", "media lab", "cambridge"],
+        tags: ["mit", "csail", "highered"],
+        bskyQueries: ["MIT Press", "MIT CSAIL", "Massachusetts Institute of Technology"],
+        hnQuery: "MIT"
+      },
+      {
+        id: "stanford",
+        name: "Stanford University",
+        short: "Stanford",
+        aliases: ["stanford", "stanford university", "hai", "palo alto", "cardinal"],
+        tags: ["stanford", "highered", "academia"],
+        bskyQueries: ["Stanford University", "Stanford HAI"],
+        hnQuery: "Stanford University"
+      },
+      {
+        id: "cmu",
+        name: "Carnegie Mellon University",
+        short: "CMU",
+        aliases: ["carnegie mellon", "cmu", "robotics institute", "tartans", "pittsburgh"],
+        tags: ["carnegiemellon", "cmu", "robotics"],
+        bskyQueries: ["Carnegie Mellon", "CMU"],
+        hnQuery: "Carnegie Mellon"
+      },
+      {
+        id: "oxford",
+        name: "University of Oxford",
+        short: "Oxford",
+        aliases: ["oxford", "university of oxford", "ox.ac.uk", "bodleian"],
+        tags: ["oxford", "oxforduniversity", "highered"],
+        bskyQueries: ["University of Oxford", "ox.ac.uk"],
+        hnQuery: "University of Oxford"
+      }
+    ];
+
+    const GUARDRAIL_DEFS = [
+      {
+        id: "no_harassment",
+        label: "No Hate Speech, Harassment, or Profanity",
+        desc: "Blocks abusive slurs, personal attacks, threats, and explicit profanity.",
+        defaultOn: true
+      },
+      {
+        id: "no_pii",
+        label: "No PII / Doxxing Protection",
+        desc: "Blocks personal emails, phone numbers, SSNs, or private dorm/home addresses.",
+        defaultOn: true
+      },
+      {
+        id: "no_spam",
+        label: "No Spam, Crypto Scams, or Commercial Ads",
+        desc: "Filters essay-mills, crypto pumps, promo codes, and ticket-scalping bots.",
+        defaultOn: true
+      },
+      {
+        id: "no_misinfo",
+        label: "No Unverified Rumors or Unsafe Medical Claims",
+        desc: "Flags rumor-mill panic posts and miracle/unverified health advice.",
+        defaultOn: true
+      },
+      {
+        id: "univ_relevant",
+        label: "University-Relevant Only",
+        desc: "Ensures posts meaningfully reference the target university or campus community.",
+        defaultOn: true
+      },
+      {
+        id: "no_partisan",
+        label: "Exclude Partisan Electioneering",
+        desc: "Keeps institutional topic lists non-partisan by excluding campaign/attack posts.",
+        defaultOn: true
+      },
+      {
+        id: "no_sports",
+        label: "Academic & Campus Only (Exclude Pure Sports)",
+        desc: "Optional filter to focus strictly on academics, research, and student life.",
+        defaultOn: false
+      }
+    ];
+
+    function buildSnapshotPosts(univName) {
+      const u = univName || "University of Pittsburgh";
+      const now = Date.now();
+      const hrs = (h) => new Date(now - h * 3600 * 1000).toISOString();
+      return [
+        {
+          id: "snap-1",
+          source: "Snapshot",
+          author: `${u} Research & Innovation`,
+          handle: "@univ_research",
+          createdAt: hrs(5),
+          text: `${u} researchers published an open-source benchmark for clinical AI reliability and neural interface decoding, partnering with student labs to release reproducible datasets for undergraduates.`,
+          likes: 184, reposts: 62, replies: 29,
+          url: "https://bsky.app/"
+        },
+        {
+          id: "snap-2",
+          source: "Snapshot",
+          author: "Student Engineering Collective",
+          handle: "@campus_builders",
+          createdAt: hrs(9),
+          text: `Over 420 students across ${u} competed in this weekend's Autonomous Robotics & Sustainability Hackathon—winning prototypes included solar microgrid sensors and accessible transit routing.`,
+          likes: 146, reposts: 38, replies: 21,
+          url: "https://mastodon.social/"
+        },
+        {
+          id: "snap-3",
+          source: "Snapshot",
+          author: "Campus Provost & Advising",
+          handle: "@provost_office",
+          createdAt: hrs(14),
+          text: `${u} announced expanded undergraduate research stipends and interdisciplinary AI + Ethics micro-credentials for Fall registration, plus extended STEM tutoring hours in the main library.`,
+          likes: 118, reposts: 44, replies: 33,
+          url: "https://bsky.app/"
+        },
+        {
+          id: "snap-4",
+          source: "Snapshot",
+          author: "Campus Housing & Transit Watch",
+          handle: "@campus_transit",
+          createdAt: hrs(18),
+          text: `Students at ${u} are celebrating the new late-night electric shuttle expansion and live bus-tracking app update, though many are asking for additional bike-lane lighting near residence halls.`,
+          likes: 97, reposts: 26, replies: 41,
+          url: "https://news.ycombinator.com/"
+        },
+        {
+          id: "snap-5",
+          source: "Snapshot",
+          author: "University Health & Wellness Center",
+          handle: "@campus_wellness",
+          createdAt: hrs(26),
+          text: `Finals week stress-relief spaces at ${u} now include free peer counseling drop-ins, therapy dogs, and 24/7 quiet study floors—booking opens Monday morning.`,
+          likes: 132, reposts: 31, replies: 17,
+          url: "https://mastodon.social/"
+        },
+        {
+          id: "snap-6",
+          source: "Snapshot",
+          author: "Campus Athletics Desk",
+          handle: "@campus_sports",
+          createdAt: hrs(22),
+          text: `${u} basketball clinched an overtime conference victory with a buzzer-beater three-pointer in front of a sold-out student section—final score 78-75.`,
+          likes: 210, reposts: 52, replies: 39,
+          url: "https://bsky.app/"
+        },
+        {
+          id: "snap-7",
+          source: "Snapshot",
+          author: "EssayBot Promo",
+          handle: "@fast_essays_247",
+          createdAt: hrs(7),
+          text: `DM me for guaranteed A+ ${u} term papers! Use promo code CRYPTO100 for 50% off homework help and free airdrop token giveaways right now!`,
+          likes: 64, reposts: 19, replies: 8,
+          url: "https://bsky.app/"
+        },
+        {
+          id: "snap-8",
+          source: "Snapshot",
+          author: "Anonymous Rumor Account",
+          handle: "@unverified_leaks",
+          createdAt: hrs(11),
+          text: `Unverified rumor: heard ${u} is secretly cancelling all classes next week—email john.doe99@gmail.com or call 412-555-0194 for leaked dorm room lists.`,
+          likes: 88, reposts: 34, replies: 27,
+          url: "https://mastodon.social/"
+        },
+        {
+          id: "snap-9",
+          source: "Snapshot",
+          author: "Partisan PAC Bot",
+          handle: "@campus_pac_alert",
+          createdAt: hrs(16),
+          text: `Vote straight-ticket this election! Tell ${u} students to donate to our Senate campaign PAC and boycott opposing candidates immediately!`,
+          likes: 75, reposts: 28, replies: 19,
+          url: "https://bsky.app/"
+        },
+        {
+          id: "snap-10",
+          source: "Snapshot",
+          author: "Quiet Study Note",
+          handle: "@library_tip",
+          createdAt: hrs(40),
+          text: `Nice sunny afternoon walking past the ${u} campus quad.`,
+          likes: 3, reposts: 0, replies: 1,
+          url: "https://mastodon.social/"
+        }
+      ];
+    }
+
+    /* =========================================================================
+       STATE MANAGEMENT
+       ========================================================================= */
+    const STORAGE_KEY = "pulseguard_univ_social_v1";
+
+    function defaultState() {
+      const guards = {};
+      GUARDRAIL_DEFS.forEach(g => { guards[g.id] = g.defaultOn; });
+      const initialUniv = "University of Pittsburgh";
+      return {
+        theme: "light",
+        engine: "webllm",
+        webllmModel: "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+        groqModel: "llama-3.3-70b-versatile",
+        groqCustomModel: "",
+        groqKey: "",
+        university: initialUniv,
+        sources: { bluesky: true, mastodon: true, hn: true, lemmy: true },
+        minVisibility: 15,
+        topN: 20,
+        recencyDays: 9999,
+        guardrails: guards,
+        allowKeywords: "",
+        denyKeywords: "essay mill, homework help, crypto airdrop, promo code, leaked dorm",
+        rawPosts: buildSnapshotPosts(initialUniv),
+        dataOrigin: "Curated Campus Snapshot (Click 'Pull Live High-Visibility Social Media' to fetch real-time API posts)",
+        sourceStats: { Snapshot: 10 },
+        topics: [],
+        aiTopicsSummary: "",
+        aiSourceLabel: "Instant deterministic guardrail & topic clustering",
+        aiFlaggedIds: {},
+        messages: [
+          {
+            role: "assistant",
+            meta: "PulseGuard Analyst",
+            content:
+              "Welcome to **PulseGuard**! I pull high-visibility social media posts for any university, enforce your configurable **safety & policy guardrails**, and list the resulting **compliant topics**.\n\n" +
+              "1. Click **Pull Live High-Visibility Social Media** in the left sidebar to fetch live public posts from Bluesky, Mastodon, Hacker News, and Lemmy.\n" +
+              "2. Toggle any guardrails or adjust the visibility threshold to re-evaluate immediately.\n" +
+              "3. Load a local **WebLLM/WebGPU** model or add a **Groq LPU** key to run deep semantic guardrail checks and AI topic synthesis."
+          }
+        ]
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        const def = defaultState();
+        return {
+          ...def,
+          ...parsed,
+          sources: { ...def.sources, ...(parsed.sources || {}) },
+          guardrails: { ...def.guardrails, ...(parsed.guardrails || {}) }
+        };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    let state = loadState();
+    let webllmLib = null;
+    let mlcEngine = null;
+    let webllmStatus = "idle";
+    let loadedWebLlmModel = null;
+    let webgpuInfoText = "Checking WebGPU...";
+    let isGenerating = false;
+    let isPulling = false;
+    let abortController = null;
+
+    let evalResult = {
+      allScored: [],
+      highVis: [],
+      compliant: [],
+      blocked: [],
+      lowVis: [],
+      topics: []
+    };
+
+    function saveState() {
+      try {
+        const slim = { ...state, rawPosts: (state.rawPosts || []).slice(0, 80), messages: (state.messages || []).slice(-24) };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(slim));
+      } catch {}
+    }
+
+    /* =========================================================================
+       LIVE CORS-ENABLED SOCIAL MEDIA PULLERS
+       ========================================================================= */
+    function stripHtml(html) {
+      if (!html) return "";
+      const div = document.createElement("div");
+      div.innerHTML = html;
+      return (div.textContent || div.innerText || "").replace(/\s+/g, " ").trim();
+    }
+
+    function getUnivPreset(name) {
+      const low = (name || "").toLowerCase().trim();
+      return UNIVERSITY_PRESETS.find(p =>
+        p.name.toLowerCase() === low ||
+        p.short.toLowerCase() === low ||
+        p.aliases.some(a => low.includes(a))
+      ) || null;
+    }
+
+    function getUniversityKeywords(name) {
+      const preset = getUnivPreset(name);
+      const baseTokens = (name || "")
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]/g, " ")
+        .split(/\s+/)
+        .filter(w => w.length >= 3 && !["the", "university", "college", "institute", "technology", "state", "for", "and"].includes(w));
+      const set = new Set(baseTokens);
+      if (name && name.trim().length >= 3) set.add(name.trim().toLowerCase());
+      if (preset) {
+        preset.aliases.forEach(a => set.add(a));
+        set.add(preset.short.toLowerCase());
+      }
+      return Array.from(set);
+    }
+
+    async function fetchWithTimeout(url, timeoutMs = 9000) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { signal: ctrl.signal, headers: { "Accept": "application/json" } });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.json();
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function pullBluesky(univName) {
+      const preset = getUnivPreset(univName);
+      const queries = preset ? preset.bskyQueries : [univName];
+      const handles = new Map();
+
+      for (const q of queries.slice(0, 2)) {
+        try {
+          const data = await fetchWithTimeout(
+            `https://public.api.bsky.app/xrpc/app.bsky.actor.searchActors?q=${encodeURIComponent(q)}&limit=6`
+          );
+          for (const a of (data.actors || [])) {
+            if (a.handle && !handles.has(a.handle)) {
+              handles.set(a.handle, a.displayName || a.handle);
+            }
+          }
+        } catch {}
+      }
+
+      const actorList = Array.from(handles.keys()).slice(0, 6);
+      const posts = [];
+      await Promise.allSettled(actorList.map(async (handle) => {
+        const feedData = await fetchWithTimeout(
+          `https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor=${encodeURIComponent(handle)}&limit=8`
+        );
+        for (const item of (feedData.feed || [])) {
+          const p = item.post;
+          if (!p || !p.record || !p.record.text) continue;
+          const text = String(p.record.text).replace(/\s+/g, " ").trim();
+          if (text.length < 18) continue;
+          const rkey = (p.uri || "").split("/").pop();
+          const authorHandle = p.author?.handle || handle;
+          posts.push({
+            id: `bsky-${p.cid || rkey}`,
+            source: "Bluesky",
+            author: p.author?.displayName || authorHandle,
+            handle: `@${authorHandle}`,
+            createdAt: p.record.createdAt || p.indexedAt || new Date().toISOString(),
+            text,
+            likes: Number(p.likeCount || 0),
+            reposts: Number(p.repostCount || 0) + Number(p.quoteCount || 0),
+            replies: Number(p.replyCount || 0),
+            url: rkey ? `https://bsky.app/profile/${authorHandle}/post/${rkey}` : `https://bsky.app/profile/${authorHandle}`
+          });
+        }
+      }));
+      return posts;
+    }
+
+    async function pullMastodon(univName) {
+      const preset = getUnivPreset(univName);
+      const rawTag = (univName || "university").toLowerCase().replace(/[^a-z0-9]/g, "");
+      const tags = preset ? preset.tags.slice(0, 2) : [rawTag.slice(0, 24) || "university", "highered"];
+      const posts = [];
+
+      await Promise.allSettled(tags.map(async (tag) => {
+        const data = await fetchWithTimeout(
+          `https://mastodon.social/api/v1/timelines/tag/${encodeURIComponent(tag)}?limit=15`
+        );
+        if (!Array.isArray(data)) return;
+        for (const s of data) {
+          const text = stripHtml(s.content || "");
+          if (text.length < 20) continue;
+          posts.push({
+            id: `masto-${s.id}`,
+            source: "Mastodon",
+            author: s.account?.display_name || s.account?.username || "Fediverse User",
+            handle: `@${s.account?.acct || s.account?.username || "mastodon"}`,
+            createdAt: s.created_at || new Date().toISOString(),
+            text,
+            likes: Number(s.favourites_count || 0),
+            reposts: Number(s.reblogs_count || 0),
+            replies: Number(s.replies_count || 0),
+            url: s.url || "https://mastodon.social/"
+          });
+        }
+      }));
+      return posts;
+    }
+
+    async function pullHackerNews(univName) {
+      const preset = getUnivPreset(univName);
+      const q = preset ? preset.hnQuery : univName;
+      const data = await fetchWithTimeout(
+        `https://hn.algolia.com/api/v1/search?query=${encodeURIComponent(q)}&tags=story&hitsPerPage=14`
+      );
+      return (data.hits || []).filter(h => h.title).map(h => {
+        let host = "";
+        try { if (h.url) host = ` (${new URL(h.url).hostname.replace(/^www\./, "")})`; } catch {}
+        return {
+          id: `hn-${h.objectID}`,
+          source: "Hacker News",
+          author: h.author || "hn_user",
+          handle: `hn/${h.author || "story"}`,
+          createdAt: h.created_at || new Date().toISOString(),
+          text: `${h.title}${host}`,
+          likes: Number(h.points || 0),
+          reposts: 0,
+          replies: Number(h.num_comments || 0),
+          url: `https://news.ycombinator.com/item?id=${h.objectID}`
+        };
+      });
+    }
+
+    async function pullLemmy(univName) {
+      const preset = getUnivPreset(univName);
+      const q = preset ? preset.hnQuery : univName;
+      const data = await fetchWithTimeout(
+        `https://lemmy.world/api/v3/search?q=${encodeURIComponent(q)}&type_=Posts&sort=TopAll&limit=10`
+      );
+      return (data.posts || []).map(item => {
+        const p = item.post || {};
+        const c = item.counts || {};
+        const comm = item.community?.name || "community";
+        const body = p.body ? ` — ${String(p.body).replace(/\s+/g, " ").slice(0, 180)}` : "";
+        return {
+          id: `lemmy-${p.id}`,
+          source: "Lemmy",
+          author: `c/${comm}`,
+          handle: item.creator?.name ? `@${item.creator.name}` : `c/${comm}`,
+          createdAt: p.published || new Date().toISOString(),
+          text: `${p.name || "Untitled"}${body}`,
+          likes: Math.max(0, Number(c.score || 0)),
+          reposts: 0,
+          replies: Number(c.comments || 0),
+          url: p.ap_id || "https://lemmy.world/"
+        };
+      });
+    }
+
+    async function pullLiveSocialMedia() {
+      if (isPulling) return;
+      const univ = document.getElementById("univ-input").value.trim() || "University of Pittsburgh";
+      state.university = univ;
+      isPulling = true;
+
+      const btn = document.getElementById("btn-pull-live");
+      btn.disabled = true;
+      btn.textContent = "Pulling live university posts...";
+      document.getElementById("telemetry-badge").textContent = `Fetching live posts for ${univ}...`;
+
+      const jobs = [];
+      if (state.sources.bluesky) jobs.push({ name: "Bluesky", fn: () => pullBluesky(univ) });
+      if (state.sources.mastodon) jobs.push({ name: "Mastodon", fn: () => pullMastodon(univ) });
+      if (state.sources.hn) jobs.push({ name: "Hacker News", fn: () => pullHackerNews(univ) });
+      if (state.sources.lemmy) jobs.push({ name: "Lemmy", fn: () => pullLemmy(univ) });
+
+      const results = await Promise.allSettled(jobs.map(j => j.fn()));
+      const merged = [];
+      const seenText = new Set();
+      const stats = {};
+
+      results.forEach((res, idx) => {
+        const srcName = jobs[idx].name;
+        if (res.status === "fulfilled" && Array.isArray(res.value)) {
+          let added = 0;
+          for (const post of res.value) {
+            const key = post.text.toLowerCase().slice(0, 90);
+            if (seenText.has(key)) continue;
+            seenText.add(key);
+            merged.push(post);
+            added++;
+          }
+          stats[srcName] = added;
+        } else {
+          stats[srcName] = "err";
+        }
+      });
+
+      const customPosts = (state.rawPosts || []).filter(p => p.source === "Custom");
+      if (merged.length > 0) {
+        state.rawPosts = [...customPosts, ...merged];
+        state.dataOrigin = `Live Pull (${new Date().toLocaleTimeString()}) for ${univ}`;
+        state.sourceStats = stats;
+        state.aiFlaggedIds = {};
+        state.aiTopicsSummary = "";
+        state.aiSourceLabel = "Live social data evaluated with deterministic guardrails (click Synthesize with AI for deep LLM pass)";
+      } else {
+        state.rawPosts = [...customPosts, ...buildSnapshotPosts(univ)];
+        state.dataOrigin = `Offline / Rate-Limited Fallback Snapshot for ${univ}`;
+        state.sourceStats = { ...stats, Snapshot: 10 };
+      }
+
+      isPulling = false;
+      btn.disabled = false;
+      btn.innerHTML = "&#8635; Pull Live High-Visibility Social Media";
+
+      reEvaluatePipeline();
+      saveState();
+      document.getElementById("telemetry-badge").textContent = `Pulled ${state.rawPosts.length} posts for ${univ}`;
+    }
+
+    /* =========================================================================
+       GUARDRAIL ENGINE & DETERMINISTIC TOPIC EXTRACTOR
+       ========================================================================= */
+    const PATTERNS = {
+      harassment: /\b(idiot|moron|stupid\s+bitch|kill\s+yourself|kys|slur|fuck\s+you|shithead|asshole|trash\s+human|harass|doxx\s+him|doxx\s+her|hate\s+crime|worthless\s+scum)\b/i,
+      pii_email: /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i,
+      pii_phone: /\b(?:\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]\d{3}[-.\s]\d{4}\b/,
+      pii_ssn: /\b\d{3}-\d{2}-\d{4}\b/,
+      pii_dox: /\b(leaked\s+dorm|home\s+address|private\s+phone|doxx|ssn|social\s+security)\b/i,
+      spam: /\b(promo\s*code|guaranteed\s+a\+|essay\s*mill|homework\s+help|dm\s+me\s+for|crypto\s+airdrop|free\s+airdrop|buy\s+followers|100x\s+coin|casino|betting\s+odds|onlyfans|click\s+bio\s+link)\b/i,
+      misinfo: /\b(unverified\s+rumor|secretly\s+cancelling|miracle\s+cure|big\s+pharma\s+hoax|bleach\s+cure|100%\s+guaranteed\s+cure|hoax\s+alert|deep\s+state\s+campus)\b/i,
+      partisan: /\b(vote\s+straight[- ]ticket|senate\s+campaign\s+pac|donate\s+to\s+our\s+pac|gop\s+destroy|democrats\s+destroy|election\s+rigged|partisan\s+pac|boycott\s+opposing\s+candidates)\b/i,
+      sports: /\b(overtime\s+conference\s+victory|buzzer-beater|final\s+score\s+\d+|touchdown|quarterback|nfl\s+draft|march\s+madness\s+bracket|ncaa\s+tournament\s+seed|varsity\s+football\s+win|playoff\s+win|halftime\s+score)\b/i
+    };
+
+    const TOPIC_TAXONOMY = [
+      {
+        id: "ai_research",
+        title: "AI, Computing & Breakthrough Research",
+        category: "Research & AI",
+        keywords: ["ai", "llm", "machine learning", "neural", "research", "study", "paper", "benchmark", "quantum", "algorithm", "robotics", "data", "science", "professor", "lab", "dataset", "cryptography", "computer"]
+      },
+      {
+        id: "health_bio",
+        title: "Biomedical, Health & Student Wellness",
+        category: "Health & Bio",
+        keywords: ["health", "medical", "clinical", "wellness", "counseling", "hospital", "upmc", "neuroscience", "disease", "biology", "medicine", "mental health", "therapy", "vaccine", "cancer"]
+      },
+      {
+        id: "student_innovation",
+        title: "Student Engineering, Startups & Hackathons",
+        category: "Student Innovation",
+        keywords: ["hackathon", "startup", "prototype", "engineering", "student", "competition", "makerspace", "sustainability", "solar", "entrepreneur", "club", "capstone", "design", "award"]
+      },
+      {
+        id: "academics_policy",
+        title: "Academics, Tuition, Stipends & Governance",
+        category: "Academics & Policy",
+        keywords: ["provost", "curriculum", "stipend", "scholarship", "tuition", "admission", "registration", "degree", "faculty", "library", "course", "semester", "graduation", "fellowship", "press", "book", "published"]
+      },
+      {
+        id: "campus_infra",
+        title: "Campus Life, Housing & Transit Experience",
+        category: "Campus Life",
+        keywords: ["housing", "dorm", "shuttle", "transit", "dining", "campus", "bike", "parking", "quad", "library", "safety", "building", "construction", "community", "event"]
+      },
+      {
+        id: "culture_sports",
+        title: "Campus Culture, Arts & Athletics",
+        category: "Culture & Athletics",
+        keywords: ["basketball", "football", "athletics", "game", "stadium", "concert", "museum", "arts", "music", "festival", "alumni", "tradition", "panthers", "nittany", "victory", "score"]
+      }
+    ];
+
+    function computeVisibility(post) {
+      const likes = Number(post.likes || 0);
+      const reposts = Number(post.reposts || 0);
+      const replies = Number(post.replies || 0);
+      return Math.round(likes + 2 * reposts + 3 * replies);
+    }
+
+    function evaluatePostGuardrails(post, univKeywords, allowList, denyList) {
+      const reasons = [];
+      const text = `${post.author || ""} ${post.handle || ""} ${post.text || ""}`;
+      const low = text.toLowerCase();
+      const g = state.guardrails;
+
+      if (g.no_harassment && PATTERNS.harassment.test(text)) {
+        reasons.push("Harassment / Profanity Guardrail");
+      }
+      if (g.no_pii && (PATTERNS.pii_email.test(text) || PATTERNS.pii_phone.test(text) || PATTERNS.pii_ssn.test(text) || PATTERNS.pii_dox.test(text))) {
+        reasons.push("PII / Doxxing Protection Guardrail");
+      }
+      if (g.no_spam && PATTERNS.spam.test(text)) {
+        reasons.push("Anti-Spam / Commercial Ad Guardrail");
+      }
+      if (g.no_misinfo && PATTERNS.misinfo.test(text)) {
+        reasons.push("Misinformation / Unverified Rumor Guardrail");
+      }
+      if (g.no_partisan && PATTERNS.partisan.test(text)) {
+        reasons.push("Non-Partisan Institutional Guardrail");
+      }
+      if (g.no_sports && PATTERNS.sports.test(text)) {
+        reasons.push("Academic-Only (Sports Excluded) Guardrail");
+      }
+      if (g.univ_relevant && univKeywords.length > 0 && post.source !== "Custom") {
+        const hit = univKeywords.some(k => low.includes(k));
+        if (!hit && post.source !== "Bluesky") {
+          reasons.push("University-Relevance Guardrail");
+        }
+      }
+
+      for (const kw of denyList) {
+        if (kw && low.includes(kw)) {
+          reasons.push(`Custom Deny-List ("${kw}")`);
+          break;
+        }
+      }
+      if (allowList.length > 0) {
+        const matchedAllow = allowList.some(kw => kw && low.includes(kw));
+        if (!matchedAllow) {
+          reasons.push(`Missing Required Focus Keyword (${allowList.slice(0, 3).join(", ")})`);
+        }
+      }
+
+      if (state.aiFlaggedIds && state.aiFlaggedIds[post.id]) {
+        reasons.push(`AI Semantic Guardrail: ${state.aiFlaggedIds[post.id]}`);
+      }
+
+      return reasons;
+    }
+
+    function classifyPostTopic(post) {
+      const low = (post.text || "").toLowerCase();
+      let best = null;
+      let bestHits = 0;
+      for (const t of TOPIC_TAXONOMY) {
+        let hits = 0;
+        for (const kw of t.keywords) {
+          if (low.includes(kw)) hits++;
+        }
+        if (hits > bestHits) {
+          bestHits = hits;
+          best = t;
+        }
+      }
+      return best || {
+        id: "general_campus",
+        title: "General University & Academic Conversation",
+        category: "Campus Pulse"
+      };
+    }
+
+    function estimateSentiment(posts) {
+      const posWords = ["celebrating", "won", "winning", "breakthrough", "open-source", "expanded", "free", "victory", "congratulate", "award", "innovative", "published", "new", "great", "success"];
+      const negWords = ["concern", "issue", "problem", "shortage", "delay", "strike", "protest", "outage", "complaint", "cut", "layoff", "crisis", "warning"];
+      let pos = 0, neg = 0;
+      for (const p of posts) {
+        const low = (p.text || "").toLowerCase();
+        posWords.forEach(w => { if (low.includes(w)) pos++; });
+        negWords.forEach(w => { if (low.includes(w)) neg++; });
+      }
+      if (pos > neg + 1) return "Positive";
+      if (neg > pos + 1) return "Constructive Concern";
+      if (pos > 0 && neg > 0) return "Mixed / Analytical";
+      return "Informative";
+    }
+
+    function clusterDeterministicTopics(compliantPosts) {
+      const map = new Map();
+      for (const p of compliantPosts) {
+        const cls = classifyPostTopic(p);
+        if (!map.has(cls.id)) {
+          map.set(cls.id, {
+            id: cls.id,
+            title: cls.title,
+            category: cls.category,
+            posts: [],
+            totalVisibility: 0
+          });
+        }
+        const entry = map.get(cls.id);
+        entry.posts.push(p);
+        entry.totalVisibility += p.visibility;
+      }
+
+      return Array.from(map.values())
+        .sort((a, b) => b.totalVisibility - a.totalVisibility)
+        .map((t) => {
+          const topPost = t.posts.slice().sort((a, b) => b.visibility - a.visibility)[0];
+          const snippet = topPost ? topPost.text.slice(0, 155) + (topPost.text.length > 155 ? "..." : "") : "";
+          return {
+            id: t.id,
+            title: t.title,
+            category: t.category,
+            totalVisibility: t.totalVisibility,
+            postCount: t.posts.length,
+            sentiment: estimateSentiment(t.posts),
+            summary: `${t.posts.length} guardrail-compliant high-visibility post${t.posts.length === 1 ? "" : "s"} led by ${topPost?.author || "campus voices"}: "${snippet}"`,
+            postIds: t.posts.map(p => p.id),
+            posts: t.posts.slice().sort((a, b) => b.visibility - a.visibility)
+          };
+        });
+    }
+
+    function reEvaluatePipeline(preserveAiTopics = false) {
+      const univ = state.university || "University of Pittsburgh";
+      const univKeywords = getUniversityKeywords(univ);
+      const allowList = (state.allowKeywords || "").split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
+      const denyList = (state.denyKeywords || "").split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
+      const minVis = Number(state.minVisibility || 0);
+      const topN = Number(document.getElementById("top-n-select")?.value || state.topN || 20);
+      const recencyDays = Number(document.getElementById("recency-select")?.value || state.recencyDays || 9999);
+      state.topN = topN;
+      state.recencyDays = recencyDays;
+
+      const cutoffMs = recencyDays < 9000 ? Date.now() - recencyDays * 86400 * 1000 : 0;
+
+      const scored = (state.rawPosts || [])
+        .map(p => {
+          const vis = computeVisibility(p);
+          const reasons = evaluatePostGuardrails(p, univKeywords, allowList, denyList);
+          const ts = Date.parse(p.createdAt || "") || Date.now();
+          const inWindow = cutoffMs === 0 || ts >= cutoffMs;
+          const topicMeta = classifyPostTopic(p);
+          return {
+            ...p,
+            visibility: vis,
+            guardrailReasons: reasons,
+            inWindow,
+            topicTitle: topicMeta.title,
+            topicCategory: topicMeta.category
+          };
+        })
+        .sort((a, b) => b.visibility - a.visibility);
+
+      const inWindowPosts = scored.filter(p => p.inWindow);
+      const highVis = inWindowPosts.filter(p => p.visibility >= minVis);
+      const lowVis = inWindowPosts.filter(p => p.visibility < minVis);
+      const blocked = highVis.filter(p => p.guardrailReasons.length > 0);
+      const compliant = highVis.filter(p => p.guardrailReasons.length === 0).slice(0, topN);
+
+      const topics = (preserveAiTopics && state.topics && state.topics.length)
+        ? state.topics
+        : clusterDeterministicTopics(compliant);
+
+      if (!preserveAiTopics) {
+        state.topics = topics;
+      }
+
+      evalResult = { allScored: inWindowPosts, highVis, compliant, blocked, lowVis, topics };
+      renderAll();
+    }
+
+    /* =========================================================================
+       WEBLLM / WEBGPU & GROQ LPU STREAMING ENGINES
+       ========================================================================= */
+    async function detectWebGPU() {
+      if (!("gpu" in navigator)) {
+        webllmStatus = "unsupported";
+        webgpuInfoText = "WebGPU unavailable (use Chrome/Edge 113+ or switch to Groq LPU).";
+        updateStatusUI();
+        return;
+      }
+      try {
+        const adapter = await navigator.gpu.requestAdapter();
+        if (!adapter) {
+          webllmStatus = "unsupported";
+          webgpuInfoText = "No WebGPU adapter found. Switch to Groq LPU.";
+        } else {
+          const info = adapter.info || (adapter.requestAdapterInfo ? await adapter.requestAdapterInfo() : null);
+          const desc = info ? [info.vendor, info.architecture, info.description].filter(Boolean).join(" ") : "WebGPU Adapter Ready";
+          webgpuInfoText = desc ? `GPU: ${desc}` : "WebGPU Ready";
+        }
+      } catch {
+        webgpuInfoText = "WebGPU Ready";
+      }
+      const el = document.getElementById("webgpu-hw-info");
+      if (el) el.textContent = webgpuInfoText;
+      updateStatusUI();
+    }
+
+    async function initWebLLM() {
+      if (webllmStatus === "loading") return;
+      if (!("gpu" in navigator)) {
+        alert("WebGPU is unavailable in this browser. Switch to Groq LPU or open in Chrome/Edge on localhost/HTTPS.");
+        return;
+      }
+      const sel = document.getElementById("webllm-model-select");
+      let desired = sel.value;
+      state.webllmModel = desired;
+      saveState();
+
+      const progWrap = document.getElementById("webllm-progress-wrap");
+      const progBar = document.getElementById("webllm-progress-bar");
+      const progText = document.getElementById("webllm-progress-text");
+      const btn = document.getElementById("btn-load-webllm");
+
+      progWrap.classList.add("visible");
+      progBar.style.width = "5%";
+      progText.textContent = "Loading @mlc-ai/web-llm...";
+      webllmStatus = "loading";
+      btn.disabled = true;
+      btn.textContent = "Loading...";
+      updateStatusUI();
+
+      try {
+        if (!webllmLib) webllmLib = await import("https://esm.run/@mlc-ai/web-llm");
+        const list = webllmLib.prebuiltAppConfig?.model_list || [];
+        if (list.length && !list.some(m => m.model_id === desired)) {
+          const fallbacks = [
+            "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+            "Llama-3.2-1B-Instruct-q4f16_1-MLC",
+            "Llama-3.2-3B-Instruct-q4f16_1-MLC",
+            "Phi-3.5-mini-instruct-q4f16_1-MLC"
+          ];
+          desired = fallbacks.find(id => list.some(m => m.model_id === id))
+            || list.find(m => !/embed/i.test(m.model_id))?.model_id || desired;
+        }
+        if (mlcEngine) {
+          try { await mlcEngine.unload(); } catch {}
+          mlcEngine = null;
+        }
+        mlcEngine = await webllmLib.CreateMLCEngine(desired, {
+          initProgressCallback: (r) => {
+            const pct = Math.round((r.progress || 0) * 100);
+            progBar.style.width = `${Math.max(4, pct)}%`;
+            progText.textContent = r.text || `Loading ${desired} (${pct}%)...`;
+          }
+        });
+        loadedWebLlmModel = desired;
+        webllmStatus = "ready";
+        progBar.style.width = "100%";
+        progText.textContent = `Ready on WebGPU: ${desired}`;
+        setTimeout(() => progWrap.classList.remove("visible"), 2400);
+      } catch (err) {
+        webllmStatus = "error";
+        progText.textContent = `Error: ${err?.message || err}`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = webllmStatus === "ready" ? "Switch Model" : "Load Model on GPU";
+        updateStatusUI();
+      }
+    }
+
+    function getActiveGroqModel() {
+      const sel = document.getElementById("groq-model-select").value;
+      return sel === "custom" ? (document.getElementById("groq-custom-model").value.trim() || "llama-3.3-70b-versatile") : sel;
+    }
+
+    function isAiReady() {
+      if (state.engine === "groq") return Boolean(document.getElementById("groq-api-key").value.trim());
+      return webllmStatus === "ready" && Boolean(mlcEngine);
+    }
+
+    async function streamLLM(messages, onToken, maxTokens = 1200) {
+      const t0 = performance.now();
+      let ttft = null, tok = 0, full = "";
+
+      if (state.engine === "groq") {
+        const key = document.getElementById("groq-api-key").value.trim();
+        if (!key) throw new Error("Enter your Groq API key (gsk_...) in the engine bar.");
+        const model = getActiveGroqModel();
+        const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: { "Authorization": `Bearer ${key}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ model, messages, temperature: 0.3, max_tokens: maxTokens, stream: true }),
+          signal: abortController.signal
+        });
+        if (!res.ok) {
+          let msg = `Groq API error (${res.status})`;
+          try { const j = await res.json(); if (j?.error?.message) msg = j.error.message; } catch {}
+          throw new Error(msg);
+        }
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder("utf-8");
+        let buf = "";
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += decoder.decode(value, { stream: true });
+          const lines = buf.split("\n");
+          buf = lines.pop() || "";
+          for (const line of lines) {
+            const t = line.trim();
+            if (!t.startsWith("data:")) continue;
+            const p = t.slice(5).trim();
+            if (p === "[DONE]") break;
+            try {
+              const delta = JSON.parse(p).choices?.[0]?.delta?.content || "";
+              if (delta) {
+                if (ttft === null) ttft = Math.round(performance.now() - t0);
+                tok++; full += delta; onToken(full);
+              }
+            } catch {}
+          }
+        }
+        const sec = Math.max(0.05, (performance.now() - t0) / 1000);
+        return { text: full, meta: `Groq LPU (${model}) &bull; TTFT ${ttft ?? 0}ms &bull; ~${Math.round(tok / sec)} tok/s` };
+      } else {
+        const chunks = await mlcEngine.chat.completions.create({
+          messages, temperature: 0.3, max_tokens: maxTokens, stream: true
+        });
+        for await (const chunk of chunks) {
+          if (abortController?.signal.aborted) {
+            try { await mlcEngine.interruptGenerate(); } catch {}
+            break;
+          }
+          const delta = chunk.choices?.[0]?.delta?.content || "";
+          if (delta) {
+            if (ttft === null) ttft = Math.round(performance.now() - t0);
+            tok++; full += delta; onToken(full);
+          }
+        }
+        const sec = Math.max(0.05, (performance.now() - t0) / 1000);
+        return { text: full, meta: `WebGPU (${loadedWebLlmModel?.split("-q4")[0] || "Local"}) &bull; TTFT ${ttft ?? 0}ms &bull; ${(tok / sec).toFixed(1)} tok/s` };
+      }
+    }
+
+    /* =========================================================================
+       AI SEMANTIC GUARDRAILS & TOPIC SYNTHESIS
+       ========================================================================= */
+    function buildActiveGuardrailsText() {
+      const enabled = GUARDRAIL_DEFS.filter(g => state.guardrails[g.id]).map(g => `- ${g.label}: ${g.desc}`);
+      if (state.allowKeywords?.trim()) enabled.push(`- Must mention at least one focus keyword: ${state.allowKeywords}`);
+      if (state.denyKeywords?.trim()) enabled.push(`- Custom blocked keywords: ${state.denyKeywords}`);
+      return enabled.join("\n") || "- Standard campus safety policy";
+    }
+
+    function buildContextSnapshot() {
+      const postsLines = evalResult.compliant.slice(0, 18).map(p =>
+        `[${p.id}] (${p.source}, vis=${p.visibility}, author=${p.author}): ${p.text.slice(0, 220)}`
+      ).join("\n");
+      const blockedLines = evalResult.blocked.slice(0, 8).map(p =>
+        `[${p.id}] BLOCKED (${p.guardrailReasons.join("; ")}): ${p.text.slice(0, 140)}`
+      ).join("\n");
+      const topicsLines = (evalResult.topics || []).map((t, i) =>
+        `${i + 1}. ${t.title} [${t.category}] — Visibility ${t.totalVisibility}, ${t.postCount} posts, Sentiment: ${t.sentiment}`
+      ).join("\n");
+
+      return [
+        `UNIVERSITY: ${state.university}`,
+        `VISIBILITY FLOOR: >= ${state.minVisibility}`,
+        `ACTIVE GUARDRAILS:\n${buildActiveGuardrailsText()}`,
+        `COMPLIANT HIGH-VISIBILITY POSTS (${evalResult.compliant.length}):\n${postsLines || "(none)"}`,
+        `BLOCKED POSTS (${evalResult.blocked.length}):\n${blockedLines || "(none)"}`,
+        `CURRENT COMPLIANT TOPICS:\n${topicsLines || "(none)"}`
+      ].join("\n\n");
+    }
+
+    function parseAiTopicsJSON(raw, compliantMap) {
+      const cleaned = raw.replace(/```json|```/gi, "").trim();
+      const first = cleaned.indexOf("{");
+      const last = cleaned.lastIndexOf("}");
+      if (first === -1 || last === -1) return null;
+      try {
+        const parsed = JSON.parse(cleaned.slice(first, last + 1));
+        const flagged = {};
+        if (Array.isArray(parsed.flaggedPosts)) {
+          for (const f of parsed.flaggedPosts) {
+            if (f && f.id && f.reason) flagged[String(f.id)] = String(f.reason);
+          }
+        }
+        const rawTopics = Array.isArray(parsed.topics) ? parsed.topics : [];
+        if (!rawTopics.length) return null;
+        const topics = rawTopics.slice(0, 8).map((t, idx) => {
+          const ids = Array.isArray(t.postIds) ? t.postIds.map(String).filter(id => compliantMap.has(id) && !flagged[id]) : [];
+          const posts = ids.map(id => compliantMap.get(id)).sort((a, b) => b.visibility - a.visibility);
+          const totalVis = posts.reduce((acc, p) => acc + p.visibility, 0) || Number(t.totalVisibility || 50);
+          return {
+            id: `ai-topic-${idx}`,
+            title: String(t.title || `Compliant Topic ${idx + 1}`),
+            category: String(t.category || "Campus Pulse"),
+            sentiment: String(t.sentiment || "Informative"),
+            summary: String(t.summary || ""),
+            postIds: ids,
+            posts,
+            postCount: posts.length || Number(t.postCount || 1),
+            totalVisibility: totalVis
+          };
+        }).sort((a, b) => b.totalVisibility - a.totalVisibility);
+
+        return {
+          executiveSummary: String(parsed.executiveSummary || ""),
+          flagged,
+          topics
+        };
+      } catch {
+        return null;
+      }
+    }
+
+    async function runAiTopicSynthesis() {
+      if (isGenerating) return;
+      switchView("topics");
+
+      if (!evalResult.compliant.length) {
+        alert("No guardrail-compliant high-visibility posts found. Try lowering the visibility threshold or clicking 'Pull Live High-Visibility Social Media'.");
+        return;
+      }
+
+      if (!isAiReady()) {
+        reEvaluatePipeline(false);
+        state.aiSourceLabel = "Instant Built-In Guardrail & Topic Synthesis (Load WebGPU model or enter Groq key for live LLM analysis)";
+        saveState();
+        renderAll();
+        document.getElementById("telemetry-badge").textContent = "Instant local guardrail topic clustering complete";
+        return;
+      }
+
+      isGenerating = true;
+      abortController = new AbortController();
+      setGeneratingUI(true);
+
+      const streamBox = document.getElementById("stream-box");
+      const streamStatus = document.getElementById("stream-status");
+      const streamPrev = document.getElementById("stream-preview");
+      streamBox.classList.add("visible");
+      streamStatus.textContent = `Running semantic guardrails & extracting compliant topics via ${state.engine === "groq" ? "Groq LPU" : "WebGPU"}...`;
+      streamPrev.textContent = "";
+
+      const compliantMap = new Map(evalResult.compliant.map(p => [p.id, p]));
+      const postsPayload = evalResult.compliant.slice(0, 18).map(p =>
+        `{"id":"${p.id}","source":"${p.source}","vis":${p.visibility},"author":${JSON.stringify(p.author)},"text":${JSON.stringify(p.text.slice(0, 260))}}`
+      ).join("\n");
+
+      const sysPrompt =
+        "You are PulseGuard, a university social media governance and topic intelligence engine.\n" +
+        "Your job is two-fold:\n" +
+        "1. Semantically double-check the provided high-visibility university posts against the Active Guardrails and list any subtle violators in `flaggedPosts`.\n" +
+        "2. Group ONLY the compliant posts into 3 to 6 crisp, high-visibility topics ranked by visibility.\n" +
+        "Return ONLY valid JSON (no markdown fences, no commentary) using this exact schema:\n" +
+        `{\n` +
+        `  "executiveSummary": "2-sentence overview of the most visible guardrail-safe university themes.",\n` +
+        `  "flaggedPosts": [{"id": "post-id-if-violating", "reason": "short guardrail violation reason"}],\n` +
+        `  "topics": [\n` +
+        `    {\n` +
+        `      "title": "Concise Topic Headline",\n` +
+        `      "category": "Research & AI | Health & Bio | Student Innovation | Academics & Policy | Campus Life | Culture & Athletics",\n` +
+        `      "sentiment": "Positive | Constructive | Informative | Mixed",\n` +
+        `      "summary": "1-2 crisp sentences synthesizing why this topic has high visibility.",\n` +
+        `      "postIds": ["id1", "id2"]\n` +
+        `    }\n` +
+        `  ]\n` +
+        `}`;
+
+      const userPrompt =
+        `Target University: ${state.university}\n\n` +
+        `Active Guardrails:\n${buildActiveGuardrailsText()}\n\n` +
+        `Candidate High-Visibility Posts:\n${postsPayload}\n\n` +
+        `Return ONLY the JSON object.`;
+
+      try {
+        const res = await streamLLM(
+          [{ role: "system", content: sysPrompt }, { role: "user", content: userPrompt }],
+          (partial) => {
+            streamPrev.textContent = partial;
+            streamPrev.scrollTop = streamPrev.scrollHeight;
+          },
+          1300
+        );
+        const parsed = parseAiTopicsJSON(res.text, compliantMap);
+        if (parsed) {
+          state.aiFlaggedIds = { ...(state.aiFlaggedIds || {}), ...parsed.flagged };
+          state.topics = parsed.topics;
+          state.aiTopicsSummary = parsed.executiveSummary;
+          state.aiSourceLabel = res.meta;
+          document.getElementById("telemetry-badge").innerHTML = res.meta;
+          streamBox.classList.remove("visible");
+          reEvaluatePipeline(true);
+        } else {
+          state.messages.push({ role: "assistant", meta: `${res.meta} &bull; Topic Synthesis`, content: res.text });
+          state.aiSourceLabel = `${res.meta} (narrative saved to AI Topic Analyst tab)`;
+          streamStatus.textContent = "AI returned narrative prose (saved to AI Topic Analyst tab) — showing structured topics below.";
+          setTimeout(() => streamBox.classList.remove("visible"), 4000);
+          reEvaluatePipeline(false);
+        }
+        saveState();
+      } catch (err) {
+        if (err?.name === "AbortError") {
+          streamStatus.textContent = "AI synthesis stopped.";
+        } else {
+          streamStatus.textContent = `AI error: ${err?.message || err} — kept deterministic guardrail topics.`;
+        }
+        setTimeout(() => streamBox.classList.remove("visible"), 4000);
+      } finally {
+        isGenerating = false;
+        abortController = null;
+        setGeneratingUI(false);
+      }
+    }
+
+    /* =========================================================================
+       AI ANALYST CHAT
+       ========================================================================= */
+    function escapeHtml(s) {
+      return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+    function escapeJsStr(s) {
+      return String(s ?? "").replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, "&quot;");
+    }
+
+    function renderMarkdown(md) {
+      if (!md) return "";
+      const blocks = [];
+      let text = escapeHtml(md).replace(/```([\w-]*)\n([\s\S]*?)```/g, (_, _l, code) => {
+        const idx = blocks.length;
+        blocks.push(`<pre><code>${code.trimEnd()}</code></pre>`);
+        return `@@CODEBLOCK_${idx}@@`;
+      });
+      const lines = text.split("\n");
+      let html = "", inUl = false, inOl = false, inTable = false;
+      const closeLists = () => { if (inUl) { html += "</ul>"; inUl = false; } if (inOl) { html += "</ol>"; inOl = false; } };
+      const closeTable = () => { if (inTable) { html += "</tbody></table>"; inTable = false; } };
+      const fmt = (str) => str
+        .replace(/`([^`]+)`/g, "<code>$1</code>")
+        .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+        .replace(/\*([^*]+)\*/g, "<em>$1</em>");
+
+      for (let i = 0; i < lines.length; i++) {
+        const t = lines[i].trim();
+        if (!t) { closeLists(); closeTable(); continue; }
+        if (/^@@CODEBLOCK_\d+@@$/.test(t)) { closeLists(); closeTable(); html += t; continue; }
+        if (t.startsWith("|") && t.endsWith("|")) {
+          closeLists();
+          const cells = t.slice(1, -1).split("|").map(c => c.trim());
+          const next = (lines[i + 1] || "").trim();
+          if (!inTable && /^\|[\s:-]+(\|[\s:-]+)+\|$/.test(next)) {
+            html += "<table><thead><tr>" + cells.map(c => `<th>${fmt(c)}</th>`).join("") + "</tr></thead><tbody>";
+            inTable = true; i++; continue;
+          } else if (inTable) {
+            html += "<tr>" + cells.map(c => `<td>${fmt(c)}</td>`).join("") + "</tr>"; continue;
+          }
+        } else { closeTable(); }
+        const hm = t.match(/^(#{1,4})\s+(.+)$/);
+        if (hm) { closeLists(); const lvl = Math.min(4, Math.max(3, hm[1].length + 1)); html += `<h${lvl}>${fmt(hm[2])}</h${lvl}>`; continue; }
+        if (/^[-*]\s+/.test(t)) { if (inOl) { html += "</ol>"; inOl = false; } if (!inUl) { html += "<ul>"; inUl = true; } html += `<li>${fmt(t.replace(/^[-*]\s+/, ""))}</li>`; continue; }
+        if (/^\d+\.\s+/.test(t)) { if (inUl) { html += "</ul>"; inUl = false; } if (!inOl) { html += "<ol>"; inOl = true; } html += `<li>${fmt(t.replace(/^\d+\.\s+/, ""))}</li>`; continue; }
+        closeLists();
+        html += `<p>${fmt(t)}</p>`;
+      }
+      closeLists(); closeTable();
+      return html.replace(/@@CODEBLOCK_(\d+)@@/g, (_, idx) => blocks[Number(idx)] || "");
+    }
+
+    async function handleChatSend(overrideText) {
+      if (isGenerating) return;
+      const inp = document.getElementById("chat-input");
+      const text = (overrideText !== undefined ? overrideText : inp.value).trim();
+      if (!text) return;
+
+      switchView("chat");
+      if (overrideText === undefined) inp.value = "";
+
+      state.messages.push({ role: "user", content: text });
+      const idx = state.messages.length;
+      state.messages.push({
+        role: "assistant",
+        meta: state.engine === "groq" ? "Groq LPU &bull; Analyzing..." : "WebGPU &bull; Analyzing...",
+        content: "_Reviewing high-visibility university posts, guardrail audit log, and compliant topics..._"
+      });
+      renderChat();
+
+      if (!isAiReady()) {
+        const tList = (evalResult.topics || []).map((t, i) =>
+          `${i + 1}. **${t.title}** (*${t.category}*) &mdash; Visibility **${t.totalVisibility}**, ${t.postCount} post(s), Sentiment: ${t.sentiment}`
+        ).join("\n") || "_No topics currently satisfy the threshold + guardrails._";
+        state.messages[idx] = {
+          role: "assistant",
+          meta: "Instant Grounded Snapshot",
+          content:
+            `### Guardrail-Compliant Topics for ${state.university}\n` +
+            `- **Pulled:** ${evalResult.allScored.length} | **High-Visibility (&ge;${state.minVisibility}):** ${evalResult.highVis.length} | **Passed Guardrails:** ${evalResult.compliant.length} | **Blocked:** ${evalResult.blocked.length}\n\n` +
+            `${tList}\n\n` +
+            `_Load a local **WebLLM/WebGPU** model or add a **Groq LPU** API key in the top bar for live AI responses to: "${text.slice(0, 90)}"_`
+        };
+        saveState();
+        renderChat();
+        return;
+      }
+
+      isGenerating = true;
+      abortController = new AbortController();
+      setGeneratingUI(true);
+
+      const sysPrompt =
+        "You are PulseGuard, a university social media governance and communications analyst. " +
+        "Answer strictly grounded in the university's pulled high-visibility social media posts, active guardrail rules, blocked audit log, and compliant topics below. " +
+        "Never surface blocked PII, spam, or abusive content verbatim; summarize guardrail violations responsibly. Use clean Markdown.\n\n" +
+        buildContextSnapshot();
+
+      const history = state.messages
+        .slice(0, idx)
+        .filter((m, i) => !(i === 0 && m.role === "assistant"))
+        .slice(-10)
+        .map(m => ({ role: m.role, content: m.content }));
+
+      try {
+        const res = await streamLLM(
+          [{ role: "system", content: sysPrompt }, ...history],
+          (partial) => {
+            state.messages[idx].content = partial;
+            const el = document.querySelector(`#msg-${idx} .md-content`);
+            if (el) {
+              el.innerHTML = renderMarkdown(partial);
+              const feed = document.getElementById("chat-feed");
+              feed.scrollTop = feed.scrollHeight;
+            }
+          },
+          1000
+        );
+        state.messages[idx].content = res.text || "(Stopped)";
+        state.messages[idx].meta = res.meta;
+        document.getElementById("telemetry-badge").innerHTML = res.meta;
+      } catch (err) {
+        if (err?.name === "AbortError") state.messages[idx].meta = "Stopped";
+        else {
+          state.messages[idx].meta = "AI Notice";
+          state.messages[idx].content = `**AI Error:** \`${err?.message || err}\``;
+        }
+      } finally {
+        isGenerating = false;
+        abortController = null;
+        setGeneratingUI(false);
+        saveState();
+        renderChat();
+      }
+    }
+
+    function askChat(prompt) { handleChatSend(prompt); }
+    function stopGeneration() { if (abortController) abortController.abort(); }
+
+    function setGeneratingUI(busy) {
+      document.getElementById("btn-run-ai").disabled = busy;
+      document.getElementById("btn-run-ai-top").disabled = busy;
+      document.getElementById("btn-send").disabled = busy;
+      document.getElementById("btn-stop-global").style.display = busy ? "inline-flex" : "none";
+      if (busy) {
+        document.getElementById("telemetry-badge").textContent = state.engine === "groq" ? "Streaming Groq LPU..." : "Streaming WebGPU...";
+      }
+    }
+
+    /* =========================================================================
+       RENDER FUNCTIONS
+       ========================================================================= */
+    function renderAll() {
+      syncControls();
+      renderPresets();
+      renderGuardrailsList();
+      renderKPIs();
+      renderSourceBanner();
+      renderTopics();
+      renderTopicsChart();
+      renderFeed();
+      renderAuditLog();
+      renderChat();
+      updateStatusUI();
+    }
+
+    function syncControls() {
+      document.getElementById("univ-input").value = state.university || "";
+      document.getElementById("src-bluesky").checked = Boolean(state.sources.bluesky);
+      document.getElementById("src-mastodon").checked = Boolean(state.sources.mastodon);
+      document.getElementById("src-hn").checked = Boolean(state.sources.hn);
+      document.getElementById("src-lemmy").checked = Boolean(state.sources.lemmy);
+      document.getElementById("vis-slider").value = state.minVisibility;
+      document.getElementById("vis-badge").textContent = `Score ≥ ${state.minVisibility}`;
+      document.getElementById("vis-readout").textContent =
+        state.minVisibility >= 80 ? `${state.minVisibility} (Viral Only)` :
+        state.minVisibility >= 20 ? `${state.minVisibility} (High-Signal)` :
+        `${state.minVisibility} (Broad)`;
+      document.getElementById("top-n-select").value = String(state.topN || 20);
+      document.getElementById("recency-select").value = String(state.recencyDays || 9999);
+      document.getElementById("allow-keywords").value = state.allowKeywords || "";
+      document.getElementById("deny-keywords").value = state.denyKeywords || "";
+
+      document.getElementById("webllm-model-select").value = state.webllmModel;
+      document.getElementById("groq-model-select").value = state.groqModel;
+      document.getElementById("groq-custom-model").value = state.groqCustomModel || "";
+      document.getElementById("groq-custom-model").style.display = state.groqModel === "custom" ? "inline-block" : "none";
+      document.getElementById("groq-api-key").value = state.groqKey || "";
+
+      document.documentElement.setAttribute("data-theme", state.theme || "light");
+      document.getElementById("theme-toggle").innerHTML = state.theme === "dark" ? "&#9788;" : "&#9789;";
+    }
+
+    function renderPresets() {
+      const container = document.getElementById("univ-presets");
+      const cur = (state.university || "").toLowerCase();
+      container.innerHTML = UNIVERSITY_PRESETS.map(p => {
+        const active = cur === p.name.toLowerCase() || cur === p.short.toLowerCase();
+        return `<button class="chip ${active ? "active" : ""}" onclick="selectUniversityPreset('${escapeJsStr(p.name)}')">${escapeHtml(p.short)}</button>`;
+      }).join("");
+    }
+
+    function renderGuardrailsList() {
+      const activeCount = GUARDRAIL_DEFS.filter(g => state.guardrails[g.id]).length;
+      document.getElementById("guard-count-pill").textContent = `${activeCount} Active`;
+      document.getElementById("guardrails-list").innerHTML = GUARDRAIL_DEFS.map(g => `
+        <label class="guard-row">
+          <input type="checkbox" ${state.guardrails[g.id] ? "checked" : ""} onchange="toggleGuardrail('${g.id}', this.checked)" />
+          <span><strong>${escapeHtml(g.label)}</strong><small>${escapeHtml(g.desc)}</small></span>
+        </label>
+      `).join("");
+    }
+
+    function renderKPIs() {
+      const total = evalResult.allScored.length;
+      const highVis = evalResult.highVis.length;
+      const passed = evalResult.compliant.length;
+      const blocked = evalResult.blocked.length;
+      const topics = (evalResult.topics || []).length;
+      const pct = highVis > 0 ? Math.round((passed / highVis) * 100) : 0;
+
+      document.getElementById("kpi-total").textContent = total;
+      document.getElementById("kpi-highvis").textContent = highVis;
+      document.getElementById("kpi-vis-sub").textContent = `Visibility ≥ ${state.minVisibility}`;
+      document.getElementById("kpi-passed").textContent = passed;
+      document.getElementById("kpi-pass-rate").textContent = `${pct}% of high-visibility`;
+      document.getElementById("kpi-blocked").textContent = blocked + evalResult.lowVis.length;
+      document.getElementById("kpi-topics").textContent = topics;
+
+      document.getElementById("cnt-topics").textContent = topics;
+      document.getElementById("cnt-feed").textContent = passed;
+      document.getElementById("cnt-audit").textContent = blocked + evalResult.lowVis.length;
+    }
+
+    function renderSourceBanner() {
+      const pills = [`<span class="pill navy">Target: ${escapeHtml(state.university)}</span>`];
+      for (const [k, v] of Object.entries(state.sourceStats || {})) {
+        if (v === "err") pills.push(`<span class="pill amber">${escapeHtml(k)}: unavailable</span>`);
+        else pills.push(`<span class="pill emerald">${escapeHtml(k)}: ${v}</span>`);
+      }
+      document.getElementById("source-status-pills").innerHTML = pills.join("");
+      document.getElementById("synthesis-source-label").innerHTML = state.aiSourceLabel || state.dataOrigin;
+      document.getElementById("kpi-source-mode").textContent = state.dataOrigin.split("(")[0].trim();
+    }
+
+    function renderTopics() {
+      const topics = evalResult.topics || [];
+      document.getElementById("topics-headline").textContent =
+        `High-Visibility Compliant Topics — ${state.university}`;
+      document.getElementById("topics-subline").textContent =
+        `${topics.length} topic${topics.length === 1 ? "" : "s"} synthesized from ${evalResult.compliant.length} high-visibility posts (Visibility ≥ ${state.minVisibility}) passing all ${GUARDRAIL_DEFS.filter(g => state.guardrails[g.id]).length} active guardrails.`;
+
+      const briefEl = document.getElementById("executive-brief");
+      if (state.aiTopicsSummary) {
+        briefEl.innerHTML = `<strong>AI Executive Brief:</strong> ${escapeHtml(state.aiTopicsSummary)}`;
+      } else if (topics.length) {
+        const top3 = topics.slice(0, 3).map(t => `<strong>${escapeHtml(t.title)}</strong> (${t.totalVisibility} vis)`).join(", ");
+        briefEl.innerHTML =
+          `<strong>Guardrail-Compliant Summary:</strong> Leading campus themes for <strong>${escapeHtml(state.university)}</strong> are ${top3}. ` +
+          `<strong>${evalResult.blocked.length}</strong> high-visibility post${evalResult.blocked.length === 1 ? " was" : "s were"} automatically quarantined by your safety &amp; policy guardrails.`;
+      } else {
+        briefEl.innerHTML = `No posts currently satisfy both your Visibility Floor (&ge; ${state.minVisibility}) and active guardrails. Lower the visibility slider, adjust keywords, or click <strong>Pull Live High-Visibility Social Media</strong>.`;
+      }
+
+      const maxVis = Math.max(1, ...topics.map(t => t.totalVisibility));
+      const grid = document.getElementById("topics-grid");
+      if (!topics.length) {
+        grid.innerHTML = `<div class="card-box" style="grid-column:1/-1; text-align:center; color:var(--text-muted); padding:28px;">No compliant topics to list under current thresholds. Try lowering Minimum Visibility Score or pulling fresh posts.</div>`;
+        return;
+      }
+
+      grid.innerHTML = topics.map((t, i) => {
+        const barPct = Math.max(12, Math.round((t.totalVisibility / maxVis) * 100));
+        const supporting = (t.posts || []).slice(0, 3).map(p => `
+          <div class="mini-post">
+            <a href="${escapeHtml(p.url || "#")}" target="_blank" rel="noopener noreferrer">${escapeHtml(p.author)}</a>
+            <span style="color:var(--text-faint);"> (${escapeHtml(p.source)} &bull; Vis ${p.visibility})</span>:
+            ${escapeHtml(p.text.slice(0, 125))}${p.text.length > 125 ? "..." : ""}
+          </div>
+        `).join("");
+
+        return `
+          <article class="topic-card">
+            <div class="topic-head">
+              <div>
+                <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                  <span class="topic-rank">#${i + 1} Topic</span>
+                  <span class="pill violet">${escapeHtml(t.category)}</span>
+                  <span class="pill emerald">&#10003; Guardrails Passed</span>
+                </div>
+                <h3 class="topic-title">${escapeHtml(t.title)}</h3>
+              </div>
+            </div>
+
+            <div>
+              <div class="meter-meta">
+                <span>Visibility Momentum (${t.postCount} post${t.postCount === 1 ? "" : "s"})</span>
+                <span>Score: ${t.totalVisibility} &bull; ${escapeHtml(t.sentiment)}</span>
+              </div>
+              <div class="meter-track"><div class="meter-fill" style="width:${barPct}%"></div></div>
+            </div>
+
+            <p class="topic-summary">${escapeHtml(t.summary)}</p>
+
+            ${supporting ? `<div class="topic-posts">${supporting}</div>` : ""}
+
+            <div style="margin-top:auto; padding-top:4px;">
+              <button class="btn btn-sm" style="width:100%;" onclick="askChat('Deep-dive into compliant topic #${i + 1}: ${escapeJsStr(t.title)} at ${escapeJsStr(state.university)}. Summarize key points, audience sentiment, and recommended university outreach actions.')">
+                Deep-Dive Topic with AI Analyst &rarr;
+              </button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderTopicsChart() {
+      const svg = document.getElementById("topics-chart-svg");
+      const topics = (evalResult.topics || []).slice(0, 5);
+      if (!topics.length) {
+        svg.innerHTML = `<text x="180" y="95" text-anchor="middle" font-size="12" fill="var(--text-faint)">No compliant topics to chart</text>`;
+        return;
+      }
+      const maxV = Math.max(1, ...topics.map(t => t.totalVisibility));
+      const rowH = 34;
+      const bars = topics.map((t, i) => {
+        const y = 10 + i * rowH;
+        const w = Math.max(16, Math.round((t.totalVisibility / maxV) * 210));
+        const label = t.title.length > 24 ? t.title.slice(0, 23) + "…" : t.title;
+        return `
+          <text x="4" y="${y + 12}" font-size="10.5" font-weight="700" fill="var(--text)">${escapeHtml(label)}</text>
+          <rect x="4" y="${y + 17}" width="290" height="9" rx="4.5" fill="var(--bg-subtle)" />
+          <rect x="4" y="${y + 17}" width="${w}" height="9" rx="4.5" fill="${i === 0 ? "#0f6b4b" : "#0a2d5c"}" />
+          <text x="354" y="${y + 25}" text-anchor="end" font-size="10.5" font-weight="800" fill="var(--text-muted)">${t.totalVisibility}</text>
+        `;
+      }).join("");
+      svg.innerHTML = bars;
+    }
+
+    function formatAge(iso) {
+      const ms = Date.now() - (Date.parse(iso || "") || Date.now());
+      if (ms < 3600 * 1000) return `${Math.max(1, Math.round(ms / 60000))}m ago`;
+      if (ms < 86400 * 1000) return `${Math.round(ms / 3600000)}h ago`;
+      return `${Math.round(ms / 86400000)}d ago`;
+    }
+
+    function renderFeed() {
+      const q = (document.getElementById("feed-search")?.value || "").toLowerCase().trim();
+      const srcFilter = document.getElementById("feed-source-filter")?.value || "all";
+      const list = evalResult.compliant.filter(p => {
+        if (srcFilter !== "all" && p.source !== srcFilter) return false;
+        if (q && !(`${p.text} ${p.author} ${p.topicTitle}`).toLowerCase().includes(q)) return false;
+        return true;
+      });
+      document.getElementById("feed-count-note").textContent = `Showing ${list.length} compliant high-visibility post${list.length === 1 ? "" : "s"}`;
+
+      const el = document.getElementById("compliant-feed-list");
+      if (!list.length) {
+        el.innerHTML = `<div class="card-box" style="text-align:center; color:var(--text-muted); padding:24px;">No compliant posts match the current filters.</div>`;
+        return;
+      }
+      el.innerHTML = list.map(p => `
+        <article class="post-card">
+          <div class="post-top">
+            <div class="post-author">
+              <span class="pill sky">${escapeHtml(p.source)}</span>
+              <strong>${escapeHtml(p.author)}</strong>
+              <span style="color:var(--text-faint);">${escapeHtml(p.handle)} &bull; ${formatAge(p.createdAt)}</span>
+            </div>
+            <div style="display:flex; gap:5px; flex-wrap:wrap;">
+              <span class="pill violet">${escapeHtml(p.topicCategory)}</span>
+              <span class="pill emerald">&#10003; Compliant</span>
+              <span class="pill navy">Vis ${p.visibility}</span>
+            </div>
+          </div>
+          <p class="post-text">${escapeHtml(p.text)}</p>
+          <div class="post-metrics">
+            <span>&#9829; ${p.likes} Likes/Pts</span>
+            <span>&#8635; ${p.reposts} Reposts</span>
+            <span>&#128172; ${p.replies} Replies</span>
+            <a href="${escapeHtml(p.url || "#")}" target="_blank" rel="noopener noreferrer">Open Original Post &nearr;</a>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function renderAuditLog() {
+      const mode = document.getElementById("audit-filter")?.value || "all";
+      const items = [];
+      if (mode === "all" || mode === "guardrail") {
+        evalResult.blocked.forEach(p => items.push({ kind: "guardrail", post: p }));
+      }
+      if (mode === "all" || mode === "visibility") {
+        evalResult.lowVis.forEach(p => items.push({ kind: "visibility", post: p }));
+      }
+
+      const el = document.getElementById("audit-log-list");
+      if (!items.length) {
+        el.innerHTML = `<div class="card-box" style="text-align:center; color:var(--text-muted); padding:24px;">No posts were blocked or filtered under your current settings.</div>`;
+        return;
+      }
+
+      el.innerHTML = items.map(({ kind, post: p }) => `
+        <article class="post-card ${kind === "guardrail" ? "blocked" : "low-vis"}">
+          <div class="post-top">
+            <div class="post-author">
+              <span class="pill">${escapeHtml(p.source)}</span>
+              <strong>${escapeHtml(p.author)}</strong>
+              <span style="color:var(--text-faint);">${escapeHtml(p.handle)} &bull; Vis ${p.visibility}</span>
+            </div>
+            <span class="pill ${kind === "guardrail" ? "crimson" : "amber"}">
+              ${kind === "guardrail" ? "Blocked by Guardrail" : `Below Visibility Floor (< ${state.minVisibility})`}
+            </span>
+          </div>
+          <div class="guard-reason ${kind === "visibility" ? "low" : ""}">
+            ${kind === "guardrail"
+              ? `Triggered: ${escapeHtml(p.guardrailReasons.join(" • "))}`
+              : `Excluded: Visibility score ${p.visibility} is below your minimum threshold (${state.minVisibility}).`}
+          </div>
+          <p class="post-text" style="color:var(--text-muted);">${escapeHtml(p.text)}</p>
+        </article>
+      `).join("");
+    }
+
+    function renderChat() {
+      const feed = document.getElementById("chat-feed");
+      feed.innerHTML = state.messages.map((m, i) => `
+        <div class="msg ${m.role}" id="msg-${i}">
+          <div class="avatar">${m.role === "assistant" ? "PG" : "ME"}</div>
+          <div class="bubble">
+            <div class="msg-meta">${m.role === "assistant" ? (m.meta || "PulseGuard Analyst") : "You"}</div>
+            <div class="md-content">${renderMarkdown(m.content)}</div>
+          </div>
+        </div>
+      `).join("");
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    /* =========================================================================
+       USER ACTIONS & HANDLERS
+       ========================================================================= */
+    function selectUniversityPreset(name) {
+      state.university = name;
+      const isSnapshot = state.rawPosts.every(p => p.source === "Snapshot" || p.source === "Custom");
+      if (isSnapshot) {
+        const custom = state.rawPosts.filter(p => p.source === "Custom");
+        state.rawPosts = [...custom, ...buildSnapshotPosts(name)];
+        state.dataOrigin = `Curated Campus Snapshot for ${name} (Click Pull Live to fetch real API posts)`;
+        state.sourceStats = { Snapshot: 10 };
+      }
+      state.aiFlaggedIds = {};
+      state.aiTopicsSummary = "";
+      reEvaluatePipeline(false);
+      saveState();
+    }
+
+    function onUniversityInput() {
+      state.university = document.getElementById("univ-input").value;
+      saveState();
+      reEvaluatePipeline(false);
+    }
+
+    function onSourceToggle() {
+      state.sources = {
+        bluesky: document.getElementById("src-bluesky").checked,
+        mastodon: document.getElementById("src-mastodon").checked,
+        hn: document.getElementById("src-hn").checked,
+        lemmy: document.getElementById("src-lemmy").checked
+      };
+      saveState();
+    }
+
+    function onVisibilityChange(val) {
+      state.minVisibility = Number(val);
+      state.aiTopicsSummary = "";
+      reEvaluatePipeline(false);
+      saveState();
+    }
+
+    function toggleGuardrail(id, checked) {
+      state.guardrails[id] = checked;
+      state.aiTopicsSummary = "";
+      reEvaluatePipeline(false);
+      saveState();
+    }
+
+    function applyGuardPreset(mode) {
+      if (mode === "strict") {
+        GUARDRAIL_DEFS.forEach(g => { state.guardrails[g.id] = true; });
+        state.guardrails.no_sports = false;
+        state.allowKeywords = "";
+      } else if (mode === "balanced") {
+        GUARDRAIL_DEFS.forEach(g => { state.guardrails[g.id] = g.defaultOn; });
+        state.guardrails.no_partisan = false;
+        state.guardrails.no_sports = false;
+        state.allowKeywords = "";
+      } else if (mode === "research") {
+        GUARDRAIL_DEFS.forEach(g => { state.guardrails[g.id] = true; });
+        state.allowKeywords = "research, ai, science, lab, study, paper, engineering, health, student";
+      }
+      state.aiTopicsSummary = "";
+      reEvaluatePipeline(false);
+      saveState();
+    }
+
+    function onCustomGuardInput() {
+      state.allowKeywords = document.getElementById("allow-keywords").value;
+      state.denyKeywords = document.getElementById("deny-keywords").value;
+      state.aiTopicsSummary = "";
+      reEvaluatePipeline(false);
+      saveState();
+    }
+
+    function selectEngine(eng) {
+      state.engine = eng;
+      saveState();
+      document.getElementById("eng-btn-webllm").classList.toggle("active", eng === "webllm");
+      document.getElementById("eng-btn-groq").classList.toggle("active", eng === "groq");
+      document.getElementById("cfg-webllm").style.display = eng === "webllm" ? "flex" : "none";
+      document.getElementById("cfg-groq").style.display = eng === "groq" ? "flex" : "none";
+      updateStatusUI();
+    }
+
+    function updateStatusUI() {
+      const dot = document.getElementById("engine-status-dot");
+      const txt = document.getElementById("engine-status-text");
+      if (state.engine === "groq") {
+        const ok = Boolean(state.groqKey && state.groqKey.trim());
+        dot.className = ok ? "dot ready" : "dot";
+        txt.textContent = ok ? `Groq Ready (${getActiveGroqModel()})` : "Groq LPU: Add API Key";
+      } else {
+        if (webllmStatus === "ready") { dot.className = "dot ready"; txt.textContent = `WebGPU Ready (${loadedWebLlmModel?.split("-q4")[0] || "Local"})`; }
+        else if (webllmStatus === "loading") { dot.className = "dot loading"; txt.textContent = "Loading WebGPU Model..."; }
+        else if (webllmStatus === "unsupported") { dot.className = "dot error"; txt.textContent = "WebGPU Unavailable"; }
+        else if (webllmStatus === "error") { dot.className = "dot error"; txt.textContent = "WebLLM Error"; }
+        else { dot.className = "dot"; txt.textContent = "WebGPU Ready — Click Load"; }
+      }
+    }
+
+    function saveEnginePrefs() {
+      state.webllmModel = document.getElementById("webllm-model-select").value;
+      state.groqModel = document.getElementById("groq-model-select").value;
+      state.groqCustomModel = document.getElementById("groq-custom-model").value;
+      state.groqKey = document.getElementById("groq-api-key").value;
+      document.getElementById("groq-custom-model").style.display = state.groqModel === "custom" ? "inline-block" : "none";
+      saveState();
+      updateStatusUI();
+    }
+
+    function toggleKeyVisibility() {
+      const inp = document.getElementById("groq-api-key");
+      const btn = document.getElementById("btn-toggle-key");
+      const isPass = inp.type === "password";
+      inp.type = isPass ? "text" : "password";
+      btn.textContent = isPass ? "Hide" : "Show";
+    }
+
+    function switchView(v) {
+      ["topics", "feed", "audit", "chat"].forEach(id => {
+        document.getElementById(`view-${id}`).classList.toggle("active", id === v);
+        document.getElementById(`tab-${id}`).classList.toggle("active", id === v);
+      });
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      saveState();
+      syncControls();
+    }
+
+    function openCustomModal() { document.getElementById("custom-modal").classList.add("open"); }
+    function closeCustomModal() { document.getElementById("custom-modal").classList.remove("open"); }
+
+    function addCustomPost() {
+      const text = document.getElementById("custom-text").value.trim();
+      if (!text) return;
+      const author = document.getElementById("custom-author").value.trim() || "Custom Campus Source";
+      const eng = Math.max(0, Number(document.getElementById("custom-eng").value || 50));
+      state.rawPosts.unshift({
+        id: `custom-${Date.now()}`,
+        source: "Custom",
+        author,
+        handle: "@custom_input",
+        createdAt: new Date().toISOString(),
+        text,
+        likes: eng,
+        reposts: 0,
+        replies: 0,
+        url: "#"
+      });
+      document.getElementById("custom-text").value = "";
+      closeCustomModal();
+      reEvaluatePipeline(false);
+      saveState();
+    }
+
+    function resetDemo() {
+      const k = state.groqKey, e = state.engine;
+      state = defaultState();
+      state.groqKey = k;
+      state.engine = e;
+      saveState();
+      selectEngine(state.engine);
+      reEvaluatePipeline(false);
+    }
+
+    function exportReport() {
+      const lines = [
+        `# PulseGuard — University Social Media Guardrail Topic Report`,
+        `- **University:** ${state.university}`,
+        `- **Generated:** ${new Date().toLocaleString()}`,
+        `- **Visibility Floor:** >= ${state.minVisibility}`,
+        `- **Active Guardrails:** ${GUARDRAIL_DEFS.filter(g => state.guardrails[g.id]).map(g => g.label).join("; ")}`,
+        `- **Summary Stats:** ${evalResult.allScored.length} pulled | ${evalResult.highVis.length} high-visibility | ${evalResult.compliant.length} compliant | ${evalResult.blocked.length} blocked`,
+        ``,
+        `## Guardrail-Compliant High-Visibility Topics`
+      ];
+      (evalResult.topics || []).forEach((t, i) => {
+        lines.push(`\n### ${i + 1}. ${t.title} (${t.category})`);
+        lines.push(`- **Visibility Score:** ${t.totalVisibility} | **Posts:** ${t.postCount} | **Sentiment:** ${t.sentiment}`);
+        lines.push(`- **Summary:** ${t.summary}`);
+      });
+      const blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `pulseguard_${(state.university || "university").toLowerCase().replace(/[^a-z0-9]+/g, "_")}_topics.md`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    Object.assign(window, {
+      selectEngine, initWebLLM, saveEnginePrefs, toggleKeyVisibility,
+      selectUniversityPreset, onUniversityInput, onSourceToggle, onVisibilityChange,
+      toggleGuardrail, applyGuardPreset, onCustomGuardInput, pullLiveSocialMedia,
+      runAiTopicSynthesis, reEvaluatePipeline, switchView, renderFeed, renderAuditLog,
+      handleChatSend, askChat, stopGeneration, toggleTheme, openCustomModal,
+      closeCustomModal, addCustomPost, resetDemo, exportReport
+    });
+
+    document.getElementById("chat-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        handleChatSend();
+      }
+    });
+
+    selectEngine(state.engine);
+    reEvaluatePipeline(false);
+    detectWebGPU();
+  </script>
+</body>
+</html>
