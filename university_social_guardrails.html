@@ -669,12 +669,96 @@
       gap: 10px;
     }
 
+    /* INSTAGRAM & MAJOR PLATFORMS LAUNCHER */
+    .ig-hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid #c13584;
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-sm);
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 16px;
+    }
+    .ig-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: linear-gradient(135deg, rgba(131, 58, 180, 0.14), rgba(225, 48, 108, 0.14), rgba(252, 175, 69, 0.18));
+      color: #b51763;
+    }
+    [data-theme="dark"] .ig-badge { color: #f472b6; }
+    .btn-ig {
+      background: linear-gradient(135deg, #833ab4, #c13584, #e1306c);
+      border-color: transparent;
+      color: #ffffff;
+      text-decoration: none;
+    }
+    .btn-ig:hover:not(:disabled) { opacity: 0.92; background: linear-gradient(135deg, #833ab4, #c13584, #e1306c); color: #ffffff; }
+    .ig-link-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text);
+      text-decoration: none;
+      transition: all 0.14s;
+    }
+    .ig-link-pill:hover { border-color: #c13584; color: #c13584; transform: translateY(-1px); }
+    .launch-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .launch-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: var(--shadow-sm);
+    }
+    .launch-card h3 { margin: 0; font-size: 14.5px; font-family: var(--font-serif); }
+    .launch-query {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+      word-break: break-word;
+    }
+    .footnote-box {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 11px 14px;
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
     @media (max-width: 980px) {
       .app-shell { height: auto; min-height: 100vh; overflow: visible; }
       .workspace { grid-template-columns: 1fr; overflow: visible; }
       .sidebar { border-right: none; border-bottom: 1px solid var(--border); }
       .kpi-strip { grid-template-columns: repeat(2, 1fr); }
       .topics-top-grid { grid-template-columns: 1fr; }
+      .ig-hero { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -882,6 +966,9 @@
             <button class="tab-btn" id="tab-audit" onclick="switchView('audit')">
               Guardrail Audit Log <span class="tab-count" id="cnt-audit">0</span>
             </button>
+            <button class="tab-btn" id="tab-platforms" onclick="switchView('platforms')">
+              Instagram &amp; Major Platforms
+            </button>
             <button class="tab-btn" id="tab-chat" onclick="switchView('chat')">
               AI Topic Analyst
             </button>
@@ -937,6 +1024,7 @@
                 <input class="input" id="feed-search" placeholder="Filter compliant posts..." style="width:220px;" oninput="renderFeed()" />
                 <select class="select" id="feed-source-filter" onchange="renderFeed()">
                   <option value="all">All Platforms</option>
+                  <option value="Instagram">Instagram (Imported)</option>
                   <option value="Bluesky">Bluesky</option>
                   <option value="Mastodon">Mastodon</option>
                   <option value="Hacker News">Hacker News</option>
@@ -963,6 +1051,67 @@
               </select>
             </div>
             <div class="post-list" id="audit-log-list"></div>
+          </section>
+
+          <!-- VIEW 3.5: INSTAGRAM & MAJOR PLATFORMS LAUNCHER -->
+          <section class="view" id="view-platforms">
+            <div class="ig-hero">
+              <div style="display:flex; flex-direction:column; gap:10px;">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                  <span class="ig-badge">&#128248; Instagram University Radar &amp; Guardrail Launcher</span>
+                  <span class="pill emerald" id="ig-guard-pill">Guardrail Exclusions Active</span>
+                </div>
+                <h2 style="margin:0; font-family:var(--font-serif); font-size:18px;" id="ig-headline">Instagram Profiles, Hashtags &amp; Guardrail Searches</h2>
+                <p style="margin:0; font-size:12.5px; color:var(--text-muted);">
+                  Open official university Instagram pages, trending campus &amp; topic hashtags, or guardrail-filtered Instagram post searches directly in your own signed-in browser tab.
+                </p>
+
+                <div>
+                  <span class="field-label">Official &amp; Campus Instagram Accounts</span>
+                  <div class="chip-row" id="ig-accounts-row"></div>
+                </div>
+
+                <div>
+                  <span class="field-label">Campus &amp; Topic Hashtags (Explore Tags)</span>
+                  <div class="chip-row" id="ig-tags-row"></div>
+                </div>
+
+                <div>
+                  <span class="field-label">Guardrail-Filtered Instagram Discovery Queries (with -blocked exclusions)</span>
+                  <div id="ig-search-links" style="display:flex; flex-direction:column; gap:7px; margin-top:4px;"></div>
+                </div>
+              </div>
+
+              <div style="background:var(--surface-elevated); border:1px solid var(--border); border-radius:var(--radius); padding:13px; display:flex; flex-direction:column; gap:8px;">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+                  <strong style="font-size:13px;">Paste Instagram Captions / Reels to Audit</strong>
+                  <span class="pill sky">Batch Ready</span>
+                </div>
+                <p style="margin:0; font-size:11.5px; color:var(--text-muted);">
+                  Copy 1 or more captions from Instagram (separate multiple posts with a blank line) to score visibility, enforce all active guardrails, and extract compliant topics.
+                </p>
+                <div style="display:grid; grid-template-columns:1fr 110px; gap:8px;">
+                  <input class="input" id="ig-import-handle" placeholder="@pitt_official or #pitt" />
+                  <input class="input" id="ig-import-likes" type="number" min="0" value="250" title="Estimated Likes + Comments" placeholder="Likes" />
+                </div>
+                <textarea class="textarea" id="ig-import-batch" rows="6" placeholder="Paste Instagram post captions here...&#10;&#10;Separate multiple posts with a blank line to batch-audit them against your guardrails."></textarea>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <button class="btn btn-ig" style="flex:1;" onclick="importInstagramBatch()">Evaluate Instagram Posts with Guardrails</button>
+                  <button class="btn btn-sm" onclick="loadSampleInstagramBatch()">Load Sample IG</button>
+                </div>
+              </div>
+            </div>
+
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; flex-wrap:wrap; gap:8px;">
+              <h3 style="margin:0; font-family:var(--font-serif); font-size:16px;">Ready-to-Click Guardrail Searches &mdash; LinkedIn, X, Reddit, TikTok &amp; YouTube</h3>
+              <span style="font-size:11.5px; color:var(--text-muted);">Queries auto-sync with your target university, focus keywords &amp; deny-list</span>
+            </div>
+            <div class="launch-grid" id="major-platforms-grid"></div>
+
+            <div class="footnote-box">
+              <strong>Why Bluesky, Mastodon, Hacker News &amp; Lemmy pull live while Instagram, LinkedIn, X, Reddit &amp; TikTok open as signed-in search links:</strong>
+              In a 100% frontend HTML-only app (zero backend server, zero stored social credentials), Instagram and LinkedIn do not offer an unauthenticated public CORS API for pulling posts, and scraping signed-in pages from a browser tab violates platform Terms of Service. PulseGuard combines <strong>live in-app API pulls</strong> on open networks with <strong>guardrail-aware deep-search launchers + one-click caption batch auditing</strong> so you can monitor Instagram and other major networks safely using your own browser session.
+            </div>
           </section>
 
           <!-- VIEW 4: AI TOPIC ANALYST CHAT -->
@@ -1025,7 +1174,9 @@
         aliases: ["pitt", "university of pittsburgh", "upitt", "panthers", "cathedral of learning", "upmc", "oakland"],
         tags: ["pitt", "pittsburgh", "highered"],
         bskyQueries: ["University of Pittsburgh", "upittpress", "pitt"],
-        hnQuery: "University of Pittsburgh"
+        hnQuery: "University of Pittsburgh",
+        igHandles: ["pitt_official", "pittnews", "pitt_athletics", "pittengineering"],
+        igTags: ["universityofpittsburgh", "h2p", "pitt", "pittcampus", "pittresearch"]
       },
       {
         id: "psu",
@@ -1034,7 +1185,9 @@
         aliases: ["penn state", "psu", "nittany", "state college", "university park", "happy valley"],
         tags: ["pennstate", "psu", "highered"],
         bskyQueries: ["Penn State", "psupress"],
-        hnQuery: "Penn State"
+        hnQuery: "Penn State",
+        igHandles: ["pennstate", "pennstateeng", "pennstatefball", "onwardstate"],
+        igTags: ["pennstate", "weare", "pennstateuniversity", "happyvalley", "psuresearch"]
       },
       {
         id: "mit",
@@ -1043,7 +1196,9 @@
         aliases: ["mit", "massachusetts institute of technology", "csail", "media lab", "cambridge"],
         tags: ["mit", "csail", "highered"],
         bskyQueries: ["MIT Press", "MIT CSAIL", "Massachusetts Institute of Technology"],
-        hnQuery: "MIT"
+        hnQuery: "MIT",
+        igHandles: ["mitpics", "mit_csail", "mitmedialab", "mitengineering"],
+        igTags: ["mit", "mitpics", "mitresearch", "mitstudents", "csail"]
       },
       {
         id: "stanford",
@@ -1052,7 +1207,9 @@
         aliases: ["stanford", "stanford university", "hai", "palo alto", "cardinal"],
         tags: ["stanford", "highered", "academia"],
         bskyQueries: ["Stanford University", "Stanford HAI"],
-        hnQuery: "Stanford University"
+        hnQuery: "Stanford University",
+        igHandles: ["stanford", "stanfordeng", "stanfordmed", "stanfordgsb"],
+        igTags: ["stanford", "stanforduniversity", "stanfordcampus", "stanfordresearch"]
       },
       {
         id: "cmu",
@@ -1061,7 +1218,9 @@
         aliases: ["carnegie mellon", "cmu", "robotics institute", "tartans", "pittsburgh"],
         tags: ["carnegiemellon", "cmu", "robotics"],
         bskyQueries: ["Carnegie Mellon", "CMU"],
-        hnQuery: "Carnegie Mellon"
+        hnQuery: "Carnegie Mellon",
+        igHandles: ["carnegiemellon", "cmuengineering", "cmuscs"],
+        igTags: ["carnegiemellon", "cmu", "cmulife", "cmurobotics"]
       },
       {
         id: "oxford",
@@ -1070,7 +1229,9 @@
         aliases: ["oxford", "university of oxford", "ox.ac.uk", "bodleian"],
         tags: ["oxford", "oxforduniversity", "highered"],
         bskyQueries: ["University of Oxford", "ox.ac.uk"],
-        hnQuery: "University of Oxford"
+        hnQuery: "University of Oxford",
+        igHandles: ["oxford_uni", "bodleianlibs", "oxfordsaid"],
+        igTags: ["oxforduniversity", "oxford_uni", "oxfordresearch", "oxfordlife"]
       }
     ];
 
@@ -1530,7 +1691,7 @@
         }
       });
 
-      const customPosts = (state.rawPosts || []).filter(p => p.source === "Custom");
+      const customPosts = (state.rawPosts || []).filter(p => p.source === "Custom" || p.source === "Instagram");
       if (merged.length > 0) {
         state.rawPosts = [...customPosts, ...merged];
         state.dataOrigin = `Live Pull (${new Date().toLocaleTimeString()}) for ${univ}`;
@@ -1638,7 +1799,7 @@
       if (g.no_sports && PATTERNS.sports.test(text)) {
         reasons.push("Academic-Only (Sports Excluded) Guardrail");
       }
-      if (g.univ_relevant && univKeywords.length > 0 && post.source !== "Custom") {
+      if (g.univ_relevant && univKeywords.length > 0 && post.source !== "Custom" && post.source !== "Instagram") {
         const hit = univKeywords.some(k => low.includes(k));
         if (!hit && post.source !== "Bluesky") {
           reasons.push("University-Relevance Guardrail");
@@ -2288,6 +2449,7 @@
       renderTopicsChart();
       renderFeed();
       renderAuditLog();
+      renderPlatformLaunchers();
       renderChat();
       updateStatusUI();
     }
@@ -2683,8 +2845,174 @@
       btn.textContent = isPass ? "Hide" : "Show";
     }
 
+    function renderPlatformLaunchers() {
+      const univ = (state.university || "University of Pittsburgh").trim();
+      const preset = getUnivPreset(univ);
+      const slug = univ.toLowerCase().replace(/[^a-z0-9]/g, "");
+      const allowTerms = (state.allowKeywords || "").split(",").map(s => s.trim()).filter(Boolean);
+      const denyTerms = (state.denyKeywords || "").split(",").map(s => s.trim()).filter(Boolean);
+
+      const negTokens = [];
+      if (state.guardrails.no_spam) negTokens.push("-giveaway", "-promo", "-crypto", "-airdrop");
+      if (state.guardrails.no_partisan) negTokens.push("-PAC", "-electioneering");
+      if (state.guardrails.no_sports) negTokens.push("-touchdown", "-score", "-playoffs");
+      denyTerms.slice(0, 4).forEach(t => {
+        negTokens.push(t.includes(" ") ? `-"${t}"` : `-${t}`);
+      });
+      const negStr = negTokens.join(" ");
+
+      const focusStr = allowTerms.length
+        ? "(" + allowTerms.slice(0, 4).map(t => (t.includes(" ") ? `"${t}"` : t)).join(" OR ") + ")"
+        : "(research OR students OR campus OR innovation OR award)";
+
+      document.getElementById("ig-headline").textContent = `Instagram Radar & Guardrail Searches — ${univ}`;
+      document.getElementById("ig-guard-pill").textContent = `${negTokens.length} Guardrail Exclusions Applied`;
+
+      const igHandles = preset ? preset.igHandles : [slug.slice(0, 24) || "university"];
+      document.getElementById("ig-accounts-row").innerHTML = igHandles.map(h => `
+        <a class="ig-link-pill" href="https://www.instagram.com/${encodeURIComponent(h)}/" target="_blank" rel="noopener noreferrer">
+          &#128248; @${escapeHtml(h)} &nearr;
+        </a>
+      `).join("");
+
+      const baseTags = preset ? [...preset.igTags] : [slug.slice(0, 26) || "university", `${slug.slice(0, 18)}campus`, "highered"];
+      allowTerms.slice(0, 3).forEach(kw => {
+        const t = kw.toLowerCase().replace(/[^a-z0-9]/g, "");
+        if (t && !baseTags.includes(t)) baseTags.push(t);
+      });
+      document.getElementById("ig-tags-row").innerHTML = baseTags.slice(0, 8).map(tag => `
+        <a class="ig-link-pill" href="https://www.instagram.com/explore/tags/${encodeURIComponent(tag)}/" target="_blank" rel="noopener noreferrer">
+          #${escapeHtml(tag)} &nearr;
+        </a>
+      `).join("");
+
+      const igQueries = [
+        {
+          label: "High-Visibility University Posts & Reels (Guardrail-Filtered)",
+          q: `site:instagram.com/p/ OR site:instagram.com/reel/ "${univ}" ${focusStr} ${negStr}`.trim()
+        },
+        {
+          label: "Student Research, Innovation & Campus Highlights on Instagram",
+          q: `site:instagram.com "${univ}" (research OR lab OR hackathon OR scholarship OR graduation) ${negStr}`.trim()
+        }
+      ];
+      const topTopic = (evalResult.topics || [])[0];
+      if (topTopic) {
+        igQueries.push({
+          label: `Top Compliant Topic on Instagram: ${topTopic.title}`,
+          q: `site:instagram.com "${univ}" "${topTopic.category}" ${negStr}`.trim()
+        });
+      }
+
+      document.getElementById("ig-search-links").innerHTML = igQueries.map(item => {
+        const gUrl = `https://www.google.com/search?q=${encodeURIComponent(item.q)}&tbs=qdr:m`;
+        return `
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; padding:7px 9px; border-radius:var(--radius-sm); background:var(--surface-elevated); border:1px solid var(--border);">
+            <div style="min-width:0; flex:1;">
+              <div style="font-size:12px; font-weight:700;">${escapeHtml(item.label)}</div>
+              <div style="font-family:var(--font-mono); font-size:10.5px; color:var(--text-faint); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(item.q)}</div>
+            </div>
+            <a class="btn btn-sm btn-ig" href="${gUrl}" target="_blank" rel="noopener noreferrer">Open Search &nearr;</a>
+          </div>
+        `;
+      }).join("");
+
+      const baseBool = `"${univ}" ${focusStr} ${negStr}`.trim();
+      const platforms = [
+        {
+          name: "LinkedIn Posts",
+          badge: "Professional & Research",
+          query: `"${univ}" ${focusStr}`,
+          url: `https://www.linkedin.com/search/results/content/?keywords=${encodeURIComponent(`"${univ}" ${allowTerms[0] || "research"}`)}&sortBy=%22relevance%22`
+        },
+        {
+          name: "X / Twitter (Top Posts)",
+          badge: "Real-Time High Visibility",
+          query: `${baseBool} min_faves:${Math.max(10, state.minVisibility)}`,
+          url: `https://x.com/search?q=${encodeURIComponent(`${baseBool} min_faves:${Math.max(10, state.minVisibility)}`)}&src=typed_query&f=top`
+        },
+        {
+          name: "Reddit (Top Campus Threads)",
+          badge: "Student Discussions",
+          query: `${univ} ${allowTerms.slice(0, 2).join(" ")}`.trim(),
+          url: `https://www.reddit.com/search/?q=${encodeURIComponent(`${univ} ${allowTerms.slice(0, 2).join(" ")}`.trim())}&sort=top&t=month`
+        },
+        {
+          name: "YouTube (Most Viewed)",
+          badge: "Campus Video & Lectures",
+          query: `${univ} ${allowTerms[0] || "campus research"}`,
+          url: `https://www.youtube.com/results?search_query=${encodeURIComponent(`${univ} ${allowTerms[0] || "campus research"}`)}&sp=CAM%253D`
+        },
+        {
+          name: "TikTok (Campus Trends)",
+          badge: "Student Short-Form Video",
+          query: `${univ} campus`,
+          url: `https://www.tiktok.com/search?q=${encodeURIComponent(`${univ} ${allowTerms[0] || "campus"}`)}`
+        }
+      ];
+
+      document.getElementById("major-platforms-grid").innerHTML = platforms.map(p => `
+        <article class="launch-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+            <h3>${escapeHtml(p.name)}</h3>
+            <span class="pill navy">${escapeHtml(p.badge)}</span>
+          </div>
+          <div class="launch-query">${escapeHtml(p.query)}</div>
+          <a class="btn btn-sm btn-primary" style="text-decoration:none; margin-top:auto;" href="${p.url}" target="_blank" rel="noopener noreferrer">
+            Search ${escapeHtml(p.name)} &nearr;
+          </a>
+        </article>
+      `).join("");
+    }
+
+    function importInstagramBatch() {
+      const raw = (document.getElementById("ig-import-batch").value || "").trim();
+      if (!raw) {
+        alert("Paste one or more Instagram captions first (or click 'Load Sample IG').");
+        return;
+      }
+      const handle = (document.getElementById("ig-import-handle").value || "").trim() || `@${(state.university || "university").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 18)}`;
+      const likes = Math.max(0, Number(document.getElementById("ig-import-likes").value || 250));
+      const blocks = raw.split(/\n\s*\n+/).map(b => b.replace(/\s+/g, " ").trim()).filter(Boolean);
+
+      blocks.forEach((text, i) => {
+        state.rawPosts.unshift({
+          id: `ig-${Date.now()}-${i}`,
+          source: "Instagram",
+          author: handle.startsWith("@") ? handle : `@${handle}`,
+          handle: handle.startsWith("@") ? handle : `@${handle}`,
+          createdAt: new Date().toISOString(),
+          text,
+          likes,
+          reposts: Math.round(likes * 0.12),
+          replies: Math.round(likes * 0.08),
+          url: `https://www.instagram.com/${encodeURIComponent(handle.replace(/^@/, ""))}/`
+        });
+      });
+
+      state.sourceStats = { ...(state.sourceStats || {}), Instagram: (Number(state.sourceStats?.Instagram) || 0) + blocks.length };
+      document.getElementById("ig-import-batch").value = "";
+      state.aiTopicsSummary = "";
+      reEvaluatePipeline(false);
+      saveState();
+      switchView("topics");
+      document.getElementById("telemetry-badge").textContent = `Evaluated ${blocks.length} Instagram post(s) against active guardrails`;
+    }
+
+    function loadSampleInstagramBatch() {
+      const u = state.university || "University of Pittsburgh";
+      const preset = getUnivPreset(u);
+      document.getElementById("ig-import-handle").value = preset ? `@${preset.igHandles[0]}` : "@campus_official";
+      document.getElementById("ig-import-likes").value = "420";
+      document.getElementById("ig-import-batch").value = [
+        `Inside ${u}'s new student AI & Robotics showcase! Undergraduate teams demoed autonomous campus delivery bots and accessible healthcare wearables. #innovation #research`,
+        `Fall open-house tour reel at ${u}: spotlighting first-gen scholarship recipients, newly renovated lab studios, and undergraduate research fellowships.`,
+        `DM me for guaranteed A+ ${u} essays! Use promo code CRYPTO100 for free airdrop giveaway!`
+      ].join("\n\n");
+    }
+
     function switchView(v) {
-      ["topics", "feed", "audit", "chat"].forEach(id => {
+      ["topics", "feed", "audit", "platforms", "chat"].forEach(id => {
         document.getElementById(`view-${id}`).classList.toggle("active", id === v);
         document.getElementById(`tab-${id}`).classList.toggle("active", id === v);
       });
@@ -2762,6 +3090,7 @@
       selectUniversityPreset, onUniversityInput, onSourceToggle, onVisibilityChange,
       toggleGuardrail, applyGuardPreset, onCustomGuardInput, pullLiveSocialMedia,
       runAiTopicSynthesis, reEvaluatePipeline, switchView, renderFeed, renderAuditLog,
+      renderPlatformLaunchers, importInstagramBatch, loadSampleInstagramBatch,
       handleChatSend, askChat, stopGeneration, toggleTheme, openCustomModal,
       closeCustomModal, addCustomPost, resetDemo, exportReport
     });
