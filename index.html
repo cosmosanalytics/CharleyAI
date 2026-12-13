@@ -18,6 +18,7 @@
       --emerald: #0f6b4b;
       --ig: #c13584;
       --yt: #cc0000;
+      --li: #0a66c2;
     }
     * { box-sizing: border-box; }
     body {
@@ -49,6 +50,7 @@
       transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
     }
     .card:hover { transform: translateY(-3px); border-color: var(--pitt-blue); box-shadow: 0 12px 28px rgba(4, 30, 66, 0.12); }
+    .card.li { border-top: 4px solid var(--li); }
     .card.yt { border-top: 4px solid var(--yt); }
     .card.ig { border-top: 4px solid var(--ig); }
     .card.pulse { border-top: 4px solid var(--emerald); }
@@ -67,6 +69,7 @@
       background: #e6eefc;
       color: var(--pitt-blue);
     }
+    .card.li .badge { background: #e7f2fc; color: var(--li); }
     .card.yt .badge { background: #fff0f2; color: var(--yt); }
     .card.ig .badge { background: #fcebf3; color: var(--ig); }
     .card.pulse .badge { background: #e3f5ee; color: var(--emerald); }
@@ -74,6 +77,7 @@
     .card h2 { font-family: Georgia, serif; font-size: 18.5px; margin: 0; line-height: 1.25; }
     .card p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
     .cta { margin-top: auto; padding-top: 8px; font-size: 13px; font-weight: 700; color: var(--pitt-blue); }
+    .card.li .cta { color: var(--li); }
     .card.yt .cta { color: var(--yt); }
     .card.ig .cta { color: var(--ig); }
     .card.pulse .cta { color: var(--emerald); }
@@ -87,6 +91,12 @@
       <p>100% frontend single-file HTML apps powered by <strong>WebLLM + WebGPU</strong> (local GPU) &amp; <strong>Groq LPU</strong> streaming.</p>
     </header>
     <div class="grid">
+      <a class="card li" href="linkedin_branded_channels.html">
+        <span class="badge">LinkedIn &bull; Branded Showcases</span>
+        <h2>BrandForge LI — University-Branded LinkedIn</h2>
+        <p>Clean 4-tab LinkedIn app that collects top-volume faculty, student &amp; alumni LinkedIn voices under brand guardrails into themed university Showcase channels.</p>
+        <span class="cta">Launch BrandForge LI Channels &rarr;</span>
+      </a>
       <a class="card yt" href="youtube_branded_channels.html">
         <span class="badge">YouTube &bull; Branded Channels</span>
         <h2>BrandForge YT — University-Branded YouTube</h2>
