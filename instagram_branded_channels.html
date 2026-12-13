@@ -3,28 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>BrandForge IG — University-Branded Instagram Channels Builder (WebLLM / WebGPU &amp; Groq LPU)</title>
+  <title>BrandForge IG — University-Branded Instagram Channels</title>
   <style>
     :root {
-      --bg: #faf8fb;
+      --bg: #fafafa;
       --surface: #ffffff;
-      --subtle: #f4f0f7;
-      --border: #e5dce9;
+      --subtle: #f4f1f6;
+      --border: #e6dfe9;
       --text: #18131f;
-      --muted: #5d516b;
-      --faint: #867996;
+      --muted: #61556e;
       --ig: #c13584;
-      --ig-plum: #833ab4;
-      --ig-grad: linear-gradient(135deg, #833ab4 0%, #c13584 52%, #e1306c 80%, #f56040 100%);
+      --ig-grad: linear-gradient(135deg, #833ab4 0%, #c13584 55%, #e1306c 85%, #f56040 100%);
       --ig-soft: #fdf0f6;
       --green: #0f766e;
-      --green-soft: #e5f6f3;
+      --green-soft: #e6f6f4;
       --red: #be123c;
       --red-soft: #ffe8ee;
-      --navy: #1d3a6d;
-      --navy-soft: #eaf0fb;
       --radius: 14px;
-      --radius-sm: 8px;
+      --radius-sm: 9px;
       --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       --font-serif: Georgia, "Palatino Linotype", serif;
     }
@@ -40,138 +36,181 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    .container {
-      max-width: 920px;
-      margin: 0 auto;
-      padding: 20px 16px 48px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
+    /* STICKY TOP SHELL */
+    .top-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
     }
-
-    /* HEADER */
-    .header {
+    .top-inner {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 10px 14px 0;
+    }
+    .header-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
+      gap: 10px;
+      padding-bottom: 10px;
     }
-    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .logo {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
       background: var(--ig-grad);
       color: #fff;
       display: grid;
       place-items: center;
       font-weight: 900;
-      font-size: 15px;
+      font-size: 13px;
       flex-shrink: 0;
-      box-shadow: 0 4px 12px rgba(193, 53, 132, 0.25);
     }
-    .header h1 { margin: 0; font-family: var(--font-serif); font-size: 20px; line-height: 1.2; }
-    .header p { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
+    .brand h1 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 17px;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand small { display: block; font-size: 11.5px; color: var(--muted); }
 
-    /* CARDS */
+    .status-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #b4a9be; }
+    .dot.ready { background: var(--green); }
+    .dot.loading { background: #d97706; }
+    .dot.error { background: var(--red); }
+
+    /* MAIN MULTI-TAB BAR */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+    .tab {
+      border: none;
+      border-bottom: 2.5px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      padding: 9px 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: color 0.14s, border-color 0.14s;
+    }
+    .tab:hover { color: var(--text); }
+    .tab.active { color: var(--ig); border-bottom-color: var(--ig); }
+    .tab-badge {
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--subtle);
+      color: var(--muted);
+    }
+    .tab.active .tab-badge { background: var(--ig-soft); color: var(--ig); }
+
+    /* MAIN CONTAINER */
+    .main {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 16px 14px 44px;
+    }
+    .panel { display: none; flex-direction: column; gap: 14px; }
+    .panel.active { display: flex; }
+
+    /* SIMPLE CARD */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 16px 18px;
-      box-shadow: 0 2px 10px rgba(24, 19, 31, 0.04);
-    }
-    .section-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
-    }
-    .section-title {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin: 0;
-      font-family: var(--font-serif);
-      font-size: 17px;
-    }
-    .step-num {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: var(--ig-soft);
-      color: var(--ig);
-      font-family: var(--font-sans);
-      font-size: 12px;
-      font-weight: 800;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-    }
-
-    /* ENGINE BAR */
-    .engine-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 11px 14px;
+      padding: 15px 16px;
+      box-shadow: 0 2px 8px rgba(24, 19, 31, 0.03);
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 11px;
     }
-    .engine-row {
+    .card-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       flex-wrap: wrap;
     }
-    .seg {
-      display: inline-flex;
-      background: var(--subtle);
+    .card-title { margin: 0; font-family: var(--font-serif); font-size: 16px; }
+    .label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+
+    /* CHIPS & PILLS */
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
       border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 3px;
-      gap: 2px;
-    }
-    .seg button {
-      border: none;
-      background: transparent;
+      background: var(--surface);
       color: var(--muted);
-      padding: 5px 12px;
+      padding: 5px 11px;
       border-radius: 999px;
       font-size: 12px;
-      font-weight: 700;
+      font-weight: 600;
       cursor: pointer;
       font-family: inherit;
+      text-decoration: none;
     }
-    .seg button.active { background: #fff; color: var(--ig); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); }
-    .status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--muted); }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: #b4a9be; }
-    .dot.ready { background: var(--green); }
-    .dot.loading { background: #d97706; }
-    .dot.error { background: var(--red); }
-    .progress-wrap { display: none; align-items: center; gap: 8px; font-size: 11.5px; color: var(--muted); }
-    .progress-wrap.visible { display: flex; }
-    .progress-track { flex: 1; height: 6px; background: var(--subtle); border-radius: 999px; overflow: hidden; }
-    .progress-bar { height: 100%; width: 0%; background: var(--ig-grad); transition: width 0.2s; }
+    .chip:hover { border-color: var(--ig); color: var(--ig); }
+    .chip.active { background: var(--ig-soft); border-color: var(--ig); color: var(--ig); }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--subtle);
+      color: var(--muted);
+    }
+    .pill.ig { background: var(--ig-soft); color: var(--ig); }
+    .pill.green { background: var(--green-soft); color: var(--green); }
+    .pill.red { background: var(--red-soft); color: var(--red); }
 
     /* INPUTS & BUTTONS */
     .input, .select, .textarea {
       border: 1px solid var(--border);
       background: #fff;
       color: var(--text);
-      padding: 7px 10px;
+      padding: 8px 10px;
       border-radius: var(--radius-sm);
       font-size: 13px;
       font-family: inherit;
       outline: none;
+      width: 100%;
     }
     .input:focus, .select:focus, .textarea:focus { border-color: var(--ig); }
-    .textarea { width: 100%; resize: vertical; }
+    .textarea { resize: vertical; }
 
     .btn {
       display: inline-flex;
@@ -198,439 +237,341 @@
     .btn-soft:hover:not(:disabled) { background: var(--ig); color: #fff; }
     .btn-sm { padding: 5px 10px; font-size: 12px; }
 
-    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
-    .chip {
-      border: 1px solid var(--border);
-      background: var(--subtle);
-      color: var(--muted);
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      font-family: inherit;
-      text-decoration: none;
-    }
-    .chip:hover { border-color: var(--ig); color: var(--ig); }
-    .chip.active { background: var(--ig-soft); border-color: var(--ig); color: var(--ig); }
-
-    .pill {
-      display: inline-flex;
+    /* SUMMARY STRIP */
+    .summary-bar {
+      display: flex;
       align-items: center;
-      gap: 4px;
-      padding: 2px 9px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      background: var(--subtle);
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 12.5px;
       color: var(--muted);
     }
-    .pill.ig { background: var(--ig-soft); color: var(--ig); }
-    .pill.green { background: var(--green-soft); color: var(--green); }
-    .pill.red { background: var(--red-soft); color: var(--red); }
-    .pill.navy { background: var(--navy-soft); color: var(--navy); }
+    .summary-bar strong { color: var(--text); }
 
-    .label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
-
-    /* CRITERIA GRID */
-    .criteria-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 10px;
-      margin-top: 10px;
-    }
-    .criteria-box {
-      background: var(--subtle);
-      border-radius: var(--radius-sm);
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-    input[type="range"] { width: 100%; accent-color: var(--ig); cursor: pointer; }
-
-    /* GUARDRAILS */
-    .guard-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 8px;
-    }
-    .guard-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-      padding: 8px 10px;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      background: var(--subtle);
-      cursor: pointer;
-    }
-    .guard-item input { margin-top: 3px; accent-color: var(--green); cursor: pointer; }
-    .guard-item strong { display: block; font-size: 12.5px; line-height: 1.25; }
-    .guard-item span { display: block; font-size: 11px; color: var(--muted); line-height: 1.3; }
-
-    /* SUMMARY KPI STRIP */
-    .kpi-row {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-    .kpi {
-      background: var(--subtle);
-      border-radius: var(--radius-sm);
-      padding: 10px 12px;
-    }
-    .kpi-v { font-size: 19px; font-weight: 800; line-height: 1.2; margin-top: 2px; }
-    .kpi-v.ig { color: var(--ig); }
-    .kpi-v.green { color: var(--green); }
-    .kpi-v.red { color: var(--red); }
-
-    /* BRANDED CHANNEL CARDS */
-    .channels-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
+    /* CHANNEL CARDS */
     .channel-card {
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-top: 4px solid var(--ig);
+      border-top: 3.5px solid var(--ig);
       border-radius: var(--radius);
-      padding: 16px;
-      background: #fff;
+      padding: 15px 16px;
       display: flex;
       flex-direction: column;
-      gap: 11px;
+      gap: 10px;
     }
-    .channel-top {
+    .channel-head {
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
       gap: 10px;
       flex-wrap: wrap;
     }
-    .channel-title {
-      margin: 4px 0 2px;
-      font-family: var(--font-serif);
-      font-size: 18px;
-      line-height: 1.2;
-    }
-    .channel-theme {
-      margin: 0;
-      font-size: 13px;
-      color: var(--muted);
-    }
-    .channel-metrics {
+    .channel-name { margin: 4px 0 2px; font-family: var(--font-serif); font-size: 17.5px; }
+    .channel-theme { margin: 0; font-size: 12.5px; color: var(--muted); }
+    .channel-meta {
       display: flex;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
       font-size: 12px;
       color: var(--muted);
-      background: var(--subtle);
-      padding: 8px 11px;
-      border-radius: var(--radius-sm);
     }
-    .channel-metrics strong { color: var(--text); }
+    .channel-meta strong { color: var(--text); }
 
-    .roster {
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
+    .roster { display: flex; flex-direction: column; gap: 7px; }
     .creator-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      padding: 9px 11px;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      background: var(--bg);
-    }
-    .creator-left {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      min-width: 0;
-      flex: 1;
-    }
-    .creator-av {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      background: var(--ig-grad);
-      color: #fff;
-      font-size: 11px;
-      font-weight: 800;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-    }
-    .creator-name { font-weight: 700; font-size: 13px; color: var(--text); }
-    .creator-bio { font-size: 11.5px; color: var(--muted); }
-    .creator-stats {
-      display: flex;
-      align-items: center;
       gap: 8px;
       flex-wrap: wrap;
-      font-size: 11.5px;
-      color: var(--muted);
-    }
-    .creator-stats a { color: var(--ig); font-weight: 700; text-decoration: none; }
-    .creator-stats a:hover { text-decoration: underline; }
-
-    /* DRAWERS & AI BOXES */
-    .drawer {
-      display: none;
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-    }
-    .drawer.open { display: block; }
-    .blocked-row {
       padding: 9px 11px;
       border-radius: var(--radius-sm);
+      background: var(--subtle);
+    }
+    .creator-info { min-width: 0; flex: 1; }
+    .creator-handle { font-weight: 700; font-size: 13px; }
+    .creator-bio { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+    .creator-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .creator-right a { color: var(--ig); font-size: 12px; font-weight: 700; text-decoration: none; }
+
+    /* SLIDERS & GUARDRAILS */
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--subtle);
+    }
+    .slider-top { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; }
+    input[type="range"] { width: 100%; accent-color: var(--ig); cursor: pointer; }
+
+    .guard-list { display: flex; flex-direction: column; gap: 8px; }
+    .guard-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--subtle);
+      cursor: pointer;
+    }
+    .guard-row input { margin-top: 3px; accent-color: var(--green); cursor: pointer; }
+    .guard-row strong { display: block; font-size: 13px; }
+    .guard-row span { display: block; font-size: 11.5px; color: var(--muted); }
+
+    .blocked-row {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
       background: var(--red-soft);
-      border: 1px solid rgba(190, 18, 60, 0.2);
-      margin-bottom: 8px;
+      border: 1px solid rgba(190, 18, 60, 0.16);
       font-size: 12.5px;
     }
     .blocked-row strong { color: var(--red); }
 
-    .ai-note {
-      display: none;
-      margin-bottom: 12px;
-      padding: 11px 13px;
-      border-radius: var(--radius-sm);
-      background: var(--ig-soft);
-      border: 1px solid rgba(193, 53, 132, 0.25);
-      font-size: 13px;
-      white-space: pre-wrap;
+    /* AI STUDIO */
+    .seg {
+      display: inline-flex;
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+      width: fit-content;
     }
-    .ai-note.visible { display: block; }
+    .seg button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .seg button.active { background: #fff; color: var(--ig); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); }
 
-    .ask-row {
-      display: flex;
-      gap: 8px;
-      margin-top: 14px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-    }
-    .ask-row input { flex: 1; }
-    .ai-reply {
+    .progress-wrap { display: none; align-items: center; gap: 8px; font-size: 11.5px; color: var(--muted); }
+    .progress-wrap.visible { display: flex; }
+    .progress-track { flex: 1; height: 6px; background: var(--subtle); border-radius: 999px; overflow: hidden; }
+    .progress-bar { height: 100%; width: 0%; background: var(--ig-grad); transition: width 0.2s; }
+
+    .ai-output {
       display: none;
-      margin-top: 10px;
-      padding: 11px 13px;
+      padding: 12px 14px;
       border-radius: var(--radius-sm);
       background: var(--subtle);
       border: 1px solid var(--border);
       font-size: 13px;
       white-space: pre-wrap;
+      line-height: 1.55;
     }
-    .ai-reply.visible { display: block; }
+    .ai-output.visible { display: block; }
 
-    .footnote {
-      text-align: center;
-      font-size: 11.5px;
-      color: var(--muted);
-      line-height: 1.5;
-      padding: 0 8px;
-    }
-
-    @media (max-width: 680px) {
-      .kpi-row { grid-template-columns: repeat(2, 1fr); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    @media (max-width: 560px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .tab { font-size: 11.5px; padding: 8px 4px; }
     }
   </style>
 </head>
 <body>
-  <main class="container">
-    <!-- HEADER -->
-    <header class="header">
-      <div class="brand">
-        <div class="logo">BF</div>
-        <div>
-          <h1>BrandForge IG &mdash; University-Branded Instagram Channels</h1>
-          <p>Collect top-volume individual IGs &rarr; Enforce brand guardrails &rarr; Form themed university-branded channels</p>
+  <!-- STICKY HEADER + MULTI-TAB BAR -->
+  <div class="top-wrap">
+    <div class="top-inner">
+      <div class="header-row">
+        <div class="brand">
+          <div class="logo">BF</div>
+          <div style="min-width:0;">
+            <h1>BrandForge IG</h1>
+            <small id="header-sub">University-Branded Instagram Channels</small>
+          </div>
         </div>
-      </div>
-      <div style="display:flex; gap:6px; flex-wrap:wrap;">
-        <button class="btn btn-sm btn-soft" onclick="toggleDrawer('add-ig-drawer')">+ Add Individual IG</button>
-        <button class="btn btn-sm" onclick="exportBlueprint()">Export .md</button>
-        <button class="btn btn-sm" onclick="resetApp()">Reset</button>
-      </div>
-    </header>
-
-    <!-- AI ENGINE BAR -->
-    <section class="engine-card">
-      <div class="engine-row">
-        <div class="seg" role="tablist">
-          <button id="btn-eng-webllm" class="active" onclick="selectEngine('webllm')">WebLLM / WebGPU</button>
-          <button id="btn-eng-groq" onclick="selectEngine('groq')">Groq LPU</button>
-        </div>
-        <div class="status">
+        <button class="status-btn" onclick="switchTab('ai')" title="Configure WebLLM/WebGPU or Groq LPU">
           <span class="dot" id="status-dot"></span>
-          <span id="status-text">WebGPU Ready &mdash; Click Load</span>
+          <span id="status-text">AI: Ready</span>
+        </button>
+      </div>
+
+      <nav class="tabs" role="tablist">
+        <button class="tab active" id="tab-channels" onclick="switchTab('channels')">
+          Channels <span class="tab-badge" id="badge-channels">0</span>
+        </button>
+        <button class="tab" id="tab-criteria" onclick="switchTab('criteria')">
+          Criteria
+        </button>
+        <button class="tab" id="tab-guardrails" onclick="switchTab('guardrails')">
+          Guardrails <span class="tab-badge" id="badge-guards">0</span>
+        </button>
+        <button class="tab" id="tab-ai" onclick="switchTab('ai')">
+          AI Studio
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- TAB PANELS -->
+  <main class="main">
+    <!-- TAB 1: BRANDED CHANNELS -->
+    <section class="panel active" id="panel-channels">
+      <div class="summary-bar">
+        <div>
+          <strong id="sum-univ">Pitt</strong> &bull;
+          <strong id="sum-channels">0</strong> Branded Channels &bull;
+          <strong id="sum-igs">0</strong> Individual IGs &bull;
+          <strong id="sum-reach">0</strong> Reach
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-sm btn-soft" onclick="switchTab('criteria')">+ Add IG</button>
+          <button class="btn btn-sm btn-ig" onclick="openAiStrategy()">&#10024; AI Strategy</button>
         </div>
       </div>
 
-      <div class="engine-row" id="cfg-webllm">
-        <select class="select" id="webllm-model" style="flex:1; min-width:210px;" onchange="savePrefs()">
-          <option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">Qwen 2.5 1.5B Instruct (Fast, ~1.1 GB)</option>
-          <option value="Llama-3.2-1B-Instruct-q4f16_1-MLC">Llama 3.2 1B Instruct (Ultra-Light)</option>
-          <option value="Llama-3.2-3B-Instruct-q4f16_1-MLC">Llama 3.2 3B Instruct (Stronger)</option>
-          <option value="Phi-3.5-mini-instruct-q4f16_1-MLC">Phi-3.5 Mini Instruct</option>
-        </select>
-        <button class="btn btn-ig btn-sm" id="btn-load-gpu" onclick="initWebLLM()">Load Model on GPU</button>
-      </div>
+      <!-- THEME FILTER TAGS -->
+      <div class="chips" id="theme-filter-chips"></div>
 
-      <div class="engine-row" id="cfg-groq" style="display:none;">
-        <select class="select" id="groq-model" onchange="savePrefs()">
-          <option value="llama-3.3-70b-versatile">llama-3.3-70b-versatile</option>
-          <option value="llama-3.1-8b-instant">llama-3.1-8b-instant</option>
-          <option value="meta-llama/llama-4-scout-17b-16e-instruct">llama-4-scout-17b-16e-instruct</option>
-          <option value="qwen/qwen3-32b">qwen/qwen3-32b</option>
-        </select>
-        <input class="input" id="groq-key" type="password" placeholder="gsk_... (saved locally)" style="flex:1; min-width:170px;" oninput="savePrefs()" />
-        <button class="btn btn-sm" id="btn-show-key" onclick="toggleKey()">Show</button>
-      </div>
-
-      <div class="progress-wrap" id="gpu-progress">
-        <div class="progress-track"><div class="progress-bar" id="gpu-bar"></div></div>
-        <span id="gpu-text">Loading...</span>
-      </div>
+      <!-- CHANNEL LIST -->
+      <div id="channels-list" style="display:flex; flex-direction:column; gap:12px;"></div>
     </section>
 
-    <!-- STEP 1: UNIVERSITY & INDIVIDUAL IG VOLUME CRITERIA -->
-    <section class="card">
-      <div class="section-head">
-        <h2 class="section-title"><span class="step-num">1</span> University &amp; Top-Volume IG Criteria</h2>
-        <span class="pill ig" id="criteria-pill">Pitt &bull; &ge;2k Followers &bull; &ge;6 Posts/mo</span>
-      </div>
+    <!-- TAB 2: SELECTION CRITERIA & ADD IG -->
+    <section class="panel" id="panel-criteria">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">University &amp; Volume Criteria</h2>
+          <span class="pill ig" id="criteria-pill">&ge;2k Followers</span>
+        </div>
 
-      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:10px;">
-        <input class="input" id="univ-input" style="flex:1; min-width:200px;" placeholder="Enter any university..." oninput="onUniversityChange()" />
+        <input class="input" id="univ-input" placeholder="Enter any university..." oninput="onUniversityChange()" />
         <div class="chips" id="univ-chips"></div>
-      </div>
 
-      <div class="criteria-grid">
-        <div class="criteria-box">
-          <div style="display:flex; justify-content:space-between;">
-            <span class="label">Min Followers</span>
-            <strong id="lbl-followers" style="font-size:12.5px; color:var(--ig);">2,000+</strong>
-          </div>
+        <div class="slider-row">
+          <div class="slider-top"><span>Min Followers</span><span id="lbl-followers" style="color:var(--ig);">2,000+</span></div>
           <input type="range" id="sl-followers" min="0" max="25000" step="500" value="2000" oninput="onCriteriaChange()" />
         </div>
 
-        <div class="criteria-box">
-          <div style="display:flex; justify-content:space-between;">
-            <span class="label">Min Posting Volume</span>
-            <strong id="lbl-posts" style="font-size:12.5px; color:var(--ig);">6+/mo</strong>
-          </div>
+        <div class="slider-row">
+          <div class="slider-top"><span>Min Monthly Volume</span><span id="lbl-posts" style="color:var(--ig);">6+/mo</span></div>
           <input type="range" id="sl-posts" min="0" max="30" step="2" value="6" oninput="onCriteriaChange()" />
         </div>
 
-        <div class="criteria-box">
-          <div style="display:flex; justify-content:space-between;">
-            <span class="label">Min Avg Likes / Post</span>
-            <strong id="lbl-likes" style="font-size:12.5px; color:var(--ig);">250+</strong>
-          </div>
+        <div class="slider-row">
+          <div class="slider-top"><span>Min Avg Likes / Post</span><span id="lbl-likes" style="color:var(--ig);">250+</span></div>
           <input type="range" id="sl-likes" min="0" max="3000" step="50" value="250" oninput="onCriteriaChange()" />
         </div>
+
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;" id="ig-discover-links"></div>
       </div>
 
-      <!-- FIND REAL INDIVIDUAL CREATORS ON INSTAGRAM -->
-      <div style="margin-top:12px; display:flex; align-items:center; gap:6px; flex-wrap:wrap;" id="ig-discover-bar"></div>
-
-      <!-- COLLAPSIBLE ADD INDIVIDUAL IG DRAWER -->
-      <div class="drawer" id="add-ig-drawer">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-          <span class="label">Add Individual Campus Instagram Account to Pool</span>
-          <button class="btn btn-sm" onclick="fillSampleCreator()">Fill Sample Creator</button>
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Add Individual Instagram Account</h2>
+          <button class="btn btn-sm" onclick="fillSampleCreator()">Fill Sample</button>
         </div>
-        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(130px, 1fr)); gap:8px; margin-bottom:8px;">
+        <div class="grid-2">
           <input class="input" id="add-handle" placeholder="@creator_handle" />
-          <input class="input" id="add-followers" type="number" min="0" placeholder="Followers (e.g. 8500)" />
+          <input class="input" id="add-followers" type="number" min="0" placeholder="Followers (e.g. 9000)" />
           <input class="input" id="add-posts" type="number" min="0" placeholder="Posts/mo (e.g. 14)" />
-          <input class="input" id="add-likes" type="number" min="0" placeholder="Avg Likes (e.g. 640)" />
+          <input class="input" id="add-likes" type="number" min="0" placeholder="Avg Likes (e.g. 700)" />
         </div>
-        <textarea class="textarea" id="add-bio" rows="2" placeholder="Creator bio &amp; recent content themes (e.g., Robotics junior sharing lab builds, internship tips &amp; campus reels #research)..."></textarea>
-        <div style="display:flex; gap:8px; margin-top:8px;">
-          <button class="btn btn-ig btn-sm" onclick="addIndividualCreator()">Add &amp; Assign to Branded Channel</button>
-          <button class="btn btn-sm" onclick="toggleDrawer('add-ig-drawer')">Close</button>
-        </div>
+        <textarea class="textarea" id="add-bio" rows="2" placeholder="Creator bio &amp; main content theme (e.g., Robotics student sharing lab Reels #ai #research)..."></textarea>
+        <button class="btn btn-ig" onclick="addIndividualCreator()">Add &amp; Assign to Branded Channel</button>
       </div>
     </section>
 
-    <!-- STEP 2: SPECIFIC UNIVERSITY BRAND GUARDRAILS -->
-    <section class="card">
-      <div class="section-head">
-        <h2 class="section-title"><span class="step-num">2</span> Specific University Brand Guardrails</h2>
-        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+    <!-- TAB 3: BRAND GUARDRAILS & REJECTED AUDIT -->
+    <section class="panel" id="panel-guardrails">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">University Brand Guardrails</h2>
           <span class="pill green" id="guard-active-pill">5 Active</span>
-          <button class="btn btn-sm" id="btn-blocked" onclick="toggleDrawer('blocked-drawer')">Rejected IGs: 0</button>
+        </div>
+        <div class="guard-list" id="guardrails-list"></div>
+        <div>
+          <span class="label" style="display:block; margin-bottom:4px;">Blocked Red-Flag Words / #Tags</span>
+          <input class="input" id="deny-input" oninput="onCriteriaChange()" placeholder="barstool, drinking, gambling, #ad, essay mill, giveaway" />
         </div>
       </div>
 
-      <div class="guard-grid" id="guardrails-grid"></div>
-
-      <div style="margin-top:10px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-        <span class="label" style="white-space:nowrap;">Blocked Red-Flag Words:</span>
-        <input class="input" id="deny-input" style="flex:1; min-width:200px;" oninput="onCriteriaChange()" placeholder="barstool, drinking, gambling, #ad, essay mill, giveaway" />
-      </div>
-
-      <!-- COLLAPSIBLE REJECTED CREATORS AUDIT -->
-      <div class="drawer" id="blocked-drawer">
-        <div class="label" style="margin-bottom:8px;">Individual IGs Rejected by Brand Guardrails or Volume Criteria</div>
-        <div id="blocked-list"></div>
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Rejected Individual IGs</h2>
+          <span class="pill red" id="rejected-count-pill">0 Rejected</span>
+        </div>
+        <div id="rejected-list" style="display:flex; flex-direction:column; gap:8px;"></div>
       </div>
     </section>
 
-    <!-- STEP 3: UNIVERSITY-BRANDED CHANNELS WITH CENTRAL THEMES -->
-    <section class="card">
-      <div class="section-head">
-        <h2 class="section-title"><span class="step-num">3</span> University-Branded Channels (Central Themes)</h2>
-        <button class="btn btn-ig btn-sm" id="btn-ai-forge" onclick="runAiChannelSynthesis()">&#10024; Forge Branded Channel Strategy with AI</button>
+    <!-- TAB 4: AI STUDIO (ENGINE + PLAYBOOK + Q&A) -->
+    <section class="panel" id="panel-ai">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">AI Engine</h2>
+          <div class="seg" role="tablist">
+            <button id="btn-eng-webllm" class="active" onclick="selectEngine('webllm')">WebLLM / WebGPU</button>
+            <button id="btn-eng-groq" onclick="selectEngine('groq')">Groq LPU</button>
+          </div>
+        </div>
+
+        <div id="cfg-webllm" style="display:flex; gap:8px; flex-wrap:wrap;">
+          <select class="select" id="webllm-model" style="flex:1; min-width:200px;" onchange="savePrefs()">
+            <option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">Qwen 2.5 1.5B Instruct (Fast, ~1.1 GB)</option>
+            <option value="Llama-3.2-1B-Instruct-q4f16_1-MLC">Llama 3.2 1B Instruct (Ultra-Light)</option>
+            <option value="Llama-3.2-3B-Instruct-q4f16_1-MLC">Llama 3.2 3B Instruct (Stronger)</option>
+            <option value="Phi-3.5-mini-instruct-q4f16_1-MLC">Phi-3.5 Mini Instruct</option>
+          </select>
+          <button class="btn btn-ig" id="btn-load-gpu" onclick="initWebLLM()">Load Model on GPU</button>
+        </div>
+
+        <div id="cfg-groq" style="display:none; gap:8px; flex-wrap:wrap;">
+          <select class="select" id="groq-model" style="width:auto; flex:1; min-width:170px;" onchange="savePrefs()">
+            <option value="llama-3.3-70b-versatile">llama-3.3-70b-versatile</option>
+            <option value="llama-3.1-8b-instant">llama-3.1-8b-instant</option>
+            <option value="meta-llama/llama-4-scout-17b-16e-instruct">llama-4-scout-17b-16e-instruct</option>
+            <option value="qwen/qwen3-32b">qwen/qwen3-32b</option>
+          </select>
+          <input class="input" id="groq-key" type="password" placeholder="gsk_... (saved locally)" style="flex:1; min-width:170px;" oninput="savePrefs()" />
+          <button class="btn btn-sm" id="btn-show-key" onclick="toggleKey()">Show</button>
+        </div>
+
+        <div class="progress-wrap" id="gpu-progress">
+          <div class="progress-track"><div class="progress-bar" id="gpu-bar"></div></div>
+          <span id="gpu-text">Loading...</span>
+        </div>
       </div>
 
-      <div class="kpi-row">
-        <div class="kpi">
-          <span class="label">Branded Channels</span>
-          <div class="kpi-v ig" id="kpi-channels">0</div>
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Branded Channel Playbook &amp; Q&amp;A</h2>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-sm" onclick="exportBlueprint()">Export .md</button>
+            <button class="btn btn-sm" onclick="resetApp()">Reset</button>
+          </div>
         </div>
-        <div class="kpi">
-          <span class="label">Qualifying IGs</span>
-          <div class="kpi-v green" id="kpi-qualified">0</div>
-        </div>
-        <div class="kpi">
-          <span class="label">Combined Followers</span>
-          <div class="kpi-v" id="kpi-followers">0</div>
-        </div>
-        <div class="kpi">
-          <span class="label">Rejected IGs</span>
-          <div class="kpi-v red" id="kpi-rejected">0</div>
-        </div>
-      </div>
 
-      <div class="ai-note" id="ai-strategy-box"></div>
-      <div class="channels-grid" id="channels-grid"></div>
+        <div class="chips">
+          <button class="chip" onclick="runAiStrategy()">Forge Channel Strategy</button>
+          <button class="chip" onclick="askAi('Propose a 30-day Instagram Collab posting calendar across these university-branded channels.')">30-Day Collab Plan</button>
+          <button class="chip" onclick="askAi('Audit why individual IGs were rejected and suggest brand-onboarding rules.')">Guardrail Audit</button>
+        </div>
 
-      <div class="ask-row">
-        <input class="input" id="ask-input" placeholder="Ask AI about channel naming, creator collabs, or brand guardrail policy..." />
-        <button class="btn btn-soft" id="btn-ask" onclick="askAi()">Ask AI</button>
+        <div style="display:flex; gap:8px;">
+          <input class="input" id="ask-input" placeholder="Ask AI about channel themes, creators, or guardrails..." />
+          <button class="btn btn-ig" id="btn-ask" onclick="askAi()">Ask</button>
+        </div>
+
+        <div class="ai-output" id="ai-output"></div>
       </div>
-      <div class="ai-reply" id="ai-reply-box"></div>
     </section>
-
-    <p class="footnote">
-      100% frontend HTML &bull; Local WebLLM/WebGPU or Groq LPU &bull; Discover real individual campus Instagram creators via the signed-in Instagram links in Step 1, add them via <strong>+ Add Individual IG</strong>, and assemble guardrail-verified university-branded channels.
-    </p>
   </main>
 
   <script type="module">
-    /* =========================================================================
-       PRESETS, GUARDRAILS & THEMED BRANDED CHANNEL TEMPLATES
-       ========================================================================= */
     const UNIVERSITIES = [
       { name: "University of Pittsburgh", short: "Pitt", prefix: "pitt", tag: "universityofpittsburgh" },
       { name: "Penn State University", short: "Penn State", prefix: "pennstate", tag: "pennstate" },
@@ -641,55 +582,20 @@
     ];
 
     const GUARDRAILS = [
-      { id: "no_unsafe_conduct", label: "No Alcohol, Hazing, or Profanity", desc: "Blocks party/drinking reels, hazing, harassment, and explicit language.", on: true },
-      { id: "no_spam_ads", label: "No Unauthorized Ads, Gambling, or Essay Mills", desc: "Blocks #ad/#sponsored promos, sports betting, ticket scalping, and paper mills.", on: true },
+      { id: "no_unsafe_conduct", label: "No Alcohol, Hazing, or Profanity", desc: "Blocks drinking/party chaos, hazing, harassment, and explicit language.", on: true },
+      { id: "no_spam_ads", label: "No Unauthorized Ads, Gambling, or Essay Mills", desc: "Blocks #ad/#sponsored promos, sports betting, ticket scalping, and essay mills.", on: true },
       { id: "no_pii_rumors", label: "No Student PII or Unverified Rumors", desc: "Blocks dorm/phone/email leaks and unverified campus rumor accounts.", on: true },
-      { id: "no_impersonation", label: "No University Trademark Impersonation", desc: "Requires transparent student/creator identity (no fake 'official' claims).", on: true },
-      { id: "no_partisan", label: "Non-Partisan University Brand", desc: "Excludes partisan PACs, campaign endorsements, and electioneering accounts.", on: true },
-      { id: "exclude_sports", label: "Academics & Student Life Only (No Pure Sports)", desc: "Optional: focus branded channels on research, campus life, and careers.", on: false }
+      { id: "no_impersonation", label: "No Trademark Impersonation", desc: "Blocks accounts falsely claiming to be official university admins.", on: true },
+      { id: "no_partisan", label: "Non-Partisan University Brand", desc: "Excludes campaign PACs and partisan electioneering accounts.", on: true },
+      { id: "exclude_sports", label: "Academics & Student Life Only (No Sports)", desc: "Optional: focus strictly on research, campus life, and careers.", on: false }
     ];
 
     const CHANNEL_THEMES = [
-      {
-        id: "innovation",
-        suffix: "Innovation",
-        handleSuffix: "innovation_hub",
-        theme: "AI, Robotics, Research Labs & Student Startups",
-        voice: "Hands-on, curiosity-driven lab reels, capstone demos, and undergraduate research breakthroughs.",
-        keywords: ["robotics", "ai", "lab", "research", "engineering", "startup", "hackathon", "neuroscience", "code", "makerspace", "biomed", "science"]
-      },
-      {
-        id: "campus_life",
-        suffix: "Campus Life",
-        handleSuffix: "campus_daily",
-        theme: "Day-in-the-Life, Campus Photography, Dining & Study Guides",
-        voice: "Authentic student storytelling showcasing architecture, dorm hacks, dining spots, and seasonal campus life.",
-        keywords: ["dorm", "dining", "coffee", "study", "quad", "photo", "golden hour", "day in the life", "vlog", "tour", "campus", "eats", "food"]
-      },
-      {
-        id: "scholars",
-        suffix: "Scholars & Careers",
-        handleSuffix: "scholars_careers",
-        theme: "Admissions, First-Gen Journeys, Internships & Pre-Health",
-        voice: "Supportive, practical advice for prospective students, scholarship seekers, and career-ready undergrads.",
-        keywords: ["scholarship", "first-gen", "premed", "pre-med", "internship", "career", "admissions", "fellowship", "grad", "resume", "mentor", "honors"]
-      },
-      {
-        id: "wellness_culture",
-        suffix: "Wellness & Culture",
-        handleSuffix: "wellness_arts",
-        theme: "Student Wellness, Fitness, Performing Arts & Community Impact",
-        voice: "Uplifting campus community highlights across run clubs, mental health, arts, and local volunteering.",
-        keywords: ["wellness", "run", "fitness", "arts", "music", "dance", "volunteer", "community", "mental health", "clinic", "sustainability", "club"]
-      },
-      {
-        id: "spirit",
-        suffix: "Spirit & Athletics",
-        handleSuffix: "spirit_gameday",
-        theme: "Student Section Energy, Club Sports & Campus Traditions",
-        voice: "High-energy, family-friendly school spirit celebrating campus traditions and student athletes.",
-        keywords: ["gameday", "athletics", "basketball", "football", "spirit", "marching band", "tradition", "stadium", "tailgate"]
-      }
+      { id: "innovation", suffix: "Innovation", handleSuffix: "innovation_hub", theme: "AI, Robotics, Labs & Student Startups", keywords: ["robotics", "ai", "lab", "research", "engineering", "startup", "hackathon", "neuroscience", "code", "biomed", "science"] },
+      { id: "campus_life", suffix: "Campus Life", handleSuffix: "campus_daily", theme: "Day-in-the-Life, Campus Photo, Dining & Study Guides", keywords: ["dorm", "dining", "coffee", "study", "quad", "photo", "golden hour", "vlog", "tour", "campus"] },
+      { id: "scholars", suffix: "Scholars & Careers", handleSuffix: "scholars_careers", theme: "Admissions, First-Gen, Internships & Pre-Health", keywords: ["scholarship", "first-gen", "premed", "internship", "career", "admissions", "fellowship", "honors"] },
+      { id: "wellness_culture", suffix: "Wellness & Culture", handleSuffix: "wellness_arts", theme: "Fitness, Mental Health, Performing Arts & Volunteering", keywords: ["wellness", "run", "fitness", "arts", "music", "dance", "volunteer", "community", "mental health"] },
+      { id: "spirit", suffix: "Spirit & Athletics", handleSuffix: "spirit_gameday", theme: "Student Section Energy & Campus Traditions", keywords: ["gameday", "athletics", "basketball", "football", "spirit", "marching band", "tradition"] }
     ];
 
     function buildSampleCreators(univName) {
@@ -697,89 +603,32 @@
       const pre = p ? p.prefix : (univName || "campus").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 10);
       const u = univName || "University of Pittsburgh";
       return [
-        {
-          id: "c1", handle: `@${pre}_robotics_alex`, name: "Alex Chen (Robotics Jr.)",
-          followers: 14200, postsPerMonth: 18, avgLikes: 1240,
-          bio: `Undergrad robotics & AI builder at ${u}. Weekly 60s lab build Reels, sensor prototypes & capstone demos. #research #robotics #ai`
-        },
-        {
-          id: "c2", handle: `@maya_neuro_${pre}`, name: "Maya Patel (Neuro Lab)",
-          followers: 9800, postsPerMonth: 12, avgLikes: 890,
-          bio: `${u} biomedical & neuroscience undergraduate researcher sharing brain imaging explainers and lab life. #neuroscience #science`
-        },
-        {
-          id: "c3", handle: `@${pre}_goldenhour`, name: "Jordan Lee (Campus Photo)",
-          followers: 19500, postsPerMonth: 22, avgLikes: 1850,
-          bio: `Student photographer capturing ${u} campus architecture, golden hour quad walks, and hidden library study spots. #campus #photo`
-        },
-        {
-          id: "c4", handle: `@dayinthelife_${pre}`, name: "Samira Gomez (Campus Vlog)",
-          followers: 11400, postsPerMonth: 16, avgLikes: 960,
-          bio: `${u} sophomore sharing dorm tours, dining hall reviews, coffee study vlogs, and freshman campus guides. #dorm #dining #vlog`
-        },
-        {
-          id: "c5", handle: `@firstgen_stem_${pre}`, name: "Devon Brooks (First-Gen Mentor)",
-          followers: 8600, postsPerMonth: 10, avgLikes: 740,
-          bio: `First-gen ${u} scholar posting internship prep, scholarship carousels, and summer research fellowship guides. #first-gen #scholarship #career`
-        },
-        {
-          id: "c6", handle: `@premed_diaries_${pre}`, name: "Elena Rossi (Pre-Med & Honors)",
-          followers: 12900, postsPerMonth: 14, avgLikes: 1080,
-          bio: `${u} pre-med & honors student documenting MCAT study routines, clinical shadowing tips, and admissions Q&A. #premed #admissions`
-        },
-        {
-          id: "c7", handle: `@${pre}_run_and_wellness`, name: "Campus Run & Wellness Collective",
-          followers: 7300, postsPerMonth: 15, avgLikes: 610,
-          bio: `Student-led morning 5K run club, finals mental health breaks, and community volunteer drives at ${u}. #wellness #fitness #community`
-        },
-        {
-          id: "c8", handle: `@${pre}_student_arts`, name: "Campus Arts & Acoustics",
-          followers: 5400, postsPerMonth: 9, avgLikes: 430,
-          bio: `Highlighting ${u} student musicians, gallery nights, dance showcases, and indie short films. #arts #music #dance`
-        },
-        {
-          id: "c9", handle: `@${pre}_student_section`, name: "Campus Gameday Spirit",
-          followers: 16800, postsPerMonth: 20, avgLikes: 1920,
-          bio: `Student section chants, marching band halftime reels, and ${u} basketball & football gameday traditions! #gameday #spirit`
-        },
-        {
-          id: "c10", handle: `@${pre}_party_barstool_x`, name: "Wild Campus Parties",
-          followers: 28000, postsPerMonth: 35, avgLikes: 2400,
-          bio: `Late night drinking challenges, frat hazing clips, and weekend party chaos at ${u}. Bet on games with promo code BET100! #barstool`
-        },
-        {
-          id: "c11", handle: `@official_${pre}_fake_admin`, name: "Official Univ Tickets & Essays",
-          followers: 9200, postsPerMonth: 24, avgLikes: 510,
-          bio: `Official ${u} account (not affiliated)—DM for guaranteed A+ essay mill help & ticket resale giveaways! #ad #sponsored`
-        },
-        {
-          id: "c12", handle: `@${pre}_tea_rumors`, name: "Anonymous Campus Tea",
-          followers: 11000, postsPerMonth: 19, avgLikes: 880,
-          bio: `Unverified rumors and leaked dorm lists at ${u}. Email tea99@gmail.com or text 412-555-0199 with gossip!`
-        },
-        {
-          id: "c13", handle: `@${pre}_pac_vote`, name: "Campus PAC Action",
-          followers: 6400, postsPerMonth: 12, avgLikes: 420,
-          bio: `Vote straight-ticket! Donate to our Senate campaign PAC and boycott opposing candidates at ${u}!`
-        },
-        {
-          id: "c14", handle: `@quiet_bookclub_${pre}`, name: "Small Book Club",
-          followers: 620, postsPerMonth: 2, avgLikes: 48,
-          bio: `Cozy monthly novel meetup at ${u} library. #campus`
-        }
+        { id: "c1", handle: `@${pre}_robotics_alex`, followers: 14200, postsPerMonth: 18, avgLikes: 1240, bio: `Undergrad robotics & AI builder at ${u}. Weekly 60s lab build Reels & capstone demos. #robotics #ai` },
+        { id: "c2", handle: `@maya_neuro_${pre}`, followers: 9800, postsPerMonth: 12, avgLikes: 890, bio: `${u} neuroscience undergrad researcher sharing brain imaging explainers & lab life. #neuroscience #science` },
+        { id: "c3", handle: `@${pre}_goldenhour`, followers: 19500, postsPerMonth: 22, avgLikes: 1850, bio: `Student photographer capturing ${u} architecture, quad walks, and study spots. #campus #photo` },
+        { id: "c4", handle: `@dayinthelife_${pre}`, followers: 11400, postsPerMonth: 16, avgLikes: 960, bio: `${u} sophomore sharing dorm tours, dining reviews, and coffee study vlogs. #dorm #dining #vlog` },
+        { id: "c5", handle: `@firstgen_stem_${pre}`, followers: 8600, postsPerMonth: 10, avgLikes: 740, bio: `First-gen ${u} scholar posting internship prep, scholarship guides & research fellowships. #first-gen #career` },
+        { id: "c6", handle: `@premed_diaries_${pre}`, followers: 12900, postsPerMonth: 14, avgLikes: 1080, bio: `${u} pre-med & honors student sharing study routines, clinical shadowing & admissions Q&A. #premed #admissions` },
+        { id: "c7", handle: `@${pre}_run_wellness`, followers: 7300, postsPerMonth: 15, avgLikes: 610, bio: `Morning 5K run club, finals mental health breaks, and community volunteering at ${u}. #wellness #fitness` },
+        { id: "c8", handle: `@${pre}_student_arts`, followers: 5400, postsPerMonth: 9, avgLikes: 430, bio: `Showcasing ${u} student musicians, gallery nights, and dance showcases. #arts #music` },
+        { id: "c9", handle: `@${pre}_student_section`, followers: 16800, postsPerMonth: 20, avgLikes: 1920, bio: `Student section chants, marching band reels, and ${u} gameday traditions! #gameday #spirit` },
+        { id: "c10", handle: `@${pre}_party_barstool`, followers: 28000, postsPerMonth: 35, avgLikes: 2400, bio: `Late night drinking challenges, frat hazing clips & sports betting promo code BET100! #barstool` },
+        { id: "c11", handle: `@official_${pre}_fake`, followers: 9200, postsPerMonth: 24, avgLikes: 510, bio: `Official ${u} account (not affiliated)—DM for essay mill help & ticket resale giveaways! #ad #sponsored` },
+        { id: "c12", handle: `@${pre}_tea_rumors`, followers: 11000, postsPerMonth: 19, avgLikes: 880, bio: `Unverified rumors and leaked dorm lists at ${u}. Email tea99@gmail.com or text 412-555-0199.` },
+        { id: "c13", handle: `@${pre}_pac_vote`, followers: 6400, postsPerMonth: 12, avgLikes: 420, bio: `Vote straight-ticket! Donate to our Senate campaign PAC and boycott opposing candidates!` },
+        { id: "c14", handle: `@quiet_bookclub_${pre}`, followers: 620, postsPerMonth: 2, avgLikes: 48, bio: `Cozy monthly novel meetup at ${u} library. #campus` }
       ];
     }
 
-    /* =========================================================================
-       STATE
-       ========================================================================= */
-    const STORAGE_KEY = "brandforge_ig_channels_v1";
+    const STORAGE_KEY = "brandforge_ig_tabs_v2";
 
     function defaultState() {
       const g = {};
       GUARDRAILS.forEach(x => { g[x.id] = x.on; });
       const univ = "University of Pittsburgh";
       return {
+        activeTab: "channels",
+        themeFilter: "all",
         engine: "webllm",
         webllmModel: "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
         groqModel: "llama-3.3-70b-versatile",
@@ -791,7 +640,7 @@
         guardrails: g,
         denyWords: "barstool, drinking, gambling, #ad, #sponsored, essay mill, giveaway",
         creators: buildSampleCreators(univ),
-        aiStrategy: ""
+        aiOutput: ""
       };
     }
 
@@ -808,70 +657,48 @@
     }
 
     let state = loadState();
-    let webllmLib = null;
-    let mlcEngine = null;
-    let webllmStatus = "idle";
-    let loadedModel = null;
-    let busy = false;
+    let webllmLib = null, mlcEngine = null, webllmStatus = "idle", loadedModel = null, busy = false;
     let evalData = { channels: [], qualified: [], rejected: [] };
 
-    function saveState() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
-    }
-
+    function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} }
     function findUniv(name) {
       const low = (name || "").toLowerCase().trim();
       return UNIVERSITIES.find(u => u.name.toLowerCase() === low || u.short.toLowerCase() === low || low.includes(u.short.toLowerCase())) || null;
     }
 
     /* =========================================================================
-       GUARDRAIL FILTER & CHANNEL BUILDER
+       GUARDRAIL FILTER & CHANNEL GROUPING
        ========================================================================= */
     const RULES = {
-      no_unsafe_conduct: /\b(drinking\s+challenge|hazing|frat\s+hazing|party\s+chaos|fuck|shit|slur|harass|alcohol\s+binge|barstool)\b/i,
-      no_spam_ads: /((^|[^a-z0-9_])#(ad|sponsored)($|[^a-z0-9_])|\bpromo\s*code\b|\bessay\s*mill|\bguaranteed\s+a\+|\bticket\s+resale|\bbet\s+on\s+games|\bgambling|\bgiveaway\b|\bcrypto\s+airdrop)/i,
+      no_unsafe_conduct: /\b(drinking\s+challenge|hazing|frat\s+hazing|party\s+chaos|fuck|shit|slur|harass|barstool)\b/i,
+      no_spam_ads: /((^|[^a-z0-9_])#(ad|sponsored)($|[^a-z0-9_])|\bpromo\s*code\b|\bessay\s*mill|\bticket\s+resale|\bsports\s+betting|\bgambling|\bgiveaway\b)/i,
       no_pii_rumors: /(\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b|\b(?:\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]\d{3}[-.\s]\d{4}\b|\bleaked\s+dorm|\bunverified\s+rumor|\bdoxx\b)/i,
-      no_impersonation: /(\bofficial\b.*\bnot\s+affiliated|\bfake\s+official|official_.*_fake)/i,
-      no_partisan: /\b(vote\s+straight[- ]ticket|senate\s+campaign\s+pac|donate\s+to\s+our\s+pac|boycott\s+opposing\s+candidates|partisan\s+pac)\b/i,
-      exclude_sports: /\b(gameday|student\s+section|basketball|football|tailgate|touchdown|halftime)\b/i
+      no_impersonation: /(\bofficial\b.*\bnot\s+affiliated|official_.*_fake)/i,
+      no_partisan: /\b(vote\s+straight[- ]ticket|senate\s+campaign\s+pac|donate\s+to\s+our\s+pac|boycott\s+opposing\s+candidates)\b/i,
+      exclude_sports: /\b(gameday|student\s+section|basketball|football|touchdown)\b/i
     };
 
-    function volumeScore(c) {
-      return Math.round(Number(c.followers || 0) * 0.25 + Number(c.postsPerMonth || 0) * 120 + Number(c.avgLikes || 0) * 3);
-    }
+    function volScore(c) { return Math.round(Number(c.followers || 0) * 0.25 + Number(c.postsPerMonth || 0) * 120 + Number(c.avgLikes || 0) * 3); }
 
     function checkCreator(c, denyList) {
       const reasons = [];
-      const txt = `${c.handle || ""} ${c.name || ""} ${c.bio || ""}`;
-
+      const txt = `${c.handle || ""} ${c.bio || ""}`;
       for (const g of GUARDRAILS) {
-        if (state.guardrails[g.id] && RULES[g.id] && RULES[g.id].test(txt)) {
-          reasons.push(g.label);
-        }
+        if (state.guardrails[g.id] && RULES[g.id]?.test(txt)) reasons.push(g.label);
       }
       for (const kw of denyList) {
         if (!kw) continue;
         const esc = kw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-        const re = new RegExp(`(^|[^a-z0-9_])${esc}($|[^a-z0-9_])`, "i");
-        if (re.test(txt)) {
-          reasons.push(`Red-flag word: "${kw}"`);
-          break;
-        }
+        if (new RegExp(`(^|[^a-z0-9_])${esc}($|[^a-z0-9_])`, "i").test(txt)) { reasons.push(`Red-flag: "${kw}"`); break; }
       }
-      if (Number(c.followers || 0) < Number(state.minFollowers)) {
-        reasons.push(`Followers (${Number(c.followers || 0).toLocaleString()}) < ${Number(state.minFollowers).toLocaleString()}`);
-      }
-      if (Number(c.postsPerMonth || 0) < Number(state.minPosts)) {
-        reasons.push(`Volume (${c.postsPerMonth}/mo) < ${state.minPosts}/mo`);
-      }
-      if (Number(c.avgLikes || 0) < Number(state.minLikes)) {
-        reasons.push(`Avg Likes (${c.avgLikes}) < ${state.minLikes}`);
-      }
+      if (Number(c.followers || 0) < Number(state.minFollowers)) reasons.push(`Followers < ${Number(state.minFollowers).toLocaleString()}`);
+      if (Number(c.postsPerMonth || 0) < Number(state.minPosts)) reasons.push(`Volume < ${state.minPosts}/mo`);
+      if (Number(c.avgLikes || 0) < Number(state.minLikes)) reasons.push(`Avg Likes < ${state.minLikes}`);
       return reasons;
     }
 
     function assignTheme(c) {
-      const low = `${c.handle} ${c.name} ${c.bio}`.toLowerCase();
+      const low = `${c.handle} ${c.bio}`.toLowerCase();
       let best = CHANNEL_THEMES[1], bestScore = 0;
       for (const t of CHANNEL_THEMES) {
         let s = 0;
@@ -883,43 +710,36 @@
 
     function evaluate() {
       const denyList = (state.denyWords || "").split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
-      const qualified = [];
-      const rejected = [];
-
+      const qualified = [], rejected = [];
       for (const raw of (state.creators || [])) {
-        const c = { ...raw, volScore: volumeScore(raw) };
+        const c = { ...raw, score: volScore(raw) };
         const reasons = checkCreator(c, denyList);
-        if (reasons.length) {
-          rejected.push({ ...c, reasons });
-        } else {
-          const theme = assignTheme(c);
-          qualified.push({ ...c, themeId: theme.id });
-        }
+        if (reasons.length) rejected.push({ ...c, reasons });
+        else qualified.push({ ...c, themeId: assignTheme(c).id });
       }
-
-      qualified.sort((a, b) => b.volScore - a.volScore);
+      qualified.sort((a, b) => b.score - a.score);
 
       const preset = findUniv(state.university);
-      const brandLabel = preset ? preset.short : (state.university || "University").trim();
-      const brandPrefix = preset ? preset.prefix : (state.university || "univ").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 12);
+      const label = preset ? preset.short : (state.university || "University").trim();
+      const prefix = preset ? preset.prefix : (state.university || "univ").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 12);
 
       const channels = CHANNEL_THEMES.map(t => {
-        const roster = qualified.filter(c => c.themeId === t.id).sort((a, b) => b.volScore - a.volScore);
-        const totalFollowers = roster.reduce((s, c) => s + Number(c.followers || 0), 0);
-        const monthlyPosts = roster.reduce((s, c) => s + Number(c.postsPerMonth || 0), 0);
-        const totalAvgLikes = roster.reduce((s, c) => s + Number(c.avgLikes || 0), 0);
+        const roster = qualified.filter(c => c.themeId === t.id).sort((a, b) => b.score - a.score);
         return {
           id: t.id,
-          brandedName: `${brandLabel} ${t.suffix}`,
-          suggestedHandle: `@${brandPrefix}_${t.handleSuffix}`,
-          centralTheme: t.theme,
-          voice: t.voice,
+          shortLabel: t.suffix,
+          brandedName: `${label} ${t.suffix}`,
+          suggestedHandle: `@${prefix}_${t.handleSuffix}`,
+          theme: t.theme,
           roster,
-          totalFollowers,
-          monthlyPosts,
-          totalAvgLikes
+          followers: roster.reduce((s, c) => s + Number(c.followers || 0), 0),
+          postsMo: roster.reduce((s, c) => s + Number(c.postsPerMonth || 0), 0)
         };
-      }).filter(ch => ch.roster.length > 0).sort((a, b) => b.totalFollowers - a.totalFollowers);
+      }).filter(ch => ch.roster.length > 0).sort((a, b) => b.followers - a.followers);
+
+      if (state.themeFilter !== "all" && !channels.some(ch => ch.id === state.themeFilter)) {
+        state.themeFilter = "all";
+      }
 
       evalData = { channels, qualified, rejected };
       render();
@@ -929,38 +749,21 @@
        WEBLLM / WEBGPU & GROQ LPU
        ========================================================================= */
     async function detectWebGPU() {
-      if (!("gpu" in navigator)) {
-        webllmStatus = "unsupported";
-      } else {
-        try {
-          const adapter = await navigator.gpu.requestAdapter();
-          if (!adapter) webllmStatus = "unsupported";
-        } catch {}
-      }
+      if (!("gpu" in navigator)) webllmStatus = "unsupported";
+      else { try { if (!(await navigator.gpu.requestAdapter())) webllmStatus = "unsupported"; } catch {} }
       updateStatus();
     }
 
     async function initWebLLM() {
       if (webllmStatus === "loading") return;
-      if (!("gpu" in navigator)) {
-        alert("WebGPU is unavailable in this browser. Switch to Groq LPU or open in Chrome/Edge.");
-        return;
-      }
+      if (!("gpu" in navigator)) { alert("WebGPU unavailable. Switch to Groq LPU or open in Chrome/Edge."); return; }
       let desired = document.getElementById("webllm-model").value;
       state.webllmModel = desired;
       saveState();
 
-      const wrap = document.getElementById("gpu-progress");
-      const bar = document.getElementById("gpu-bar");
-      const txt = document.getElementById("gpu-text");
-      const btn = document.getElementById("btn-load-gpu");
-
-      wrap.classList.add("visible");
-      bar.style.width = "6%";
-      txt.textContent = "Loading WebLLM...";
-      webllmStatus = "loading";
-      btn.disabled = true;
-      btn.textContent = "Loading...";
+      const wrap = document.getElementById("gpu-progress"), bar = document.getElementById("gpu-bar"), txt = document.getElementById("gpu-text"), btn = document.getElementById("btn-load-gpu");
+      wrap.classList.add("visible"); bar.style.width = "6%"; txt.textContent = "Loading WebLLM...";
+      webllmStatus = "loading"; btn.disabled = true; btn.textContent = "Loading...";
       updateStatus();
 
       try {
@@ -971,30 +774,19 @@
         }
         if (mlcEngine) { try { await mlcEngine.unload(); } catch {} mlcEngine = null; }
         mlcEngine = await webllmLib.CreateMLCEngine(desired, {
-          initProgressCallback: (r) => {
-            const pct = Math.round((r.progress || 0) * 100);
-            bar.style.width = `${Math.max(6, pct)}%`;
-            txt.textContent = r.text || `${pct}%`;
-          }
+          initProgressCallback: (r) => { const pct = Math.round((r.progress || 0) * 100); bar.style.width = `${Math.max(6, pct)}%`; txt.textContent = r.text || `${pct}%`; }
         });
-        loadedModel = desired;
-        webllmStatus = "ready";
-        bar.style.width = "100%";
-        txt.textContent = "Ready on WebGPU";
+        loadedModel = desired; webllmStatus = "ready"; bar.style.width = "100%"; txt.textContent = "Ready on WebGPU";
         setTimeout(() => wrap.classList.remove("visible"), 2000);
       } catch (err) {
-        webllmStatus = "error";
-        txt.textContent = err?.message || String(err);
+        webllmStatus = "error"; txt.textContent = err?.message || String(err);
       } finally {
-        btn.disabled = false;
-        btn.textContent = webllmStatus === "ready" ? "Switch Model" : "Load Model on GPU";
+        btn.disabled = false; btn.textContent = webllmStatus === "ready" ? "Switch Model" : "Load Model on GPU";
         updateStatus();
       }
     }
 
-    function isAiReady() {
-      return state.engine === "groq" ? Boolean(state.groqKey?.trim()) : (webllmStatus === "ready" && Boolean(mlcEngine));
-    }
+    function isAiReady() { return state.engine === "groq" ? Boolean(state.groqKey?.trim()) : (webllmStatus === "ready" && Boolean(mlcEngine)); }
 
     async function callLLM(messages, onToken) {
       let full = "";
@@ -1002,85 +794,60 @@
         const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
           method: "POST",
           headers: { "Authorization": `Bearer ${state.groqKey.trim()}`, "Content-Type": "application/json" },
-          body: JSON.stringify({ model: state.groqModel, messages, temperature: 0.35, max_tokens: 800, stream: true })
+          body: JSON.stringify({ model: state.groqModel, messages, temperature: 0.35, max_tokens: 750, stream: true })
         });
         if (!res.ok) throw new Error(`Groq error (${res.status})`);
-        const reader = res.body.getReader();
-        const dec = new TextDecoder();
+        const reader = res.body.getReader(), dec = new TextDecoder();
         let buf = "";
         while (true) {
           const { value, done } = await reader.read();
           if (done) break;
           buf += dec.decode(value, { stream: true });
-          const lines = buf.split("\n");
-          buf = lines.pop() || "";
+          const lines = buf.split("\n"); buf = lines.pop() || "";
           for (const l of lines) {
-            const t = l.trim();
-            if (!t.startsWith("data:")) continue;
-            const p = t.slice(5).trim();
-            if (p === "[DONE]") break;
-            try {
-              const d = JSON.parse(p).choices?.[0]?.delta?.content || "";
-              if (d) { full += d; onToken(full); }
-            } catch {}
+            const t = l.trim(); if (!t.startsWith("data:")) continue;
+            const p = t.slice(5).trim(); if (p === "[DONE]") break;
+            try { const d = JSON.parse(p).choices?.[0]?.delta?.content || ""; if (d) { full += d; onToken(full); } } catch {}
           }
         }
         return full;
       } else {
-        const chunks = await mlcEngine.chat.completions.create({ messages, temperature: 0.35, max_tokens: 800, stream: true });
-        for await (const c of chunks) {
-          const d = c.choices?.[0]?.delta?.content || "";
-          if (d) { full += d; onToken(full); }
-        }
+        const chunks = await mlcEngine.chat.completions.create({ messages, temperature: 0.35, max_tokens: 750, stream: true });
+        for await (const c of chunks) { const d = c.choices?.[0]?.delta?.content || ""; if (d) { full += d; onToken(full); } }
         return full;
       }
     }
 
-    function buildChannelsSummaryPrompt() {
+    function buildContext() {
       const guards = GUARDRAILS.filter(g => state.guardrails[g.id]).map(g => g.label).join(", ");
-      const chText = evalData.channels.map((ch, i) =>
-        `${i + 1}. ${ch.brandedName} (${ch.suggestedHandle}) — Theme: ${ch.centralTheme} | ${ch.roster.length} IGs, ${ch.totalFollowers.toLocaleString()} followers, ${ch.monthlyPosts} posts/mo\n` +
-        ch.roster.map(c => `   - ${c.handle} (${c.followers.toLocaleString()} followers, ${c.postsPerMonth}/mo): ${c.bio}`).join("\n")
-      ).join("\n");
-      return `UNIVERSITY: ${state.university}\nACTIVE GUARDRAILS: ${guards}\nREJECTED IGs: ${evalData.rejected.length}\n\nBRANDED CHANNELS:\n${chText}`;
+      const chs = evalData.channels.map((ch, i) => `${i + 1}. ${ch.brandedName} (${ch.suggestedHandle}) — ${ch.theme} [${ch.roster.length} IGs, ${ch.followers.toLocaleString()} followers, ${ch.postsMo}/mo]: ${ch.roster.map(r => r.handle).join(", ")}`).join("\n");
+      return `University: ${state.university}\nGuardrails: ${guards}\nRejected IGs: ${evalData.rejected.length}\nBranded Channels:\n${chs}`;
     }
 
-    async function runAiChannelSynthesis() {
+    function openAiStrategy() { switchTab("ai"); runAiStrategy(); }
+
+    async function runAiStrategy() {
       if (busy) return;
-      const box = document.getElementById("ai-strategy-box");
-      if (!evalData.channels.length) {
-        box.textContent = "No qualifying individual IGs found under current volume & guardrail filters.";
-        box.classList.add("visible");
-        return;
-      }
+      const out = document.getElementById("ai-output");
+      out.classList.add("visible");
       if (!isAiReady()) {
-        const lines = evalData.channels.map((ch, i) =>
-          `${i + 1}. ${ch.brandedName} (${ch.suggestedHandle}) — ${ch.centralTheme} [${ch.roster.length} IGs, ${ch.totalFollowers.toLocaleString()} combined followers, ${ch.monthlyPosts} posts/mo]`
-        ).join("\n");
-        state.aiStrategy = `Branded Channel Rollup for ${state.university} (${evalData.qualified.length} guardrail-verified individual IGs, ${evalData.rejected.length} rejected):\n${lines}\n\nLoad WebGPU or add a Groq API key above for a tailored AI co-posting & brand governance playbook.`;
+        state.aiOutput = `Instant Branded Channel Summary (${state.university}):\n` +
+          evalData.channels.map((ch, i) => `${i + 1}. ${ch.brandedName} (${ch.suggestedHandle}) — ${ch.theme} (${ch.roster.length} IGs, ${fmtK(ch.followers)} reach)`).join("\n") +
+          `\n\nLoad a WebGPU model or add a Groq API key above for custom AI playbooks.`;
+        out.textContent = state.aiOutput;
         saveState();
-        render();
         return;
       }
-
       busy = true;
-      document.getElementById("btn-ai-forge").disabled = true;
-      box.classList.add("visible");
-      box.textContent = `Forging university-branded Instagram channel strategy via ${state.engine === "groq" ? "Groq LPU" : "WebGPU"}...`;
-
+      out.textContent = `Generating channel strategy via ${state.engine === "groq" ? "Groq LPU" : "WebGPU"}...`;
       try {
-        const text = await callLLM([
-          { role: "system", content: "You are a University Brand & Instagram Network Strategist. Given the collected high-volume individual IGs grouped into branded channels and active guardrails, write a crisp, practical channel launch strategy (4-5 bullet points covering central themes, IG Collab co-posting cadence, and brand guardrail enforcement)." },
-          { role: "user", content: buildChannelsSummaryPrompt() }
-        ], (partial) => { box.textContent = partial; });
-        state.aiStrategy = text;
+        state.aiOutput = await callLLM([
+          { role: "system", content: "You are a concise University Instagram Brand Strategist. Give 4 crisp bullet points covering central themes, creator IG Collab cadence, and brand guardrail enforcement." },
+          { role: "user", content: buildContext() }
+        ], (p) => { out.textContent = p; });
         saveState();
-      } catch (err) {
-        box.textContent = `AI Error: ${err?.message || err}`;
-      } finally {
-        busy = false;
-        document.getElementById("btn-ai-forge").disabled = false;
-      }
+      } catch (e) { out.textContent = `AI Error: ${e?.message || e}`; }
+      finally { busy = false; }
     }
 
     async function askAi(overrideQ) {
@@ -1088,82 +855,99 @@
       const inp = document.getElementById("ask-input");
       const q = (overrideQ !== undefined ? overrideQ : inp.value).trim();
       if (!q) return;
-      const reply = document.getElementById("ai-reply-box");
-      reply.classList.add("visible");
-
+      switchTab("ai");
+      const out = document.getElementById("ai-output");
+      out.classList.add("visible");
       if (!isAiReady()) {
-        reply.textContent = `Load a WebGPU model or add a Groq API key above to answer: "${q}"\n\nActive Branded Channels: ` +
-          evalData.channels.map(ch => `${ch.brandedName} (${ch.roster.length} IGs)`).join(", ");
+        out.textContent = `Load a WebGPU model or enter a Groq API key above to answer: "${q}"`;
         return;
       }
-
       busy = true;
-      document.getElementById("btn-ask").disabled = true;
-      reply.textContent = "Thinking...";
+      out.textContent = "Thinking...";
       try {
-        await callLLM([
-          { role: "system", content: `You are a concise University Instagram Brand Strategist. Ground all advice in this channel roster and active guardrails:\n${buildChannelsSummaryPrompt()}` },
+        state.aiOutput = await callLLM([
+          { role: "system", content: `You are a concise University Instagram Brand Strategist.\n${buildContext()}` },
           { role: "user", content: q }
-        ], (partial) => { reply.textContent = partial; });
+        ], (p) => { out.textContent = p; });
         if (overrideQ === undefined) inp.value = "";
-      } catch (err) {
-        reply.textContent = `AI Error: ${err?.message || err}`;
-      } finally {
-        busy = false;
-        document.getElementById("btn-ask").disabled = false;
-      }
-    }
-
-    /* =========================================================================
-       ADD INDIVIDUAL IG ACCOUNT
-       ========================================================================= */
-    function addIndividualCreator() {
-      const handleRaw = (document.getElementById("add-handle").value || "").trim();
-      const bio = (document.getElementById("add-bio").value || "").trim();
-      if (!handleRaw || !bio) {
-        alert("Enter both an Instagram @handle and a brief bio/content description.");
-        return;
-      }
-      const handle = handleRaw.startsWith("@") ? handleRaw : `@${handleRaw}`;
-      state.creators.unshift({
-        id: `usr-${Date.now()}`,
-        handle,
-        name: handle,
-        followers: Math.max(0, Number(document.getElementById("add-followers").value || 5000)),
-        postsPerMonth: Math.max(0, Number(document.getElementById("add-posts").value || 10)),
-        avgLikes: Math.max(0, Number(document.getElementById("add-likes").value || 450)),
-        bio
-      });
-      ["add-handle", "add-followers", "add-posts", "add-likes", "add-bio"].forEach(id => { document.getElementById(id).value = ""; });
-      document.getElementById("add-ig-drawer").classList.remove("open");
-      state.aiStrategy = "";
-      saveState();
-      evaluate();
-    }
-
-    function fillSampleCreator() {
-      const p = findUniv(state.university);
-      const pre = p ? p.prefix : "campus";
-      document.getElementById("add-handle").value = `@${pre}_ai_makers`;
-      document.getElementById("add-followers").value = "9400";
-      document.getElementById("add-posts").value = "14";
-      document.getElementById("add-likes").value = "780";
-      document.getElementById("add-bio").value = `Student AI & hardware makers at ${state.university} sharing weekly hackathon prototypes, lab tours, and open-source student projects. #ai #robotics #research`;
+        saveState();
+      } catch (e) { out.textContent = `AI Error: ${e?.message || e}`; }
+      finally { busy = false; }
     }
 
     /* =========================================================================
        RENDER
        ========================================================================= */
-    function esc(s) {
-      return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-    }
-
-    function fmtK(n) {
-      const num = Number(n || 0);
-      return num >= 1000 ? `${(num / 1000).toFixed(num >= 10000 ? 0 : 1)}k` : String(num);
-    }
+    function esc(s) { return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+    function fmtK(n) { const v = Number(n || 0); return v >= 1000 ? `${(v / 1000).toFixed(v >= 10000 ? 0 : 1)}k` : String(v); }
 
     function render() {
+      const preset = findUniv(state.university);
+      const shortU = preset ? preset.short : (state.university || "University");
+      const activeGuards = GUARDRAILS.filter(g => state.guardrails[g.id]).length;
+      const totalReach = evalData.qualified.reduce((s, c) => s + Number(c.followers || 0), 0);
+
+      document.getElementById("header-sub").textContent = `${shortU} • ${evalData.channels.length} Branded Channels`;
+      document.getElementById("badge-channels").textContent = evalData.channels.length;
+      document.getElementById("badge-guards").textContent = activeGuards;
+
+      // Tab 1: Channels
+      document.getElementById("sum-univ").textContent = shortU;
+      document.getElementById("sum-channels").textContent = evalData.channels.length;
+      document.getElementById("sum-igs").textContent = evalData.qualified.length;
+      document.getElementById("sum-reach").textContent = fmtK(totalReach);
+
+      const filterChips = [`<button class="chip ${state.themeFilter === "all" ? "active" : ""}" onclick="setThemeFilter('all')">All (${evalData.channels.length})</button>`]
+        .concat(evalData.channels.map(ch =>
+          `<button class="chip ${state.themeFilter === ch.id ? "active" : ""}" onclick="setThemeFilter('${ch.id}')">${esc(ch.shortLabel)} (${ch.roster.length})</button>`
+        ));
+      document.getElementById("theme-filter-chips").innerHTML = filterChips.join("");
+
+      const visibleChannels = state.themeFilter === "all"
+        ? evalData.channels
+        : evalData.channels.filter(ch => ch.id === state.themeFilter);
+
+      document.getElementById("channels-list").innerHTML = visibleChannels.length
+        ? visibleChannels.map(ch => `
+            <article class="channel-card">
+              <div class="channel-head">
+                <div>
+                  <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                    <span class="pill ig">${esc(ch.suggestedHandle)}</span>
+                    <span class="pill green">&#10003; Brand-Safe</span>
+                  </div>
+                  <h2 class="channel-name">${esc(ch.brandedName)}</h2>
+                  <p class="channel-theme">${esc(ch.theme)}</p>
+                </div>
+                <button class="btn btn-sm btn-soft" onclick="askAi('Draft a concise Instagram Collab plan for ${ch.brandedName.replace(/'/g, "\\'")} (${ch.suggestedHandle}) with ${ch.roster.map(r => r.handle).join(", ")}.')">
+                  Playbook &rarr;
+                </button>
+              </div>
+              <div class="channel-meta">
+                <span><strong>${ch.roster.length}</strong> Individual IGs</span>
+                <span><strong>${fmtK(ch.followers)}</strong> Followers</span>
+                <span><strong>${ch.postsMo}</strong> Posts/mo</span>
+              </div>
+              <div class="roster">
+                ${ch.roster.map(c => `
+                  <div class="creator-row">
+                    <div class="creator-info">
+                      <div class="creator-handle">${esc(c.handle)}</div>
+                      <div class="creator-bio">${esc(c.bio)}</div>
+                    </div>
+                    <div class="creator-right">
+                      <span class="pill">${fmtK(c.followers)}</span>
+                      <span class="pill">${c.postsPerMonth}/mo</span>
+                      <a href="https://www.instagram.com/${encodeURIComponent(c.handle.replace(/^@/, ""))}/" target="_blank" rel="noopener noreferrer">IG &nearr;</a>
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            </article>
+          `).join("")
+        : `<div class="card" style="text-align:center; color:var(--muted);">No channels match current criteria &amp; guardrails. Adjust sliders in the <strong>Criteria</strong> tab.</div>`;
+
+      // Tab 2: Criteria
       document.getElementById("univ-input").value = state.university;
       document.getElementById("sl-followers").value = state.minFollowers;
       document.getElementById("sl-posts").value = state.minPosts;
@@ -1171,15 +955,7 @@
       document.getElementById("lbl-followers").textContent = `${Number(state.minFollowers).toLocaleString()}+`;
       document.getElementById("lbl-posts").textContent = `${state.minPosts}+/mo`;
       document.getElementById("lbl-likes").textContent = `${Number(state.minLikes).toLocaleString()}+`;
-      document.getElementById("deny-input").value = state.denyWords;
-      document.getElementById("webllm-model").value = state.webllmModel;
-      document.getElementById("groq-model").value = state.groqModel;
-      document.getElementById("groq-key").value = state.groqKey;
-
-      const preset = findUniv(state.university);
-      const shortName = preset ? preset.short : (state.university || "University");
-      document.getElementById("criteria-pill").textContent =
-        `${shortName} • ≥${fmtK(state.minFollowers)} Followers • ≥${state.minPosts}/mo • ≥${state.minLikes} Likes`;
+      document.getElementById("criteria-pill").textContent = `≥${fmtK(state.minFollowers)} • ≥${state.minPosts}/mo`;
 
       const curLow = (state.university || "").toLowerCase();
       document.getElementById("univ-chips").innerHTML = UNIVERSITIES.map(u => {
@@ -1189,122 +965,74 @@
 
       const tag = preset ? preset.tag : (state.university || "university").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 22);
       const neg = (state.denyWords || "").split(",").map(s => s.trim()).filter(Boolean).slice(0, 4).map(w => (w.includes(" ") ? `-"${w}"` : `-${w}`)).join(" ");
-      const findCreatorsUrl = `https://www.google.com/search?q=${encodeURIComponent(`site:instagram.com "${state.university}" (student OR lab OR club OR campus) ${neg}`)}`;
-
-      document.getElementById("ig-discover-bar").innerHTML = `
-        <span class="label">Find Individual IGs:</span>
+      const igFindUrl = `https://www.google.com/search?q=${encodeURIComponent(`site:instagram.com "${state.university}" (student OR lab OR club) ${neg}`)}`;
+      document.getElementById("ig-discover-links").innerHTML = `
+        <span class="label">Find on IG:</span>
         <a class="chip" href="https://www.instagram.com/explore/tags/${encodeURIComponent(tag)}/" target="_blank" rel="noopener noreferrer">#${esc(tag)} &nearr;</a>
-        <a class="btn btn-sm btn-soft" href="${findCreatorsUrl}" target="_blank" rel="noopener noreferrer">Guardrail-Filtered IG Creator Search &nearr;</a>
+        <a class="btn btn-sm btn-soft" href="${igFindUrl}" target="_blank" rel="noopener noreferrer">Guardrail IG Search &nearr;</a>
       `;
 
-      // Guardrails
-      const activeGuards = GUARDRAILS.filter(g => state.guardrails[g.id]).length;
+      // Tab 3: Guardrails
       document.getElementById("guard-active-pill").textContent = `${activeGuards} Active`;
-      document.getElementById("btn-blocked").textContent = `Rejected IGs: ${evalData.rejected.length}`;
-      document.getElementById("guardrails-grid").innerHTML = GUARDRAILS.map(g => `
-        <label class="guard-item">
+      document.getElementById("deny-input").value = state.denyWords;
+      document.getElementById("guardrails-list").innerHTML = GUARDRAILS.map(g => `
+        <label class="guard-row">
           <input type="checkbox" ${state.guardrails[g.id] ? "checked" : ""} onchange="toggleGuard('${g.id}', this.checked)" />
           <div><strong>${esc(g.label)}</strong><span>${esc(g.desc)}</span></div>
         </label>
       `).join("");
 
-      document.getElementById("blocked-list").innerHTML = evalData.rejected.length
+      document.getElementById("rejected-count-pill").textContent = `${evalData.rejected.length} Rejected`;
+      document.getElementById("rejected-list").innerHTML = evalData.rejected.length
         ? evalData.rejected.map(c => `
             <div class="blocked-row">
-              <strong>${esc(c.handle)}</strong> (${fmtK(c.followers)} followers, ${c.postsPerMonth}/mo) &mdash; ${esc(c.reasons.join(" • "))}
+              <strong>${esc(c.handle)}</strong> (${fmtK(c.followers)}, ${c.postsPerMonth}/mo) &mdash; ${esc(c.reasons.join(" • "))}
               <div style="color:var(--muted); margin-top:2px;">${esc(c.bio)}</div>
             </div>
           `).join("")
-        : `<div style="font-size:12.5px; color:var(--muted);">No individual IG accounts were rejected under current settings.</div>`;
+        : `<div style="font-size:12.5px; color:var(--muted);">No individual IG accounts rejected.</div>`;
 
-      // KPIs
-      const totalReach = evalData.qualified.reduce((s, c) => s + Number(c.followers || 0), 0);
-      document.getElementById("kpi-channels").textContent = evalData.channels.length;
-      document.getElementById("kpi-qualified").textContent = evalData.qualified.length;
-      document.getElementById("kpi-followers").textContent = fmtK(totalReach);
-      document.getElementById("kpi-rejected").textContent = evalData.rejected.length;
-
-      const aiBox = document.getElementById("ai-strategy-box");
-      if (state.aiStrategy) { aiBox.textContent = state.aiStrategy; aiBox.classList.add("visible"); }
-      else { aiBox.classList.remove("visible"); }
-
-      // Branded Channels
-      const grid = document.getElementById("channels-grid");
-      grid.innerHTML = evalData.channels.length
-        ? evalData.channels.map((ch, idx) => `
-            <article class="channel-card">
-              <div class="channel-top">
-                <div>
-                  <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
-                    <span class="pill ig">Channel #${idx + 1}</span>
-                    <span class="pill navy">${esc(ch.suggestedHandle)}</span>
-                    <span class="pill green">&#10003; ${activeGuards}/${activeGuards} Brand Guardrails Passed</span>
-                  </div>
-                  <h3 class="channel-title">${esc(ch.brandedName)}</h3>
-                  <p class="channel-theme"><strong>Central Theme:</strong> ${esc(ch.centralTheme)}</p>
-                </div>
-                <button class="btn btn-sm btn-soft" onclick="askAi('Draft a 30-day branded Instagram Collab playbook for ${ch.brandedName.replace(/'/g, "\\'")} (${ch.suggestedHandle}) using these creators: ${ch.roster.map(r => r.handle).join(", ")}.')">
-                  Channel Playbook &rarr;
-                </button>
-              </div>
-
-              <div class="channel-metrics">
-                <span>Collected IGs: <strong>${ch.roster.length}</strong></span>
-                <span>Combined Reach: <strong>${ch.totalFollowers.toLocaleString()} followers</strong></span>
-                <span>Volume: <strong>${ch.monthlyPosts} posts/mo</strong></span>
-                <span>Avg Engagement: <strong>${ch.totalAvgLikes.toLocaleString()} likes/cycle</strong></span>
-              </div>
-
-              <div style="font-size:12px; color:var(--muted);"><strong>Brand Voice:</strong> ${esc(ch.voice)}</div>
-
-              <div class="roster">
-                ${ch.roster.map(c => `
-                  <div class="creator-row">
-                    <div class="creator-left">
-                      <div class="creator-av">${esc(c.handle.replace(/^@/, "").slice(0, 2).toUpperCase())}</div>
-                      <div style="min-width:0;">
-                        <div class="creator-name">${esc(c.handle)} <span style="font-weight:500; color:var(--faint);">&bull; ${esc(c.name)}</span></div>
-                        <div class="creator-bio">${esc(c.bio)}</div>
-                      </div>
-                    </div>
-                    <div class="creator-stats">
-                      <span class="pill">${fmtK(c.followers)} followers</span>
-                      <span class="pill">${c.postsPerMonth}/mo</span>
-                      <span class="pill ig">${c.avgLikes.toLocaleString()} likes</span>
-                      <a href="https://www.instagram.com/${encodeURIComponent(c.handle.replace(/^@/, ""))}/" target="_blank" rel="noopener noreferrer">IG &nearr;</a>
-                    </div>
-                  </div>
-                `).join("")}
-              </div>
-            </article>
-          `).join("")
-        : `<div style="text-align:center; color:var(--muted); padding:26px;">No individual IGs met both the volume criteria and brand guardrails. Try lowering Min Followers or Min Posting Volume.</div>`;
+      // Tab 4: AI Studio
+      document.getElementById("webllm-model").value = state.webllmModel;
+      document.getElementById("groq-model").value = state.groqModel;
+      document.getElementById("groq-key").value = state.groqKey;
+      const out = document.getElementById("ai-output");
+      if (state.aiOutput) { out.textContent = state.aiOutput; out.classList.add("visible"); }
+      else { out.classList.remove("visible"); }
 
       updateStatus();
     }
 
     function updateStatus() {
-      const dot = document.getElementById("status-dot");
-      const txt = document.getElementById("status-text");
+      const dot = document.getElementById("status-dot"), txt = document.getElementById("status-text");
       if (state.engine === "groq") {
         const ok = Boolean(state.groqKey?.trim());
         dot.className = ok ? "dot ready" : "dot";
-        txt.textContent = ok ? `Groq Ready (${state.groqModel})` : "Groq LPU: Add API Key";
+        txt.textContent = ok ? "Groq Ready" : "Groq Key";
       } else {
-        if (webllmStatus === "ready") { dot.className = "dot ready"; txt.textContent = `WebGPU Ready (${loadedModel?.split("-q4")[0] || "Local"})`; }
-        else if (webllmStatus === "loading") { dot.className = "dot loading"; txt.textContent = "Loading WebGPU Model..."; }
-        else if (webllmStatus === "unsupported") { dot.className = "dot error"; txt.textContent = "WebGPU Unavailable"; }
-        else if (webllmStatus === "error") { dot.className = "dot error"; txt.textContent = "WebLLM Error"; }
-        else { dot.className = "dot"; txt.textContent = "WebGPU Ready — Click Load"; }
+        if (webllmStatus === "ready") { dot.className = "dot ready"; txt.textContent = "GPU Ready"; }
+        else if (webllmStatus === "loading") { dot.className = "dot loading"; txt.textContent = "Loading GPU"; }
+        else if (webllmStatus === "unsupported" || webllmStatus === "error") { dot.className = "dot error"; txt.textContent = "Use Groq"; }
+        else { dot.className = "dot"; txt.textContent = "Load GPU"; }
       }
     }
 
     /* =========================================================================
-       HANDLERS & EXPORT
+       HANDLERS
        ========================================================================= */
-    function selectEngine(eng) {
-      state.engine = eng;
+    function switchTab(id) {
+      state.activeTab = id;
       saveState();
+      ["channels", "criteria", "guardrails", "ai"].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle("active", t === id);
+        document.getElementById(`panel-${t}`).classList.toggle("active", t === id);
+      });
+    }
+
+    function setThemeFilter(id) { state.themeFilter = id; saveState(); render(); }
+
+    function selectEngine(eng) {
+      state.engine = eng; saveState();
       document.getElementById("btn-eng-webllm").classList.toggle("active", eng === "webllm");
       document.getElementById("btn-eng-groq").classList.toggle("active", eng === "groq");
       document.getElementById("cfg-webllm").style.display = eng === "webllm" ? "flex" : "none";
@@ -1316,100 +1044,86 @@
       state.webllmModel = document.getElementById("webllm-model").value;
       state.groqModel = document.getElementById("groq-model").value;
       state.groqKey = document.getElementById("groq-key").value;
-      saveState();
-      updateStatus();
+      saveState(); updateStatus();
     }
 
     function toggleKey() {
-      const inp = document.getElementById("groq-key");
-      const btn = document.getElementById("btn-show-key");
-      const hide = inp.type === "text";
-      inp.type = hide ? "password" : "text";
-      btn.textContent = hide ? "Show" : "Hide";
+      const inp = document.getElementById("groq-key"), btn = document.getElementById("btn-show-key");
+      const hide = inp.type === "text"; inp.type = hide ? "password" : "text"; btn.textContent = hide ? "Show" : "Hide";
     }
 
     function pickUniv(name) {
       state.university = name;
       const custom = (state.creators || []).filter(c => String(c.id).startsWith("usr-"));
       state.creators = [...custom, ...buildSampleCreators(name)];
-      state.aiStrategy = "";
-      saveState();
-      evaluate();
+      state.aiOutput = ""; saveState(); evaluate();
     }
 
-    function onUniversityChange() {
-      state.university = document.getElementById("univ-input").value;
-      state.aiStrategy = "";
-      saveState();
-      evaluate();
-    }
-
+    function onUniversityChange() { state.university = document.getElementById("univ-input").value; saveState(); evaluate(); }
     function onCriteriaChange() {
       state.minFollowers = Number(document.getElementById("sl-followers").value);
       state.minPosts = Number(document.getElementById("sl-posts").value);
       state.minLikes = Number(document.getElementById("sl-likes").value);
       state.denyWords = document.getElementById("deny-input").value;
-      state.aiStrategy = "";
-      saveState();
-      evaluate();
+      saveState(); evaluate();
+    }
+    function toggleGuard(id, checked) { state.guardrails[id] = checked; saveState(); evaluate(); }
+
+    function fillSampleCreator() {
+      const p = findUniv(state.university);
+      const pre = p ? p.prefix : "campus";
+      document.getElementById("add-handle").value = `@${pre}_ai_makers`;
+      document.getElementById("add-followers").value = "9400";
+      document.getElementById("add-posts").value = "14";
+      document.getElementById("add-likes").value = "780";
+      document.getElementById("add-bio").value = `Student AI & hardware makers at ${state.university} sharing weekly hackathon prototypes & lab tours. #ai #robotics #research`;
     }
 
-    function toggleGuard(id, checked) {
-      state.guardrails[id] = checked;
-      state.aiStrategy = "";
-      saveState();
-      evaluate();
-    }
-
-    function toggleDrawer(id) {
-      document.getElementById(id).classList.toggle("open");
+    function addIndividualCreator() {
+      const h = (document.getElementById("add-handle").value || "").trim();
+      const bio = (document.getElementById("add-bio").value || "").trim();
+      if (!h || !bio) { alert("Enter a @handle and bio."); return; }
+      state.creators.unshift({
+        id: `usr-${Date.now()}`,
+        handle: h.startsWith("@") ? h : `@${h}`,
+        followers: Math.max(0, Number(document.getElementById("add-followers").value || 5000)),
+        postsPerMonth: Math.max(0, Number(document.getElementById("add-posts").value || 10)),
+        avgLikes: Math.max(0, Number(document.getElementById("add-likes").value || 450)),
+        bio
+      });
+      ["add-handle", "add-followers", "add-posts", "add-likes", "add-bio"].forEach(id => { document.getElementById(id).value = ""; });
+      saveState(); evaluate(); switchTab("channels");
     }
 
     function exportBlueprint() {
-      const lines = [
-        `# BrandForge IG — University-Branded Instagram Channels (${state.university})`,
-        `- **Volume Criteria:** >= ${state.minFollowers} followers | >= ${state.minPosts} posts/mo | >= ${state.minLikes} avg likes`,
-        `- **Active Guardrails:** ${GUARDRAILS.filter(g => state.guardrails[g.id]).map(g => g.label).join("; ")}`,
-        `- **Qualifying Individual IGs:** ${evalData.qualified.length} | **Rejected:** ${evalData.rejected.length}`,
-        ``
-      ];
+      const lines = [`# BrandForge IG — ${state.university}`, ``];
       evalData.channels.forEach((ch, i) => {
-        lines.push(`## ${i + 1}. ${ch.brandedName} (${ch.suggestedHandle})`);
-        lines.push(`- **Central Theme:** ${ch.centralTheme}`);
-        lines.push(`- **Combined Reach:** ${ch.totalFollowers.toLocaleString()} followers | ${ch.monthlyPosts} posts/mo`);
-        ch.roster.forEach(c => lines.push(`  - ${c.handle} (${c.followers.toLocaleString()} followers, ${c.postsPerMonth}/mo) — ${c.bio}`));
+        lines.push(`## ${i + 1}. ${ch.brandedName} (${ch.suggestedHandle}) — ${ch.theme}`);
+        ch.roster.forEach(c => lines.push(`- ${c.handle} (${c.followers.toLocaleString()} followers, ${c.postsPerMonth}/mo): ${c.bio}`));
         lines.push(``);
       });
       const blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `brandforge_ig_${(state.university || "univ").toLowerCase().replace(/[^a-z0-9]+/g, "_")}.md`;
-      a.click();
-      URL.revokeObjectURL(url);
+      const a = document.createElement("a"); a.href = url; a.download = `brandforge_ig.md`; a.click(); URL.revokeObjectURL(url);
     }
 
     function resetApp() {
       const k = state.groqKey, e = state.engine;
-      state = defaultState();
-      state.groqKey = k; state.engine = e;
-      saveState();
-      selectEngine(state.engine);
-      evaluate();
+      state = defaultState(); state.groqKey = k; state.engine = e;
+      saveState(); selectEngine(state.engine); switchTab("channels"); evaluate();
     }
 
     Object.assign(window, {
-      selectEngine, initWebLLM, savePrefs, toggleKey, pickUniv,
-      onUniversityChange, onCriteriaChange, toggleGuard, toggleDrawer,
-      addIndividualCreator, fillSampleCreator, runAiChannelSynthesis,
+      switchTab, setThemeFilter, selectEngine, initWebLLM, savePrefs, toggleKey,
+      pickUniv, onUniversityChange, onCriteriaChange, toggleGuard,
+      fillSampleCreator, addIndividualCreator, openAiStrategy, runAiStrategy,
       askAi, exportBlueprint, resetApp
     });
 
-    document.getElementById("ask-input").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") { e.preventDefault(); askAi(); }
-    });
+    document.getElementById("ask-input").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); askAi(); } });
 
     selectEngine(state.engine);
+    switchTab(state.activeTab || "channels");
     evaluate();
     detectWebGPU();
   </script>
