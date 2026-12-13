@@ -3,7 +3,9 @@
 100% frontend, single-file HTML web apps powered by **WebLLM + WebGPU** (local in-browser GPU inference, zero API key required) or **Groq LPU** (ultra-fast cloud streaming).
 
 ## Live Apps (GitHub Pages)
-- **Portal (All 8 Apps):** https://cosmosanalytics.github.io/CharleyAI/
+- **Portal (All 9 Apps):** https://cosmosanalytics.github.io/CharleyAI/
+- **BrandForge YT — University-Branded YouTube Channels:** https://cosmosanalytics.github.io/CharleyAI/youtube_branded_channels.html
+  - Clean 4-tab YouTube app that collects top-volume individual campus YouTube channels (filtered by subscribers, monthly uploads, avg views, and YouTube brand guardrails) into themed university-branded channels with WebLLM/WebGPU or Groq LPU playbooks.
 - **BrandForge IG — University-Branded Instagram Channels:** https://cosmosanalytics.github.io/CharleyAI/instagram_branded_channels.html
   - Collects top-volume individual university Instagram accounts (filtered by followers, posting cadence, avg likes, and specific university brand guardrails) and assembles them into themed university-branded channels with WebLLM/WebGPU or Groq LPU playbooks.
 - **InstaPick — Simple University Instagram Top Selections:** https://cosmosanalytics.github.io/CharleyAI/instagram_simple_picks.html

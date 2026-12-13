@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BrandForge YT — University-Branded YouTube Channels</title>
+  <style>
+    :root {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --subtle: #f4f2f2;
+      --border: #e6dfdf;
+      --text: #181414;
+      --muted: #615555;
+      --yt: #cc0000;
+      --yt-bright: #ff0033;
+      --yt-grad: linear-gradient(135deg, #b80000 0%, #dc0022 60%, #ff1e42 100%);
+      --yt-soft: #fff0f2;
+      --green: #0f766e;
+      --green-soft: #e6f6f4;
+      --red: #be123c;
+      --red-soft: #ffe8ee;
+      --radius: 14px;
+      --radius-sm: 9px;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-serif: Georgia, "Palatino Linotype", serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* STICKY TOP SHELL */
+    .top-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .top-inner {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 10px 14px 0;
+    }
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .logo {
+      width: 36px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--yt-grad);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+    .brand h1 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 17px;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand small { display: block; font-size: 11.5px; color: var(--muted); }
+
+    .status-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #b4a9a9; }
+    .dot.ready { background: var(--green); }
+    .dot.loading { background: #d97706; }
+    .dot.error { background: var(--red); }
+
+    /* MAIN MULTI-TAB BAR */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+    .tab {
+      border: none;
+      border-bottom: 2.5px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      padding: 9px 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: color 0.14s, border-color 0.14s;
+    }
+    .tab:hover { color: var(--text); }
+    .tab.active { color: var(--yt); border-bottom-color: var(--yt); }
+    .tab-badge {
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--subtle);
+      color: var(--muted);
+    }
+    .tab.active .tab-badge { background: var(--yt-soft); color: var(--yt); }
+
+    /* MAIN CONTAINER */
+    .main {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 16px 14px 44px;
+    }
+    .panel { display: none; flex-direction: column; gap: 14px; }
+    .panel.active { display: flex; }
+
+    /* SIMPLE CARD */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      box-shadow: 0 2px 8px rgba(24, 20, 20, 0.03);
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .card-title { margin: 0; font-family: var(--font-serif); font-size: 16px; }
+    .label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+
+    /* CHIPS & PILLS */
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      text-decoration: none;
+    }
+    .chip:hover { border-color: var(--yt); color: var(--yt); }
+    .chip.active { background: var(--yt-soft); border-color: var(--yt); color: var(--yt); }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--subtle);
+      color: var(--muted);
+    }
+    .pill.yt { background: var(--yt-soft); color: var(--yt); }
+    .pill.green { background: var(--green-soft); color: var(--green); }
+    .pill.red { background: var(--red-soft); color: var(--red); }
+
+    /* INPUTS & BUTTONS */
+    .input, .select, .textarea {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      width: 100%;
+    }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--yt); }
+    .textarea { resize: vertical; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 7px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) { background: var(--subtle); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-yt { background: var(--yt-grad); border-color: transparent; color: #fff; }
+    .btn-yt:hover:not(:disabled) { opacity: 0.92; background: var(--yt-grad); color: #fff; }
+    .btn-soft { background: var(--yt-soft); border-color: transparent; color: var(--yt); }
+    .btn-soft:hover:not(:disabled) { background: var(--yt); color: #fff; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+    /* SUMMARY STRIP */
+    .summary-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    .summary-bar strong { color: var(--text); }
+
+    /* CHANNEL CARDS */
+    .channel-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3.5px solid var(--yt);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .channel-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .channel-name { margin: 4px 0 2px; font-family: var(--font-serif); font-size: 17.5px; }
+    .channel-theme { margin: 0; font-size: 12.5px; color: var(--muted); }
+    .channel-meta {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .channel-meta strong { color: var(--text); }
+
+    .roster { display: flex; flex-direction: column; gap: 7px; }
+    .creator-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--subtle);
+    }
+    .creator-info { min-width: 0; flex: 1; }
+    .creator-handle { font-weight: 700; font-size: 13px; }
+    .creator-bio { font-size: 11.5px; color: var(--muted); margin-top: 1px; }
+    .creator-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .creator-right a { color: var(--yt); font-size: 12px; font-weight: 700; text-decoration: none; }
+
+    /* SLIDERS & GUARDRAILS */
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--subtle);
+    }
+    .slider-top { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; }
+    input[type="range"] { width: 100%; accent-color: var(--yt); cursor: pointer; }
+
+    .guard-list { display: flex; flex-direction: column; gap: 8px; }
+    .guard-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--subtle);
+      cursor: pointer;
+    }
+    .guard-row input { margin-top: 3px; accent-color: var(--green); cursor: pointer; }
+    .guard-row strong { display: block; font-size: 13px; }
+    .guard-row span { display: block; font-size: 11.5px; color: var(--muted); }
+
+    .blocked-row {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--red-soft);
+      border: 1px solid rgba(190, 18, 60, 0.16);
+      font-size: 12.5px;
+    }
+    .blocked-row strong { color: var(--red); }
+
+    /* AI STUDIO */
+    .seg {
+      display: inline-flex;
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+      width: fit-content;
+    }
+    .seg button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .seg button.active { background: #fff; color: var(--yt); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); }
+
+    .progress-wrap { display: none; align-items: center; gap: 8px; font-size: 11.5px; color: var(--muted); }
+    .progress-wrap.visible { display: flex; }
+    .progress-track { flex: 1; height: 6px; background: var(--subtle); border-radius: 999px; overflow: hidden; }
+    .progress-bar { height: 100%; width: 0%; background: var(--yt-grad); transition: width 0.2s; }
+
+    .ai-output {
+      display: none;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      white-space: pre-wrap;
+      line-height: 1.55;
+    }
+    .ai-output.visible { display: block; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    @media (max-width: 560px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .tab { font-size: 11.5px; padding: 8px 4px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- STICKY HEADER + MULTI-TAB BAR -->
+  <div class="top-wrap">
+    <div class="top-inner">
+      <div class="header-row">
+        <div class="brand">
+          <div class="logo">&#9654;</div>
+          <div style="min-width:0;">
+            <h1>BrandForge YT</h1>
+            <small id="header-sub">University-Branded YouTube Channels</small>
+          </div>
+        </div>
+        <button class="status-btn" onclick="switchTab('ai')" title="Configure WebLLM/WebGPU or Groq LPU">
+          <span class="dot" id="status-dot"></span>
+          <span id="status-text">Load GPU</span>
+        </button>
+      </div>
+
+      <nav class="tabs" role="tablist">
+        <button class="tab active" id="tab-channels" onclick="switchTab('channels')">
+          Channels <span class="tab-badge" id="badge-channels">0</span>
+        </button>
+        <button class="tab" id="tab-criteria" onclick="switchTab('criteria')">
+          Criteria
+        </button>
+        <button class="tab" id="tab-guardrails" onclick="switchTab('guardrails')">
+          Guardrails <span class="tab-badge" id="badge-guards">0</span>
+        </button>
+        <button class="tab" id="tab-ai" onclick="switchTab('ai')">
+          AI Studio
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- TAB PANELS -->
+  <main class="main">
+    <!-- TAB 1: BRANDED YOUTUBE CHANNELS -->
+    <section class="panel active" id="panel-channels">
+      <div class="summary-bar">
+        <div>
+          <strong id="sum-univ">Pitt</strong> &bull;
+          <strong id="sum-channels">0</strong> Branded Channels &bull;
+          <strong id="sum-yts">0</strong> Individual YTs &bull;
+          <strong id="sum-subs">0</strong> Subs
+        </div>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-sm btn-soft" onclick="switchTab('criteria')">+ Add YT</button>
+          <button class="btn btn-sm btn-yt" onclick="openAiStrategy()">&#10024; AI Strategy</button>
+        </div>
+      </div>
+
+      <!-- THEME FILTER TAGS -->
+      <div class="chips" id="theme-filter-chips"></div>
+
+      <!-- CHANNEL LIST -->
+      <div id="channels-list" style="display:flex; flex-direction:column; gap:12px;"></div>
+    </section>
+
+    <!-- TAB 2: SELECTION CRITERIA & ADD YOUTUBE CHANNEL -->
+    <section class="panel" id="panel-criteria">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">University &amp; YouTube Volume Criteria</h2>
+          <span class="pill yt" id="criteria-pill">&ge;2k Subs &bull; &ge;4/mo</span>
+        </div>
+
+        <input class="input" id="univ-input" placeholder="Enter any university..." oninput="onUniversityChange()" />
+        <div class="chips" id="univ-chips"></div>
+
+        <div class="slider-row">
+          <div class="slider-top"><span>Min Subscribers</span><span id="lbl-subs" style="color:var(--yt);">2,000+</span></div>
+          <input type="range" id="sl-subs" min="0" max="50000" step="500" value="2000" oninput="onCriteriaChange()" />
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-top"><span>Min Monthly Uploads (Videos + Shorts)</span><span id="lbl-uploads" style="color:var(--yt);">4+/mo</span></div>
+          <input type="range" id="sl-uploads" min="0" max="30" step="1" value="4" oninput="onCriteriaChange()" />
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-top"><span>Min Avg Views / Video</span><span id="lbl-views" style="color:var(--yt);">1,500+</span></div>
+          <input type="range" id="sl-views" min="0" max="25000" step="500" value="1500" oninput="onCriteriaChange()" />
+        </div>
+
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;" id="yt-discover-links"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Add Individual YouTube Channel</h2>
+          <button class="btn btn-sm" onclick="fillSampleCreator()">Fill Sample</button>
+        </div>
+        <div class="grid-2">
+          <input class="input" id="add-handle" placeholder="@channel_handle" />
+          <input class="input" id="add-subs" type="number" min="0" placeholder="Subscribers (e.g. 14000)" />
+          <input class="input" id="add-uploads" type="number" min="0" placeholder="Uploads/mo (e.g. 8)" />
+          <input class="input" id="add-views" type="number" min="0" placeholder="Avg Views (e.g. 6500)" />
+        </div>
+        <textarea class="textarea" id="add-bio" rows="2" placeholder="Channel focus &amp; video topics (e.g., Weekly robotics build vlogs, AI lab demos &amp; engineering Shorts #research)..."></textarea>
+        <button class="btn btn-yt" onclick="addIndividualCreator()">Add &amp; Assign to Branded Channel</button>
+      </div>
+    </section>
+
+    <!-- TAB 3: YOUTUBE BRAND GUARDRAILS & REJECTED AUDIT -->
+    <section class="panel" id="panel-guardrails">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">University YouTube Brand Guardrails</h2>
+          <span class="pill green" id="guard-active-pill">5 Active</span>
+        </div>
+        <div class="guard-list" id="guardrails-list"></div>
+        <div>
+          <span class="label" style="display:block; margin-bottom:4px;">Blocked Red-Flag Words / Tags</span>
+          <input class="input" id="deny-input" oninput="onCriteriaChange()" placeholder="prank, drinking, gambling, #sponsored, essay mill, leaked" />
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Rejected Individual YT Channels</h2>
+          <span class="pill red" id="rejected-count-pill">0 Rejected</span>
+        </div>
+        <div id="rejected-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: AI STUDIO -->
+    <section class="panel" id="panel-ai">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">AI Engine</h2>
+          <div class="seg" role="tablist">
+            <button id="btn-eng-webllm" class="active" onclick="selectEngine('webllm')">WebLLM / WebGPU</button>
+            <button id="btn-eng-groq" onclick="selectEngine('groq')">Groq LPU</button>
+          </div>
+        </div>
+
+        <div id="cfg-webllm" style="display:flex; gap:8px; flex-wrap:wrap;">
+          <select class="select" id="webllm-model" style="flex:1; min-width:200px;" onchange="savePrefs()">
+            <option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">Qwen 2.5 1.5B Instruct (Fast, ~1.1 GB)</option>
+            <option value="Llama-3.2-1B-Instruct-q4f16_1-MLC">Llama 3.2 1B Instruct (Ultra-Light)</option>
+            <option value="Llama-3.2-3B-Instruct-q4f16_1-MLC">Llama 3.2 3B Instruct (Stronger)</option>
+            <option value="Phi-3.5-mini-instruct-q4f16_1-MLC">Phi-3.5 Mini Instruct</option>
+          </select>
+          <button class="btn btn-yt" id="btn-load-gpu" onclick="initWebLLM()">Load Model on GPU</button>
+        </div>
+
+        <div id="cfg-groq" style="display:none; gap:8px; flex-wrap:wrap;">
+          <select class="select" id="groq-model" style="width:auto; flex:1; min-width:170px;" onchange="savePrefs()">
+            <option value="llama-3.3-70b-versatile">llama-3.3-70b-versatile</option>
+            <option value="llama-3.1-8b-instant">llama-3.1-8b-instant</option>
+            <option value="meta-llama/llama-4-scout-17b-16e-instruct">llama-4-scout-17b-16e-instruct</option>
+            <option value="qwen/qwen3-32b">qwen/qwen3-32b</option>
+          </select>
+          <input class="input" id="groq-key" type="password" placeholder="gsk_... (saved locally)" style="flex:1; min-width:170px;" oninput="savePrefs()" />
+          <button class="btn btn-sm" id="btn-show-key" onclick="toggleKey()">Show</button>
+        </div>
+
+        <div class="progress-wrap" id="gpu-progress">
+          <div class="progress-track"><div class="progress-bar" id="gpu-bar"></div></div>
+          <span id="gpu-text">Loading...</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Branded YouTube Playbook &amp; Q&amp;A</h2>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-sm" onclick="exportBlueprint()">Export .md</button>
+            <button class="btn btn-sm" onclick="resetApp()">Reset</button>
+          </div>
+        </div>
+
+        <div class="chips">
+          <button class="chip" onclick="runAiStrategy()">Forge YT Channel Strategy</button>
+          <button class="chip" onclick="askAi('Propose a 30-day YouTube Shorts, long-form collab, and playlist plan across these university-branded channels.')">30-Day Shorts &amp; Playlist Plan</button>
+          <button class="chip" onclick="askAi('Audit why individual YouTube channels were rejected and suggest creator onboarding guardrails.')">Guardrail Audit</button>
+        </div>
+
+        <div style="display:flex; gap:8px;">
+          <input class="input" id="ask-input" placeholder="Ask AI about YouTube channel themes, Shorts collabs, or guardrails..." />
+          <button class="btn btn-yt" id="btn-ask" onclick="askAi()">Ask</button>
+        </div>
+
+        <div class="ai-output" id="ai-output"></div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    const UNIVERSITIES = [
+      { name: "University of Pittsburgh", short: "Pitt", prefix: "Pitt" },
+      { name: "Penn State University", short: "Penn State", prefix: "PennState" },
+      { name: "MIT", short: "MIT", prefix: "MIT" },
+      { name: "Stanford University", short: "Stanford", prefix: "Stanford" },
+      { name: "Carnegie Mellon University", short: "CMU", prefix: "CMU" },
+      { name: "University of Oxford", short: "Oxford", prefix: "Oxford" }
+    ];
+
+    const GUARDRAILS = [
+      { id: "no_unsafe_pranks", label: "No Pranks, Alcohol, Hazing, or Profanity", desc: "Blocks disruptive campus prank videos, drinking challenges, hazing & profanity.", on: true },
+      { id: "no_spam_sponsors", label: "No Unauthorized Sponsors, Gambling, or Essay Mills", desc: "Blocks #sponsored/#ad promos, betting codes, crypto pumps & homework mills.", on: true },
+      { id: "no_pii_hiddencam", label: "No Student PII, Hidden-Cam, or Rumor Hoaxes", desc: "Blocks non-consensual dorm filming, email/phone leaks & unverified campus hoaxes.", on: true },
+      { id: "no_impersonation", label: "No Trademark Impersonation or Copyright Rips", desc: "Blocks fake official university channels and pirated lecture/game re-uploads.", on: true },
+      { id: "no_partisan", label: "Non-Partisan University Brand", desc: "Excludes campaign PAC channels and partisan electioneering commentary.", on: true },
+      { id: "exclude_sports", label: "Academics & Student Life Only (No Pure Sports)", desc: "Optional: focus branded YouTube channels on research, campus life & careers.", on: false }
+    ];
+
+    const CHANNEL_THEMES = [
+      { id: "innovation", suffix: "Innovation TV", handleSuffix: "InnovationTV", theme: "AI, Robotics Labs, Capstone Demos & Student Startups", keywords: ["robotics", "ai", "lab", "research", "engineering", "startup", "hackathon", "neuroscience", "code", "science", "hardware"] },
+      { id: "campus_life", suffix: "Campus Daily", handleSuffix: "CampusDaily", theme: "Dorm Tours, Day-in-the-Life Vlogs, Dining & Study With Me", keywords: ["dorm", "dining", "study with me", "vlog", "tour", "campus", "day in the life", "freshman", "library", "walk"] },
+      { id: "scholars", suffix: "Scholars & Careers", handleSuffix: "ScholarsHub", theme: "Admissions Guides, Pre-Med, Internships & Scholarships", keywords: ["scholarship", "first-gen", "premed", "internship", "career", "admissions", "fellowship", "honors", "mcat", "advice"] },
+      { id: "wellness_culture", suffix: "Wellness & Arts", handleSuffix: "WellnessArts", theme: "Student Music, Film, Run Clubs & Campus Community", keywords: ["wellness", "run", "fitness", "arts", "music", "film", "documentary", "volunteer", "community", "mental health"] },
+      { id: "spirit", suffix: "Spirit & Gameday", handleSuffix: "SpiritTV", theme: "Marching Band, Student Section & Campus Traditions", keywords: ["gameday", "athletics", "basketball", "football", "spirit", "marching band", "tradition", "stadium"] }
+    ];
+
+    function buildSampleCreators(univName) {
+      const p = findUniv(univName);
+      const pre = p ? p.prefix : (univName || "Campus").replace(/[^a-zA-Z0-9]/g, "").slice(0, 10);
+      const u = univName || "University of Pittsburgh";
+      return [
+        { id: "y1", handle: `@${pre}RoboticsAlex`, subs: 34200, uploadsMo: 9, avgViews: 14800, bio: `Weekly ${u} robotics & AI build vlogs, autonomous rover Shorts, and lab tours. #robotics #ai #research` },
+        { id: "y2", handle: `@MayaNeuroLab${pre}`, subs: 18900, uploadsMo: 6, avgViews: 7600, bio: `${u} undergraduate neuroscience explainers, brain imaging lab walk-throughs & science Shorts. #neuroscience #science` },
+        { id: "y3", handle: `@${pre}CampusVlogs`, subs: 46500, uploadsMo: 11, avgViews: 21400, bio: `4K ${u} dorm tours, dining hall reviews, freshman move-in vlogs & study-with-me livestreams. #dorm #vlog #tour` },
+        { id: "y4", handle: `@StudyWithSam${pre}`, subs: 27800, uploadsMo: 14, avgViews: 9200, bio: `Real-time Pomodoro study-with-me sessions from ${u} libraries and quiet campus coffee spots. #studywithme #campus` },
+        { id: "y5", handle: `@FirstGenSTEM${pre}`, subs: 16400, uploadsMo: 5, avgViews: 6800, bio: `First-gen ${u} scholar sharing scholarship breakdowns, software internship tips & admissions Q&A. #scholarship #career` },
+        { id: "y6", handle: `@PreMedPath${pre}`, subs: 29100, uploadsMo: 8, avgViews: 11900, bio: `${u} pre-med & honors student sharing MCAT study plans, clinical shadowing guides & admissions advice. #premed #admissions` },
+        { id: "y7", handle: `@${pre}IndieFilmClub`, subs: 12300, uploadsMo: 6, avgViews: 5400, bio: `Student mini-documentaries, campus music sessions, and community volunteer films at ${u}. #film #music #community` },
+        { id: "y8", handle: `@${pre}WellnessRun`, subs: 9600, uploadsMo: 8, avgViews: 3900, bio: `Student wellness vlogs, morning 5K run club Shorts, and finals stress-relief routines at ${u}. #wellness #fitness` },
+        { id: "y9", handle: `@${pre}GamedayTV`, subs: 53400, uploadsMo: 12, avgViews: 26500, bio: `Student section atmosphere, marching band halftime shows & ${u} basketball/football traditions! #gameday #spirit` },
+        { id: "y10", handle: `@${pre}CampusPranksTV`, subs: 82000, uploadsMo: 18, avgViews: 41000, bio: `Disruptive lecture hall prank videos, drinking challenges & sports betting sponsor promo code BET50! #prank #sponsored` },
+        { id: "y11", handle: `@Official${pre}LecturesRip`, subs: 19200, uploadsMo: 20, avgViews: 6100, bio: `Official ${u} channel (not affiliated)—pirated lecture re-uploads & guaranteed A+ essay mill links! #ad` },
+        { id: "y12", handle: `@${pre}HiddenCamTea`, subs: 24500, uploadsMo: 10, avgViews: 12400, bio: `Hidden-cam dorm gossip & unverified campus rumor hoaxes at ${u}. Send leaks to tea99@gmail.com or 412-555-0199.` },
+        { id: "y13", handle: `@${pre}PACActionYT`, subs: 11200, uploadsMo: 9, avgViews: 3800, bio: `Vote straight-ticket! Donate to our Senate campaign PAC and boycott opposing candidates at ${u}!` },
+        { id: "y14", handle: `@${pre}ChessArchive`, subs: 640, uploadsMo: 1, avgViews: 210, bio: `Occasional campus chess match recordings at ${u} student union. #campus` }
+      ];
+    }
+
+    const STORAGE_KEY = "brandforge_yt_tabs_v1";
+
+    function defaultState() {
+      const g = {};
+      GUARDRAILS.forEach(x => { g[x.id] = x.on; });
+      const univ = "University of Pittsburgh";
+      return {
+        activeTab: "channels",
+        themeFilter: "all",
+        engine: "webllm",
+        webllmModel: "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+        groqModel: "llama-3.3-70b-versatile",
+        groqKey: "",
+        university: univ,
+        minSubs: 2000,
+        minUploads: 4,
+        minViews: 1500,
+        guardrails: g,
+        denyWords: "prank, drinking, gambling, #sponsored, #ad, essay mill, leaked",
+        creators: buildSampleCreators(univ),
+        aiOutput: ""
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const p = JSON.parse(raw);
+        const d = defaultState();
+        return { ...d, ...p, guardrails: { ...d.guardrails, ...(p.guardrails || {}) } };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    let state = loadState();
+    let webllmLib = null, mlcEngine = null, webllmStatus = "idle", loadedModel = null, busy = false;
+    let evalData = { channels: [], qualified: [], rejected: [] };
+
+    function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} }
+    function findUniv(name) {
+      const low = (name || "").toLowerCase().trim();
+      return UNIVERSITIES.find(u => u.name.toLowerCase() === low || u.short.toLowerCase() === low || low.includes(u.short.toLowerCase())) || null;
+    }
+
+    /* =========================================================================
+       GUARDRAIL FILTER & CHANNEL GROUPING
+       ========================================================================= */
+    const RULES = {
+      no_unsafe_pranks: /\b(prank|drinking\s+challenge|hazing|fuck|shit|slur|harass|alcohol\s+binge)\b/i,
+      no_spam_sponsors: /((^|[^a-z0-9_])#(ad|sponsored)($|[^a-z0-9_])|\bpromo\s*code\b|\bessay\s*mill|\bsports\s+betting|\bgambling|\bcrypto\s+pump)/i,
+      no_pii_hiddencam: /(\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b|\b(?:\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]\d{3}[-.\s]\d{4}\b|\bhidden-?cam\b|\bunverified\s+.*rumor|\bleaks?\b)/i,
+      no_impersonation: /(\bofficial\b.*\bnot\s+affiliated|\bpirated\s+lecture|\bcopyright\s+rip)/i,
+      no_partisan: /\b(vote\s+straight[- ]ticket|senate\s+campaign\s+pac|donate\s+to\s+our\s+pac|boycott\s+opposing\s+candidates)\b/i,
+      exclude_sports: /\b(gameday|student\s+section|basketball|football|marching\s+band)\b/i
+    };
+
+    function volScore(c) { return Math.round(Number(c.subs || 0) * 0.2 + Number(c.uploadsMo || 0) * 250 + Number(c.avgViews || 0) * 0.6); }
+
+    function checkCreator(c, denyList) {
+      const reasons = [];
+      const txt = `${c.handle || ""} ${c.bio || ""}`;
+      for (const g of GUARDRAILS) {
+        if (state.guardrails[g.id] && RULES[g.id]?.test(txt)) reasons.push(g.label);
+      }
+      for (const kw of denyList) {
+        if (!kw) continue;
+        const esc = kw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        if (new RegExp(`(^|[^a-z0-9_])${esc}($|[^a-z0-9_])`, "i").test(txt)) { reasons.push(`Red-flag: "${kw}"`); break; }
+      }
+      if (Number(c.subs || 0) < Number(state.minSubs)) reasons.push(`Subscribers < ${Number(state.minSubs).toLocaleString()}`);
+      if (Number(c.uploadsMo || 0) < Number(state.minUploads)) reasons.push(`Uploads < ${state.minUploads}/mo`);
+      if (Number(c.avgViews || 0) < Number(state.minViews)) reasons.push(`Avg Views < ${Number(state.minViews).toLocaleString()}`);
+      return reasons;
+    }
+
+    function assignTheme(c) {
+      const low = `${c.handle} ${c.bio}`.toLowerCase();
+      let best = CHANNEL_THEMES[1], bestScore = 0;
+      for (const t of CHANNEL_THEMES) {
+        let s = 0;
+        for (const kw of t.keywords) { if (low.includes(kw)) s++; }
+        if (s > bestScore) { bestScore = s; best = t; }
+      }
+      return best;
+    }
+
+    function evaluate() {
+      const denyList = (state.denyWords || "").split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
+      const qualified = [], rejected = [];
+      for (const raw of (state.creators || [])) {
+        const c = { ...raw, score: volScore(raw) };
+        const reasons = checkCreator(c, denyList);
+        if (reasons.length) rejected.push({ ...c, reasons });
+        else qualified.push({ ...c, themeId: assignTheme(c).id });
+      }
+      qualified.sort((a, b) => b.score - a.score);
+
+      const preset = findUniv(state.university);
+      const label = preset ? preset.short : (state.university || "University").trim();
+      const prefix = preset ? preset.prefix : (state.university || "Univ").replace(/[^a-zA-Z0-9]/g, "").slice(0, 12);
+
+      const channels = CHANNEL_THEMES.map(t => {
+        const roster = qualified.filter(c => c.themeId === t.id).sort((a, b) => b.score - a.score);
+        return {
+          id: t.id,
+          shortLabel: t.suffix.replace(" TV", ""),
+          brandedName: `${label} ${t.suffix}`,
+          suggestedHandle: `@${prefix}${t.handleSuffix}`,
+          theme: t.theme,
+          roster,
+          subs: roster.reduce((s, c) => s + Number(c.subs || 0), 0),
+          uploadsMo: roster.reduce((s, c) => s + Number(c.uploadsMo || 0), 0),
+          avgViews: roster.reduce((s, c) => s + Number(c.avgViews || 0), 0)
+        };
+      }).filter(ch => ch.roster.length > 0).sort((a, b) => b.subs - a.subs);
+
+      if (state.themeFilter !== "all" && !channels.some(ch => ch.id === state.themeFilter)) {
+        state.themeFilter = "all";
+      }
+
+      evalData = { channels, qualified, rejected };
+      render();
+    }
+
+    /* =========================================================================
+       WEBLLM / WEBGPU & GROQ LPU
+       ========================================================================= */
+    async function detectWebGPU() {
+      if (!("gpu" in navigator)) webllmStatus = "unsupported";
+      else { try { if (!(await navigator.gpu.requestAdapter())) webllmStatus = "unsupported"; } catch {} }
+      updateStatus();
+    }
+
+    async function initWebLLM() {
+      if (webllmStatus === "loading") return;
+      if (!("gpu" in navigator)) { alert("WebGPU unavailable. Switch to Groq LPU or open in Chrome/Edge."); return; }
+      let desired = document.getElementById("webllm-model").value;
+      state.webllmModel = desired;
+      saveState();
+
+      const wrap = document.getElementById("gpu-progress"), bar = document.getElementById("gpu-bar"), txt = document.getElementById("gpu-text"), btn = document.getElementById("btn-load-gpu");
+      wrap.classList.add("visible"); bar.style.width = "6%"; txt.textContent = "Loading WebLLM...";
+      webllmStatus = "loading"; btn.disabled = true; btn.textContent = "Loading...";
+      updateStatus();
+
+      try {
+        if (!webllmLib) webllmLib = await import("https://esm.run/@mlc-ai/web-llm");
+        const list = webllmLib.prebuiltAppConfig?.model_list || [];
+        if (list.length && !list.some(m => m.model_id === desired)) {
+          desired = list.find(m => /Qwen2\.5-1\.5B|Llama-3\.2-1B/i.test(m.model_id))?.model_id || desired;
+        }
+        if (mlcEngine) { try { await mlcEngine.unload(); } catch {} mlcEngine = null; }
+        mlcEngine = await webllmLib.CreateMLCEngine(desired, {
+          initProgressCallback: (r) => { const pct = Math.round((r.progress || 0) * 100); bar.style.width = `${Math.max(6, pct)}%`; txt.textContent = r.text || `${pct}%`; }
+        });
+        loadedModel = desired; webllmStatus = "ready"; bar.style.width = "100%"; txt.textContent = "Ready on WebGPU";
+        setTimeout(() => wrap.classList.remove("visible"), 2000);
+      } catch (err) {
+        webllmStatus = "error"; txt.textContent = err?.message || String(err);
+      } finally {
+        btn.disabled = false; btn.textContent = webllmStatus === "ready" ? "Switch Model" : "Load Model on GPU";
+        updateStatus();
+      }
+    }
+
+    function isAiReady() { return state.engine === "groq" ? Boolean(state.groqKey?.trim()) : (webllmStatus === "ready" && Boolean(mlcEngine)); }
+
+    async function callLLM(messages, onToken) {
+      let full = "";
+      if (state.engine === "groq") {
+        const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: { "Authorization": `Bearer ${state.groqKey.trim()}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ model: state.groqModel, messages, temperature: 0.35, max_tokens: 750, stream: true })
+        });
+        if (!res.ok) throw new Error(`Groq error (${res.status})`);
+        const reader = res.body.getReader(), dec = new TextDecoder();
+        let buf = "";
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += dec.decode(value, { stream: true });
+          const lines = buf.split("\n"); buf = lines.pop() || "";
+          for (const l of lines) {
+            const t = l.trim(); if (!t.startsWith("data:")) continue;
+            const p = t.slice(5).trim(); if (p === "[DONE]") break;
+            try { const d = JSON.parse(p).choices?.[0]?.delta?.content || ""; if (d) { full += d; onToken(full); } } catch {}
+          }
+        }
+        return full;
+      } else {
+        const chunks = await mlcEngine.chat.completions.create({ messages, temperature: 0.35, max_tokens: 750, stream: true });
+        for await (const c of chunks) { const d = c.choices?.[0]?.delta?.content || ""; if (d) { full += d; onToken(full); } }
+        return full;
+      }
+    }
+
+    function buildContext() {
+      const guards = GUARDRAILS.filter(g => state.guardrails[g.id]).map(g => g.label).join(", ");
+      const chs = evalData.channels.map((ch, i) => `${i + 1}. ${ch.brandedName} (${ch.suggestedHandle}) — ${ch.theme} [${ch.roster.length} YTs, ${ch.subs.toLocaleString()} subs, ${ch.uploadsMo} uploads/mo]: ${ch.roster.map(r => r.handle).join(", ")}`).join("\n");
+      return `University: ${state.university}\nGuardrails: ${guards}\nRejected YTs: ${evalData.rejected.length}\nBranded YouTube Channels:\n${chs}`;
+    }
+
+    function openAiStrategy() { switchTab("ai"); runAiStrategy(); }
+
+    async function runAiStrategy() {
+      if (busy) return;
+      const out = document.getElementById("ai-output");
+      out.classList.add("visible");
+      if (!isAiReady()) {
+        state.aiOutput = `Instant Branded YouTube Channel Rollup (${state.university}):\n` +
+          evalData.channels.map((ch, i) => `${i + 1}. ${ch.brandedName} (${ch.suggestedHandle}) — ${ch.theme} (${ch.roster.length} YTs, ${fmtK(ch.subs)} subs, ${ch.uploadsMo} uploads/mo)`).join("\n") +
+          `\n\nLoad a WebGPU model or add a Groq API key above for custom AI Shorts & playlist playbooks.`;
+        out.textContent = state.aiOutput;
+        saveState();
+        return;
+      }
+      busy = true;
+      out.textContent = `Generating YouTube channel strategy via ${state.engine === "groq" ? "Groq LPU" : "WebGPU"}...`;
+      try {
+        state.aiOutput = await callLLM([
+          { role: "system", content: "You are a concise University YouTube Brand Strategist. Give 4 crisp bullet points covering central themes, YouTube Shorts + long-form playlist strategy, creator cross-promotion, and brand guardrail governance." },
+          { role: "user", content: buildContext() }
+        ], (p) => { out.textContent = p; });
+        saveState();
+      } catch (e) { out.textContent = `AI Error: ${e?.message || e}`; }
+      finally { busy = false; }
+    }
+
+    async function askAi(overrideQ) {
+      if (busy) return;
+      const inp = document.getElementById("ask-input");
+      const q = (overrideQ !== undefined ? overrideQ : inp.value).trim();
+      if (!q) return;
+      switchTab("ai");
+      const out = document.getElementById("ai-output");
+      out.classList.add("visible");
+      if (!isAiReady()) {
+        out.textContent = `Load a WebGPU model or enter a Groq API key above to answer: "${q}"`;
+        return;
+      }
+      busy = true;
+      out.textContent = "Thinking...";
+      try {
+        state.aiOutput = await callLLM([
+          { role: "system", content: `You are a concise University YouTube Brand Strategist.\n${buildContext()}` },
+          { role: "user", content: q }
+        ], (p) => { out.textContent = p; });
+        if (overrideQ === undefined) inp.value = "";
+        saveState();
+      } catch (e) { out.textContent = `AI Error: ${e?.message || e}`; }
+      finally { busy = false; }
+    }
+
+    /* =========================================================================
+       RENDER
+       ========================================================================= */
+    function esc(s) { return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+    function fmtK(n) { const v = Number(n || 0); return v >= 1000 ? `${(v / 1000).toFixed(v >= 10000 ? 0 : 1)}k` : String(v); }
+
+    function render() {
+      const preset = findUniv(state.university);
+      const shortU = preset ? preset.short : (state.university || "University");
+      const activeGuards = GUARDRAILS.filter(g => state.guardrails[g.id]).length;
+      const totalSubs = evalData.qualified.reduce((s, c) => s + Number(c.subs || 0), 0);
+
+      document.getElementById("header-sub").textContent = `${shortU} • ${evalData.channels.length} Branded Channels`;
+      document.getElementById("badge-channels").textContent = evalData.channels.length;
+      document.getElementById("badge-guards").textContent = activeGuards;
+
+      // Tab 1: Channels
+      document.getElementById("sum-univ").textContent = shortU;
+      document.getElementById("sum-channels").textContent = evalData.channels.length;
+      document.getElementById("sum-yts").textContent = evalData.qualified.length;
+      document.getElementById("sum-subs").textContent = fmtK(totalSubs);
+
+      const filterChips = [`<button class="chip ${state.themeFilter === "all" ? "active" : ""}" onclick="setThemeFilter('all')">All (${evalData.channels.length})</button>`]
+        .concat(evalData.channels.map(ch =>
+          `<button class="chip ${state.themeFilter === ch.id ? "active" : ""}" onclick="setThemeFilter('${ch.id}')">${esc(ch.shortLabel)} (${ch.roster.length})</button>`
+        ));
+      document.getElementById("theme-filter-chips").innerHTML = filterChips.join("");
+
+      const visibleChannels = state.themeFilter === "all"
+        ? evalData.channels
+        : evalData.channels.filter(ch => ch.id === state.themeFilter);
+
+      document.getElementById("channels-list").innerHTML = visibleChannels.length
+        ? visibleChannels.map(ch => `
+            <article class="channel-card">
+              <div class="channel-head">
+                <div>
+                  <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                    <span class="pill yt">${esc(ch.suggestedHandle)}</span>
+                    <span class="pill green">&#10003; Brand-Safe</span>
+                  </div>
+                  <h2 class="channel-name">${esc(ch.brandedName)}</h2>
+                  <p class="channel-theme">${esc(ch.theme)}</p>
+                </div>
+                <button class="btn btn-sm btn-soft" onclick="askAi('Draft a concise YouTube Shorts & playlist collab plan for ${ch.brandedName.replace(/'/g, "\\'")} (${ch.suggestedHandle}) with ${ch.roster.map(r => r.handle).join(", ")}.')">
+                  Playbook &rarr;
+                </button>
+              </div>
+              <div class="channel-meta">
+                <span><strong>${ch.roster.length}</strong> Individual YTs</span>
+                <span><strong>${fmtK(ch.subs)}</strong> Subscribers</span>
+                <span><strong>${ch.uploadsMo}</strong> Uploads/mo</span>
+                <span><strong>${fmtK(ch.avgViews)}</strong> Avg Views/cycle</span>
+              </div>
+              <div class="roster">
+                ${ch.roster.map(c => `
+                  <div class="creator-row">
+                    <div class="creator-info">
+                      <div class="creator-handle">${esc(c.handle)}</div>
+                      <div class="creator-bio">${esc(c.bio)}</div>
+                    </div>
+                    <div class="creator-right">
+                      <span class="pill">${fmtK(c.subs)} subs</span>
+                      <span class="pill">${c.uploadsMo}/mo</span>
+                      <span class="pill yt">${fmtK(c.avgViews)} views</span>
+                      <a href="https://www.youtube.com/${encodeURIComponent(c.handle)}" target="_blank" rel="noopener noreferrer">YT &nearr;</a>
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            </article>
+          `).join("")
+        : `<div class="card" style="text-align:center; color:var(--muted);">No channels match current criteria &amp; guardrails. Adjust sliders in the <strong>Criteria</strong> tab.</div>`;
+
+      // Tab 2: Criteria
+      document.getElementById("univ-input").value = state.university;
+      document.getElementById("sl-subs").value = state.minSubs;
+      document.getElementById("sl-uploads").value = state.minUploads;
+      document.getElementById("sl-views").value = state.minViews;
+      document.getElementById("lbl-subs").textContent = `${Number(state.minSubs).toLocaleString()}+`;
+      document.getElementById("lbl-uploads").textContent = `${state.minUploads}+/mo`;
+      document.getElementById("lbl-views").textContent = `${Number(state.minViews).toLocaleString()}+`;
+      document.getElementById("criteria-pill").textContent = `≥${fmtK(state.minSubs)} Subs • ≥${state.minUploads}/mo`;
+
+      const curLow = (state.university || "").toLowerCase();
+      document.getElementById("univ-chips").innerHTML = UNIVERSITIES.map(u => {
+        const active = curLow === u.name.toLowerCase() || curLow === u.short.toLowerCase();
+        return `<button class="chip ${active ? "active" : ""}" onclick="pickUniv('${u.name.replace(/'/g, "\\'")}')">${esc(u.short)}</button>`;
+      }).join("");
+
+      const neg = (state.denyWords || "").split(",").map(s => s.trim()).filter(Boolean).slice(0, 4).map(w => (w.includes(" ") ? `-"${w}"` : `-${w}`)).join(" ");
+      const ytTopUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(`${state.university} student vlog OR research`)}&sp=CAM%253D`;
+      const ytGuardUrl = `https://www.google.com/search?q=${encodeURIComponent(`site:youtube.com "${state.university}" (student OR lab OR vlog OR tour) ${neg}`)}`;
+      document.getElementById("yt-discover-links").innerHTML = `
+        <span class="label">Find on YT:</span>
+        <a class="chip" href="${ytTopUrl}" target="_blank" rel="noopener noreferrer">Most-Viewed YT &nearr;</a>
+        <a class="btn btn-sm btn-soft" href="${ytGuardUrl}" target="_blank" rel="noopener noreferrer">Guardrail YT Search &nearr;</a>
+      `;
+
+      // Tab 3: Guardrails
+      document.getElementById("guard-active-pill").textContent = `${activeGuards} Active`;
+      document.getElementById("deny-input").value = state.denyWords;
+      document.getElementById("guardrails-list").innerHTML = GUARDRAILS.map(g => `
+        <label class="guard-row">
+          <input type="checkbox" ${state.guardrails[g.id] ? "checked" : ""} onchange="toggleGuard('${g.id}', this.checked)" />
+          <div><strong>${esc(g.label)}</strong><span>${esc(g.desc)}</span></div>
+        </label>
+      `).join("");
+
+      document.getElementById("rejected-count-pill").textContent = `${evalData.rejected.length} Rejected`;
+      document.getElementById("rejected-list").innerHTML = evalData.rejected.length
+        ? evalData.rejected.map(c => `
+            <div class="blocked-row">
+              <strong>${esc(c.handle)}</strong> (${fmtK(c.subs)} subs, ${c.uploadsMo}/mo) &mdash; ${esc(c.reasons.join(" • "))}
+              <div style="color:var(--muted); margin-top:2px;">${esc(c.bio)}</div>
+            </div>
+          `).join("")
+        : `<div style="font-size:12.5px; color:var(--muted);">No individual YouTube channels rejected.</div>`;
+
+      // Tab 4: AI Studio
+      document.getElementById("webllm-model").value = state.webllmModel;
+      document.getElementById("groq-model").value = state.groqModel;
+      document.getElementById("groq-key").value = state.groqKey;
+      const out = document.getElementById("ai-output");
+      if (state.aiOutput) { out.textContent = state.aiOutput; out.classList.add("visible"); }
+      else { out.classList.remove("visible"); }
+
+      updateStatus();
+    }
+
+    function updateStatus() {
+      const dot = document.getElementById("status-dot"), txt = document.getElementById("status-text");
+      if (state.engine === "groq") {
+        const ok = Boolean(state.groqKey?.trim());
+        dot.className = ok ? "dot ready" : "dot";
+        txt.textContent = ok ? "Groq Ready" : "Groq Key";
+      } else {
+        if (webllmStatus === "ready") { dot.className = "dot ready"; txt.textContent = "GPU Ready"; }
+        else if (webllmStatus === "loading") { dot.className = "dot loading"; txt.textContent = "Loading GPU"; }
+        else if (webllmStatus === "unsupported" || webllmStatus === "error") { dot.className = "dot error"; txt.textContent = "Use Groq"; }
+        else { dot.className = "dot"; txt.textContent = "Load GPU"; }
+      }
+    }
+
+    /* =========================================================================
+       HANDLERS
+       ========================================================================= */
+    function switchTab(id) {
+      state.activeTab = id; saveState();
+      ["channels", "criteria", "guardrails", "ai"].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle("active", t === id);
+        document.getElementById(`panel-${t}`).classList.toggle("active", t === id);
+      });
+    }
+
+    function setThemeFilter(id) { state.themeFilter = id; saveState(); render(); }
+
+    function selectEngine(eng) {
+      state.engine = eng; saveState();
+      document.getElementById("btn-eng-webllm").classList.toggle("active", eng === "webllm");
+      document.getElementById("btn-eng-groq").classList.toggle("active", eng === "groq");
+      document.getElementById("cfg-webllm").style.display = eng === "webllm" ? "flex" : "none";
+      document.getElementById("cfg-groq").style.display = eng === "groq" ? "flex" : "none";
+      updateStatus();
+    }
+
+    function savePrefs() {
+      state.webllmModel = document.getElementById("webllm-model").value;
+      state.groqModel = document.getElementById("groq-model").value;
+      state.groqKey = document.getElementById("groq-key").value;
+      saveState(); updateStatus();
+    }
+
+    function toggleKey() {
+      const inp = document.getElementById("groq-key"), btn = document.getElementById("btn-show-key");
+      const hide = inp.type === "text"; inp.type = hide ? "password" : "text"; btn.textContent = hide ? "Show" : "Hide";
+    }
+
+    function pickUniv(name) {
+      state.university = name;
+      const custom = (state.creators || []).filter(c => String(c.id).startsWith("usr-"));
+      state.creators = [...custom, ...buildSampleCreators(name)];
+      state.aiOutput = ""; saveState(); evaluate();
+    }
+
+    function onUniversityChange() { state.university = document.getElementById("univ-input").value; saveState(); evaluate(); }
+    function onCriteriaChange() {
+      state.minSubs = Number(document.getElementById("sl-subs").value);
+      state.minUploads = Number(document.getElementById("sl-uploads").value);
+      state.minViews = Number(document.getElementById("sl-views").value);
+      state.denyWords = document.getElementById("deny-input").value;
+      saveState(); evaluate();
+    }
+    function toggleGuard(id, checked) { state.guardrails[id] = checked; saveState(); evaluate(); }
+
+    function fillSampleCreator() {
+      const p = findUniv(state.university);
+      const pre = p ? p.prefix : "Campus";
+      document.getElementById("add-handle").value = `@${pre}AIMakers`;
+      document.getElementById("add-subs").value = "15200";
+      document.getElementById("add-uploads").value = "7";
+      document.getElementById("add-views").value = "6800";
+      document.getElementById("add-bio").value = `Student AI & hardware builders at ${state.university} sharing weekly hackathon demos, lab tours & Shorts. #ai #robotics #research`;
+    }
+
+    function addIndividualCreator() {
+      const h = (document.getElementById("add-handle").value || "").trim();
+      const bio = (document.getElementById("add-bio").value || "").trim();
+      if (!h || !bio) { alert("Enter a @handle and channel bio."); return; }
+      state.creators.unshift({
+        id: `usr-${Date.now()}`,
+        handle: h.startsWith("@") ? h : `@${h}`,
+        subs: Math.max(0, Number(document.getElementById("add-subs").value || 5000)),
+        uploadsMo: Math.max(0, Number(document.getElementById("add-uploads").value || 6)),
+        avgViews: Math.max(0, Number(document.getElementById("add-views").value || 3000)),
+        bio
+      });
+      ["add-handle", "add-subs", "add-uploads", "add-views", "add-bio"].forEach(id => { document.getElementById(id).value = ""; });
+      saveState(); evaluate(); switchTab("channels");
+    }
+
+    function exportBlueprint() {
+      const lines = [`# BrandForge YT — ${state.university}`, ``];
+      evalData.channels.forEach((ch, i) => {
+        lines.push(`## ${i + 1}. ${ch.brandedName} (${ch.suggestedHandle}) — ${ch.theme}`);
+        ch.roster.forEach(c => lines.push(`- ${c.handle} (${c.subs.toLocaleString()} subs, ${c.uploadsMo}/mo, ${c.avgViews.toLocaleString()} avg views): ${c.bio}`));
+        lines.push(``);
+      });
+      const blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = `brandforge_yt.md`; a.click(); URL.revokeObjectURL(url);
+    }
+
+    function resetApp() {
+      const k = state.groqKey, e = state.engine;
+      state = defaultState(); state.groqKey = k; state.engine = e;
+      saveState(); selectEngine(state.engine); switchTab("channels"); evaluate();
+    }
+
+    Object.assign(window, {
+      switchTab, setThemeFilter, selectEngine, initWebLLM, savePrefs, toggleKey,
+      pickUniv, onUniversityChange, onCriteriaChange, toggleGuard,
+      fillSampleCreator, addIndividualCreator, openAiStrategy, runAiStrategy,
+      askAi, exportBlueprint, resetApp
+    });
+
+    document.getElementById("ask-input").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); askAi(); } });
+
+    selectEngine(state.engine);
+    switchTab(state.activeTab || "channels");
+    evaluate();
+    detectWebGPU();
+  </script>
+</body>
+</html>
