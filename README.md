@@ -3,7 +3,9 @@
 100% frontend, single-file HTML web apps powered by **WebLLM + WebGPU** (local in-browser GPU inference, zero API key required) or **Groq LPU** (ultra-fast cloud streaming).
 
 ## Live Apps (GitHub Pages)
-- **Portal (All 10 Apps):** https://cosmosanalytics.github.io/CharleyAI/
+- **Portal (All 11 Apps):** https://cosmosanalytics.github.io/CharleyAI/
+- **CineForge — Pure-HTML AI Movie Studio:** https://cosmosanalytics.github.io/CharleyAI/movie_studio.html
+  - Single-file browser movie studio implementing deterministic 720p HTML5 Canvas rendering, WebLLM/WebGPU or Groq LPU AI Director (Standard Storyboard JSON schema), browser TTS narration + procedural Web Audio score, custom keyframe image upload, and faster-than-real-time WebCodecs .mp4 + MediaRecorder .webm + .srt export.
 - **BrandForge LI — University-Branded LinkedIn Channels:** https://cosmosanalytics.github.io/CharleyAI/linkedin_branded_channels.html
   - Clean 4-tab LinkedIn app that collects top-volume individual faculty, student & alumni LinkedIn profiles (filtered by followers, monthly posts, avg reactions, and LinkedIn brand guardrails) into themed university Showcase channels with WebLLM/WebGPU or Groq LPU playbooks.
 - **BrandForge YT — University-Branded YouTube Channels:** https://cosmosanalytics.github.io/CharleyAI/youtube_branded_channels.html

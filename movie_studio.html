@@ -1,0 +1,1859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CineForge — Pure-HTML AI Movie Studio (WebLLM / WebGPU &amp; Groq LPU)</title>
+  <style>
+    :root {
+      --bg: #0c0e14;
+      --surface: #141824;
+      --subtle: #1c2233;
+      --border: #2a334a;
+      --text: #f3f6fc;
+      --muted: #98a6c3;
+      --accent: #6366f1;
+      --accent-2: #ec4899;
+      --grad: linear-gradient(135deg, #4f46e5 0%, #9333ea 55%, #ec4899 100%);
+      --accent-soft: rgba(99, 102, 241, 0.16);
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.16);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.16);
+      --red: #f43f5e;
+      --red-soft: rgba(244, 63, 94, 0.16);
+      --radius: 14px;
+      --radius-sm: 9px;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-serif: Georgia, "Palatino Linotype", serif;
+      --font-mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* STICKY HEADER + 4 TABS */
+    .top-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(12, 14, 20, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .top-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 10px 14px 0;
+    }
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--grad);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 15px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(147, 51, 234, 0.35);
+    }
+    .brand h1 { margin: 0; font-family: var(--font-serif); font-size: 17.5px; line-height: 1.15; }
+    .brand small { display: block; font-size: 11.5px; color: var(--muted); }
+
+    .status-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #64748b; }
+    .dot.ready { background: var(--green); }
+    .dot.loading { background: var(--amber); }
+    .dot.error { background: var(--red); }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+    .tab {
+      border: none;
+      border-bottom: 2.5px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      padding: 9px 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .tab:hover { color: var(--text); }
+    .tab.active { color: #c084fc; border-bottom-color: #a855f7; }
+    .tab-badge {
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--subtle);
+      color: var(--muted);
+    }
+    .tab.active .tab-badge { background: rgba(168, 85, 247, 0.2); color: #d8b4fe; }
+
+    /* MAIN */
+    .main {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px 14px 48px;
+    }
+    .panel { display: none; flex-direction: column; gap: 14px; }
+    .panel.active { display: flex; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .card-title { margin: 0; font-family: var(--font-serif); font-size: 16px; }
+    .label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); display: block; margin-bottom: 4px; }
+
+    /* STAGE / CANVAS PLAYER */
+    .stage-wrap {
+      background: #06080d;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      position: relative;
+      aspect-ratio: 16 / 9;
+      width: 100%;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+    }
+    #movie-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
+    }
+    .export-overlay {
+      display: none;
+      position: absolute;
+      inset: 0;
+      background: rgba(6, 8, 13, 0.84);
+      place-items: center;
+      padding: 20px;
+      text-align: center;
+      z-index: 5;
+    }
+    .export-overlay.visible { display: grid; }
+    .export-box {
+      max-width: 360px;
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .transport {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .timecode {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--muted);
+      min-width: 105px;
+    }
+    input[type="range"] { accent-color: #a855f7; cursor: pointer; }
+
+    /* BUTTONS & INPUTS */
+    .input, .select, .textarea {
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      width: 100%;
+    }
+    .input:focus, .select:focus, .textarea:focus { border-color: #a855f7; }
+    .textarea { resize: vertical; }
+    .textarea.mono { font-family: var(--font-mono); font-size: 11.5px; line-height: 1.45; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      color: var(--text);
+      padding: 7px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+    .btn:hover:not(:disabled) { border-color: #6366f1; }
+    .btn:disabled { opacity: 0.48; cursor: not-allowed; }
+    .btn-primary { background: var(--grad); border-color: transparent; color: #fff; }
+    .btn-primary:hover:not(:disabled) { opacity: 0.92; }
+    .btn-green { background: #059669; border-color: transparent; color: #fff; }
+    .btn-green:hover:not(:disabled) { background: #10b981; }
+    .btn-soft { background: var(--accent-soft); border-color: transparent; color: #c4b5fd; }
+    .btn-danger { background: var(--red-soft); border-color: transparent; color: #fb7185; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      color: var(--muted);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .chip:hover { border-color: #a855f7; color: var(--text); }
+    .chip.active { background: var(--accent-soft); border-color: #a855f7; color: #e9d5ff; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--subtle);
+      color: var(--muted);
+    }
+    .pill.green { background: var(--green-soft); color: #34d399; }
+    .pill.amber { background: var(--amber-soft); color: #fbbf24; }
+    .pill.purple { background: rgba(168, 85, 247, 0.2); color: #d8b4fe; }
+
+    /* SCENE CARDS */
+    .scene-card {
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      border-left: 3.5px solid #a855f7;
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+    /* ENGINE & PROGRESS */
+    .seg {
+      display: inline-flex;
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .seg button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .seg button.active { background: var(--surface); color: #d8b4fe; }
+
+    .progress-wrap { display: none; align-items: center; gap: 8px; font-size: 11.5px; color: var(--muted); }
+    .progress-wrap.visible { display: flex; }
+    .progress-track { flex: 1; height: 6px; background: var(--bg); border-radius: 999px; overflow: hidden; }
+    .progress-bar { height: 100%; width: 0%; background: var(--grad); transition: width 0.2s; }
+
+    .stream-pre {
+      display: none;
+      margin: 0;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: #090b10;
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #cbd5e1;
+      max-height: 150px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+    .stream-pre.visible { display: block; }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+    }
+    .info-box {
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .info-box strong { display: block; color: var(--text); margin-bottom: 3px; font-size: 12.5px; }
+
+    @media (max-width: 640px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .tab { font-size: 11.5px; padding: 8px 4px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- STICKY HEADER + 4-TAB NAV -->
+  <div class="top-wrap">
+    <div class="top-inner">
+      <div class="header-row">
+        <div class="brand">
+          <div class="logo">&#127916;</div>
+          <div style="min-width:0;">
+            <h1>CineForge &mdash; Pure-HTML AI Movie Studio</h1>
+            <small id="header-sub">Neon Rain &bull; 1280&times;720 @ 30fps &bull; Local WebCodecs / MediaRecorder</small>
+          </div>
+        </div>
+        <button class="status-btn" onclick="switchTab('ai')" title="Configure WebLLM / WebGPU or Groq LPU">
+          <span class="dot" id="status-dot"></span>
+          <span id="status-text">Load GPU</span>
+        </button>
+      </div>
+
+      <nav class="tabs" role="tablist">
+        <button class="tab active" id="tab-studio" onclick="switchTab('studio')">
+          Studio
+        </button>
+        <button class="tab" id="tab-director" onclick="switchTab('director')">
+          AI Director
+        </button>
+        <button class="tab" id="tab-storyboard" onclick="switchTab('storyboard')">
+          Storyboard <span class="tab-badge" id="badge-scenes">4</span>
+        </button>
+        <button class="tab" id="tab-ai" onclick="switchTab('ai')">
+          AI &amp; Audio
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <main class="main">
+    <!-- TAB 1: STUDIO PLAYER & EXPORT -->
+    <section class="panel active" id="panel-studio">
+      <div class="stage-wrap">
+        <canvas id="movie-canvas" width="1280" height="720"></canvas>
+        <div class="export-overlay" id="export-overlay">
+          <div class="export-box">
+            <strong id="export-title">Rendering Movie...</strong>
+            <div class="progress-track"><div class="progress-bar" id="export-bar" style="width:0%;"></div></div>
+            <div style="font-size:12px; color:var(--muted);" id="export-status">Preparing frames...</div>
+            <button class="btn btn-sm btn-danger" onclick="cancelExport()">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TRANSPORT & TIMELINE -->
+      <div class="card">
+        <div class="transport">
+          <button class="btn btn-primary" id="btn-play" onclick="togglePlay()">&#9654; Play Movie</button>
+          <input type="range" id="scrubber" min="0" max="16" step="0.05" value="0" style="flex:1; min-width:150px;" oninput="onScrub(this.value)" />
+          <span class="timecode" id="timecode">00:00.0 / 00:16.0</span>
+        </div>
+
+        <!-- SCENE TIMELINE PILLS -->
+        <div class="chips" id="timeline-pills"></div>
+
+        <!-- AUDIO TOGGLES & EXPORT ACTIONS -->
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; padding-top:6px; border-top:1px solid var(--border);">
+          <div style="display:flex; gap:10px; flex-wrap:wrap; font-size:12px; color:var(--muted);">
+            <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
+              <input type="checkbox" id="chk-tts" checked onchange="savePrefs()" /> Voice Narration (TTS)
+            </label>
+            <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
+              <input type="checkbox" id="chk-music" checked onchange="savePrefs()" /> Web Audio Synth Score
+            </label>
+            <label style="display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
+              <input type="checkbox" id="chk-subs" checked onchange="drawAt(playhead); savePrefs();" /> Burn Subtitles
+            </label>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn btn-sm btn-green" id="btn-export-mp4" onclick="exportMp4WebCodecs()">Export .mp4 (WebCodecs)</button>
+            <button class="btn btn-sm btn-soft" id="btn-export-webm" onclick="exportWebmMediaRecorder()">Export .webm (+Audio)</button>
+            <button class="btn btn-sm" onclick="downloadSrt()">.srt</button>
+            <button class="btn btn-sm" onclick="downloadJson()">.json</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: AI DIRECTOR -->
+    <section class="panel" id="panel-director">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">AI Director &mdash; Generate Storyboard from Premise</h2>
+          <span class="pill purple" id="director-engine-pill">WebLLM / Groq JSON Schema</span>
+        </div>
+
+        <div>
+          <span class="label">Movie Premise / Concept</span>
+          <textarea class="textarea" id="premise-input" rows="3" placeholder="Describe your short film (e.g., A cybernetic detective tracks a rogue quantum signal through rain-soaked Sector 4)..."></textarea>
+        </div>
+
+        <div class="chips">
+          <button class="chip" onclick="loadPremisePreset('neon')">Neon Rain (Cyberpunk Noir)</button>
+          <button class="chip" onclick="loadPremisePreset('campus')">Campus Mars Rover (University Short)</button>
+          <button class="chip" onclick="loadPremisePreset('space')">First Light (Deep Space)</button>
+          <button class="chip" onclick="loadPremisePreset('explainer')">How Neural Nets Think (Explainer)</button>
+        </div>
+
+        <div class="grid-3">
+          <div>
+            <span class="label">Visual Style Motif</span>
+            <select class="select" id="style-select">
+              <option value="cyberpunk_rain">Cyberpunk Neon Rain</option>
+              <option value="space_voyage">Deep Space Voyage</option>
+              <option value="campus_sunrise">University Documentary</option>
+              <option value="noir_spotlight">Film Noir Spotlight</option>
+              <option value="kinetic_data">Kinetic AI Explainer</option>
+            </select>
+          </div>
+          <div>
+            <span class="label">Number of Scenes</span>
+            <select class="select" id="scene-count-select">
+              <option value="3">3 Scenes (~12–15s)</option>
+              <option value="4" selected>4 Scenes (~16–20s)</option>
+              <option value="5">5 Scenes (~20–25s)</option>
+              <option value="6">6 Scenes (~24–30s)</option>
+            </select>
+          </div>
+          <div>
+            <span class="label">Clip Segment Length</span>
+            <select class="select" id="clip-dur-select">
+              <option value="4" selected>4.0s / scene (Recommended)</option>
+              <option value="5">5.0s / scene</option>
+              <option value="6">6.0s / scene</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-primary" id="btn-generate-movie" onclick="generateStoryboardWithAi()" style="flex:1;">
+            &#10024; Direct &amp; Build Movie Storyboard JSON
+          </button>
+          <button class="btn btn-danger" id="btn-stop-ai" onclick="stopAi()" style="display:none;">Stop</button>
+        </div>
+
+        <pre class="stream-pre" id="director-stream"></pre>
+      </div>
+    </section>
+
+    <!-- TAB 3: STORYBOARD EDITOR & STANDARD JSON CONTRACT -->
+    <section class="panel" id="panel-storyboard">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Scene Timeline &amp; Camera Controls</h2>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-sm btn-soft" onclick="addBlankScene()">+ Add Scene</button>
+            <button class="btn btn-sm btn-primary" onclick="switchTab('studio'); togglePlay(true);">Preview Movie &rarr;</button>
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 120px; gap:8px;">
+          <div>
+            <span class="label">Movie Title</span>
+            <input class="input" id="movie-title-input" oninput="onTitleInput()" />
+          </div>
+          <div>
+            <span class="label">FPS</span>
+            <select class="select" id="fps-select" onchange="onFpsChange()">
+              <option value="24">24 fps</option>
+              <option value="30" selected>30 fps</option>
+            </select>
+          </div>
+        </div>
+        <div id="scenes-editor-list" style="display:flex; flex-direction:column; gap:10px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Standard Storyboard Data Contract (JSON)</h2>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-sm btn-soft" onclick="applyRawJson()">Apply JSON</button>
+            <button class="btn btn-sm" onclick="downloadJson()">Download .json</button>
+          </div>
+        </div>
+        <textarea class="textarea mono" id="raw-json-editor" rows="12"></textarea>
+      </div>
+    </section>
+
+    <!-- TAB 4: AI ENGINE, AUDIO & ARCHITECTURE SPECS -->
+    <section class="panel" id="panel-ai">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">AI Director Engine (WebLLM / WebGPU or Groq LPU)</h2>
+          <div class="seg" role="tablist">
+            <button id="btn-eng-webllm" class="active" onclick="selectEngine('webllm')">WebLLM / WebGPU</button>
+            <button id="btn-eng-groq" onclick="selectEngine('groq')">Groq LPU</button>
+          </div>
+        </div>
+
+        <div id="cfg-webllm" style="display:flex; gap:8px; flex-wrap:wrap;">
+          <select class="select" id="webllm-model" style="flex:1; min-width:210px;" onchange="savePrefs()">
+            <option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">Qwen 2.5 1.5B Instruct (Fast, ~1.1 GB)</option>
+            <option value="Llama-3.2-1B-Instruct-q4f16_1-MLC">Llama 3.2 1B Instruct (Ultra-Light)</option>
+            <option value="Llama-3.2-3B-Instruct-q4f16_1-MLC">Llama 3.2 3B Instruct (Stronger)</option>
+            <option value="Phi-3.5-mini-instruct-q4f16_1-MLC">Phi-3.5 Mini Instruct</option>
+          </select>
+          <button class="btn btn-primary" id="btn-load-gpu" onclick="initWebLLM()">Load Model on GPU</button>
+        </div>
+
+        <div id="cfg-groq" style="display:none; gap:8px; flex-wrap:wrap;">
+          <select class="select" id="groq-model" style="width:auto; flex:1; min-width:170px;" onchange="savePrefs()">
+            <option value="llama-3.3-70b-versatile">llama-3.3-70b-versatile</option>
+            <option value="llama-3.1-8b-instant">llama-3.1-8b-instant</option>
+            <option value="meta-llama/llama-4-scout-17b-16e-instruct">llama-4-scout-17b-16e-instruct</option>
+            <option value="qwen/qwen3-32b">qwen/qwen3-32b</option>
+          </select>
+          <input class="input" id="groq-key" type="password" placeholder="gsk_... (saved locally)" style="flex:1; min-width:170px;" oninput="savePrefs()" />
+          <button class="btn btn-sm" id="btn-show-key" onclick="toggleKey()">Show</button>
+        </div>
+
+        <div class="progress-wrap" id="gpu-progress">
+          <div class="progress-track"><div class="progress-bar" id="gpu-bar"></div></div>
+          <span id="gpu-text">Loading...</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Voice Narration &amp; Procedural Score</h2>
+          <button class="btn btn-sm" onclick="resetDemo()">Reset Demo</button>
+        </div>
+        <div class="grid-2">
+          <div>
+            <span class="label">Browser TTS Voice (window.speechSynthesis)</span>
+            <select class="select" id="tts-voice-select" onchange="savePrefs()"></select>
+          </div>
+          <div>
+            <span class="label">Web Audio Background Score Mood</span>
+            <select class="select" id="music-mood-select" onchange="savePrefs()">
+              <option value="cyberpunk">Cyberpunk Synth Drone (D Minor)</option>
+              <option value="space">Deep Space Ambient Pad (C Lydian)</option>
+              <option value="uplifting">Warm Documentary Pulse (G Major)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Browser-Only Engineering Guardrails</h2>
+          <span class="pill green">GitHub Pages Safe (No COOP/COEP Required)</span>
+        </div>
+        <div class="info-grid">
+          <div class="info-box">
+            <strong>720p Deterministic Canvas</strong>
+            Renders <code>1280&times;720</code> frames via <code>drawFrame(timeInSeconds)</code> with 4–6s segments to stay well inside browser memory ceilings.
+          </div>
+          <div class="info-box">
+            <strong>Offline WebCodecs .mp4</strong>
+            Uses native <code>VideoEncoder</code> + <code>mp4-muxer</code> for faster-than-real-time, frame-accurate MP4 export without SharedArrayBuffer headers.
+          </div>
+          <div class="info-box">
+            <strong>MediaRecorder .webm + Audio</strong>
+            Captures <code>canvas.captureStream(fps)</code> muxed with procedural <code>AudioContext</code> score into a single downloadable <code>.webm</code> blob.
+          </div>
+          <div class="info-box">
+            <strong>BYOK Keyframe Ready</strong>
+            Attach custom PNG/JPG keyframes per scene in the Storyboard tab for smooth Ken Burns camera zoom &amp; subtitle burn-in.
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    /* =========================================================================
+       STANDARD STORYBOARD DATA CONTRACT & PRESETS
+       ========================================================================= */
+    const PRESET_MOVIES = {
+      neon: {
+        title: "Neon Rain",
+        aspectRatio: "16:9",
+        fps: 30,
+        scenes: [
+          {
+            id: "scene_01",
+            duration: 4.0,
+            visualPrompt: "Wide establishing shot of a cybernetic detective under a neon sign, rain streaks, slow dolly-in",
+            canvasProps: { bg: "#0f172a", accent: "#38bdf8", motif: "cyberpunk_rain", cameraZoom: [1.0, 1.15] },
+            dialogue: { speaker: "Detective", text: "The signal always leads back to Sector 4.", voiceId: "narrator_deep" }
+          },
+          {
+            id: "scene_02",
+            duration: 4.5,
+            visualPrompt: "Neon skyline reflected in wet asphalt, drifting holographic beacons, subtle crane tilt",
+            canvasProps: { bg: "#130f26", accent: "#ec4899", motif: "cyberpunk_rain", cameraZoom: [1.08, 1.0] },
+            dialogue: { speaker: "AI Dispatch", text: "Trace locked. Zero backend servers detected—the broadcast is coming from inside the browser.", voiceId: "synth_calm" }
+          },
+          {
+            id: "scene_03",
+            duration: 4.0,
+            visualPrompt: "Dramatic noir spotlight sweeping across shadowed corridor with floating dust motes",
+            canvasProps: { bg: "#0b1120", accent: "#f59e0b", motif: "noir_spotlight", cameraZoom: [1.0, 1.18] },
+            dialogue: { speaker: "Detective", text: "Then whoever built this neural key is running local silicon.", voiceId: "narrator_deep" }
+          },
+          {
+            id: "scene_04",
+            duration: 4.0,
+            visualPrompt: "Pulsing neural grid converging into a glowing horizon title card",
+            canvasProps: { bg: "#0f1024", accent: "#a855f7", motif: "kinetic_data", cameraZoom: [1.0, 1.12] },
+            dialogue: { speaker: "Narrator", text: "Neon Rain. Rendered 100 percent locally in HTML5.", voiceId: "narrator_deep" }
+          }
+        ]
+      },
+      campus: {
+        title: "Campus Mars Rover",
+        aspectRatio: "16:9",
+        fps: 30,
+        scenes: [
+          {
+            id: "scene_01",
+            duration: 4.0,
+            visualPrompt: "Warm golden sunrise over university engineering towers, rising knowledge particles",
+            canvasProps: { bg: "#172554", accent: "#fbbf24", motif: "campus_sunrise", cameraZoom: [1.0, 1.14] },
+            dialogue: { speaker: "Narrator", text: "At dawn on campus, twelve undergraduates power up a rover built for red dust.", voiceId: "warm_doc" }
+          },
+          {
+            id: "scene_02",
+            duration: 4.5,
+            visualPrompt: "Pulsing telemetry grid showing autonomous LIDAR navigation and obstacle vectors",
+            canvasProps: { bg: "#0f172a", accent: "#10b981", motif: "kinetic_data", cameraZoom: [1.05, 1.16] },
+            dialogue: { speaker: "Lead Engineer", text: "Every navigation decision runs on edge silicon—zero cloud latency in the field.", voiceId: "student_lead" }
+          },
+          {
+            id: "scene_03",
+            duration: 4.0,
+            visualPrompt: "Deep space view of Mars glowing beneath an orbital starfield",
+            canvasProps: { bg: "#1c0f13", accent: "#f97316", motif: "space_voyage", cameraZoom: [1.0, 1.15] },
+            dialogue: { speaker: "Narrator", text: "From a basement robotics lab to the desert proving grounds—tomorrow starts here.", voiceId: "warm_doc" }
+          }
+        ]
+      },
+      space: {
+        title: "First Light",
+        aspectRatio: "16:9",
+        fps: 30,
+        scenes: [
+          {
+            id: "scene_01",
+            duration: 4.5,
+            visualPrompt: "Deep starfield drifting toward a glowing ringed exoplanet",
+            canvasProps: { bg: "#070b1a", accent: "#60a5fa", motif: "space_voyage", cameraZoom: [1.0, 1.16] },
+            dialogue: { speaker: "Commander", text: "Four light-years out, and the horizon finally opens.", voiceId: "calm_lead" }
+          },
+          {
+            id: "scene_02",
+            duration: 4.5,
+            visualPrompt: "Kinetic orbital telemetry wave decoding a rhythmic radio pulse",
+            canvasProps: { bg: "#0f1028", accent: "#c084fc", motif: "kinetic_data", cameraZoom: [1.06, 1.0] },
+            dialogue: { speaker: "Science Officer", text: "Spectral lock confirmed. Liquid water signatures on the inner moon.", voiceId: "synth_calm" }
+          },
+          {
+            id: "scene_03",
+            duration: 4.0,
+            visualPrompt: "Golden eclipse rim lighting a serene planetary silhouette",
+            canvasProps: { bg: "#110d1e", accent: "#f59e0b", motif: "space_voyage", cameraZoom: [1.0, 1.18] },
+            dialogue: { speaker: "Commander", text: "Set course for first light.", voiceId: "calm_lead" }
+          }
+        ]
+      },
+      explainer: {
+        title: "How Neural Nets Think",
+        aspectRatio: "16:9",
+        fps: 30,
+        scenes: [
+          {
+            id: "scene_01",
+            duration: 4.0,
+            visualPrompt: "Clean kinetic grid of glowing nodes lighting up in layered waves",
+            canvasProps: { bg: "#0b132b", accent: "#38bdf8", motif: "kinetic_data", cameraZoom: [1.0, 1.12] },
+            dialogue: { speaker: "Host", text: "Every prompt you type turns into thousands of numbers racing through layers of attention.", voiceId: "explainer" }
+          },
+          {
+            id: "scene_02",
+            duration: 4.5,
+            visualPrompt: "Focused spotlight revealing hidden patterns inside high-dimensional geometry",
+            canvasProps: { bg: "#111827", accent: "#a855f7", motif: "noir_spotlight", cameraZoom: [1.04, 1.16] },
+            dialogue: { speaker: "Host", text: "Each layer weighs context, discards noise, and sharpens the next token prediction.", voiceId: "explainer" }
+          },
+          {
+            id: "scene_03",
+            duration: 4.0,
+            visualPrompt: "Bright sunrise horizon symbolizing human-AI creative collaboration",
+            canvasProps: { bg: "#172554", accent: "#34d399", motif: "campus_sunrise", cameraZoom: [1.0, 1.14] },
+            dialogue: { speaker: "Host", text: "And with WebGPU, that entire intelligence now fits inside a single browser tab.", voiceId: "explainer" }
+          }
+        ]
+      }
+    };
+
+    const STORAGE_KEY = "cineforge_movie_studio_v1";
+
+    function defaultState() {
+      return {
+        activeTab: "studio",
+        engine: "webllm",
+        webllmModel: "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+        groqModel: "llama-3.3-70b-versatile",
+        groqKey: "",
+        ttsEnabled: true,
+        musicEnabled: true,
+        subsEnabled: true,
+        ttsVoice: "",
+        musicMood: "cyberpunk",
+        premise: "A cybernetic detective tracks a rogue quantum signal through rain-soaked Sector 4.",
+        storyboard: structuredClone(PRESET_MOVIES.neon)
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const p = JSON.parse(raw);
+        const d = defaultState();
+        return { ...d, ...p, storyboard: p.storyboard?.scenes?.length ? p.storyboard : d.storyboard };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    let state = loadState();
+    let webllmLib = null, mlcEngine = null, webllmStatus = "idle", loadedModel = null;
+    let isGenerating = false, abortCtrl = null;
+    let isPlaying = false, playhead = 0, rafId = null, lastTs = 0, lastSpokenSceneId = null;
+    let liveAudioCtx = null, liveAudioNodes = [];
+    let isExporting = false, exportAborted = false;
+    const keyframeImages = new Map(); // sceneId -> HTMLImageElement
+
+    const canvas = document.getElementById("movie-canvas");
+    const ctx = canvas.getContext("2d");
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    function totalDuration() {
+      return (state.storyboard.scenes || []).reduce((acc, s) => acc + Math.max(1, Number(s.duration || 4)), 0);
+    }
+
+    function sceneAtTime(t) {
+      let acc = 0;
+      const scenes = state.storyboard.scenes || [];
+      for (let i = 0; i < scenes.length; i++) {
+        const dur = Math.max(1, Number(scenes[i].duration || 4));
+        if (t < acc + dur || i === scenes.length - 1) {
+          return { scene: scenes[i], index: i, localT: Math.max(0, Math.min(dur, t - acc)), duration: dur, startT: acc };
+        }
+        acc += dur;
+      }
+      return null;
+    }
+
+    /* =========================================================================
+       DETERMINISTIC CANVAS RENDERER: drawFrame(timeInSeconds)
+       ========================================================================= */
+    function hexToRgb(hex) {
+      const m = String(hex || "#0f172a").replace("#", "").match(/^([0-9a-f]{6})$/i);
+      if (!m) return [15, 23, 42];
+      const n = parseInt(m[1], 16);
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    }
+
+    function seededRand(seed) {
+      let x = Math.sin(seed * 12.9898 + 78.233) * 43758.5453;
+      return x - Math.floor(x);
+    }
+
+    function wrapText(c, text, maxW) {
+      const words = String(text || "").split(/\s+/);
+      const lines = [];
+      let cur = "";
+      for (const w of words) {
+        const test = cur ? `${cur} ${w}` : w;
+        if (c.measureText(test).width > maxW && cur) { lines.push(cur); cur = w; }
+        else cur = test;
+      }
+      if (cur) lines.push(cur);
+      return lines;
+    }
+
+    function drawFrame(timeInSeconds) {
+      const W = canvas.width, H = canvas.height;
+      const info = sceneAtTime(timeInSeconds);
+      if (!info) return;
+      const { scene, index, localT, duration } = info;
+      const progress = Math.max(0, Math.min(1, localT / duration));
+      const props = scene.canvasProps || {};
+      const bgHex = props.bg || "#0f172a";
+      const accentHex = props.accent || "#38bdf8";
+      const motif = props.motif || "cyberpunk_rain";
+      const zoomRange = Array.isArray(props.cameraZoom) && props.cameraZoom.length === 2 ? props.cameraZoom : [1.0, 1.14];
+      const zoom = zoomRange[0] + (zoomRange[1] - zoomRange[0]) * progress;
+      const [ar, ag, ab] = hexToRgb(accentHex);
+
+      ctx.save();
+      ctx.fillStyle = bgHex;
+      ctx.fillRect(0, 0, W, H);
+
+      // Apply camera dolly zoom around center
+      ctx.translate(W / 2, H / 2);
+      ctx.scale(zoom, zoom);
+      ctx.translate(-W / 2, -H / 2);
+
+      // If user attached a custom keyframe image (Architecture B BYOK), render with Ken Burns
+      const kfImg = keyframeImages.get(scene.id);
+      if (kfImg && kfImg.complete && kfImg.naturalWidth > 0) {
+        const scale = Math.max(W / kfImg.naturalWidth, H / kfImg.naturalHeight);
+        const dw = kfImg.naturalWidth * scale, dh = kfImg.naturalHeight * scale;
+        ctx.drawImage(kfImg, (W - dw) / 2, (H - dh) / 2, dw, dh);
+        ctx.fillStyle = "rgba(8, 10, 18, 0.36)";
+        ctx.fillRect(0, 0, W, H);
+      } else {
+        // Rich procedural motif rendering
+        const bgGrad = ctx.createRadialGradient(W * 0.5, H * 0.38, 40, W * 0.5, H * 0.5, W * 0.72);
+        bgGrad.addColorStop(0, `rgba(${ar},${ag},${ab},0.28)`);
+        bgGrad.addColorStop(1, bgHex);
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        if (motif === "cyberpunk_rain") {
+          // Distant city skyline
+          ctx.fillStyle = "rgba(7, 10, 20, 0.85)";
+          for (let b = 0; b < 22; b++) {
+            const bw = 42 + seededRand(b + 1) * 58;
+            const bh = 130 + seededRand(b + 31) * 260;
+            const bx = b * 64 - 20;
+            ctx.fillRect(bx, H - bh - 50, bw, bh + 50);
+            // Neon building windows
+            ctx.fillStyle = b % 3 === 0 ? `rgba(${ar},${ag},${ab},0.48)` : "rgba(255,255,255,0.12)";
+            for (let wy = H - bh - 30; wy < H - 90; wy += 24) {
+              if (seededRand(b * 100 + wy) > 0.45) ctx.fillRect(bx + 10, wy, bw - 20, 6);
+            }
+            ctx.fillStyle = "rgba(7, 10, 20, 0.85)";
+          }
+          // Glowing neon horizon sign
+          const pulse = 0.65 + 0.35 * Math.sin(timeInSeconds * 4.2);
+          ctx.strokeStyle = `rgba(${ar},${ag},${ab},${pulse})`;
+          ctx.lineWidth = 3;
+          ctx.strokeRect(W * 0.14, H * 0.24, 210, 64);
+          ctx.fillStyle = `rgba(${ar},${ag},${ab},${pulse * 0.9})`;
+          ctx.font = "700 22px ui-monospace, monospace";
+          ctx.fillText(`SECTOR 0${index + 1}`, W * 0.14 + 36, H * 0.24 + 40);
+          // Animated rain streaks
+          ctx.strokeStyle = `rgba(${ar},${ag},${ab},0.35)`;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          for (let r = 0; r < 110; r++) {
+            const rx = (seededRand(r + 10) * (W + 200) - timeInSeconds * 160) % (W + 200);
+            const ry = (seededRand(r + 200) * H + timeInSeconds * (520 + (r % 5) * 60)) % H;
+            const xPos = rx < -40 ? rx + W + 200 : rx;
+            ctx.moveTo(xPos, ry);
+            ctx.lineTo(xPos - 10, ry + 34);
+          }
+          ctx.stroke();
+        } else if (motif === "space_voyage") {
+          // Parallax stars
+          for (let s = 0; s < 160; s++) {
+            const sx = (seededRand(s + 5) * W + timeInSeconds * (6 + (s % 4) * 5)) % W;
+            const sy = seededRand(s + 500) * H;
+            const rad = 0.8 + seededRand(s + 99) * 2.2;
+            const alpha = 0.4 + 0.6 * Math.abs(Math.sin(timeInSeconds * 2 + s));
+            ctx.fillStyle = `rgba(255,255,255,${alpha})`;
+            ctx.beginPath();
+            ctx.arc(sx, sy, rad, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          // Glowing planet + orbital ring
+          const px = W * 0.68 - progress * 28, py = H * 0.44;
+          const pGrad = ctx.createRadialGradient(px - 45, py - 40, 20, px, py, 145);
+          pGrad.addColorStop(0, `rgba(${ar},${ag},${ab},0.95)`);
+          pGrad.addColorStop(0.7, `rgba(${Math.round(ar * 0.4)},${Math.round(ag * 0.4)},${Math.round(ab * 0.55)},0.9)`);
+          pGrad.addColorStop(1, "rgba(6,8,18,0.98)");
+          ctx.fillStyle = pGrad;
+          ctx.beginPath();
+          ctx.arc(px, py, 138, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = `rgba(${ar},${ag},${ab},0.48)`;
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.ellipse(px, py + 6, 235, 42, -0.22, 0, Math.PI * 2);
+          ctx.stroke();
+        } else if (motif === "campus_sunrise") {
+          // Warm rising sun
+          const sunY = H * 0.68 - progress * 55;
+          const sGrad = ctx.createRadialGradient(W * 0.5, sunY, 15, W * 0.5, sunY, 320);
+          sGrad.addColorStop(0, `rgba(${ar},${ag},${ab},0.95)`);
+          sGrad.addColorStop(0.45, `rgba(${ar},${ag},${ab},0.28)`);
+          sGrad.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = sGrad;
+          ctx.fillRect(0, 0, W, H);
+          // Architectural campus silhouette + central spire
+          ctx.fillStyle = "rgba(12, 18, 36, 0.9)";
+          ctx.fillRect(0, H * 0.72, W, H * 0.28);
+          ctx.fillRect(W * 0.45, H * 0.30, W * 0.1, H * 0.42);
+          ctx.beginPath();
+          ctx.moveTo(W * 0.45, H * 0.30);
+          ctx.lineTo(W * 0.5, H * 0.19);
+          ctx.lineTo(W * 0.55, H * 0.30);
+          ctx.fill();
+          // Floating golden particles
+          for (let k = 0; k < 45; k++) {
+            const kx = seededRand(k + 2) * W;
+            const ky = (H - ((seededRand(k + 80) * H + timeInSeconds * 42) % H));
+            ctx.fillStyle = `rgba(${ar},${ag},${ab},0.55)`;
+            ctx.beginPath();
+            ctx.arc(kx, ky, 2.5 + (k % 3), 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else if (motif === "noir_spotlight") {
+          // Sweeping spotlight cone
+          const sx = W * (0.25 + 0.5 * (0.5 + 0.5 * Math.sin(timeInSeconds * 1.1)));
+          const cone = ctx.createLinearGradient(sx, 0, sx, H);
+          cone.addColorStop(0, `rgba(${ar},${ag},${ab},0.42)`);
+          cone.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = cone;
+          ctx.beginPath();
+          ctx.moveTo(sx - 40, 0);
+          ctx.lineTo(sx + 40, 0);
+          ctx.lineTo(sx + 290, H);
+          ctx.lineTo(sx - 290, H);
+          ctx.closePath();
+          ctx.fill();
+          // Floating dust motes
+          for (let d = 0; d < 65; d++) {
+            const dx = (seededRand(d + 11) * W + Math.sin(timeInSeconds + d) * 30);
+            const dy = (seededRand(d + 303) * H + timeInSeconds * 18) % H;
+            ctx.fillStyle = "rgba(255,255,255,0.28)";
+            ctx.beginPath();
+            ctx.arc(dx, dy, 1.5 + (d % 3), 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else {
+          // kinetic_data: animated wave & connected nodes
+          ctx.strokeStyle = `rgba(${ar},${ag},${ab},0.28)`;
+          ctx.lineWidth = 2;
+          for (let row = 0; row < 5; row++) {
+            ctx.beginPath();
+            for (let x = 0; x <= W; x += 24) {
+              const y = H * (0.3 + row * 0.1) + Math.sin(x * 0.008 + timeInSeconds * 2.2 + row) * 32;
+              if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+          }
+          const nodes = [];
+          for (let n = 0; n < 24; n++) {
+            const nx = W * 0.12 + (n % 6) * (W * 0.15) + Math.sin(timeInSeconds + n) * 18;
+            const ny = H * 0.22 + Math.floor(n / 6) * (H * 0.16) + Math.cos(timeInSeconds * 1.2 + n) * 14;
+            nodes.push([nx, ny]);
+          }
+          ctx.strokeStyle = `rgba(${ar},${ag},${ab},0.22)`;
+          for (let i = 0; i < nodes.length; i++) {
+            for (let j = i + 1; j < nodes.length; j++) {
+              const dist = Math.hypot(nodes[i][0] - nodes[j][0], nodes[i][1] - nodes[j][1]);
+              if (dist < 220) {
+                ctx.beginPath(); ctx.moveTo(nodes[i][0], nodes[i][1]); ctx.lineTo(nodes[j][0], nodes[j][1]); ctx.stroke();
+              }
+            }
+          }
+          nodes.forEach(([nx, ny], i) => {
+            ctx.fillStyle = `rgba(${ar},${ag},${ab},0.85)`;
+            ctx.beginPath(); ctx.arc(nx, ny, 5 + (i % 3), 0, Math.PI * 2); ctx.fill();
+          });
+        }
+      }
+      ctx.restore();
+
+      // Cinematic vignette + letterbox bars
+      const vig = ctx.createRadialGradient(W / 2, H / 2, H * 0.25, W / 2, H / 2, W * 0.68);
+      vig.addColorStop(0, "rgba(0,0,0,0)");
+      vig.addColorStop(1, "rgba(0,0,0,0.58)");
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, W, H);
+
+      const barH = 54;
+      ctx.fillStyle = "rgba(4, 6, 10, 0.94)";
+      ctx.fillRect(0, 0, W, barH);
+      ctx.fillRect(0, H - barH, W, barH);
+
+      // Header overlay: Movie title & scene badge
+      ctx.fillStyle = "rgba(255,255,255,0.72)";
+      ctx.font = "700 16px Inter, sans-serif";
+      ctx.fillText(`${(state.storyboard.title || "UNTITLED").toUpperCase()}`, 34, 33);
+      ctx.fillStyle = accentHex;
+      ctx.font = "700 14px ui-monospace, monospace";
+      const sTag = `SCENE ${String(index + 1).padStart(2, "0")} / ${String(state.storyboard.scenes.length).padStart(2, "0")}  •  ${localT.toFixed(1)}s`;
+      const tagW = ctx.measureText(sTag).width;
+      ctx.fillText(sTag, W - tagW - 34, 33);
+
+      // Opening title card on scene 1 (first 2.2s)
+      if (index === 0 && localT < 2.2) {
+        const a = localT < 1.6 ? Math.min(1, localT * 1.6) : Math.max(0, (2.2 - localT) / 0.6);
+        ctx.save();
+        ctx.globalAlpha = a;
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "700 62px Georgia, serif";
+        ctx.textAlign = "center";
+        ctx.fillText(state.storyboard.title || "Untitled Short", W / 2, H * 0.46);
+        ctx.fillStyle = accentHex;
+        ctx.font = "600 18px Inter, sans-serif";
+        ctx.fillText("DIRECTED IN-BROWSER  •  CINEFORGE PURE-HTML STUDIO", W / 2, H * 0.53);
+        ctx.restore();
+      }
+
+      // Subtle visual prompt caption top-left inside frame
+      ctx.fillStyle = "rgba(255,255,255,0.42)";
+      ctx.font = "500 13px ui-monospace, monospace";
+      const vp = (scene.visualPrompt || "").slice(0, 92);
+      ctx.fillText(vp, 34, barH + 26);
+
+      // Burn-in subtitles / dialogue lower-third
+      if (state.subsEnabled && scene.dialogue?.text) {
+        ctx.save();
+        ctx.font = "600 26px Inter, -apple-system, sans-serif";
+        const lines = wrapText(ctx, scene.dialogue.text, W - 220).slice(0, 2);
+        const boxH = 38 + lines.length * 34;
+        const boxY = H - barH - boxH - 22;
+        ctx.fillStyle = "rgba(7, 10, 18, 0.78)";
+        ctx.beginPath();
+        ctx.roundRect(90, boxY, W - 180, boxH, 12);
+        ctx.fill();
+        ctx.strokeStyle = `rgba(${ar},${ag},${ab},0.55)`;
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = accentHex;
+        ctx.font = "800 13px Inter, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText((scene.dialogue.speaker || "NARRATOR").toUpperCase(), W / 2, boxY + 23);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "600 25px Inter, -apple-system, sans-serif";
+        lines.forEach((ln, li) => {
+          ctx.fillText(ln, W / 2, boxY + 54 + li * 34);
+        });
+        ctx.restore();
+      }
+
+      // Smooth fade-in / fade-out transition at scene edges (0.28s)
+      const fadeDur = 0.28;
+      let fadeAlpha = 0;
+      if (localT < fadeDur) fadeAlpha = 1 - localT / fadeDur;
+      else if (duration - localT < fadeDur) fadeAlpha = 1 - (duration - localT) / fadeDur;
+      if (fadeAlpha > 0.01) {
+        ctx.fillStyle = `rgba(4, 6, 10, ${Math.min(1, fadeAlpha * 0.85)})`;
+        ctx.fillRect(0, 0, W, H);
+      }
+    }
+
+    function drawAt(t) {
+      playhead = Math.max(0, Math.min(totalDuration(), Number(t || 0)));
+      drawFrame(playhead);
+      document.getElementById("scrubber").value = playhead.toFixed(2);
+      document.getElementById("timecode").textContent = `${fmtTime(playhead)} / ${fmtTime(totalDuration())}`;
+      highlightActiveTimelinePill();
+    }
+
+    function fmtTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = (sec % 60).toFixed(1).padStart(4, "0");
+      return `${String(m).padStart(2, "0")}:${s}`;
+    }
+
+    /* =========================================================================
+       WEB AUDIO PROCEDURAL SCORE & BROWSER TTS
+       ========================================================================= */
+    function getMoodChords() {
+      if (state.musicMood === "space") return [[130.81, 196.0, 246.94], [146.83, 220.0, 293.66], [164.81, 246.94, 329.63]];
+      if (state.musicMood === "uplifting") return [[196.0, 246.94, 293.66], [220.0, 261.63, 329.63], [164.81, 246.94, 329.63]];
+      return [[73.42, 110.0, 146.83], [65.41, 98.0, 130.81], [58.27, 87.31, 116.54]]; // cyberpunk D minor
+    }
+
+    function buildWebAudioTrack(scenes, targetCtx, destNode, startOffsetSec = 0) {
+      const chords = getMoodChords();
+      const master = targetCtx.createGain();
+      master.gain.value = 0.14;
+      master.connect(destNode);
+
+      const now = targetCtx.currentTime;
+      let acc = 0;
+      const nodes = [master];
+      scenes.forEach((s, idx) => {
+        const dur = Math.max(1, Number(s.duration || 4));
+        const end = acc + dur;
+        if (end > startOffsetSec) {
+          const segStart = Math.max(0, acc - startOffsetSec);
+          const segEnd = end - startOffsetSec;
+          const chord = chords[idx % chords.length];
+          chord.forEach((freq, fi) => {
+            const osc = targetCtx.createOscillator();
+            const g = targetCtx.createGain();
+            osc.type = fi === 0 ? "triangle" : "sine";
+            osc.frequency.setValueAtTime(freq, now + segStart);
+            g.gain.setValueAtTime(0.0001, now + segStart);
+            g.gain.linearRampToValueAtTime(fi === 0 ? 0.35 : 0.18, now + segStart + 0.35);
+            g.gain.setValueAtTime(fi === 0 ? 0.32 : 0.16, Math.max(now + segStart + 0.4, now + segEnd - 0.35));
+            g.gain.linearRampToValueAtTime(0.0001, now + segEnd);
+            osc.connect(g);
+            g.connect(master);
+            osc.start(now + segStart);
+            osc.stop(now + segEnd + 0.05);
+            nodes.push(osc, g);
+          });
+        }
+        acc = end;
+      });
+      return nodes;
+    }
+
+    function stopLiveAudio() {
+      liveAudioNodes.forEach(n => { try { n.stop?.(); n.disconnect?.(); } catch {} });
+      liveAudioNodes = [];
+      if (liveAudioCtx) { try { liveAudioCtx.close(); } catch {} liveAudioCtx = null; }
+      if ("speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch {} }
+    }
+
+    function speakSceneDialogue(scene) {
+      if (!state.ttsEnabled || !scene?.dialogue?.text || !("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(scene.dialogue.text);
+        u.rate = 1.02;
+        const voices = window.speechSynthesis.getVoices();
+        if (state.ttsVoice) {
+          const match = voices.find(v => v.name === state.ttsVoice);
+          if (match) u.voice = match;
+        }
+        window.speechSynthesis.speak(u);
+      } catch {}
+    }
+
+    function togglePlay(forcePlay) {
+      if (isExporting) return;
+      const next = forcePlay !== undefined ? Boolean(forcePlay) : !isPlaying;
+      if (next) {
+        if (playhead >= totalDuration() - 0.08) playhead = 0;
+        isPlaying = true;
+        lastTs = performance.now();
+        lastSpokenSceneId = null;
+        document.getElementById("btn-play").innerHTML = "&#9646;&#9646; Pause";
+        if (state.musicEnabled) {
+          try {
+            liveAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            liveAudioNodes = buildWebAudioTrack(state.storyboard.scenes, liveAudioCtx, liveAudioCtx.destination, playhead);
+          } catch {}
+        }
+        rafId = requestAnimationFrame(tick);
+      } else {
+        isPlaying = false;
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = null;
+        stopLiveAudio();
+        document.getElementById("btn-play").innerHTML = "&#9654; Play Movie";
+      }
+    }
+
+    function tick(now) {
+      if (!isPlaying) return;
+      const dt = Math.min(0.1, (now - lastTs) / 1000);
+      lastTs = now;
+      playhead += dt;
+      const info = sceneAtTime(playhead);
+      if (info && info.scene.id !== lastSpokenSceneId) {
+        lastSpokenSceneId = info.scene.id;
+        speakSceneDialogue(info.scene);
+      }
+      if (playhead >= totalDuration()) {
+        drawAt(totalDuration());
+        togglePlay(false);
+        return;
+      }
+      drawAt(playhead);
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function onScrub(val) {
+      if (isPlaying) togglePlay(false);
+      drawAt(Number(val));
+    }
+
+    function jumpToScene(idx) {
+      let acc = 0;
+      for (let i = 0; i < idx; i++) acc += Math.max(1, Number(state.storyboard.scenes[i].duration || 4));
+      if (isPlaying) togglePlay(false);
+      drawAt(acc + 0.05);
+    }
+
+    /* =========================================================================
+       VIDEO EXPORT: WEBCODECS (.mp4) + MEDIARECORDER (.webm + WEB AUDIO)
+       ========================================================================= */
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = filename; a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+
+    function showExportUI(visible, title = "", pct = 0, status = "") {
+      document.getElementById("export-overlay").classList.toggle("visible", visible);
+      if (title) document.getElementById("export-title").textContent = title;
+      document.getElementById("export-bar").style.width = `${Math.round(pct)}%`;
+      if (status) document.getElementById("export-status").textContent = status;
+    }
+
+    function cancelExport() { exportAborted = true; }
+
+    async function exportMp4WebCodecs() {
+      if (isExporting) return;
+      if (isPlaying) togglePlay(false);
+      if (typeof VideoEncoder === "undefined" || typeof VideoFrame === "undefined") {
+        alert("WebCodecs VideoEncoder is not supported in this browser. Using MediaRecorder .webm export instead.");
+        exportWebmMediaRecorder();
+        return;
+      }
+
+      isExporting = true;
+      exportAborted = false;
+      const fps = Number(state.storyboard.fps || 30);
+      const dur = totalDuration();
+      const totalFrames = Math.max(1, Math.round(dur * fps));
+      showExportUI(true, "Offline WebCodecs MP4 Encoding", 4, "Loading mp4-muxer...");
+
+      try {
+        const { Muxer, ArrayBufferTarget } = await import("https://esm.run/mp4-muxer");
+        const target = new ArrayBufferTarget();
+        const muxer = new Muxer({
+          target,
+          video: { codec: "avc", width: canvas.width, height: canvas.height },
+          fastStart: "in-memory"
+        });
+
+        let encoderErr = null;
+        const encoder = new VideoEncoder({
+          output: (chunk, meta) => muxer.addVideoChunk(chunk, meta),
+          error: (e) => { encoderErr = e; }
+        });
+
+        const cfg = {
+          codec: "avc1.42001f",
+          width: canvas.width,
+          height: canvas.height,
+          bitrate: 4_000_000,
+          framerate: fps
+        };
+        const sup = await VideoEncoder.isConfigSupported(cfg);
+        if (!sup.supported) throw new Error("H.264 AVC VideoEncoder unsupported—try Export .webm");
+        encoder.configure(cfg);
+
+        for (let f = 0; f < totalFrames; f++) {
+          if (exportAborted) break;
+          if (encoderErr) throw encoderErr;
+          const tSec = f / fps;
+          drawFrame(tSec);
+          const frame = new VideoFrame(canvas, { timestamp: Math.round(tSec * 1_000_000), duration: Math.round(1_000_000 / fps) });
+          encoder.encode(frame, { keyFrame: f % (fps * 2) === 0 });
+          frame.close();
+          if (f % 8 === 0) {
+            showExportUI(true, "Offline WebCodecs MP4 Encoding", (f / totalFrames) * 95, `Encoding frame ${f + 1} / ${totalFrames} (${fps} fps)...`);
+            await new Promise(r => setTimeout(r, 0));
+          }
+        }
+
+        if (!exportAborted) {
+          showExportUI(true, "Finalizing MP4...", 98, "Flushing video frames...");
+          await encoder.flush();
+          muxer.finalize();
+          const slug = (state.storyboard.title || "movie").toLowerCase().replace(/[^a-z0-9]+/g, "_");
+          downloadBlob(new Blob([target.buffer], { type: "video/mp4" }), `${slug}.mp4`);
+        }
+      } catch (err) {
+        alert(`WebCodecs MP4 notice: ${err?.message || err}. Falling back to .webm export.`);
+        showExportUI(false);
+        isExporting = false;
+        exportWebmMediaRecorder();
+        return;
+      } finally {
+        isExporting = false;
+        showExportUI(false);
+        drawAt(playhead);
+      }
+    }
+
+    async function exportWebmMediaRecorder() {
+      if (isExporting) return;
+      if (isPlaying) togglePlay(false);
+      if (typeof MediaRecorder === "undefined") { alert("MediaRecorder is not supported in this browser."); return; }
+
+      isExporting = true;
+      exportAborted = false;
+      const fps = Number(state.storyboard.fps || 30);
+      const dur = totalDuration();
+      showExportUI(true, "Recording WebM + Web Audio Score", 2, `Real-time capture (${dur.toFixed(1)}s)...`);
+
+      let audioCtx = null;
+      try {
+        const videoStream = canvas.captureStream(fps);
+        const tracks = [...videoStream.getVideoTracks()];
+        if (state.musicEnabled) {
+          try {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            const dest = audioCtx.createMediaStreamDestination();
+            buildWebAudioTrack(state.storyboard.scenes, audioCtx, dest, 0);
+            tracks.push(...dest.stream.getAudioTracks());
+          } catch {}
+        }
+        const combinedStream = new MediaStream(tracks);
+        const mime = MediaRecorder.isTypeSupported("video/webm;codecs=vp9,opus")
+          ? "video/webm;codecs=vp9,opus"
+          : (MediaRecorder.isTypeSupported("video/webm") ? "video/webm" : "");
+        const recorder = new MediaRecorder(combinedStream, mime ? { mimeType: mime } : undefined);
+        const chunks = [];
+        recorder.ondataavailable = (e) => { if (e.data?.size) chunks.push(e.data); };
+
+        const donePromise = new Promise(resolve => { recorder.onstop = resolve; });
+        recorder.start();
+
+        const t0 = performance.now();
+        await new Promise(resolve => {
+          function step(now) {
+            const elapsed = (now - t0) / 1000;
+            if (exportAborted || elapsed >= dur) {
+              drawFrame(dur);
+              resolve();
+              return;
+            }
+            drawFrame(elapsed);
+            showExportUI(true, "Recording WebM + Web Audio Score", (elapsed / dur) * 98, `${elapsed.toFixed(1)}s / ${dur.toFixed(1)}s`);
+            requestAnimationFrame(step);
+          }
+          requestAnimationFrame(step);
+        });
+
+        recorder.stop();
+        await donePromise;
+        if (!exportAborted && chunks.length) {
+          const slug = (state.storyboard.title || "movie").toLowerCase().replace(/[^a-z0-9]+/g, "_");
+          downloadBlob(new Blob(chunks, { type: "video/webm" }), `${slug}.webm`);
+        }
+      } catch (err) {
+        alert(`WebM export error: ${err?.message || err}`);
+      } finally {
+        if (audioCtx) { try { audioCtx.close(); } catch {} }
+        isExporting = false;
+        showExportUI(false);
+        drawAt(playhead);
+      }
+    }
+
+    function downloadSrt() {
+      const fmtSrt = (sec) => {
+        const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = Math.floor(sec % 60), ms = Math.round((sec % 1) * 1000);
+        return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")},${String(ms).padStart(3, "0")}`;
+      };
+      let acc = 0;
+      const out = [];
+      (state.storyboard.scenes || []).forEach((sc, i) => {
+        const dur = Math.max(1, Number(sc.duration || 4));
+        out.push(`${i + 1}\n${fmtSrt(acc)} --> ${fmtSrt(acc + dur)}\n${sc.dialogue?.speaker ? sc.dialogue.speaker + ": " : ""}${sc.dialogue?.text || ""}\n`);
+        acc += dur;
+      });
+      const slug = (state.storyboard.title || "movie").toLowerCase().replace(/[^a-z0-9]+/g, "_");
+      downloadBlob(new Blob([out.join("\n")], { type: "text/plain;charset=utf-8" }), `${slug}.srt`);
+    }
+
+    function downloadJson() {
+      const slug = (state.storyboard.title || "movie").toLowerCase().replace(/[^a-z0-9]+/g, "_");
+      downloadBlob(new Blob([JSON.stringify(state.storyboard, null, 2)], { type: "application/json" }), `${slug}_storyboard.json`);
+    }
+
+    /* =========================================================================
+       AI DIRECTOR (WEBLLM / WEBGPU OR GROQ LPU -> STRICT STORYBOARD JSON)
+       ========================================================================= */
+    async function detectWebGPU() {
+      if (!("gpu" in navigator)) webllmStatus = "unsupported";
+      else { try { if (!(await navigator.gpu.requestAdapter())) webllmStatus = "unsupported"; } catch {} }
+      updateStatus();
+    }
+
+    async function initWebLLM() {
+      if (webllmStatus === "loading") return;
+      if (!("gpu" in navigator)) { alert("WebGPU unavailable. Switch to Groq LPU or open in Chrome/Edge."); return; }
+      let desired = document.getElementById("webllm-model").value;
+      state.webllmModel = desired; saveState();
+
+      const wrap = document.getElementById("gpu-progress"), bar = document.getElementById("gpu-bar"), txt = document.getElementById("gpu-text"), btn = document.getElementById("btn-load-gpu");
+      wrap.classList.add("visible"); bar.style.width = "6%"; txt.textContent = "Loading @mlc-ai/web-llm...";
+      webllmStatus = "loading"; btn.disabled = true; btn.textContent = "Loading...";
+      updateStatus();
+
+      try {
+        if (!webllmLib) webllmLib = await import("https://esm.run/@mlc-ai/web-llm");
+        const list = webllmLib.prebuiltAppConfig?.model_list || [];
+        if (list.length && !list.some(m => m.model_id === desired)) {
+          desired = list.find(m => /Qwen2\.5-1\.5B|Llama-3\.2-1B/i.test(m.model_id))?.model_id || desired;
+        }
+        if (mlcEngine) { try { await mlcEngine.unload(); } catch {} mlcEngine = null; }
+        mlcEngine = await webllmLib.CreateMLCEngine(desired, {
+          initProgressCallback: (r) => { const pct = Math.round((r.progress || 0) * 100); bar.style.width = `${Math.max(6, pct)}%`; txt.textContent = r.text || `${pct}%`; }
+        });
+        loadedModel = desired; webllmStatus = "ready"; bar.style.width = "100%"; txt.textContent = "Ready on WebGPU";
+        setTimeout(() => wrap.classList.remove("visible"), 2000);
+      } catch (err) {
+        webllmStatus = "error"; txt.textContent = err?.message || String(err);
+      } finally {
+        btn.disabled = false; btn.textContent = webllmStatus === "ready" ? "Switch Model" : "Load Model on GPU";
+        updateStatus();
+      }
+    }
+
+    function isAiReady() { return state.engine === "groq" ? Boolean(state.groqKey?.trim()) : (webllmStatus === "ready" && Boolean(mlcEngine)); }
+
+    async function streamLLM(messages, onToken) {
+      let full = "";
+      if (state.engine === "groq") {
+        const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: { "Authorization": `Bearer ${state.groqKey.trim()}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ model: state.groqModel, messages, temperature: 0.5, max_tokens: 1200, stream: true }),
+          signal: abortCtrl.signal
+        });
+        if (!res.ok) throw new Error(`Groq API error (${res.status})`);
+        const reader = res.body.getReader(), dec = new TextDecoder();
+        let buf = "";
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += dec.decode(value, { stream: true });
+          const lines = buf.split("\n"); buf = lines.pop() || "";
+          for (const l of lines) {
+            const t = l.trim(); if (!t.startsWith("data:")) continue;
+            const p = t.slice(5).trim(); if (p === "[DONE]") break;
+            try { const d = JSON.parse(p).choices?.[0]?.delta?.content || ""; if (d) { full += d; onToken(full); } } catch {}
+          }
+        }
+        return full;
+      } else {
+        const chunks = await mlcEngine.chat.completions.create({ messages, temperature: 0.5, max_tokens: 1200, stream: true });
+        for await (const c of chunks) {
+          if (abortCtrl?.signal.aborted) { try { await mlcEngine.interruptGenerate(); } catch {} break; }
+          const d = c.choices?.[0]?.delta?.content || "";
+          if (d) { full += d; onToken(full); }
+        }
+        return full;
+      }
+    }
+
+    function synthesizeLocalStoryboard(premise, motif, count, segDur) {
+      const palettes = {
+        cyberpunk_rain: [["#0f172a", "#38bdf8"], ["#130f26", "#ec4899"], ["#0b1120", "#a855f7"]],
+        space_voyage: [["#070b1a", "#60a5fa"], ["#0f1028", "#c084fc"], ["#140c1f", "#f59e0b"]],
+        campus_sunrise: [["#172554", "#fbbf24"], ["#0f172a", "#34d399"], ["#1e1b4b", "#38bdf8"]],
+        noir_spotlight: [["#0b1120", "#f59e0b"], ["#111827", "#94a3b8"], ["#0f172a", "#ec4899"]],
+        kinetic_data: [["#0b132b", "#38bdf8"], ["#0f172a", "#a855f7"], ["#13182e", "#10b981"]]
+      };
+      const pal = palettes[motif] || palettes.cyberpunk_rain;
+      const cleanTitle = (premise || "Untitled Short").split(/[.!?]/)[0].trim().slice(0, 34) || "Untitled Short";
+      const beats = [
+        { spk: "Narrator", shot: "Wide establishing shot introducing the setting, slow dolly-in", line: `${premise.slice(0, 110)}` },
+        { spk: "Protagonist", shot: "Medium tracking shot revealing the central conflict and rising tension", line: "Every clue points forward—and the clock is already running." },
+        { spk: "Analyst", shot: "Dynamic visual shift highlighting the turning point and discovery", line: "Wait—look at the pattern emerging right in front of us." },
+        { spk: "Protagonist", shot: "Climactic push-in with luminous contrast and atmospheric motion", line: "This changes everything we thought we knew." },
+        { spk: "Narrator", shot: "Quiet pull-back establishing the new horizon", line: "A new chapter begins, rendered frame by frame." },
+        { spk: "Narrator", shot: "Closing title frame with subtle camera drift", line: `${cleanTitle} — created in CineForge.` }
+      ];
+      return {
+        title: cleanTitle,
+        aspectRatio: "16:9",
+        fps: 30,
+        scenes: Array.from({ length: count }, (_, i) => {
+          const [bg, accent] = pal[i % pal.length];
+          const b = beats[i % beats.length];
+          return {
+            id: `scene_${String(i + 1).padStart(2, "0")}`,
+            duration: segDur,
+            visualPrompt: `${b.shot} — ${premise.slice(0, 75)}`,
+            canvasProps: { bg, accent, motif, cameraZoom: i % 2 === 0 ? [1.0, 1.15] : [1.12, 1.0] },
+            dialogue: { speaker: b.spk, text: b.line, voiceId: "narrator_deep" }
+          };
+        })
+      };
+    }
+
+    function parseStoryboardJSON(raw, fallbackMotif, fallbackDur) {
+      const cleaned = raw.replace(/```json|```/gi, "").trim();
+      const a = cleaned.indexOf("{"), b = cleaned.lastIndexOf("}");
+      if (a === -1 || b === -1) return null;
+      try {
+        const j = JSON.parse(cleaned.slice(a, b + 1));
+        if (!Array.isArray(j.scenes) || !j.scenes.length) return null;
+        return {
+          title: String(j.title || "AI Short Film"),
+          aspectRatio: "16:9",
+          fps: Number(j.fps || 30),
+          scenes: j.scenes.slice(0, 8).map((s, i) => ({
+            id: String(s.id || `scene_${String(i + 1).padStart(2, "0")}`),
+            duration: Math.max(2, Math.min(8, Number(s.duration || fallbackDur))),
+            visualPrompt: String(s.visualPrompt || "Cinematic wide shot"),
+            canvasProps: {
+              bg: /^#[0-9a-f]{6}$/i.test(s.canvasProps?.bg || "") ? s.canvasProps.bg : "#0f172a",
+              accent: /^#[0-9a-f]{6}$/i.test(s.canvasProps?.accent || "") ? s.canvasProps.accent : "#38bdf8",
+              motif: ["cyberpunk_rain", "space_voyage", "campus_sunrise", "noir_spotlight", "kinetic_data"].includes(s.canvasProps?.motif) ? s.canvasProps.motif : fallbackMotif,
+              cameraZoom: Array.isArray(s.canvasProps?.cameraZoom) && s.canvasProps.cameraZoom.length === 2
+                ? [Number(s.canvasProps.cameraZoom[0]) || 1.0, Number(s.canvasProps.cameraZoom[1]) || 1.15]
+                : [1.0, 1.15]
+            },
+            dialogue: {
+              speaker: String(s.dialogue?.speaker || "Narrator"),
+              text: String(s.dialogue?.text || ""),
+              voiceId: String(s.dialogue?.voiceId || "narrator_deep")
+            }
+          }))
+        };
+      } catch {
+        return null;
+      }
+    }
+
+    async function generateStoryboardWithAi() {
+      if (isGenerating) return;
+      const premise = (document.getElementById("premise-input").value || "").trim();
+      if (!premise) { alert("Enter a movie premise first."); return; }
+      const motif = document.getElementById("style-select").value;
+      const count = Number(document.getElementById("scene-count-select").value || 4);
+      const segDur = Number(document.getElementById("clip-dur-select").value || 4);
+      state.premise = premise;
+
+      const pre = document.getElementById("director-stream");
+      pre.classList.add("visible");
+
+      if (!isAiReady()) {
+        state.storyboard = synthesizeLocalStoryboard(premise, motif, count, segDur);
+        saveState(); renderAll(); drawAt(0);
+        pre.textContent = "Instant local storyboard generated (load WebGPU model or add Groq key in AI & Audio tab for live LLM scriptwriting).\n\n" + JSON.stringify(state.storyboard, null, 2);
+        return;
+      }
+
+      isGenerating = true;
+      abortCtrl = new AbortController();
+      document.getElementById("btn-generate-movie").disabled = true;
+      document.getElementById("btn-stop-ai").style.display = "inline-flex";
+      pre.textContent = `Directing ${count}-scene storyboard JSON via ${state.engine === "groq" ? "Groq LPU" : "WebGPU"}...`;
+
+      const sysPrompt =
+        "You are an expert film director outputting a strict JSON Storyboard Data Contract. Return ONLY valid JSON (no markdown fences, no commentary) matching:\n" +
+        `{"title":"Short Title","aspectRatio":"16:9","fps":30,"scenes":[{"id":"scene_01","duration":${segDur},"visualPrompt":"cinematic shot description","canvasProps":{"bg":"#0f172a","accent":"#38bdf8","motif":"${motif}","cameraZoom":[1.0,1.15]},"dialogue":{"speaker":"Character","text":"1 crisp line of spoken dialogue","voiceId":"narrator_deep"}}]}\n` +
+        `Rules: Exactly ${count} scenes, motif must be one of cyberpunk_rain|space_voyage|campus_sunrise|noir_spotlight|kinetic_data, bg dark hex, accent bright hex.`;
+
+      try {
+        const raw = await streamLLM(
+          [{ role: "system", content: sysPrompt }, { role: "user", content: `Premise: ${premise}\nPreferred motif: ${motif}\nReturn JSON only.` }],
+          (partial) => { pre.textContent = partial; pre.scrollTop = pre.scrollHeight; }
+        );
+        const parsed = parseStoryboardJSON(raw, motif, segDur);
+        state.storyboard = parsed || synthesizeLocalStoryboard(premise, motif, count, segDur);
+        saveState(); renderAll(); drawAt(0);
+        if (parsed) switchTab("studio");
+      } catch (err) {
+        if (err?.name !== "AbortError") pre.textContent = `AI Error: ${err?.message || err}`;
+      } finally {
+        isGenerating = false;
+        abortCtrl = null;
+        document.getElementById("btn-generate-movie").disabled = false;
+        document.getElementById("btn-stop-ai").style.display = "none";
+      }
+    }
+
+    function stopAi() { if (abortCtrl) abortCtrl.abort(); }
+
+    /* =========================================================================
+       STORYBOARD EDITING & RENDER UI
+       ========================================================================= */
+    function esc(s) { return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+
+    function renderAll() {
+      const scenes = state.storyboard.scenes || [];
+      const dur = totalDuration();
+
+      document.getElementById("header-sub").textContent = `${state.storyboard.title || "Untitled"} • 1280×720 @ ${state.storyboard.fps || 30}fps • ${dur.toFixed(1)}s`;
+      document.getElementById("badge-scenes").textContent = scenes.length;
+      document.getElementById("scrubber").max = dur.toFixed(2);
+      document.getElementById("premise-input").value = state.premise || "";
+      document.getElementById("movie-title-input").value = state.storyboard.title || "";
+      document.getElementById("fps-select").value = String(state.storyboard.fps || 30);
+
+      document.getElementById("chk-tts").checked = Boolean(state.ttsEnabled);
+      document.getElementById("chk-music").checked = Boolean(state.musicEnabled);
+      document.getElementById("chk-subs").checked = Boolean(state.subsEnabled);
+      document.getElementById("music-mood-select").value = state.musicMood || "cyberpunk";
+      document.getElementById("webllm-model").value = state.webllmModel;
+      document.getElementById("groq-model").value = state.groqModel;
+      document.getElementById("groq-key").value = state.groqKey;
+
+      // Timeline pills
+      document.getElementById("timeline-pills").innerHTML = scenes.map((sc, i) =>
+        `<button class="chip" id="tl-pill-${i}" onclick="jumpToScene(${i})">${String(i + 1).padStart(2, "0")}. ${esc((sc.dialogue?.speaker || sc.id).slice(0, 14))} (${Number(sc.duration || 4).toFixed(1)}s)</button>`
+      ).join("");
+
+      // Scene cards editor
+      document.getElementById("scenes-editor-list").innerHTML = scenes.map((sc, i) => `
+        <div class="scene-card">
+          <div class="card-head">
+            <strong style="font-size:13px;">Scene ${i + 1} (${esc(sc.id)})</strong>
+            <div style="display:flex; gap:6px; align-items:center;">
+              <label class="btn btn-sm" style="cursor:pointer;">
+                ${keyframeImages.has(sc.id) ? "Keyframe ✓" : "+ Keyframe Img"}
+                <input type="file" accept="image/*" style="display:none;" onchange="attachKeyframe(${i}, this)" />
+              </label>
+              <button class="btn btn-sm btn-danger" onclick="deleteScene(${i})" ${scenes.length <= 1 ? "disabled" : ""}>Delete</button>
+            </div>
+          </div>
+          <div class="grid-3">
+            <div><span class="label">Duration (s)</span><input class="input" type="number" step="0.5" min="1" max="10" value="${sc.duration}" onchange="updateScene(${i},'duration',Number(this.value))" /></div>
+            <div><span class="label">Visual Motif</span>
+              <select class="select" onchange="updateScene(${i},'motif',this.value)">
+                ${["cyberpunk_rain", "space_voyage", "campus_sunrise", "noir_spotlight", "kinetic_data"].map(m => `<option value="${m}" ${sc.canvasProps?.motif === m ? "selected" : ""}>${m}</option>`).join("")}
+              </select>
+            </div>
+            <div><span class="label">Speaker</span><input class="input" value="${esc(sc.dialogue?.speaker || "")}" oninput="updateScene(${i},'speaker',this.value)" /></div>
+          </div>
+          <div><span class="label">Dialogue / Narration</span><input class="input" value="${esc(sc.dialogue?.text || "")}" oninput="updateScene(${i},'text',this.value)" /></div>
+          <div><span class="label">Visual Prompt</span><input class="input" value="${esc(sc.visualPrompt || "")}" oninput="updateScene(${i},'visualPrompt',this.value)" /></div>
+        </div>
+      `).join("");
+
+      document.getElementById("raw-json-editor").value = JSON.stringify(state.storyboard, null, 2);
+      highlightActiveTimelinePill();
+      updateStatus();
+    }
+
+    function highlightActiveTimelinePill() {
+      const info = sceneAtTime(playhead);
+      if (!info) return;
+      (state.storyboard.scenes || []).forEach((_, i) => {
+        const el = document.getElementById(`tl-pill-${i}`);
+        if (el) el.classList.toggle("active", i === info.index);
+      });
+    }
+
+    function updateScene(idx, field, val) {
+      const sc = state.storyboard.scenes[idx];
+      if (!sc) return;
+      if (field === "duration") sc.duration = Math.max(1, Math.min(10, Number(val || 4)));
+      else if (field === "motif") { sc.canvasProps = sc.canvasProps || {}; sc.canvasProps.motif = val; }
+      else if (field === "speaker") { sc.dialogue = sc.dialogue || {}; sc.dialogue.speaker = val; }
+      else if (field === "text") { sc.dialogue = sc.dialogue || {}; sc.dialogue.text = val; }
+      else if (field === "visualPrompt") sc.visualPrompt = val;
+      saveState();
+      document.getElementById("raw-json-editor").value = JSON.stringify(state.storyboard, null, 2);
+      document.getElementById("scrubber").max = totalDuration().toFixed(2);
+      drawAt(playhead);
+    }
+
+    function attachKeyframe(idx, inputEl) {
+      const file = inputEl.files?.[0];
+      const sc = state.storyboard.scenes[idx];
+      if (!file || !sc) return;
+      const img = new Image();
+      img.onload = () => { keyframeImages.set(sc.id, img); renderAll(); drawAt(playhead); };
+      img.src = URL.createObjectURL(file);
+    }
+
+    function addBlankScene() {
+      const n = state.storyboard.scenes.length + 1;
+      state.storyboard.scenes.push({
+        id: `scene_${String(n).padStart(2, "0")}`,
+        duration: 4.0,
+        visualPrompt: "Atmospheric wide shot with gentle camera push-in",
+        canvasProps: { bg: "#0f172a", accent: "#a855f7", motif: "kinetic_data", cameraZoom: [1.0, 1.14] },
+        dialogue: { speaker: "Narrator", text: "New scene narration line.", voiceId: "narrator_deep" }
+      });
+      saveState(); renderAll(); drawAt(playhead);
+    }
+
+    function deleteScene(idx) {
+      if (state.storyboard.scenes.length <= 1) return;
+      state.storyboard.scenes.splice(idx, 1);
+      saveState(); renderAll(); drawAt(0);
+    }
+
+    function applyRawJson() {
+      try {
+        const parsed = parseStoryboardJSON(document.getElementById("raw-json-editor").value, "cyberpunk_rain", 4);
+        if (!parsed) throw new Error("JSON must include a non-empty 'scenes' array.");
+        state.storyboard = parsed;
+        saveState(); renderAll(); drawAt(0);
+        alert("Storyboard JSON applied!");
+      } catch (e) {
+        alert(`Invalid JSON: ${e?.message || e}`);
+      }
+    }
+
+    function loadPremisePreset(key) {
+      const p = PRESET_MOVIES[key];
+      if (!p) return;
+      state.storyboard = structuredClone(p);
+      state.premise = p.scenes[0]?.visualPrompt || p.title;
+      document.getElementById("style-select").value = p.scenes[0]?.canvasProps?.motif || "cyberpunk_rain";
+      saveState(); renderAll(); drawAt(0);
+      switchTab("studio");
+    }
+
+    function populateVoices() {
+      const sel = document.getElementById("tts-voice-select");
+      if (!("speechSynthesis" in window)) { sel.innerHTML = `<option value="">TTS unavailable</option>`; return; }
+      const voices = window.speechSynthesis.getVoices();
+      sel.innerHTML = `<option value="">System Default Voice</option>` + voices.slice(0, 20).map(v => `<option value="${esc(v.name)}" ${state.ttsVoice === v.name ? "selected" : ""}>${esc(v.name)} (${esc(v.lang)})</option>`).join("");
+    }
+
+    function updateStatus() {
+      const dot = document.getElementById("status-dot"), txt = document.getElementById("status-text");
+      if (state.engine === "groq") {
+        const ok = Boolean(state.groqKey?.trim());
+        dot.className = ok ? "dot ready" : "dot";
+        txt.textContent = ok ? "Groq Ready" : "Groq Key";
+      } else {
+        if (webllmStatus === "ready") { dot.className = "dot ready"; txt.textContent = "GPU Ready"; }
+        else if (webllmStatus === "loading") { dot.className = "dot loading"; txt.textContent = "Loading GPU"; }
+        else if (webllmStatus === "unsupported" || webllmStatus === "error") { dot.className = "dot error"; txt.textContent = "Use Groq"; }
+        else { dot.className = "dot"; txt.textContent = "Load GPU"; }
+      }
+    }
+
+    function switchTab(id) {
+      state.activeTab = id; saveState();
+      ["studio", "director", "storyboard", "ai"].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle("active", t === id);
+        document.getElementById(`panel-${t}`).classList.toggle("active", t === id);
+      });
+    }
+
+    function selectEngine(eng) {
+      state.engine = eng; saveState();
+      document.getElementById("btn-eng-webllm").classList.toggle("active", eng === "webllm");
+      document.getElementById("btn-eng-groq").classList.toggle("active", eng === "groq");
+      document.getElementById("cfg-webllm").style.display = eng === "webllm" ? "flex" : "none";
+      document.getElementById("cfg-groq").style.display = eng === "groq" ? "flex" : "none";
+      updateStatus();
+    }
+
+    function savePrefs() {
+      state.webllmModel = document.getElementById("webllm-model").value;
+      state.groqModel = document.getElementById("groq-model").value;
+      state.groqKey = document.getElementById("groq-key").value;
+      state.ttsEnabled = document.getElementById("chk-tts").checked;
+      state.musicEnabled = document.getElementById("chk-music").checked;
+      state.subsEnabled = document.getElementById("chk-subs").checked;
+      state.ttsVoice = document.getElementById("tts-voice-select").value;
+      state.musicMood = document.getElementById("music-mood-select").value;
+      saveState(); updateStatus();
+    }
+
+    function toggleKey() {
+      const inp = document.getElementById("groq-key"), btn = document.getElementById("btn-show-key");
+      const hide = inp.type === "text"; inp.type = hide ? "password" : "text"; btn.textContent = hide ? "Show" : "Hide";
+    }
+
+    function onTitleInput() { state.storyboard.title = document.getElementById("movie-title-input").value; saveState(); renderAll(); drawAt(playhead); }
+    function onFpsChange() { state.storyboard.fps = Number(document.getElementById("fps-select").value || 30); saveState(); renderAll(); }
+
+    function resetDemo() {
+      if (isPlaying) togglePlay(false);
+      const k = state.groqKey, e = state.engine;
+      state = defaultState(); state.groqKey = k; state.engine = e;
+      keyframeImages.clear();
+      saveState(); selectEngine(state.engine); switchTab("studio"); renderAll(); drawAt(0);
+    }
+
+    Object.assign(window, {
+      switchTab, selectEngine, initWebLLM, savePrefs, toggleKey,
+      togglePlay, onScrub, jumpToScene, drawAt,
+      exportMp4WebCodecs, exportWebmMediaRecorder, cancelExport, downloadSrt, downloadJson,
+      loadPremisePreset, generateStoryboardWithAi, stopAi,
+      updateScene, attachKeyframe, addBlankScene, deleteScene, applyRawJson,
+      onTitleInput, onFpsChange, resetDemo
+    });
+
+    if ("speechSynthesis" in window) {
+      populateVoices();
+      window.speechSynthesis.onvoiceschanged = populateVoices;
+    }
+
+    selectEngine(state.engine);
+    switchTab(state.activeTab || "studio");
+    renderAll();
+    drawAt(0.6);
+    detectWebGPU();
+  </script>
+</body>
+</html>
