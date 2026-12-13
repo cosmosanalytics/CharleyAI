@@ -1,0 +1,2479 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>InstaGuard — University Instagram Guardrail &amp; Topic Radar (WebLLM / WebGPU &amp; Groq LPU)</title>
+  <style>
+    :root {
+      --bg: #faf7fa;
+      --bg-subtle: #f2eaf1;
+      --surface: #ffffff;
+      --surface-elevated: #fdfbfd;
+      --border: #e5d8e4;
+      --border-strong: #cfb8ce;
+      --text: #1b1220;
+      --text-muted: #5c4b66;
+      --text-faint: #8a7896;
+
+      --ig-plum: #833ab4;
+      --ig-magenta: #c13584;
+      --ig-rose: #e1306c;
+      --ig-coral: #f56040;
+      --ig-amber: #d97706;
+      --ig-grad: linear-gradient(135deg, #833ab4 0%, #c13584 48%, #e1306c 78%, #f56040 100%);
+      --ig-soft: #fcebf3;
+
+      --emerald: #0f766e;
+      --emerald-soft: #e2f6f3;
+      --amber: #b45309;
+      --amber-soft: #fef3e2;
+      --crimson: #be123c;
+      --crimson-soft: #ffe4ea;
+      --indigo: #4338ca;
+      --indigo-soft: #e8e7ff;
+
+      --radius-sm: 7px;
+      --radius: 12px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 3px rgba(27, 18, 32, 0.06);
+      --shadow: 0 10px 28px rgba(131, 58, 180, 0.10);
+      --font-serif: Georgia, "Palatino Linotype", "Book Antiqua", serif;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f0b14;
+      --bg-subtle: #1a1323;
+      --surface: #140f1b;
+      --surface-elevated: #1c1526;
+      --border: #2f233f;
+      --border-strong: #46355c;
+      --text: #f7f2fb;
+      --text-muted: #b8a7c7;
+      --text-faint: #847096;
+
+      --ig-magenta: #f472b6;
+      --ig-rose: #fb7185;
+      --ig-soft: rgba(225, 48, 108, 0.16);
+      --emerald: #2dd4bf;
+      --emerald-soft: rgba(45, 212, 191, 0.15);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.15);
+      --crimson: #fb7185;
+      --crimson-soft: rgba(251, 113, 133, 0.16);
+      --indigo: #a5b4fc;
+      --indigo-soft: rgba(165, 180, 252, 0.16);
+
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      display: grid;
+      grid-template-rows: auto auto 1fr;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* TOPBAR */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 18px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-crest {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--ig-grad);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 15px;
+      letter-spacing: -0.02em;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(225, 48, 108, 0.3);
+    }
+    .brand-text h1 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+    .brand-text p { margin: 0; font-size: 11.5px; color: var(--text-muted); }
+
+    .engine-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s;
+    }
+    .seg-btn:hover { color: var(--text); }
+    .seg-btn.active { background: var(--surface); color: var(--ig-magenta); box-shadow: var(--shadow-sm); }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text-muted);
+      max-width: 250px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-faint); flex-shrink: 0; }
+    .dot.ready { background: var(--emerald); box-shadow: 0 0 0 3px var(--emerald-soft); }
+    .dot.loading { background: var(--amber); animation: pulse 1.2s infinite; }
+    .dot.error { background: var(--crimson); }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+
+    /* ENGINE BAR */
+    .engine-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 18px;
+      background: var(--surface-elevated);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+    .engine-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .progress-wrap { display: none; align-items: center; gap: 8px; min-width: 210px; max-width: 340px; }
+    .progress-wrap.visible { display: inline-flex; }
+    .progress-track { flex: 1; height: 7px; border-radius: 999px; background: var(--bg-subtle); overflow: hidden; border: 1px solid var(--border); }
+    .progress-bar { height: 100%; width: 0%; background: var(--ig-grad); transition: width 0.2s; }
+    .progress-text { font-size: 11px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 190px; }
+
+    /* CONTROLS & BUTTONS */
+    .input, .select, .textarea {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.14s, box-shadow 0.14s;
+    }
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--ig-magenta);
+      box-shadow: 0 0 0 3px var(--ig-soft);
+    }
+    .textarea { width: 100%; resize: vertical; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: all 0.14s;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--border-strong); background: var(--bg-subtle); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-ig { background: var(--ig-grad); border-color: transparent; color: #ffffff; }
+    .btn-ig:hover:not(:disabled) { opacity: 0.92; background: var(--ig-grad); color: #ffffff; }
+    .btn-emerald { background: #0f766e; border-color: #0f766e; color: #ffffff; }
+    .btn-emerald:hover:not(:disabled) { background: #0d9488; border-color: #0d9488; }
+    .btn-soft { background: var(--ig-soft); border-color: transparent; color: var(--ig-magenta); }
+    .btn-soft:hover:not(:disabled) { background: var(--ig-magenta); color: #ffffff; }
+    .btn-danger { background: var(--crimson-soft); border-color: rgba(190, 18, 60, 0.3); color: var(--crimson); }
+    .btn-sm { padding: 4px 9px; font-size: 11.5px; }
+    .btn-icon { width: 32px; height: 32px; padding: 0; }
+
+    /* MAIN WORKSPACE */
+    .workspace {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    /* SIDEBAR */
+    .sidebar {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 14px 15px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+    .panel {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .panel-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+    .field-label { font-size: 11.5px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px; display: block; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 5px; }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.14s;
+    }
+    .chip:hover { border-color: var(--ig-magenta); color: var(--ig-magenta); }
+    .chip.active { background: var(--ig-soft); border-color: var(--ig-magenta); color: var(--ig-magenta); }
+
+    .check-list { display: flex; flex-direction: column; gap: 5px; }
+    .guard-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      cursor: pointer;
+    }
+    .guard-row input { margin-top: 2px; accent-color: var(--ig-rose); cursor: pointer; }
+    .guard-row strong { display: block; font-size: 11.8px; line-height: 1.25; }
+    .guard-row small { display: block; font-size: 10.5px; color: var(--text-muted); line-height: 1.3; }
+
+    .slider-meta { display: flex; justify-content: space-between; font-size: 11.5px; font-weight: 700; color: var(--text-muted); }
+    input[type="range"] { width: 100%; accent-color: var(--ig-rose); cursor: pointer; }
+
+    /* MAIN AREA */
+    .main-area {
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-width: 0;
+    }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      padding: 12px 18px 10px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 9px 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    .kpi-label { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); }
+    .kpi-val { font-size: 20px; font-weight: 800; line-height: 1.2; margin-top: 2px; }
+    .kpi-val.ig { color: var(--ig-magenta); }
+    .kpi-val.emerald { color: var(--emerald); }
+    .kpi-val.crimson { color: var(--crimson); }
+    .kpi-val.indigo { color: var(--indigo); }
+    .kpi-sub { font-size: 10.5px; color: var(--text-faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* TABS BAR */
+    .tabs-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 18px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tab-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tab-btn:hover { background: var(--bg-subtle); color: var(--text); }
+    .tab-btn.active { background: var(--ig-soft); border-color: var(--ig-magenta); color: var(--ig-magenta); }
+    .tab-count {
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+    }
+    .tab-btn.active .tab-count { background: var(--ig-magenta); color: #ffffff; }
+
+    /* VIEW CONTAINER */
+    .view-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 15px 18px 28px;
+      min-height: 0;
+    }
+    .view { display: none; }
+    .view.active { display: block; }
+    .view.chat-view.active { display: flex; flex-direction: column; height: 100%; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      color: var(--text-muted);
+    }
+    .pill.ig { background: var(--ig-soft); border-color: transparent; color: var(--ig-magenta); }
+    .pill.emerald { background: var(--emerald-soft); border-color: transparent; color: var(--emerald); }
+    .pill.crimson { background: var(--crimson-soft); border-color: transparent; color: var(--crimson); }
+    .pill.amber { background: var(--amber-soft); border-color: transparent; color: var(--amber); }
+    .pill.indigo { background: var(--indigo-soft); border-color: transparent; color: var(--indigo); }
+
+    /* IG QUICK BAR */
+    .ig-quickbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--ig-rose);
+      border-radius: var(--radius);
+      padding: 10px 13px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-sm);
+    }
+    .ig-link-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text);
+      text-decoration: none;
+      transition: all 0.14s;
+    }
+    .ig-link-pill:hover { border-color: var(--ig-rose); color: var(--ig-magenta); transform: translateY(-1px); }
+
+    /* STREAMING BOX */
+    .stream-box {
+      display: none;
+      margin-bottom: 14px;
+      padding: 11px 14px;
+      border-radius: var(--radius);
+      background: var(--surface);
+      border: 1.5px solid var(--ig-magenta);
+      box-shadow: var(--shadow-sm);
+    }
+    .stream-box.visible { display: block; }
+    .stream-head { display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--ig-magenta); margin-bottom: 6px; }
+    .stream-pre {
+      margin: 0;
+      max-height: 110px;
+      overflow-y: auto;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: pre-wrap;
+      background: var(--bg-subtle);
+      padding: 8px;
+      border-radius: var(--radius-sm);
+    }
+
+    /* CARDS & GRIDS */
+    .top-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 14px;
+      margin-bottom: 15px;
+    }
+    .card-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 15px;
+      box-shadow: var(--shadow-sm);
+    }
+    .card-box h2 { margin: 0 0 5px; font-family: var(--font-serif); font-size: 17px; line-height: 1.25; }
+    .card-box .sub { margin: 0 0 10px; font-size: 12px; color: var(--text-muted); }
+
+    .topics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 14px;
+    }
+    .topic-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--ig-magenta);
+      border-radius: var(--radius-lg);
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.14s, box-shadow 0.14s;
+    }
+    .topic-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+    .topic-title { margin: 3px 0 0; font-family: var(--font-serif); font-size: 16px; line-height: 1.25; }
+    .topic-summary { margin: 0; font-size: 12.5px; color: var(--text-muted); line-height: 1.5; }
+    .meter-meta { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 3px; }
+    .meter-track { height: 7px; border-radius: 999px; background: var(--bg-subtle); overflow: hidden; }
+    .meter-fill { height: 100%; border-radius: 999px; background: var(--ig-grad); }
+
+    .mini-post {
+      font-size: 11.5px;
+      padding: 7px 9px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+    }
+    .mini-post a { color: var(--ig-magenta); font-weight: 700; text-decoration: none; }
+    .mini-post a:hover { text-decoration: underline; }
+
+    /* IG DISCOVER / IMPORT LAYOUT */
+    .discover-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .query-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+    }
+    .query-code {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-faint);
+      word-break: break-word;
+    }
+
+    /* IG POST CARDS */
+    .feed-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .ig-feed-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 12px;
+    }
+    .post-list { display: flex; flex-direction: column; gap: 10px; }
+    .ig-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--emerald);
+      border-radius: var(--radius);
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: var(--shadow-sm);
+    }
+    .ig-card.blocked { border-left-color: var(--crimson); }
+    .ig-card.low-vis { border-left-color: var(--amber); }
+    .ig-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .ig-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--ig-grad);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .ig-caption { margin: 0; font-size: 12.8px; line-height: 1.5; color: var(--text); word-break: break-word; }
+    .ig-metrics { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 11.5px; color: var(--text-muted); margin-top: auto; padding-top: 4px; border-top: 1px solid var(--border); }
+    .ig-metrics a { color: var(--ig-magenta); font-weight: 700; text-decoration: none; margin-left: auto; }
+    .ig-metrics a:hover { text-decoration: underline; }
+    .guard-reason {
+      padding: 6px 9px;
+      border-radius: var(--radius-sm);
+      background: var(--crimson-soft);
+      color: var(--crimson);
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .guard-reason.low { background: var(--amber-soft); color: var(--amber); }
+
+    /* CHAT */
+    .chat-prompts { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .chat-feed {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 4px 2px 12px;
+      min-height: 220px;
+    }
+    .msg { display: flex; gap: 10px; max-width: 900px; }
+    .msg.user { align-self: flex-end; flex-direction: row-reverse; }
+    .avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      background: var(--ig-grad);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+    .msg.user .avatar { background: var(--emerald); }
+    .bubble {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 13px;
+      box-shadow: var(--shadow-sm);
+      max-width: 760px;
+    }
+    .msg.user .bubble { background: var(--ig-soft); border-color: var(--ig-magenta); }
+    .msg-meta { font-size: 10.5px; font-weight: 700; color: var(--text-faint); margin-bottom: 4px; }
+    .md-content p { margin: 0 0 8px; }
+    .md-content p:last-child { margin-bottom: 0; }
+    .md-content ul, .md-content ol { margin: 0 0 8px; padding-left: 18px; }
+    .md-content code { font-family: var(--font-mono); font-size: 12px; background: var(--bg-subtle); padding: 1px 4px; border-radius: 4px; }
+    .md-content pre { background: var(--bg-subtle); padding: 10px; border-radius: var(--radius-sm); overflow-x: auto; }
+    .chat-composer { display: flex; gap: 8px; padding-top: 10px; border-top: 1px solid var(--border); }
+    .chat-composer textarea { flex: 1; min-height: 44px; max-height: 120px; }
+
+    .footnote-box {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 13px;
+      font-size: 11.8px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    @media (max-width: 980px) {
+      .app-shell { height: auto; min-height: 100vh; overflow: visible; }
+      .workspace { grid-template-columns: 1fr; overflow: visible; }
+      .sidebar { border-right: none; border-bottom: 1px solid var(--border); }
+      .kpi-strip { grid-template-columns: repeat(2, 1fr); }
+      .top-grid, .discover-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-crest">IG</div>
+        <div class="brand-text">
+          <h1>InstaGuard &mdash; University Instagram Guardrail &amp; Topic Radar</h1>
+          <p>Instagram-only campus discovery &bull; Brand-safety guardrails &bull; High-visibility Reels &amp; Posts topics</p>
+        </div>
+      </div>
+
+      <div class="engine-controls">
+        <div class="segmented" role="tablist" aria-label="AI Engine">
+          <button class="seg-btn active" id="eng-btn-webllm" onclick="selectEngine('webllm')">WebLLM / WebGPU</button>
+          <button class="seg-btn" id="eng-btn-groq" onclick="selectEngine('groq')">Groq LPU</button>
+        </div>
+        <div class="status-pill">
+          <span class="dot" id="engine-status-dot"></span>
+          <span id="engine-status-text">WebGPU Ready &mdash; Click Load</span>
+        </div>
+        <button class="btn btn-sm btn-soft" onclick="switchView('discover')">+ Import IG Posts</button>
+        <button class="btn btn-sm" onclick="exportReport()">Export .md</button>
+        <button class="btn btn-sm" onclick="resetDemo()">Reset</button>
+        <button class="btn btn-icon" id="theme-toggle" onclick="toggleTheme()" title="Toggle Theme">&#9789;</button>
+      </div>
+    </header>
+
+    <!-- ENGINE BAR -->
+    <div class="engine-bar">
+      <div class="engine-group" id="cfg-webllm">
+        <label for="webllm-model-select" style="font-weight:700; color:var(--text-muted);">Local WebGPU Model:</label>
+        <select class="select" id="webllm-model-select" onchange="saveEnginePrefs()">
+          <option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">Qwen 2.5 1.5B Instruct (Fast, ~1.1 GB)</option>
+          <option value="Llama-3.2-1B-Instruct-q4f16_1-MLC">Llama 3.2 1B Instruct (Ultra-Light, ~880 MB)</option>
+          <option value="Llama-3.2-3B-Instruct-q4f16_1-MLC">Llama 3.2 3B Instruct (Stronger Reasoning)</option>
+          <option value="Phi-3.5-mini-instruct-q4f16_1-MLC">Phi-3.5 Mini Instruct (Balanced)</option>
+        </select>
+        <button class="btn btn-ig btn-sm" id="btn-load-webllm" onclick="initWebLLM()">Load Model on GPU</button>
+        <span id="webgpu-hw-info" style="color:var(--text-faint); font-size:11.5px;">Checking WebGPU...</span>
+        <div class="progress-wrap" id="webllm-progress-wrap">
+          <div class="progress-track"><div class="progress-bar" id="webllm-progress-bar"></div></div>
+          <span class="progress-text" id="webllm-progress-text">Loading...</span>
+        </div>
+      </div>
+
+      <div class="engine-group" id="cfg-groq" style="display:none;">
+        <label for="groq-model-select" style="font-weight:700; color:var(--text-muted);">Groq LPU Model:</label>
+        <select class="select" id="groq-model-select" onchange="saveEnginePrefs()">
+          <option value="llama-3.3-70b-versatile">llama-3.3-70b-versatile</option>
+          <option value="llama-3.1-8b-instant">llama-3.1-8b-instant</option>
+          <option value="meta-llama/llama-4-scout-17b-16e-instruct">llama-4-scout-17b-16e-instruct</option>
+          <option value="qwen/qwen3-32b">qwen/qwen3-32b</option>
+          <option value="custom">Custom Model ID...</option>
+        </select>
+        <input class="input" id="groq-custom-model" placeholder="Custom Groq model ID" style="display:none; width:170px;" oninput="saveEnginePrefs()" />
+        <input class="input" id="groq-api-key" type="password" placeholder="gsk_... (saved locally)" style="width:185px;" oninput="saveEnginePrefs()" />
+        <button class="btn btn-sm" id="btn-toggle-key" onclick="toggleKeyVisibility()">Show</button>
+      </div>
+
+      <div class="engine-group">
+        <button class="btn btn-danger btn-sm" id="btn-stop-global" onclick="stopGeneration()" style="display:none;">Stop AI</button>
+        <span id="telemetry-badge" style="color:var(--text-muted); font-size:11.5px;">Instagram Guardrail Engine Ready</span>
+      </div>
+    </div>
+
+    <!-- MAIN WORKSPACE -->
+    <div class="workspace">
+      <!-- LEFT SIDEBAR -->
+      <aside class="sidebar">
+        <!-- 1. UNIVERSITY INSTAGRAM TARGET -->
+        <section class="panel">
+          <div class="panel-title">
+            <span>1. University Instagram Target</span>
+            <span class="pill ig">Instagram Only</span>
+          </div>
+          <div>
+            <label class="field-label" for="univ-input">University Name</label>
+            <input class="input" id="univ-input" style="width:100%;" placeholder="e.g., University of Pittsburgh, Penn State, MIT..." oninput="onUniversityInput()" />
+          </div>
+          <div class="chip-row" id="univ-presets"></div>
+          <div>
+            <label class="field-label" for="custom-handles-input">Track Specific @Handles (comma-separated, optional)</label>
+            <input class="input" id="custom-handles-input" style="width:100%;" placeholder="e.g., @pitt_official, @pittnews, @pittengineering" oninput="onHandlesInput()" />
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-ig" style="flex:1;" onclick="switchView('discover')">Open Instagram Accounts &amp; Tags &rarr;</button>
+          </div>
+        </section>
+
+        <!-- 2. INSTAGRAM VISIBILITY FLOOR -->
+        <section class="panel">
+          <div class="panel-title">
+            <span>2. High-Visibility Floor</span>
+            <span class="pill ig" id="vis-badge">Score &ge; 250</span>
+          </div>
+          <div>
+            <div class="slider-meta">
+              <span>Min IG Visibility Score</span>
+              <span id="vis-readout">250 (High-Engagement)</span>
+            </div>
+            <input type="range" id="vis-slider" min="0" max="2000" step="50" value="250" oninput="onVisibilityChange(this.value)" />
+            <div style="font-size:10.5px; color:var(--text-faint);">
+              IG Visibility = Likes + 4&times;Comments + 3&times;Shares
+            </div>
+          </div>
+          <div>
+            <label class="field-label" for="format-filter">Instagram Format Filter</label>
+            <select class="select" id="format-filter" style="width:100%;" onchange="reEvaluatePipeline(false)">
+              <option value="all" selected>All Formats (Reels, Carousels, Photos)</option>
+              <option value="Reel">Reels Only</option>
+              <option value="Carousel">Carousels Only</option>
+              <option value="Photo">Single Photos Only</option>
+            </select>
+          </div>
+        </section>
+
+        <!-- 3. INSTAGRAM GUARDRAILS -->
+        <section class="panel">
+          <div class="panel-title">
+            <span>3. Instagram Guardrails</span>
+            <span class="pill emerald" id="guard-count-pill">6 Active</span>
+          </div>
+          <div class="chip-row">
+            <button class="chip" onclick="applyGuardPreset('strict')">Brand-Safe Strict</button>
+            <button class="chip" onclick="applyGuardPreset('balanced')">Campus Pulse</button>
+            <button class="chip" onclick="applyGuardPreset('research')">Research &amp; Admissions</button>
+          </div>
+          <div class="check-list" id="guardrails-list"></div>
+          <div>
+            <label class="field-label" for="allow-keywords">Required Focus Keywords / #Tags (optional)</label>
+            <input class="input" id="allow-keywords" style="width:100%;" placeholder="e.g., research, scholarship, robotics, tour" oninput="onCustomGuardInput()" />
+          </div>
+          <div>
+            <label class="field-label" for="deny-keywords">Blocked Keywords / #Tags</label>
+            <input class="input" id="deny-keywords" style="width:100%;" placeholder="e.g., giveaway, promo code, ticket resale, #ad" oninput="onCustomGuardInput()" />
+          </div>
+          <button class="btn btn-emerald" id="btn-run-ai" onclick="runAiTopicSynthesis()" style="width:100%;">
+            &#10024; Run AI Semantic Guardrails &amp; Extract IG Topics
+          </button>
+        </section>
+      </aside>
+
+      <!-- MAIN AREA -->
+      <main class="main-area">
+        <!-- KPI STRIP -->
+        <div class="kpi-strip">
+          <div class="kpi-card">
+            <div class="kpi-label">IG Posts Loaded</div>
+            <div class="kpi-val ig" id="kpi-total">0</div>
+            <div class="kpi-sub" id="kpi-origin-sub">Reels, Carousels &amp; Photos</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">High Visibility</div>
+            <div class="kpi-val" id="kpi-highvis">0</div>
+            <div class="kpi-sub" id="kpi-vis-sub">Score &ge; 250</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Guardrail Passed</div>
+            <div class="kpi-val emerald" id="kpi-passed">0</div>
+            <div class="kpi-sub" id="kpi-pass-rate">0% brand-safe</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Blocked / Filtered</div>
+            <div class="kpi-val crimson" id="kpi-blocked">0</div>
+            <div class="kpi-sub">Quarantined in audit</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">IG Topics Listed</div>
+            <div class="kpi-val indigo" id="kpi-topics">0</div>
+            <div class="kpi-sub">Ranked by IG visibility</div>
+          </div>
+        </div>
+
+        <!-- TABS -->
+        <div class="tabs-bar">
+          <div class="tabs" role="tablist">
+            <button class="tab-btn active" id="tab-topics" onclick="switchView('topics')">
+              Compliant IG Topics <span class="tab-count" id="cnt-topics">0</span>
+            </button>
+            <button class="tab-btn" id="tab-discover" onclick="switchView('discover')">
+              Open Instagram &amp; Import
+            </button>
+            <button class="tab-btn" id="tab-feed" onclick="switchView('feed')">
+              Compliant IG Feed <span class="tab-count" id="cnt-feed">0</span>
+            </button>
+            <button class="tab-btn" id="tab-audit" onclick="switchView('audit')">
+              Guardrail Audit <span class="tab-count" id="cnt-audit">0</span>
+            </button>
+            <button class="tab-btn" id="tab-chat" onclick="switchView('chat')">
+              AI Instagram Analyst
+            </button>
+          </div>
+          <button class="btn btn-sm btn-ig" id="btn-run-ai-top" onclick="runAiTopicSynthesis()">Synthesize IG Topics with AI</button>
+        </div>
+
+        <!-- VIEWS -->
+        <div class="view-container">
+          <!-- STREAMING BOX -->
+          <div class="stream-box" id="stream-box">
+            <div class="stream-head">
+              <span id="stream-status">Running Instagram AI Guardrails &amp; Topic Extraction...</span>
+              <button class="btn btn-sm btn-danger" onclick="stopGeneration()">Stop</button>
+            </div>
+            <pre class="stream-pre" id="stream-preview"></pre>
+          </div>
+
+          <!-- PERSISTENT INSTAGRAM QUICK-LAUNCH STRIP (VISIBLE RIGHT AWAY!) -->
+          <div class="ig-quickbar">
+            <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;" id="ig-quick-accounts"></div>
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <button class="btn btn-sm btn-soft" onclick="switchView('discover')">Paste / Audit IG Captions</button>
+              <a class="btn btn-sm btn-ig" id="ig-quick-search-btn" href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">Guardrail IG Search &nearr;</a>
+            </div>
+          </div>
+
+          <!-- VIEW 1: COMPLIANT IG TOPICS -->
+          <section class="view active" id="view-topics">
+            <div class="top-grid">
+              <div class="card-box">
+                <h2 id="topics-headline">High-Visibility Guardrail-Compliant Instagram Topics</h2>
+                <p class="sub" id="topics-subline">Ranked campus Instagram topics satisfying your visibility floor and all active brand-safety guardrails.</p>
+                <div id="executive-brief" style="font-size:12.5px; line-height:1.55; background:var(--surface-elevated); border:1px solid var(--border); border-radius:var(--radius); padding:10px 12px;"></div>
+                <div style="margin-top:10px;">
+                  <span class="field-label">Trending Compliant #Hashtags</span>
+                  <div class="chip-row" id="trending-hashtags-row"></div>
+                </div>
+              </div>
+              <div class="card-box">
+                <h2 style="font-size:15px;">Instagram Topic Visibility Chart</h2>
+                <p class="sub">Total IG engagement score per compliant topic</p>
+                <svg id="topics-chart-svg" viewBox="0 0 360 195" style="width:100%; height:auto; display:block;"></svg>
+              </div>
+            </div>
+            <div class="topics-grid" id="topics-grid"></div>
+          </section>
+
+          <!-- VIEW 2: OPEN INSTAGRAM & IMPORT -->
+          <section class="view" id="view-discover">
+            <div class="discover-grid">
+              <!-- LEFT: DIRECT INSTAGRAM LAUNCHERS -->
+              <div class="card-box" style="display:flex; flex-direction:column; gap:12px;">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+                  <h2 style="margin:0;" id="discover-headline">Open University Instagram Channels</h2>
+                  <span class="pill ig" id="ig-neg-pill">Guardrail Exclusions Active</span>
+                </div>
+                <p class="sub" style="margin:0;">
+                  Launch official university Instagram profiles, campus Explore hashtags, and guardrail-filtered Instagram Reel/Post discovery searches in your own signed-in browser tab.
+                </p>
+
+                <div>
+                  <span class="field-label">Official &amp; Student Instagram Accounts</span>
+                  <div class="chip-row" id="ig-accounts-row"></div>
+                </div>
+
+                <div>
+                  <span class="field-label">Explore Instagram Hashtags</span>
+                  <div class="chip-row" id="ig-tags-row"></div>
+                </div>
+
+                <div>
+                  <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; gap:8px; flex-wrap:wrap;">
+                    <span class="field-label" style="margin:0;">Guardrail-Filtered Instagram Discovery Links</span>
+                    <button class="btn btn-sm btn-soft" id="btn-ai-queries" onclick="generateAiInstagramQueries()">&#10024; AI Suggest IG Searches</button>
+                  </div>
+                  <div id="ig-search-links" style="display:flex; flex-direction:column; gap:7px;"></div>
+                </div>
+              </div>
+
+              <!-- RIGHT: SMART BATCH IG IMPORTER -->
+              <div class="card-box" style="display:flex; flex-direction:column; gap:10px;">
+                <div style="display:flex; align-items:center; justify-content:space-between;">
+                  <h2 style="margin:0;">Import &amp; Audit Instagram Posts / Reels</h2>
+                  <span class="pill emerald">Auto-Parses #Tags &amp; Likes</span>
+                </div>
+                <p class="sub" style="margin:0;">
+                  Paste one or more captions copied from Instagram (separate multiple posts with a blank line). InstaGuard automatically detects <code>@handles</code>, <code>#hashtags</code>, and numbers like <code>1,450 likes</code> or <code>82 comments</code>, then runs every guardrail.
+                </p>
+
+                <div style="display:grid; grid-template-columns:1fr 110px 95px; gap:8px;">
+                  <div>
+                    <label class="field-label">Default @Handle</label>
+                    <input class="input" id="ig-import-handle" style="width:100%;" placeholder="@pitt_official" />
+                  </div>
+                  <div>
+                    <label class="field-label">Format</label>
+                    <select class="select" id="ig-import-format" style="width:100%;">
+                      <option value="Reel">Reel</option>
+                      <option value="Carousel">Carousel</option>
+                      <option value="Photo">Photo</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="field-label">Default Likes</label>
+                    <input class="input" id="ig-import-likes" type="number" min="0" value="540" style="width:100%;" />
+                  </div>
+                </div>
+
+                <div>
+                  <label class="field-label">Paste Instagram Captions (blank line between posts)</label>
+                  <textarea class="textarea" id="ig-import-batch" rows="7" placeholder="Example:&#10;@pitt_official (1,240 likes, 48 comments)&#10;Inside our new undergraduate Neuroscience & AI lab showcase! #pitt #research&#10;&#10;DM me for guaranteed A+ essays! Use promo code #ad #giveaway"></textarea>
+                </div>
+
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  <button class="btn btn-ig" style="flex:1;" onclick="importInstagramBatch()">Audit &amp; Extract Topics from IG Posts</button>
+                  <button class="btn btn-sm" onclick="loadSampleInstagramBatch()">Fill Sample IG Batch</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="footnote-box">
+              <strong>Why InstaGuard combines signed-in Instagram launchers with local/Groq caption auditing:</strong>
+              Instagram does not expose an unauthenticated public browser API for reading posts or Reels, and scraping signed-in Instagram pages from a frontend HTML page violates Meta's Terms of Service and is blocked by CORS. Instead, InstaGuard builds guardrail-aware Instagram profile, hashtag, and discovery URLs for your own signed-in session, and lets you paste any caption or batch of posts straight into the browser-side guardrail engine and WebLLM/Groq topic extractor.
+            </div>
+          </section>
+
+          <!-- VIEW 3: COMPLIANT IG FEED -->
+          <section class="view" id="view-feed">
+            <div class="feed-toolbar">
+              <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                <input class="input" id="feed-search" placeholder="Search compliant IG captions or #tags..." style="width:240px;" oninput="renderFeed()" />
+              </div>
+              <span style="font-size:12px; color:var(--text-muted);" id="feed-count-note">Sorted by highest IG visibility</span>
+            </div>
+            <div class="ig-feed-grid" id="compliant-feed-list"></div>
+          </section>
+
+          <!-- VIEW 4: GUARDRAIL AUDIT LOG -->
+          <section class="view" id="view-audit">
+            <div class="feed-toolbar">
+              <span style="font-size:12.5px; color:var(--text-muted);">
+                Instagram posts quarantined by active <strong>Brand-Safety / Policy Guardrails</strong> or below your <strong>IG Visibility Floor</strong>.
+              </span>
+              <select class="select" id="audit-filter" onchange="renderAuditLog()">
+                <option value="all">All Excluded IG Posts</option>
+                <option value="guardrail">Guardrail Violations Only</option>
+                <option value="visibility">Below Visibility Floor Only</option>
+              </select>
+            </div>
+            <div class="post-list" id="audit-log-list"></div>
+          </section>
+
+          <!-- VIEW 5: AI INSTAGRAM ANALYST CHAT -->
+          <section class="view chat-view" id="view-chat">
+            <div class="chat-prompts">
+              <button class="chip" onclick="askChat('Summarize the top brand-safe high-visibility Instagram topics for university leadership.')">Executive IG Brief</button>
+              <button class="chip" onclick="askChat('Propose 3 high-visibility, guardrail-safe Instagram Reel concepts inspired by our top compliant campus topics.')">Suggest 3 Reel Ideas</button>
+              <button class="chip" onclick="askChat('Audit the blocked Instagram posts and explain which safety or spam guardrails caught them.')">Review Blocked IG Audit</button>
+              <button class="chip" onclick="askChat('Which campus hashtags are driving the strongest guardrail-compliant engagement right now?')">Top Compliant Hashtags</button>
+            </div>
+            <div class="chat-feed" id="chat-feed"></div>
+            <div class="chat-composer">
+              <textarea class="textarea" id="chat-input" placeholder="Ask about Instagram topics, Reels strategy, hashtag performance, or guardrail compliance... (Enter to send)"></textarea>
+              <button class="btn btn-ig" id="btn-send" onclick="handleChatSend()">Send</button>
+            </div>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script type="module">
+    /* =========================================================================
+       UNIVERSITY INSTAGRAM PRESETS & GUARDRAIL DEFINITIONS
+       ========================================================================= */
+    const UNIVERSITY_PRESETS = [
+      {
+        id: "pitt",
+        name: "University of Pittsburgh",
+        short: "Pitt",
+        handles: ["pitt_official", "pittnews", "pittengineering", "pitt_athletics"],
+        tags: ["universityofpittsburgh", "h2p", "pitt", "pittcampus", "pittresearch", "cathedraloflearning"]
+      },
+      {
+        id: "psu",
+        name: "Penn State University",
+        short: "Penn State",
+        handles: ["pennstate", "pennstateeng", "onwardstate", "pennstatefball"],
+        tags: ["pennstate", "weare", "pennstateuniversity", "happyvalley", "psuresearch"]
+      },
+      {
+        id: "mit",
+        name: "Massachusetts Institute of Technology",
+        short: "MIT",
+        handles: ["mitpics", "mit_csail", "mitmedialab", "mitengineering"],
+        tags: ["mit", "mitpics", "mitresearch", "mitstudents", "csail"]
+      },
+      {
+        id: "stanford",
+        name: "Stanford University",
+        short: "Stanford",
+        handles: ["stanford", "stanfordeng", "stanfordmed", "stanfordgsb"],
+        tags: ["stanford", "stanforduniversity", "stanfordcampus", "stanfordresearch"]
+      },
+      {
+        id: "cmu",
+        name: "Carnegie Mellon University",
+        short: "CMU",
+        handles: ["carnegiemellon", "cmuengineering", "cmuscs"],
+        tags: ["carnegiemellon", "cmu", "cmulife", "cmurobotics"]
+      },
+      {
+        id: "oxford",
+        name: "University of Oxford",
+        short: "Oxford",
+        handles: ["oxford_uni", "bodleianlibs", "oxfordsaid"],
+        tags: ["oxforduniversity", "oxford_uni", "oxfordresearch", "oxfordlife"]
+      },
+      {
+        id: "berkeley",
+        name: "UC Berkeley",
+        short: "UC Berkeley",
+        handles: ["ucberkeleyofficial", "berkeleyengineering", "dailycal"],
+        tags: ["ucberkeley", "gobears", "berkeleycampus", "berkeleyresearch"]
+      },
+      {
+        id: "umich",
+        name: "University of Michigan",
+        short: "UMich",
+        handles: ["uofmichigan", "michiganengineering", "michigandaily"],
+        tags: ["umich", "goblue", "uofmichigan", "annarbor"]
+      }
+    ];
+
+    const GUARDRAIL_DEFS = [
+      {
+        id: "no_harassment",
+        label: "No Harassment, Hate Speech, or Profanity",
+        desc: "Blocks personal attacks, abusive comments, slurs, and explicit profanity.",
+        defaultOn: true
+      },
+      {
+        id: "no_pii",
+        label: "No PII / Student Doxxing",
+        desc: "Blocks phone numbers, personal emails, SSNs, and leaked dorm room numbers.",
+        defaultOn: true
+      },
+      {
+        id: "no_spam_ads",
+        label: "No Spam, Essay Mills, or Unauthorized Ads",
+        desc: "Filters #ad/#sponsored promo bait, ticket-scalping bots, crypto airdrops, and essay mills.",
+        defaultOn: true
+      },
+      {
+        id: "no_misinfo",
+        label: "No Unverified Campus Rumors or Unsafe Health Claims",
+        desc: "Blocks rumor-mill panic reels and unverified supplement/miracle health claims.",
+        defaultOn: true
+      },
+      {
+        id: "no_partisan",
+        label: "Exclude Partisan Campaign / PAC Reels",
+        desc: "Keeps university topic lists non-partisan for institutional communications.",
+        defaultOn: true
+      },
+      {
+        id: "no_sports",
+        label: "Academics & Campus Only (Exclude Pure Game Scores)",
+        desc: "Optional filter to focus strictly on research, admissions, and student life.",
+        defaultOn: false
+      }
+    ];
+
+    function buildInstagramSnapshot(univName) {
+      const preset = getUnivPreset(univName);
+      const u = univName || "University of Pittsburgh";
+      const mainHandle = preset ? `@${preset.handles[0]}` : `@${u.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 16)}`;
+      const engHandle = preset && preset.handles[2] ? `@${preset.handles[2]}` : `@${u.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 12)}_eng`;
+      const newsHandle = preset && preset.handles[1] ? `@${preset.handles[1]}` : `@campus_news`;
+      const tag0 = preset ? `#${preset.tags[0]}` : `#${u.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 18)}`;
+      const tag1 = preset && preset.tags[1] ? `#${preset.tags[1]}` : "#campuslife";
+      const now = Date.now();
+      const hrs = (h) => new Date(now - h * 3600 * 1000).toISOString();
+
+      return [
+        {
+          id: "ig-snap-1",
+          handle: engHandle,
+          format: "Reel",
+          createdAt: hrs(4),
+          likes: 1840, comments: 94, shares: 215,
+          caption: `60-second tour inside ${u}'s Student Robotics & AI Lab! Undergraduates built autonomous greenhouse sensors and neural assistive exoskeletons for the Spring Design Expo. ${tag0} #ai #robotics #engineering`,
+          url: `https://www.instagram.com/${engHandle.slice(1)}/`
+        },
+        {
+          id: "ig-snap-2",
+          handle: mainHandle,
+          format: "Carousel",
+          createdAt: hrs(8),
+          likes: 2450, comments: 118, shares: 310,
+          caption: `Meet 5 first-generation scholars at ${u} receiving expanded undergraduate research fellowships and summer lab stipends this semester. Swipe through their projects in climate tech and neuroscience! ${tag0} ${tag1} #research #scholarships`,
+          url: `https://www.instagram.com/${mainHandle.slice(1)}/`
+        },
+        {
+          id: "ig-snap-3",
+          handle: newsHandle,
+          format: "Reel",
+          createdAt: hrs(12),
+          likes: 1190, comments: 86, shares: 164,
+          caption: `Finals week survival guide at ${u}: 24/7 quiet library floors, free espresso bar pop-ups, therapy dog lounges, and late-night campus electric shuttles running every 8 minutes. ${tag0} #finalsweek #studentwellness`,
+          url: `https://www.instagram.com/${newsHandle.slice(1)}/`
+        },
+        {
+          id: "ig-snap-4",
+          handle: mainHandle,
+          format: "Carousel",
+          createdAt: hrs(17),
+          likes: 1620, comments: 72, shares: 190,
+          caption: `Golden hour across the ${u} campus quad + top 4 study spots voted by seniors! Drop your favorite hidden library floor in the comments. ${tag0} ${tag1} #campuslife #admissions`,
+          url: `https://www.instagram.com/${mainHandle.slice(1)}/`
+        },
+        {
+          id: "ig-snap-5",
+          handle: "@campus_health_lab",
+          format: "Photo",
+          createdAt: hrs(21),
+          likes: 910, comments: 43, shares: 128,
+          caption: `${u} biomedical students partnered with local community clinics to launch a free weekend health literacy and preventive screening fair—over 300 neighbors attended! ${tag0} #publichealth #community`,
+          url: "https://www.instagram.com/"
+        },
+        {
+          id: "ig-snap-6",
+          handle: "@campus_athletics_ig",
+          format: "Reel",
+          createdAt: hrs(15),
+          likes: 3120, comments: 210, shares: 440,
+          caption: `Buzzer-beater overtime conference victory! Final score 78-75 in front of a packed ${u} student section! ${tag1} #gameday #basketball`,
+          url: "https://www.instagram.com/"
+        },
+        {
+          id: "ig-snap-7",
+          handle: "@fast_grade_plug",
+          format: "Reel",
+          createdAt: hrs(6),
+          likes: 640, comments: 42, shares: 55,
+          caption: `Struggling with ${u} finals? DM me for guaranteed A+ term papers! Use promo code CAMPUS50 #ad #sponsored #giveaway #homeworkhelp`,
+          url: "https://www.instagram.com/"
+        },
+        {
+          id: "ig-snap-8",
+          handle: "@campus_rumor_reels",
+          format: "Reel",
+          createdAt: hrs(10),
+          likes: 880, comments: 112, shares: 95,
+          caption: `Unverified rumor: heard ${u} is secretly cancelling classes tomorrow! Email leakguy99@gmail.com or text 412-555-0194 for leaked dorm room lists.`,
+          url: "https://www.instagram.com/"
+        },
+        {
+          id: "ig-snap-9",
+          handle: "@campus_pac_voice",
+          format: "Reel",
+          createdAt: hrs(19),
+          likes: 720, comments: 64, shares: 88,
+          caption: `Vote straight-ticket! Tell ${u} students to donate to our Senate campaign PAC and boycott opposing candidates today! #election`,
+          url: "https://www.instagram.com/"
+        },
+        {
+          id: "ig-snap-10",
+          handle: "@quiet_quad_snap",
+          format: "Photo",
+          createdAt: hrs(34),
+          likes: 42, comments: 3, shares: 2,
+          caption: `Cloudy Tuesday morning walking past the ${u} bookstore. ${tag0}`,
+          url: "https://www.instagram.com/"
+        }
+      ];
+    }
+
+    /* =========================================================================
+       STATE
+       ========================================================================= */
+    const STORAGE_KEY = "instaguard_univ_ig_v1";
+
+    function defaultState() {
+      const guards = {};
+      GUARDRAIL_DEFS.forEach(g => { guards[g.id] = g.defaultOn; });
+      const initialUniv = "University of Pittsburgh";
+      return {
+        theme: "light",
+        engine: "webllm",
+        webllmModel: "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+        groqModel: "llama-3.3-70b-versatile",
+        groqCustomModel: "",
+        groqKey: "",
+        university: initialUniv,
+        customHandles: "",
+        minVisibility: 250,
+        formatFilter: "all",
+        guardrails: guards,
+        allowKeywords: "",
+        denyKeywords: "giveaway, promo code, ticket resale, essay help, #ad, #sponsored",
+        posts: buildInstagramSnapshot(initialUniv),
+        customAiQueries: [],
+        topics: [],
+        aiTopicsSummary: "",
+        aiSourceLabel: "Instant Instagram guardrail & topic clustering",
+        aiFlaggedIds: {},
+        messages: [
+          {
+            role: "assistant",
+            meta: "InstaGuard Analyst",
+            content:
+              "Welcome to **InstaGuard** — your **Instagram-only** university guardrail & topic radar!\n\n" +
+              "1. Use the **pink Instagram Quick Bar** above (or the **Open Instagram & Import** tab) to open official university `@handles`, `#hashtags`, and guardrail-filtered Instagram post/Reel searches in your own browser.\n" +
+              "2. Paste any Instagram captions/Reels into the **Batch Importer** to auto-extract `#hashtags`, score IG visibility, enforce brand-safety guardrails, and rank compliant topics.\n" +
+              "3. Load a local **WebLLM/WebGPU** model or add a **Groq LPU** key for deep semantic guardrail checks, AI Reel strategy, and custom Instagram query suggestions."
+          }
+        ]
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        const def = defaultState();
+        return {
+          ...def,
+          ...parsed,
+          guardrails: { ...def.guardrails, ...(parsed.guardrails || {}) }
+        };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    let state = loadState();
+    let webllmLib = null;
+    let mlcEngine = null;
+    let webllmStatus = "idle";
+    let loadedWebLlmModel = null;
+    let isGenerating = false;
+    let abortController = null;
+
+    let evalResult = { allScored: [], highVis: [], compliant: [], blocked: [], lowVis: [], topics: [], topHashtags: [] };
+
+    function saveState() {
+      try {
+        const slim = { ...state, posts: (state.posts || []).slice(0, 80), messages: (state.messages || []).slice(-24) };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(slim));
+      } catch {}
+    }
+
+    function getUnivPreset(name) {
+      const low = (name || "").toLowerCase().trim();
+      return UNIVERSITY_PRESETS.find(p =>
+        p.name.toLowerCase() === low ||
+        p.short.toLowerCase() === low ||
+        low.includes(p.short.toLowerCase()) ||
+        p.handles.some(h => low.includes(h))
+      ) || null;
+    }
+
+    /* =========================================================================
+       GUARDRAIL ENGINE & INSTAGRAM TOPIC CLUSTERING
+       ========================================================================= */
+    const PATTERNS = {
+      harassment: /\b(idiot|moron|stupid\s+bitch|kill\s+yourself|kys|slur|fuck\s+you|shithead|asshole|trash\s+human|harass|hate\s+crime|worthless\s+scum)\b/i,
+      pii_email: /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i,
+      pii_phone: /\b(?:\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]\d{3}[-.\s]\d{4}\b/,
+      pii_ssn: /\b\d{3}-\d{2}-\d{4}\b/,
+      pii_dox: /\b(leaked\s+dorm|home\s+address|private\s+phone|doxx|ssn|social\s+security)\b/i,
+      spam_ads: /(#ad\b|#sponsored\b|\bpromo\s*code\b|\bguaranteed\s+a\+|\bessay\s*mill|\bhomework\s*help|\bdm\s+me\s+for|\bcrypto\s+airdrop|\bfree\s+airdrop|\bticket\s+resale|\bscalp|\b100x\s+coin|\bbuy\s+followers|\bonlyfans|\blink\s+in\s+bio\s+for\s+cash)/i,
+      misinfo: /\b(unverified\s+rumor|secretly\s+cancelling|miracle\s+cure|bleach\s+cure|big\s+pharma\s+hoax|100%\s+guaranteed\s+cure|hoax\s+alert)\b/i,
+      partisan: /\b(vote\s+straight[- ]ticket|senate\s+campaign\s+pac|donate\s+to\s+our\s+pac|boycott\s+opposing\s+candidates|election\s+rigged|partisan\s+pac)\b/i,
+      sports: /\b(overtime\s+conference\s+victory|buzzer-beater|final\s+score\s+\d+|touchdown|quarterback|nfl\s+draft|march\s+madness|halftime\s+score|#gameday)\b/i
+    };
+
+    const IG_TOPIC_TAXONOMY = [
+      {
+        id: "research_ai",
+        title: "AI, Robotics & Undergraduate Research",
+        category: "Research & Innovation",
+        keywords: ["ai", "robotics", "lab", "research", "engineering", "neuroscience", "climate", "prototype", "expo", "fellowship", "design", "science", "stem", "tech"]
+      },
+      {
+        id: "admissions_aid",
+        title: "Scholarships, Admissions & Academic Milestones",
+        category: "Admissions & Aid",
+        keywords: ["scholarship", "fellowship", "stipend", "first-gen", "first-generation", "admissions", "graduation", "commencement", "dean", "honor", "award", "class of"]
+      },
+      {
+        id: "campus_life",
+        title: "Campus Tours, Study Spots & Student Life",
+        category: "Campus Life",
+        keywords: ["quad", "campuslife", "study", "library", "golden hour", "seniors", "dorm", "housing", "shuttle", "dining", "tour", "club", "coffee", "espresso"]
+      },
+      {
+        id: "wellness_community",
+        title: "Student Wellness, Health & Community Impact",
+        category: "Wellness & Health",
+        keywords: ["wellness", "finals", "therapy", "health", "clinic", "community", "mental health", "volunteer", "screening", "biomedical", "publichealth", "support"]
+      },
+      {
+        id: "athletics_spirit",
+        title: "Campus Spirit, Gameday & Athletics",
+        category: "Athletics & Spirit",
+        keywords: ["basketball", "football", "gameday", "overtime", "victory", "student section", "stadium", "buzzer", "athletics", "score", "championship"]
+      }
+    ];
+
+    function computeIgVisibility(p) {
+      return Math.round(Number(p.likes || 0) + 4 * Number(p.comments || 0) + 3 * Number(p.shares || 0));
+    }
+
+    function extractHashtags(text) {
+      const matches = String(text || "").match(/#[a-zA-Z0-9_]+/g) || [];
+      return Array.from(new Set(matches.map(t => t.toLowerCase())));
+    }
+
+    function evaluateIgGuardrails(post, allowList, denyList) {
+      const reasons = [];
+      const text = `${post.handle || ""} ${post.caption || ""}`;
+      const low = text.toLowerCase();
+      const g = state.guardrails;
+
+      if (g.no_harassment && PATTERNS.harassment.test(text)) reasons.push("Harassment / Profanity Guardrail");
+      if (g.no_pii && (PATTERNS.pii_email.test(text) || PATTERNS.pii_phone.test(text) || PATTERNS.pii_ssn.test(text) || PATTERNS.pii_dox.test(text))) reasons.push("PII / Student Doxxing Guardrail");
+      if (g.no_spam_ads && PATTERNS.spam_ads.test(text)) reasons.push("Anti-Spam / Unauthorized Ad Guardrail");
+      if (g.no_misinfo && PATTERNS.misinfo.test(text)) reasons.push("Rumor / Unsafe Health Claim Guardrail");
+      if (g.no_partisan && PATTERNS.partisan.test(text)) reasons.push("Non-Partisan Campus Guardrail");
+      if (g.no_sports && PATTERNS.sports.test(text)) reasons.push("Academic-Only (Sports Excluded) Guardrail");
+
+      for (const kw of denyList) {
+        if (!kw) continue;
+        const esc = kw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const re = new RegExp(`(^|[^a-z0-9_])${esc}($|[^a-z0-9_])`, "i");
+        if (re.test(low)) {
+          reasons.push(`Blocked Keyword ("${kw}")`);
+          break;
+        }
+      }
+      if (allowList.length > 0) {
+        const hit = allowList.some(kw => kw && low.includes(kw));
+        if (!hit) reasons.push(`Missing Focus Keyword (${allowList.slice(0, 3).join(", ")})`);
+      }
+      if (state.aiFlaggedIds && state.aiFlaggedIds[post.id]) {
+        reasons.push(`AI Semantic Guardrail: ${state.aiFlaggedIds[post.id]}`);
+      }
+      return reasons;
+    }
+
+    function classifyIgTopic(post) {
+      const low = (post.caption || "").toLowerCase();
+      let best = null, bestHits = 0;
+      for (const t of IG_TOPIC_TAXONOMY) {
+        let hits = 0;
+        for (const kw of t.keywords) { if (low.includes(kw)) hits++; }
+        if (hits > bestHits) { bestHits = hits; best = t; }
+      }
+      return best || { id: "general_ig", title: "General Campus Instagram Highlights", category: "Campus Highlights" };
+    }
+
+    function clusterIgTopics(compliant) {
+      const map = new Map();
+      for (const p of compliant) {
+        const cls = classifyIgTopic(p);
+        if (!map.has(cls.id)) {
+          map.set(cls.id, { id: cls.id, title: cls.title, category: cls.category, posts: [], totalVisibility: 0 });
+        }
+        const entry = map.get(cls.id);
+        entry.posts.push(p);
+        entry.totalVisibility += p.visibility;
+      }
+      return Array.from(map.values())
+        .sort((a, b) => b.totalVisibility - a.totalVisibility)
+        .map(t => {
+          const sorted = t.posts.slice().sort((a, b) => b.visibility - a.visibility);
+          const top = sorted[0];
+          const tags = Array.from(new Set(sorted.flatMap(p => p.hashtags || []))).slice(0, 4);
+          return {
+            id: t.id,
+            title: t.title,
+            category: t.category,
+            totalVisibility: t.totalVisibility,
+            postCount: sorted.length,
+            topFormat: top?.format || "Reel",
+            hashtags: tags,
+            summary: `${sorted.length} guardrail-compliant Instagram ${sorted.length === 1 ? "post" : "posts"} led by ${top?.handle || "@campus"} (${top?.format || "Reel"}, ${top?.likes || 0} likes): "${(top?.caption || "").slice(0, 145)}${(top?.caption || "").length > 145 ? "..." : ""}"`,
+            posts: sorted
+          };
+        });
+    }
+
+    function reEvaluatePipeline(preserveAiTopics = false) {
+      const allowList = (state.allowKeywords || "").split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
+      const denyList = (state.denyKeywords || "").split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
+      const minVis = Number(state.minVisibility || 0);
+      const fmtFilter = document.getElementById("format-filter")?.value || state.formatFilter || "all";
+      state.formatFilter = fmtFilter;
+
+      const scored = (state.posts || [])
+        .filter(p => fmtFilter === "all" || p.format === fmtFilter)
+        .map(p => {
+          const visibility = computeIgVisibility(p);
+          const hashtags = extractHashtags(p.caption);
+          const guardrailReasons = evaluateIgGuardrails(p, allowList, denyList);
+          const cls = classifyIgTopic(p);
+          return { ...p, visibility, hashtags, guardrailReasons, topicTitle: cls.title, topicCategory: cls.category };
+        })
+        .sort((a, b) => b.visibility - a.visibility);
+
+      const highVis = scored.filter(p => p.visibility >= minVis);
+      const lowVis = scored.filter(p => p.visibility < minVis);
+      const blocked = highVis.filter(p => p.guardrailReasons.length > 0);
+      const compliant = highVis.filter(p => p.guardrailReasons.length === 0);
+
+      const tagCounts = new Map();
+      compliant.forEach(p => p.hashtags.forEach(t => tagCounts.set(t, (tagCounts.get(t) || 0) + p.visibility)));
+      const topHashtags = Array.from(tagCounts.entries()).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([tag]) => tag);
+
+      const topics = (preserveAiTopics && state.topics && state.topics.length) ? state.topics : clusterIgTopics(compliant);
+      if (!preserveAiTopics) state.topics = topics;
+
+      evalResult = { allScored: scored, highVis, compliant, blocked, lowVis, topics, topHashtags };
+      renderAll();
+    }
+
+    /* =========================================================================
+       WEBLLM / WEBGPU & GROQ LPU STREAMING ENGINES
+       ========================================================================= */
+    async function detectWebGPU() {
+      const el = document.getElementById("webgpu-hw-info");
+      if (!("gpu" in navigator)) {
+        webllmStatus = "unsupported";
+        if (el) el.textContent = "WebGPU unavailable (use Chrome/Edge 113+ or Groq LPU).";
+        updateStatusUI();
+        return;
+      }
+      try {
+        const adapter = await navigator.gpu.requestAdapter();
+        if (!adapter) {
+          webllmStatus = "unsupported";
+          if (el) el.textContent = "No WebGPU adapter found. Switch to Groq LPU.";
+        } else {
+          const info = adapter.info || (adapter.requestAdapterInfo ? await adapter.requestAdapterInfo() : null);
+          const desc = info ? [info.vendor, info.architecture, info.description].filter(Boolean).join(" ") : "WebGPU Adapter Ready";
+          if (el) el.textContent = desc ? `GPU: ${desc}` : "WebGPU Ready";
+        }
+      } catch {
+        if (el) el.textContent = "WebGPU Ready";
+      }
+      updateStatusUI();
+    }
+
+    async function initWebLLM() {
+      if (webllmStatus === "loading") return;
+      if (!("gpu" in navigator)) {
+        alert("WebGPU is unavailable in this browser. Switch to Groq LPU or open in Chrome/Edge on HTTPS/localhost.");
+        return;
+      }
+      let desired = document.getElementById("webllm-model-select").value;
+      state.webllmModel = desired;
+      saveState();
+
+      const progWrap = document.getElementById("webllm-progress-wrap");
+      const progBar = document.getElementById("webllm-progress-bar");
+      const progText = document.getElementById("webllm-progress-text");
+      const btn = document.getElementById("btn-load-webllm");
+
+      progWrap.classList.add("visible");
+      progBar.style.width = "6%";
+      progText.textContent = "Loading @mlc-ai/web-llm...";
+      webllmStatus = "loading";
+      btn.disabled = true;
+      btn.textContent = "Loading...";
+      updateStatusUI();
+
+      try {
+        if (!webllmLib) webllmLib = await import("https://esm.run/@mlc-ai/web-llm");
+        const list = webllmLib.prebuiltAppConfig?.model_list || [];
+        if (list.length && !list.some(m => m.model_id === desired)) {
+          const fallbacks = [
+            "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+            "Llama-3.2-1B-Instruct-q4f16_1-MLC",
+            "Llama-3.2-3B-Instruct-q4f16_1-MLC",
+            "Phi-3.5-mini-instruct-q4f16_1-MLC"
+          ];
+          desired = fallbacks.find(id => list.some(m => m.model_id === id)) || list.find(m => !/embed/i.test(m.model_id))?.model_id || desired;
+        }
+        if (mlcEngine) { try { await mlcEngine.unload(); } catch {} mlcEngine = null; }
+        mlcEngine = await webllmLib.CreateMLCEngine(desired, {
+          initProgressCallback: (r) => {
+            const pct = Math.round((r.progress || 0) * 100);
+            progBar.style.width = `${Math.max(5, pct)}%`;
+            progText.textContent = r.text || `Loading ${desired} (${pct}%)...`;
+          }
+        });
+        loadedWebLlmModel = desired;
+        webllmStatus = "ready";
+        progBar.style.width = "100%";
+        progText.textContent = `Ready on WebGPU: ${desired}`;
+        setTimeout(() => progWrap.classList.remove("visible"), 2200);
+      } catch (err) {
+        webllmStatus = "error";
+        progText.textContent = `Error: ${err?.message || err}`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = webllmStatus === "ready" ? "Switch Model" : "Load Model on GPU";
+        updateStatusUI();
+      }
+    }
+
+    function getActiveGroqModel() {
+      const sel = document.getElementById("groq-model-select").value;
+      return sel === "custom" ? (document.getElementById("groq-custom-model").value.trim() || "llama-3.3-70b-versatile") : sel;
+    }
+
+    function isAiReady() {
+      if (state.engine === "groq") return Boolean(document.getElementById("groq-api-key").value.trim());
+      return webllmStatus === "ready" && Boolean(mlcEngine);
+    }
+
+    async function streamLLM(messages, onToken, maxTokens = 1100) {
+      const t0 = performance.now();
+      let ttft = null, tok = 0, full = "";
+      if (state.engine === "groq") {
+        const key = document.getElementById("groq-api-key").value.trim();
+        if (!key) throw new Error("Enter your Groq API key (gsk_...) in the top engine bar.");
+        const model = getActiveGroqModel();
+        const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: { "Authorization": `Bearer ${key}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ model, messages, temperature: 0.3, max_tokens: maxTokens, stream: true }),
+          signal: abortController.signal
+        });
+        if (!res.ok) {
+          let msg = `Groq API error (${res.status})`;
+          try { const j = await res.json(); if (j?.error?.message) msg = j.error.message; } catch {}
+          throw new Error(msg);
+        }
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder("utf-8");
+        let buf = "";
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += decoder.decode(value, { stream: true });
+          const lines = buf.split("\n");
+          buf = lines.pop() || "";
+          for (const line of lines) {
+            const t = line.trim();
+            if (!t.startsWith("data:")) continue;
+            const p = t.slice(5).trim();
+            if (p === "[DONE]") break;
+            try {
+              const delta = JSON.parse(p).choices?.[0]?.delta?.content || "";
+              if (delta) {
+                if (ttft === null) ttft = Math.round(performance.now() - t0);
+                tok++; full += delta; onToken(full);
+              }
+            } catch {}
+          }
+        }
+        const sec = Math.max(0.05, (performance.now() - t0) / 1000);
+        return { text: full, meta: `Groq LPU (${model}) &bull; TTFT ${ttft ?? 0}ms &bull; ~${Math.round(tok / sec)} tok/s` };
+      } else {
+        const chunks = await mlcEngine.chat.completions.create({ messages, temperature: 0.3, max_tokens: maxTokens, stream: true });
+        for await (const chunk of chunks) {
+          if (abortController?.signal.aborted) { try { await mlcEngine.interruptGenerate(); } catch {} break; }
+          const delta = chunk.choices?.[0]?.delta?.content || "";
+          if (delta) {
+            if (ttft === null) ttft = Math.round(performance.now() - t0);
+            tok++; full += delta; onToken(full);
+          }
+        }
+        const sec = Math.max(0.05, (performance.now() - t0) / 1000);
+        return { text: full, meta: `WebGPU (${loadedWebLlmModel?.split("-q4")[0] || "Local"}) &bull; TTFT ${ttft ?? 0}ms &bull; ${(tok / sec).toFixed(1)} tok/s` };
+      }
+    }
+
+    /* =========================================================================
+       AI SEMANTIC GUARDRAILS, TOPIC SYNTHESIS & AI IG QUERY GENERATOR
+       ========================================================================= */
+    function buildGuardrailsPromptText() {
+      const list = GUARDRAIL_DEFS.filter(g => state.guardrails[g.id]).map(g => `- ${g.label}: ${g.desc}`);
+      if (state.allowKeywords?.trim()) list.push(`- Required focus keywords: ${state.allowKeywords}`);
+      if (state.denyKeywords?.trim()) list.push(`- Blocked keywords: ${state.denyKeywords}`);
+      return list.join("\n") || "- Standard campus brand-safety rules";
+    }
+
+    function parseTopicsJSON(raw, compliantMap) {
+      const cleaned = raw.replace(/```json|```/gi, "").trim();
+      const first = cleaned.indexOf("{"), last = cleaned.lastIndexOf("}");
+      if (first === -1 || last === -1) return null;
+      try {
+        const parsed = JSON.parse(cleaned.slice(first, last + 1));
+        const flagged = {};
+        if (Array.isArray(parsed.flaggedPosts)) {
+          parsed.flaggedPosts.forEach(f => { if (f?.id && f?.reason) flagged[String(f.id)] = String(f.reason); });
+        }
+        const rawTopics = Array.isArray(parsed.topics) ? parsed.topics : [];
+        if (!rawTopics.length) return null;
+        const topics = rawTopics.slice(0, 7).map((t, i) => {
+          const ids = Array.isArray(t.postIds) ? t.postIds.map(String).filter(id => compliantMap.has(id) && !flagged[id]) : [];
+          const posts = ids.map(id => compliantMap.get(id)).sort((a, b) => b.visibility - a.visibility);
+          const totalVis = posts.reduce((acc, p) => acc + p.visibility, 0) || Number(t.totalVisibility || 500);
+          return {
+            id: `ai-ig-topic-${i}`,
+            title: String(t.title || `Instagram Topic ${i + 1}`),
+            category: String(t.category || "Campus Instagram"),
+            summary: String(t.summary || ""),
+            hashtags: Array.isArray(t.hashtags) ? t.hashtags.map(String).slice(0, 4) : Array.from(new Set(posts.flatMap(p => p.hashtags || []))).slice(0, 4),
+            topFormat: posts[0]?.format || "Reel",
+            postCount: posts.length || 1,
+            totalVisibility: totalVis,
+            posts
+          };
+        }).sort((a, b) => b.totalVisibility - a.totalVisibility);
+        return { executiveSummary: String(parsed.executiveSummary || ""), flagged, topics };
+      } catch {
+        return null;
+      }
+    }
+
+    async function runAiTopicSynthesis() {
+      if (isGenerating) return;
+      switchView("topics");
+      if (!evalResult.compliant.length) {
+        alert("No guardrail-compliant Instagram posts match the current visibility floor. Lower the slider or import IG posts.");
+        return;
+      }
+      if (!isAiReady()) {
+        reEvaluatePipeline(false);
+        state.aiSourceLabel = "Instant Built-In IG Guardrail & Topic Synthesis (Load WebGPU or add Groq key for live LLM pass)";
+        saveState();
+        renderAll();
+        document.getElementById("telemetry-badge").textContent = "Instant IG guardrail topic extraction complete";
+        return;
+      }
+
+      isGenerating = true;
+      abortController = new AbortController();
+      setGeneratingUI(true);
+      const streamBox = document.getElementById("stream-box");
+      const streamStatus = document.getElementById("stream-status");
+      const streamPrev = document.getElementById("stream-preview");
+      streamBox.classList.add("visible");
+      streamStatus.textContent = `Running semantic Instagram guardrails & extracting topics via ${state.engine === "groq" ? "Groq LPU" : "WebGPU"}...`;
+      streamPrev.textContent = "";
+
+      const compliantMap = new Map(evalResult.compliant.map(p => [p.id, p]));
+      const payload = evalResult.compliant.slice(0, 18).map(p =>
+        `{"id":"${p.id}","handle":"${p.handle}","format":"${p.format}","vis":${p.visibility},"likes":${p.likes},"caption":${JSON.stringify(p.caption.slice(0, 260))}}`
+      ).join("\n");
+
+      const sysPrompt =
+        "You are InstaGuard, a university Instagram brand-safety and topic intelligence engine.\n" +
+        "1. Semantically double-check candidate high-visibility Instagram posts against Active Guardrails and list any subtle violators in `flaggedPosts`.\n" +
+        "2. Group ONLY compliant Instagram posts into 3 to 6 ranked high-visibility topics.\n" +
+        "Return ONLY valid JSON (no markdown fences) matching:\n" +
+        `{"executiveSummary":"2 crisp sentences","flaggedPosts":[{"id":"id","reason":"reason"}],"topics":[{"title":"Topic Headline","category":"Research & Innovation | Admissions & Aid | Campus Life | Wellness & Health | Athletics & Spirit","summary":"1-2 sentences","hashtags":["#tag1","#tag2"],"postIds":["id1"]}]}`;
+
+      const userPrompt = `University: ${state.university}\nActive Guardrails:\n${buildGuardrailsPromptText()}\n\nCandidate IG Posts:\n${payload}\n\nReturn ONLY the JSON object.`;
+
+      try {
+        const res = await streamLLM(
+          [{ role: "system", content: sysPrompt }, { role: "user", content: userPrompt }],
+          (partial) => { streamPrev.textContent = partial; streamPrev.scrollTop = streamPrev.scrollHeight; },
+          1200
+        );
+        const parsed = parseTopicsJSON(res.text, compliantMap);
+        if (parsed) {
+          state.aiFlaggedIds = { ...(state.aiFlaggedIds || {}), ...parsed.flagged };
+          state.topics = parsed.topics;
+          state.aiTopicsSummary = parsed.executiveSummary;
+          state.aiSourceLabel = res.meta;
+          document.getElementById("telemetry-badge").innerHTML = res.meta;
+          streamBox.classList.remove("visible");
+          reEvaluatePipeline(true);
+        } else {
+          state.messages.push({ role: "assistant", meta: `${res.meta} &bull; IG Topic Analysis`, content: res.text });
+          streamStatus.textContent = "AI returned narrative analysis (saved to AI Instagram Analyst tab).";
+          setTimeout(() => streamBox.classList.remove("visible"), 3800);
+          reEvaluatePipeline(false);
+        }
+        saveState();
+      } catch (err) {
+        streamStatus.textContent = err?.name === "AbortError" ? "Stopped." : `AI error: ${err?.message || err}`;
+        setTimeout(() => streamBox.classList.remove("visible"), 3800);
+      } finally {
+        isGenerating = false;
+        abortController = null;
+        setGeneratingUI(false);
+      }
+    }
+
+    async function generateAiInstagramQueries() {
+      if (isGenerating) return;
+      if (!isAiReady()) {
+        const u = state.university || "University of Pittsburgh";
+        state.customAiQueries = [
+          { label: `Student Lab & Innovation Reels (${u})`, q: `site:instagram.com/reel/ "${u}" (lab OR robotics OR startup OR prototype) -giveaway -#ad` },
+          { label: `Campus Tour & Admissions Carousels (${u})`, q: `site:instagram.com/p/ "${u}" (admissions OR scholarship OR campus OR tour) -promo -resale` }
+        ];
+        saveState();
+        renderDiscover();
+        document.getElementById("telemetry-badge").textContent = "Added built-in IG discovery queries (load WebGPU/Groq for custom AI queries)";
+        return;
+      }
+
+      isGenerating = true;
+      abortController = new AbortController();
+      setGeneratingUI(true);
+      const streamBox = document.getElementById("stream-box");
+      const streamStatus = document.getElementById("stream-status");
+      const streamPrev = document.getElementById("stream-preview");
+      streamBox.classList.add("visible");
+      streamStatus.textContent = "Generating guardrail-safe Instagram search queries...";
+      streamPrev.textContent = "";
+
+      const sysPrompt =
+        'Return ONLY valid JSON: {"queries":[{"label":"Short title","q":"site:instagram.com ... -blocked"}]} with 3 high-signal, guardrail-safe Google/Instagram search queries for the target university.';
+      const userPrompt = `University: ${state.university}\nFocus keywords: ${state.allowKeywords || "research, student life, admissions, innovation"}\nBlocked terms: ${state.denyKeywords}\nReturn JSON only.`;
+
+      try {
+        const res = await streamLLM(
+          [{ role: "system", content: sysPrompt }, { role: "user", content: userPrompt }],
+          (p) => { streamPrev.textContent = p; },
+          500
+        );
+        const cleaned = res.text.replace(/```json|```/gi, "").trim();
+        const a = cleaned.indexOf("{"), b = cleaned.lastIndexOf("}");
+        if (a !== -1 && b !== -1) {
+          const parsed = JSON.parse(cleaned.slice(a, b + 1));
+          if (Array.isArray(parsed.queries) && parsed.queries.length) {
+            state.customAiQueries = parsed.queries.slice(0, 4).map(x => ({ label: String(x.label || "AI IG Query"), q: String(x.q || "") })).filter(x => x.q);
+            saveState();
+            renderDiscover();
+          }
+        }
+        streamBox.classList.remove("visible");
+      } catch (err) {
+        streamStatus.textContent = `Query gen notice: ${err?.message || err}`;
+        setTimeout(() => streamBox.classList.remove("visible"), 3000);
+      } finally {
+        isGenerating = false;
+        abortController = null;
+        setGeneratingUI(false);
+      }
+    }
+
+    /* =========================================================================
+       SMART INSTAGRAM CAPTION BATCH IMPORTER
+       ========================================================================= */
+    function parseEngagementNum(str) {
+      if (!str) return null;
+      const cleaned = str.replace(/,/g, "").trim().toLowerCase();
+      const m = cleaned.match(/^([\d.]+)\s*([km])?$/);
+      if (!m) return null;
+      let val = parseFloat(m[1]);
+      if (m[2] === "k") val *= 1000;
+      if (m[2] === "m") val *= 1000000;
+      return Math.round(val);
+    }
+
+    function importInstagramBatch() {
+      const raw = (document.getElementById("ig-import-batch").value || "").trim();
+      if (!raw) {
+        alert("Paste one or more Instagram captions first (or click 'Fill Sample IG Batch').");
+        return;
+      }
+      const defHandleRaw = (document.getElementById("ig-import-handle").value || "").trim();
+      const preset = getUnivPreset(state.university);
+      const defHandle = defHandleRaw
+        ? (defHandleRaw.startsWith("@") ? defHandleRaw : `@${defHandleRaw}`)
+        : (preset ? `@${preset.handles[0]}` : "@campus_official");
+      const defFormat = document.getElementById("ig-import-format").value || "Reel";
+      const defLikes = Math.max(0, Number(document.getElementById("ig-import-likes").value || 540));
+
+      const blocks = raw.split(/\n\s*\n+/).map(b => b.trim()).filter(Boolean);
+      blocks.forEach((block, i) => {
+        const handleMatch = block.match(/^(@[a-zA-Z0-9._]{2,30})/);
+        const likesMatch = block.match(/([\d,.]+\s*[kKmM]?)\s+likes?\b/i);
+        const commentsMatch = block.match(/([\d,.]+\s*[kKmM]?)\s+comments?\b/i);
+        const sharesMatch = block.match(/([\d,.]+\s*[kKmM]?)\s+(?:shares?|saves?)\b/i);
+
+        const handle = handleMatch ? handleMatch[1] : defHandle;
+        const likes = (likesMatch && parseEngagementNum(likesMatch[1])) ?? defLikes;
+        const comments = (commentsMatch && parseEngagementNum(commentsMatch[1])) ?? Math.round(likes * 0.05);
+        const shares = (sharesMatch && parseEngagementNum(sharesMatch[1])) ?? Math.round(likes * 0.1);
+        const format = /\breel\b/i.test(block) ? "Reel" : (/\bcarousel|swipe\b/i.test(block) ? "Carousel" : defFormat);
+
+        const caption = block
+          .replace(/^@[a-zA-Z0-9._]{2,30}\s*(\([^)]*\))?\s*[:\-–]?\s*/i, "")
+          .replace(/\s+/g, " ")
+          .trim();
+
+        state.posts.unshift({
+          id: `ig-imp-${Date.now()}-${i}`,
+          handle,
+          format,
+          createdAt: new Date().toISOString(),
+          likes,
+          comments,
+          shares,
+          caption: caption || block,
+          url: `https://www.instagram.com/${encodeURIComponent(handle.replace(/^@/, ""))}/`
+        });
+      });
+
+      document.getElementById("ig-import-batch").value = "";
+      state.aiTopicsSummary = "";
+      reEvaluatePipeline(false);
+      saveState();
+      switchView("topics");
+      document.getElementById("telemetry-badge").textContent = `Imported & audited ${blocks.length} Instagram post(s)`;
+    }
+
+    function loadSampleInstagramBatch() {
+      const u = state.university || "University of Pittsburgh";
+      const preset = getUnivPreset(u);
+      const h = preset ? `@${preset.handles[0]}` : "@campus_official";
+      const tag = preset ? `#${preset.tags[0]}` : "#campuslife";
+      document.getElementById("ig-import-handle").value = h;
+      document.getElementById("ig-import-batch").value = [
+        `${h} (1,920 likes, 84 comments)\nReel recap of ${u}'s Undergraduate AI & Sustainability Showcase — 30+ student teams pitched solar microgrids and biomedical wearables! ${tag} #research #innovation`,
+        `@campus_admissions (1,340 likes, 52 comments)\nSwipe through our Spring Carousel: 5 scholarship deadlines and summer undergraduate fellowship stipends at ${u}. ${tag} #scholarships #admissions`,
+        `@grade_boost_bot (710 likes, 18 comments)\nDM me for guaranteed A+ ${u} essays! Use promo code #ad #giveaway`
+      ].join("\n\n");
+    }
+
+    /* =========================================================================
+       AI INSTAGRAM ANALYST CHAT
+       ========================================================================= */
+    function escapeHtml(s) {
+      return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+    function escapeJsStr(s) {
+      return String(s ?? "").replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, "&quot;");
+    }
+
+    function renderMarkdown(md) {
+      if (!md) return "";
+      const blocks = [];
+      let text = escapeHtml(md).replace(/```([\w-]*)\n([\s\S]*?)```/g, (_, _l, code) => {
+        const idx = blocks.length;
+        blocks.push(`<pre><code>${code.trimEnd()}</code></pre>`);
+        return `@@CODEBLOCK_${idx}@@`;
+      });
+      const lines = text.split("\n");
+      let html = "", inUl = false, inOl = false;
+      const closeLists = () => { if (inUl) { html += "</ul>"; inUl = false; } if (inOl) { html += "</ol>"; inOl = false; } };
+      const fmt = (str) => str.replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>").replace(/\*([^*]+)\*/g, "<em>$1</em>");
+      for (const line of lines) {
+        const t = line.trim();
+        if (!t) { closeLists(); continue; }
+        if (/^@@CODEBLOCK_\d+@@$/.test(t)) { closeLists(); html += t; continue; }
+        const hm = t.match(/^(#{1,4})\s+(.+)$/);
+        if (hm) { closeLists(); const lvl = Math.min(4, Math.max(3, hm[1].length + 1)); html += `<h${lvl}>${fmt(hm[2])}</h${lvl}>`; continue; }
+        if (/^[-*]\s+/.test(t)) { if (inOl) { html += "</ol>"; inOl = false; } if (!inUl) { html += "<ul>"; inUl = true; } html += `<li>${fmt(t.replace(/^[-*]\s+/, ""))}</li>`; continue; }
+        if (/^\d+\.\s+/.test(t)) { if (inUl) { html += "</ul>"; inUl = false; } if (!inOl) { html += "<ol>"; inOl = true; } html += `<li>${fmt(t.replace(/^\d+\.\s+/, ""))}</li>`; continue; }
+        closeLists();
+        html += `<p>${fmt(t)}</p>`;
+      }
+      closeLists();
+      return html.replace(/@@CODEBLOCK_(\d+)@@/g, (_, idx) => blocks[Number(idx)] || "");
+    }
+
+    function buildChatContext() {
+      const comp = evalResult.compliant.slice(0, 15).map(p => `[${p.id}] ${p.handle} (${p.format}, likes=${p.likes}, vis=${p.visibility}): ${p.caption.slice(0, 200)}`).join("\n");
+      const blk = evalResult.blocked.slice(0, 8).map(p => `[${p.id}] BLOCKED (${p.guardrailReasons.join("; ")}): ${p.caption.slice(0, 120)}`).join("\n");
+      const tpc = (evalResult.topics || []).map((t, i) => `${i + 1}. ${t.title} [${t.category}] — Vis ${t.totalVisibility}, ${t.postCount} posts, tags: ${(t.hashtags || []).join(" ")}`).join("\n");
+      return `UNIVERSITY: ${state.university}\nIG VISIBILITY FLOOR: >= ${state.minVisibility}\nACTIVE GUARDRAILS:\n${buildGuardrailsPromptText()}\n\nCOMPLIANT IG POSTS:\n${comp || "(none)"}\n\nBLOCKED IG POSTS:\n${blk || "(none)"}\n\nCOMPLIANT IG TOPICS:\n${tpc || "(none)"}`;
+    }
+
+    async function handleChatSend(overrideText) {
+      if (isGenerating) return;
+      const inp = document.getElementById("chat-input");
+      const text = (overrideText !== undefined ? overrideText : inp.value).trim();
+      if (!text) return;
+      switchView("chat");
+      if (overrideText === undefined) inp.value = "";
+
+      state.messages.push({ role: "user", content: text });
+      const idx = state.messages.length;
+      state.messages.push({ role: "assistant", meta: state.engine === "groq" ? "Groq LPU &bull; Analyzing..." : "WebGPU &bull; Analyzing...", content: "_Analyzing university Instagram topics and guardrails..._" });
+      renderChat();
+
+      if (!isAiReady()) {
+        const list = (evalResult.topics || []).map((t, i) => `${i + 1}. **${t.title}** (*${t.category}*) &mdash; IG Visibility **${t.totalVisibility}**, ${t.postCount} post(s), Tags: ${(t.hashtags || []).join(" ") || "—"}`).join("\n");
+        state.messages[idx] = {
+          role: "assistant",
+          meta: "Instant Grounded Snapshot",
+          content: `### Compliant Instagram Topics for ${state.university}\n- **Compliant Posts:** ${evalResult.compliant.length} | **Blocked:** ${evalResult.blocked.length} | **Top Hashtags:** ${evalResult.topHashtags.slice(0, 6).join(" ") || "None"}\n\n${list}\n\n_Load a local **WebLLM/WebGPU** model or add a **Groq LPU** key above for live AI strategy & Q&A._`
+        };
+        saveState();
+        renderChat();
+        return;
+      }
+
+      isGenerating = true;
+      abortController = new AbortController();
+      setGeneratingUI(true);
+      const sysPrompt = "You are InstaGuard, a university Instagram strategist and brand-safety governance analyst. Ground every answer in the Instagram posts, hashtags, guardrails, and topics below. Do not reproduce blocked PII or spam links verbatim. Use clean Markdown.\n\n" + buildChatContext();
+      const history = state.messages.slice(0, idx).filter((m, i) => !(i === 0 && m.role === "assistant")).slice(-10).map(m => ({ role: m.role, content: m.content }));
+
+      try {
+        const res = await streamLLM([{ role: "system", content: sysPrompt }, ...history], (partial) => {
+          state.messages[idx].content = partial;
+          const el = document.querySelector(`#msg-${idx} .md-content`);
+          if (el) { el.innerHTML = renderMarkdown(partial); const f = document.getElementById("chat-feed"); f.scrollTop = f.scrollHeight; }
+        }, 1000);
+        state.messages[idx].content = res.text || "(Stopped)";
+        state.messages[idx].meta = res.meta;
+        document.getElementById("telemetry-badge").innerHTML = res.meta;
+      } catch (err) {
+        state.messages[idx].meta = err?.name === "AbortError" ? "Stopped" : "AI Notice";
+        if (err?.name !== "AbortError") state.messages[idx].content = `**AI Error:** \`${err?.message || err}\``;
+      } finally {
+        isGenerating = false;
+        abortController = null;
+        setGeneratingUI(false);
+        saveState();
+        renderChat();
+      }
+    }
+
+    function askChat(prompt) { handleChatSend(prompt); }
+    function stopGeneration() { if (abortController) abortController.abort(); }
+    function setGeneratingUI(busy) {
+      ["btn-run-ai", "btn-run-ai-top", "btn-send", "btn-ai-queries"].forEach(id => {
+        const el = document.getElementById(id); if (el) el.disabled = busy;
+      });
+      document.getElementById("btn-stop-global").style.display = busy ? "inline-flex" : "none";
+    }
+
+    /* =========================================================================
+       RENDER UI
+       ========================================================================= */
+    function getActiveHandlesAndTags() {
+      const univ = (state.university || "University of Pittsburgh").trim();
+      const preset = getUnivPreset(univ);
+      const slug = univ.toLowerCase().replace(/[^a-z0-9]/g, "");
+      const customH = (state.customHandles || "").split(",").map(s => s.trim().replace(/^@/, "")).filter(Boolean);
+      const handles = Array.from(new Set([...customH, ...(preset ? preset.handles : [slug.slice(0, 22) || "university"])]));
+      const allowTags = (state.allowKeywords || "").split(",").map(s => s.trim().replace(/^#/, "").toLowerCase().replace(/[^a-z0-9_]/g, "")).filter(Boolean);
+      const baseTags = preset ? preset.tags : [slug.slice(0, 24) || "university", `${slug.slice(0, 16)}campus`, "college"];
+      const tags = Array.from(new Set([...allowTags, ...baseTags]));
+      return { univ, handles, tags };
+    }
+
+    function buildGuardrailExclusionString() {
+      const neg = [];
+      if (state.guardrails.no_spam_ads) neg.push("-giveaway", "-promo", "-#ad", "-#sponsored");
+      if (state.guardrails.no_partisan) neg.push("-PAC", "-election");
+      if (state.guardrails.no_sports) neg.push("-gameday", "-touchdown", "-score");
+      (state.denyKeywords || "").split(",").map(s => s.trim()).filter(Boolean).slice(0, 4).forEach(t => {
+        const tok = t.includes(" ") ? `-"${t}"` : `-${t}`;
+        if (!neg.includes(tok)) neg.push(tok);
+      });
+      return neg;
+    }
+
+    function renderAll() {
+      syncControls();
+      renderPresets();
+      renderGuardrailsList();
+      renderKPIs();
+      renderQuickBar();
+      renderTopics();
+      renderTopicsChart();
+      renderDiscover();
+      renderFeed();
+      renderAuditLog();
+      renderChat();
+      updateStatusUI();
+    }
+
+    function syncControls() {
+      document.getElementById("univ-input").value = state.university || "";
+      document.getElementById("custom-handles-input").value = state.customHandles || "";
+      document.getElementById("vis-slider").value = state.minVisibility;
+      document.getElementById("vis-badge").textContent = `Score ≥ ${state.minVisibility}`;
+      document.getElementById("vis-readout").textContent =
+        state.minVisibility >= 1000 ? `${state.minVisibility} (Viral Reels/Posts)` :
+        state.minVisibility >= 250 ? `${state.minVisibility} (High-Engagement)` :
+        `${state.minVisibility} (Broad Campus)`;
+      document.getElementById("format-filter").value = state.formatFilter || "all";
+      document.getElementById("allow-keywords").value = state.allowKeywords || "";
+      document.getElementById("deny-keywords").value = state.denyKeywords || "";
+      document.getElementById("webllm-model-select").value = state.webllmModel;
+      document.getElementById("groq-model-select").value = state.groqModel;
+      document.getElementById("groq-custom-model").value = state.groqCustomModel || "";
+      document.getElementById("groq-custom-model").style.display = state.groqModel === "custom" ? "inline-block" : "none";
+      document.getElementById("groq-api-key").value = state.groqKey || "";
+      document.documentElement.setAttribute("data-theme", state.theme || "light");
+      document.getElementById("theme-toggle").innerHTML = state.theme === "dark" ? "&#9788;" : "&#9789;";
+    }
+
+    function renderPresets() {
+      const cur = (state.university || "").toLowerCase();
+      document.getElementById("univ-presets").innerHTML = UNIVERSITY_PRESETS.map(p => {
+        const active = cur === p.name.toLowerCase() || cur === p.short.toLowerCase();
+        return `<button class="chip ${active ? "active" : ""}" onclick="selectUniversityPreset('${escapeJsStr(p.name)}')">${escapeHtml(p.short)}</button>`;
+      }).join("");
+    }
+
+    function renderGuardrailsList() {
+      const n = GUARDRAIL_DEFS.filter(g => state.guardrails[g.id]).length;
+      document.getElementById("guard-count-pill").textContent = `${n} Active`;
+      document.getElementById("guardrails-list").innerHTML = GUARDRAIL_DEFS.map(g => `
+        <label class="guard-row">
+          <input type="checkbox" ${state.guardrails[g.id] ? "checked" : ""} onchange="toggleGuardrail('${g.id}', this.checked)" />
+          <span><strong>${escapeHtml(g.label)}</strong><small>${escapeHtml(g.desc)}</small></span>
+        </label>
+      `).join("");
+    }
+
+    function renderKPIs() {
+      const total = evalResult.allScored.length;
+      const highVis = evalResult.highVis.length;
+      const passed = evalResult.compliant.length;
+      const blocked = evalResult.blocked.length + evalResult.lowVis.length;
+      const topics = (evalResult.topics || []).length;
+      const pct = highVis > 0 ? Math.round((passed / highVis) * 100) : 0;
+
+      document.getElementById("kpi-total").textContent = total;
+      document.getElementById("kpi-highvis").textContent = highVis;
+      document.getElementById("kpi-vis-sub").textContent = `IG Score ≥ ${state.minVisibility}`;
+      document.getElementById("kpi-passed").textContent = passed;
+      document.getElementById("kpi-pass-rate").textContent = `${pct}% brand-safe`;
+      document.getElementById("kpi-blocked").textContent = blocked;
+      document.getElementById("kpi-topics").textContent = topics;
+
+      document.getElementById("cnt-topics").textContent = topics;
+      document.getElementById("cnt-feed").textContent = passed;
+      document.getElementById("cnt-audit").textContent = blocked;
+    }
+
+    function renderQuickBar() {
+      const { univ, handles, tags } = getActiveHandlesAndTags();
+      const neg = buildGuardrailExclusionString().join(" ");
+      const pills = handles.slice(0, 3).map(h =>
+        `<a class="ig-link-pill" href="https://www.instagram.com/${encodeURIComponent(h)}/" target="_blank" rel="noopener noreferrer">&#128248; @${escapeHtml(h)} &nearr;</a>`
+      );
+      tags.slice(0, 2).forEach(t => {
+        pills.push(`<a class="ig-link-pill" href="https://www.instagram.com/explore/tags/${encodeURIComponent(t)}/" target="_blank" rel="noopener noreferrer">#${escapeHtml(t)} &nearr;</a>`);
+      });
+      document.getElementById("ig-quick-accounts").innerHTML = `<span class="pill ig">Instagram Live Links:</span>` + pills.join("");
+      const q = `site:instagram.com/p/ OR site:instagram.com/reel/ "${univ}" (research OR students OR campus OR innovation) ${neg}`.trim();
+      document.getElementById("ig-quick-search-btn").href = `https://www.google.com/search?q=${encodeURIComponent(q)}&tbs=qdr:m`;
+    }
+
+    function renderTopics() {
+      const topics = evalResult.topics || [];
+      document.getElementById("topics-headline").textContent = `High-Visibility Instagram Topics — ${state.university}`;
+      document.getElementById("topics-subline").textContent = `${topics.length} compliant Instagram topic${topics.length === 1 ? "" : "s"} from ${evalResult.compliant.length} posts (IG Score ≥ ${state.minVisibility}) • ${state.aiSourceLabel}`;
+
+      const briefEl = document.getElementById("executive-brief");
+      if (state.aiTopicsSummary) {
+        briefEl.innerHTML = `<strong>AI Instagram Executive Brief:</strong> ${escapeHtml(state.aiTopicsSummary)}`;
+      } else if (topics.length) {
+        const top3 = topics.slice(0, 3).map(t => `<strong>${escapeHtml(t.title)}</strong> (${t.totalVisibility.toLocaleString()} vis)`).join(", ");
+        briefEl.innerHTML = `<strong>Brand-Safe Instagram Pulse:</strong> Top compliant themes for <strong>${escapeHtml(state.university)}</strong> are ${top3}. <strong>${evalResult.blocked.length}</strong> high-visibility Instagram post${evalResult.blocked.length === 1 ? " was" : "s were"} quarantined by your guardrails.`;
+      } else {
+        briefEl.innerHTML = `No Instagram posts currently pass both your Visibility Floor (&ge; ${state.minVisibility}) and active guardrails.`;
+      }
+
+      document.getElementById("trending-hashtags-row").innerHTML = evalResult.topHashtags.length
+        ? evalResult.topHashtags.map(t => `<a class="ig-link-pill" href="https://www.instagram.com/explore/tags/${encodeURIComponent(t.slice(1))}/" target="_blank" rel="noopener noreferrer">${escapeHtml(t)} &nearr;</a>`).join("")
+        : `<span style="font-size:11.5px; color:var(--text-faint);">No hashtags detected yet.</span>`;
+
+      const maxV = Math.max(1, ...topics.map(t => t.totalVisibility));
+      const grid = document.getElementById("topics-grid");
+      if (!topics.length) {
+        grid.innerHTML = `<div class="card-box" style="grid-column:1/-1; text-align:center; color:var(--text-muted); padding:26px;">No compliant Instagram topics under current filters. Lower the visibility slider or import IG captions.</div>`;
+        return;
+      }
+
+      grid.innerHTML = topics.map((t, i) => {
+        const pct = Math.max(12, Math.round((t.totalVisibility / maxV) * 100));
+        const tagsHtml = (t.hashtags || []).map(tag => `<span class="pill ig">${escapeHtml(tag)}</span>`).join("");
+        const supporting = (t.posts || []).slice(0, 2).map(p => `
+          <div class="mini-post">
+            <a href="${escapeHtml(p.url || "https://www.instagram.com/")}" target="_blank" rel="noopener noreferrer">${escapeHtml(p.handle)}</a>
+            <span style="color:var(--text-faint);"> (${escapeHtml(p.format)} &bull; &#9829; ${p.likes.toLocaleString()} &bull; Vis ${p.visibility.toLocaleString()})</span>:
+            ${escapeHtml(p.caption.slice(0, 120))}${p.caption.length > 120 ? "..." : ""}
+          </div>
+        `).join("");
+
+        return `
+          <article class="topic-card">
+            <div>
+              <div style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;">
+                <span class="pill ig">#${i + 1} IG Topic</span>
+                <span class="pill indigo">${escapeHtml(t.category)}</span>
+                <span class="pill emerald">&#10003; Brand-Safe</span>
+              </div>
+              <h3 class="topic-title">${escapeHtml(t.title)}</h3>
+            </div>
+            <div>
+              <div class="meter-meta">
+                <span>${t.postCount} IG post${t.postCount === 1 ? "" : "s"} &bull; Top: ${escapeHtml(t.topFormat || "Reel")}</span>
+                <span>IG Vis: ${t.totalVisibility.toLocaleString()}</span>
+              </div>
+              <div class="meter-track"><div class="meter-fill" style="width:${pct}%"></div></div>
+            </div>
+            <p class="topic-summary">${escapeHtml(t.summary)}</p>
+            ${tagsHtml ? `<div class="chip-row">${tagsHtml}</div>` : ""}
+            ${supporting ? `<div style="display:flex; flex-direction:column; gap:6px; border-top:1px solid var(--border); padding-top:8px;">${supporting}</div>` : ""}
+            <button class="btn btn-sm btn-soft" style="width:100%; margin-top:auto;" onclick="askChat('Deep-dive into compliant Instagram topic #${i + 1}: ${escapeJsStr(t.title)} for ${escapeJsStr(state.university)}. Recommend a brand-safe Reel hook, caption angle, and hashtags.')">
+              AI Reel Strategy &amp; Deep-Dive &rarr;
+            </button>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function renderTopicsChart() {
+      const svg = document.getElementById("topics-chart-svg");
+      const topics = (evalResult.topics || []).slice(0, 5);
+      if (!topics.length) {
+        svg.innerHTML = `<text x="180" y="95" text-anchor="middle" font-size="12" fill="var(--text-faint)">No compliant IG topics to chart</text>`;
+        return;
+      }
+      const maxV = Math.max(1, ...topics.map(t => t.totalVisibility));
+      svg.innerHTML = topics.map((t, i) => {
+        const y = 10 + i * 36;
+        const w = Math.max(16, Math.round((t.totalVisibility / maxV) * 215));
+        const lbl = t.title.length > 26 ? t.title.slice(0, 25) + "…" : t.title;
+        return `
+          <text x="4" y="${y + 12}" font-size="10.5" font-weight="700" fill="var(--text)">${escapeHtml(lbl)}</text>
+          <rect x="4" y="${y + 17}" width="285" height="9" rx="4.5" fill="var(--bg-subtle)" />
+          <rect x="4" y="${y + 17}" width="${w}" height="9" rx="4.5" fill="${i === 0 ? "#e1306c" : "#833ab4"}" />
+          <text x="354" y="${y + 25}" text-anchor="end" font-size="10.5" font-weight="800" fill="var(--text-muted)">${t.totalVisibility.toLocaleString()}</text>
+        `;
+      }).join("");
+    }
+
+    function renderDiscover() {
+      const { univ, handles, tags } = getActiveHandlesAndTags();
+      const neg = buildGuardrailExclusionString();
+      const negStr = neg.join(" ");
+      const allowTerms = (state.allowKeywords || "").split(",").map(s => s.trim()).filter(Boolean);
+      const focusStr = allowTerms.length ? `(${allowTerms.slice(0, 4).join(" OR ")})` : "(research OR students OR campus OR scholarship OR innovation)";
+
+      document.getElementById("discover-headline").textContent = `Open ${univ} on Instagram`;
+      document.getElementById("ig-neg-pill").textContent = `${neg.length} Guardrail Exclusions`;
+
+      document.getElementById("ig-accounts-row").innerHTML = handles.map(h =>
+        `<a class="ig-link-pill" href="https://www.instagram.com/${encodeURIComponent(h)}/" target="_blank" rel="noopener noreferrer">&#128248; @${escapeHtml(h)} &nearr;</a>`
+      ).join("");
+
+      document.getElementById("ig-tags-row").innerHTML = tags.slice(0, 10).map(t =>
+        `<a class="ig-link-pill" href="https://www.instagram.com/explore/tags/${encodeURIComponent(t)}/" target="_blank" rel="noopener noreferrer">#${escapeHtml(t)} &nearr;</a>`
+      ).join("");
+
+      const defaultQueries = [
+        { label: `High-Visibility ${univ} Reels (Guardrail-Filtered)`, q: `site:instagram.com/reel/ "${univ}" ${focusStr} ${negStr}`.trim() },
+        { label: `High-Visibility ${univ} Posts & Carousels`, q: `site:instagram.com/p/ "${univ}" ${focusStr} ${negStr}`.trim() },
+        { label: `Research, Labs & Scholarships on Instagram`, q: `site:instagram.com "${univ}" (research OR lab OR scholarship OR fellowship OR hackathon) ${negStr}`.trim() }
+      ];
+      const allQueries = [...(state.customAiQueries || []), ...defaultQueries];
+
+      document.getElementById("ig-search-links").innerHTML = allQueries.map(item => `
+        <div class="query-row">
+          <div style="min-width:0; flex:1;">
+            <div style="font-size:12px; font-weight:700;">${escapeHtml(item.label)}</div>
+            <div class="query-code">${escapeHtml(item.q)}</div>
+          </div>
+          <a class="btn btn-sm btn-ig" href="https://www.google.com/search?q=${encodeURIComponent(item.q)}&tbs=qdr:m" target="_blank" rel="noopener noreferrer">Open &nearr;</a>
+        </div>
+      `).join("");
+    }
+
+    function renderFeed() {
+      const q = (document.getElementById("feed-search")?.value || "").toLowerCase().trim();
+      const list = evalResult.compliant.filter(p => !q || `${p.handle} ${p.caption} ${p.topicTitle}`.toLowerCase().includes(q));
+      document.getElementById("feed-count-note").textContent = `Showing ${list.length} brand-safe IG post${list.length === 1 ? "" : "s"}`;
+      const el = document.getElementById("compliant-feed-list");
+      if (!list.length) {
+        el.innerHTML = `<div class="card-box" style="grid-column:1/-1; text-align:center; color:var(--text-muted); padding:24px;">No compliant Instagram posts match your search.</div>`;
+        return;
+      }
+      el.innerHTML = list.map(p => `
+        <article class="ig-card">
+          <div class="ig-head">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <div class="ig-avatar">${escapeHtml((p.handle || "IG").replace(/^@/, "").slice(0, 2).toUpperCase())}</div>
+              <div>
+                <div style="font-weight:700; font-size:12.5px;">${escapeHtml(p.handle)}</div>
+                <div style="font-size:10.5px; color:var(--text-faint);">${escapeHtml(p.format)} &bull; ${escapeHtml(p.topicCategory)}</div>
+              </div>
+            </div>
+            <div style="display:flex; gap:5px; flex-wrap:wrap;">
+              <span class="pill emerald">&#10003; Compliant</span>
+              <span class="pill ig">Vis ${p.visibility.toLocaleString()}</span>
+            </div>
+          </div>
+          <p class="ig-caption">${escapeHtml(p.caption)}</p>
+          <div class="ig-metrics">
+            <span>&#9829; ${p.likes.toLocaleString()}</span>
+            <span>&#128172; ${p.comments.toLocaleString()}</span>
+            <span>&#10148; ${p.shares.toLocaleString()}</span>
+            <a href="${escapeHtml(p.url || "https://www.instagram.com/")}" target="_blank" rel="noopener noreferrer">View on IG &nearr;</a>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function renderAuditLog() {
+      const mode = document.getElementById("audit-filter")?.value || "all";
+      const items = [];
+      if (mode === "all" || mode === "guardrail") evalResult.blocked.forEach(p => items.push({ kind: "guardrail", post: p }));
+      if (mode === "all" || mode === "visibility") evalResult.lowVis.forEach(p => items.push({ kind: "visibility", post: p }));
+      const el = document.getElementById("audit-log-list");
+      if (!items.length) {
+        el.innerHTML = `<div class="card-box" style="text-align:center; color:var(--text-muted); padding:24px;">No Instagram posts were excluded under current settings.</div>`;
+        return;
+      }
+      el.innerHTML = items.map(({ kind, post: p }) => `
+        <article class="ig-card ${kind === "guardrail" ? "blocked" : "low-vis"}">
+          <div class="ig-head">
+            <strong>${escapeHtml(p.handle)} <span style="font-weight:500; color:var(--text-faint);">(${escapeHtml(p.format)} &bull; Vis ${p.visibility.toLocaleString()})</span></strong>
+            <span class="pill ${kind === "guardrail" ? "crimson" : "amber"}">${kind === "guardrail" ? "Blocked by IG Guardrail" : `Below Floor (< ${state.minVisibility})`}</span>
+          </div>
+          <div class="guard-reason ${kind === "visibility" ? "low" : ""}">
+            ${kind === "guardrail" ? `Triggered: ${escapeHtml(p.guardrailReasons.join(" • "))}` : `Excluded: IG visibility score ${p.visibility} is below your threshold (${state.minVisibility}).`}
+          </div>
+          <p class="ig-caption" style="color:var(--text-muted);">${escapeHtml(p.caption)}</p>
+        </article>
+      `).join("");
+    }
+
+    function renderChat() {
+      const feed = document.getElementById("chat-feed");
+      feed.innerHTML = state.messages.map((m, i) => `
+        <div class="msg ${m.role}" id="msg-${i}">
+          <div class="avatar">${m.role === "assistant" ? "IG" : "ME"}</div>
+          <div class="bubble">
+            <div class="msg-meta">${m.role === "assistant" ? (m.meta || "InstaGuard Analyst") : "You"}</div>
+            <div class="md-content">${renderMarkdown(m.content)}</div>
+          </div>
+        </div>
+      `).join("");
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    /* =========================================================================
+       ACTIONS
+       ========================================================================= */
+    function selectUniversityPreset(name) {
+      state.university = name;
+      const imported = (state.posts || []).filter(p => String(p.id).startsWith("ig-imp-"));
+      state.posts = [...imported, ...buildInstagramSnapshot(name)];
+      state.customAiQueries = [];
+      state.aiFlaggedIds = {};
+      state.aiTopicsSummary = "";
+      reEvaluatePipeline(false);
+      saveState();
+    }
+
+    function onUniversityInput() {
+      state.university = document.getElementById("univ-input").value;
+      saveState();
+      reEvaluatePipeline(false);
+    }
+
+    function onHandlesInput() {
+      state.customHandles = document.getElementById("custom-handles-input").value;
+      saveState();
+      renderQuickBar();
+      renderDiscover();
+    }
+
+    function onVisibilityChange(val) {
+      state.minVisibility = Number(val);
+      state.aiTopicsSummary = "";
+      reEvaluatePipeline(false);
+      saveState();
+    }
+
+    function toggleGuardrail(id, checked) {
+      state.guardrails[id] = checked;
+      state.aiTopicsSummary = "";
+      reEvaluatePipeline(false);
+      saveState();
+    }
+
+    function applyGuardPreset(mode) {
+      if (mode === "strict") {
+        GUARDRAIL_DEFS.forEach(g => { state.guardrails[g.id] = true; });
+        state.guardrails.no_sports = false;
+        state.allowKeywords = "";
+      } else if (mode === "balanced") {
+        GUARDRAIL_DEFS.forEach(g => { state.guardrails[g.id] = g.defaultOn; });
+        state.guardrails.no_partisan = false;
+        state.guardrails.no_sports = false;
+        state.allowKeywords = "";
+      } else if (mode === "research") {
+        GUARDRAIL_DEFS.forEach(g => { state.guardrails[g.id] = true; });
+        state.allowKeywords = "research, robotics, ai, scholarship, admissions, lab, fellowship";
+      }
+      state.aiTopicsSummary = "";
+      reEvaluatePipeline(false);
+      saveState();
+    }
+
+    function onCustomGuardInput() {
+      state.allowKeywords = document.getElementById("allow-keywords").value;
+      state.denyKeywords = document.getElementById("deny-keywords").value;
+      state.aiTopicsSummary = "";
+      reEvaluatePipeline(false);
+      saveState();
+    }
+
+    function selectEngine(eng) {
+      state.engine = eng;
+      saveState();
+      document.getElementById("eng-btn-webllm").classList.toggle("active", eng === "webllm");
+      document.getElementById("eng-btn-groq").classList.toggle("active", eng === "groq");
+      document.getElementById("cfg-webllm").style.display = eng === "webllm" ? "flex" : "none";
+      document.getElementById("cfg-groq").style.display = eng === "groq" ? "flex" : "none";
+      updateStatusUI();
+    }
+
+    function updateStatusUI() {
+      const dot = document.getElementById("engine-status-dot");
+      const txt = document.getElementById("engine-status-text");
+      if (state.engine === "groq") {
+        const ok = Boolean(state.groqKey && state.groqKey.trim());
+        dot.className = ok ? "dot ready" : "dot";
+        txt.textContent = ok ? `Groq Ready (${getActiveGroqModel()})` : "Groq LPU: Add API Key";
+      } else {
+        if (webllmStatus === "ready") { dot.className = "dot ready"; txt.textContent = `WebGPU Ready (${loadedWebLlmModel?.split("-q4")[0] || "Local"})`; }
+        else if (webllmStatus === "loading") { dot.className = "dot loading"; txt.textContent = "Loading WebGPU Model..."; }
+        else if (webllmStatus === "unsupported") { dot.className = "dot error"; txt.textContent = "WebGPU Unavailable"; }
+        else if (webllmStatus === "error") { dot.className = "dot error"; txt.textContent = "WebLLM Error"; }
+        else { dot.className = "dot"; txt.textContent = "WebGPU Ready — Click Load"; }
+      }
+    }
+
+    function saveEnginePrefs() {
+      state.webllmModel = document.getElementById("webllm-model-select").value;
+      state.groqModel = document.getElementById("groq-model-select").value;
+      state.groqCustomModel = document.getElementById("groq-custom-model").value;
+      state.groqKey = document.getElementById("groq-api-key").value;
+      document.getElementById("groq-custom-model").style.display = state.groqModel === "custom" ? "inline-block" : "none";
+      saveState();
+      updateStatusUI();
+    }
+
+    function toggleKeyVisibility() {
+      const inp = document.getElementById("groq-api-key");
+      const btn = document.getElementById("btn-toggle-key");
+      const isPass = inp.type === "password";
+      inp.type = isPass ? "text" : "password";
+      btn.textContent = isPass ? "Hide" : "Show";
+    }
+
+    function switchView(v) {
+      ["topics", "discover", "feed", "audit", "chat"].forEach(id => {
+        document.getElementById(`view-${id}`).classList.toggle("active", id === v);
+        document.getElementById(`tab-${id}`).classList.toggle("active", id === v);
+      });
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      saveState();
+      syncControls();
+    }
+
+    function resetDemo() {
+      const k = state.groqKey, e = state.engine;
+      state = defaultState();
+      state.groqKey = k; state.engine = e;
+      saveState();
+      selectEngine(state.engine);
+      reEvaluatePipeline(false);
+    }
+
+    function exportReport() {
+      const lines = [
+        `# InstaGuard — University Instagram Guardrail & Topic Report`,
+        `- **University:** ${state.university}`,
+        `- **Generated:** ${new Date().toLocaleString()}`,
+        `- **IG Visibility Floor:** >= ${state.minVisibility}`,
+        `- **Summary:** ${evalResult.allScored.length} IG posts | ${evalResult.compliant.length} compliant | ${evalResult.blocked.length} blocked`,
+        `- **Top Compliant Hashtags:** ${evalResult.topHashtags.join(" ") || "None"}`,
+        ``,
+        `## Compliant High-Visibility Instagram Topics`
+      ];
+      (evalResult.topics || []).forEach((t, i) => {
+        lines.push(`\n### ${i + 1}. ${t.title} (${t.category})`);
+        lines.push(`- **IG Visibility:** ${t.totalVisibility} | **Posts:** ${t.postCount} | **Tags:** ${(t.hashtags || []).join(" ")}`);
+        lines.push(`- **Summary:** ${t.summary}`);
+      });
+      const blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `instaguard_${(state.university || "university").toLowerCase().replace(/[^a-z0-9]+/g, "_")}.md`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    Object.assign(window, {
+      selectEngine, initWebLLM, saveEnginePrefs, toggleKeyVisibility,
+      selectUniversityPreset, onUniversityInput, onHandlesInput, onVisibilityChange,
+      toggleGuardrail, applyGuardPreset, onCustomGuardInput, reEvaluatePipeline,
+      runAiTopicSynthesis, generateAiInstagramQueries, importInstagramBatch,
+      loadSampleInstagramBatch, switchView, renderFeed, renderAuditLog,
+      handleChatSend, askChat, stopGeneration, toggleTheme, resetDemo, exportReport
+    });
+
+    document.getElementById("chat-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleChatSend(); }
+    });
+
+    selectEngine(state.engine);
+    reEvaluatePipeline(false);
+    detectWebGPU();
+  </script>
+</body>
+</html>

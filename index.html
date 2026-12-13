@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CharleyAI — In-Browser Academic, Career &amp; Social Radar Apps (WebLLM / WebGPU &amp; Groq LPU)</title>
+  <title>CharleyAI — In-Browser University AI Web Apps (WebLLM / WebGPU &amp; Groq LPU)</title>
   <style>
     :root {
       --bg: #f5f7fb;
@@ -16,6 +16,7 @@
       --psu-navy: #041e42;
       --forest: #164435;
       --emerald: #0f6b4b;
+      --ig: #c13584;
     }
     * { box-sizing: border-box; }
     body {
@@ -47,6 +48,7 @@
       transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
     }
     .card:hover { transform: translateY(-3px); border-color: var(--pitt-blue); box-shadow: 0 12px 28px rgba(4, 30, 66, 0.12); }
+    .card.ig { border-top: 4px solid var(--ig); }
     .card.pulse { border-top: 4px solid var(--emerald); }
     .card.compass { border-top: 4px solid var(--forest); }
     .card.psu { border-top: 4px solid var(--psu-navy); }
@@ -63,11 +65,13 @@
       background: #e6eefc;
       color: var(--pitt-blue);
     }
+    .card.ig .badge { background: #fcebf3; color: var(--ig); }
     .card.pulse .badge { background: #e3f5ee; color: var(--emerald); }
     .card.compass .badge { background: #e6f2ed; color: var(--forest); }
     .card h2 { font-family: Georgia, serif; font-size: 18.5px; margin: 0; line-height: 1.25; }
     .card p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
     .cta { margin-top: auto; padding-top: 8px; font-size: 13px; font-weight: 700; color: var(--pitt-blue); }
+    .card.ig .cta { color: var(--ig); }
     .card.pulse .cta { color: var(--emerald); }
     .card.compass .cta { color: var(--forest); }
   </style>
@@ -79,6 +83,12 @@
       <p>100% frontend single-file HTML apps powered by <strong>WebLLM + WebGPU</strong> (local GPU) &amp; <strong>Groq LPU</strong> streaming.</p>
     </header>
     <div class="grid">
+      <a class="card ig" href="instagram_guardrail_radar.html">
+        <span class="badge">Instagram Only &bull; Guardrails</span>
+        <h2>InstaGuard University Instagram Radar</h2>
+        <p>Instagram-focused campus radar with official university @handles, Explore #hashtags, guardrail-filtered IG Reel/Post searches, auto-parsing batch caption auditing, and AI topic &amp; Reel strategy.</p>
+        <span class="cta">Launch InstaGuard Instagram Radar &rarr;</span>
+      </a>
       <a class="card pulse" href="university_social_guardrails.html">
         <span class="badge">Social Radar &bull; Guardrails</span>
         <h2>PulseGuard University Social Guardrail Radar</h2>

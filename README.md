@@ -3,9 +3,11 @@
 100% frontend, single-file HTML web apps powered by **WebLLM + WebGPU** (local in-browser GPU inference, zero API key required) or **Groq LPU** (ultra-fast cloud streaming).
 
 ## Live Apps (GitHub Pages)
-- **Portal (All 5 Apps):** https://cosmosanalytics.github.io/CharleyAI/
+- **Portal (All 6 Apps):** https://cosmosanalytics.github.io/CharleyAI/
+- **InstaGuard — University Instagram Guardrail & Topic Radar:** https://cosmosanalytics.github.io/CharleyAI/instagram_guardrail_radar.html
+  - Dedicated Instagram-only university radar with official `@handle` & `#hashtag` launchers, guardrail-filtered Reel/Post discovery links (`-blocked` exclusions + AI query suggestions), smart batch caption importer (auto-parses `@handles`, `#hashtags`, likes & comments), brand-safety guardrails (harassment, PII/doxxing, spam/`#ad` scams, rumors, non-partisan, sports filter), compliant IG topics chart, audit log, and AI Instagram Analyst chat.
 - **PulseGuard University Social Media Guardrail Radar:** https://cosmosanalytics.github.io/CharleyAI/university_social_guardrails.html
-  - Pulls live high-visibility university social media from Bluesky, Mastodon, Hacker News, and Lemmy — plus an Instagram & Major Platforms hub (official IG accounts, Explore tags, guardrail-filtered search links for Instagram/LinkedIn/X/Reddit/YouTube/TikTok, and batch Instagram caption auditing) — enforces configurable safety & policy guardrails (harassment, PII/doxxing, spam, rumors, university relevance, non-partisan, custom allow/deny lists), audits blocked posts, and lists ranked guardrail-compliant topics with an interactive AI analyst.
+  - Pulls live high-visibility university social media from Bluesky, Mastodon, Hacker News, and Lemmy — plus an Instagram & Major Platforms hub — enforces safety & policy guardrails, audits blocked posts, and lists ranked guardrail-compliant topics.
 - **Compass Career Path Advisor:** https://cosmosanalytics.github.io/CharleyAI/career_path_advisor.html
   - Enter any major, up to 5 minors, and up to 5 extracurricular activities + tune a Financial vs. Interests slider to generate **3 balanced career paths** (High-Financial Anchor, Balanced Equilibrium, Passion-Led + Asymmetric Upside) with a live Financial × Interest matrix and follow-up AI advisor chat.
 - **Penn State Computer Engineering (CMPEN B.S.) Advisor:** https://cosmosanalytics.github.io/CharleyAI/penn_state_cmpen_advisor.html
