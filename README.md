@@ -3,7 +3,9 @@
 100% frontend, single-file HTML web apps powered by **WebLLM + WebGPU** (local in-browser GPU inference, zero API key required) or **Groq LPU** (ultra-fast cloud streaming).
 
 ## Live Apps (GitHub Pages)
-- **Portal (All 6 Apps):** https://cosmosanalytics.github.io/CharleyAI/
+- **Portal (All 7 Apps):** https://cosmosanalytics.github.io/CharleyAI/
+- **InstaPick — Simple University Instagram Top Selections:** https://cosmosanalytics.github.io/CharleyAI/instagram_simple_picks.html
+  - Simplified, mobile-friendly 3-section Instagram app clearly showing Selection Criteria, Guardrails Used (with collapsible blocked-post audit), and the ranked List of Top Selections powered by WebLLM/WebGPU or Groq LPU.
 - **InstaGuard — University Instagram Guardrail & Topic Radar:** https://cosmosanalytics.github.io/CharleyAI/instagram_guardrail_radar.html
   - Dedicated Instagram-only university radar with official `@handle` & `#hashtag` launchers, guardrail-filtered Reel/Post discovery links (`-blocked` exclusions + AI query suggestions), smart batch caption importer (auto-parses `@handles`, `#hashtags`, likes & comments), brand-safety guardrails (harassment, PII/doxxing, spam/`#ad` scams, rumors, non-partisan, sports filter), compliant IG topics chart, audit log, and AI Instagram Analyst chat.
 - **PulseGuard University Social Media Guardrail Radar:** https://cosmosanalytics.github.io/CharleyAI/university_social_guardrails.html

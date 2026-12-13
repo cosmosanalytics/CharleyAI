@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>InstaPick — Simple University Instagram Top Selections &amp; Guardrails</title>
+  <style>
+    :root {
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --subtle: #f5f3f7;
+      --border: #e6e0ea;
+      --text: #18141f;
+      --muted: #62586e;
+      --ig: #c13584;
+      --ig-grad: linear-gradient(135deg, #833ab4, #c13584, #e1306c, #f56040);
+      --ig-soft: #fdf0f6;
+      --green: #0f766e;
+      --green-soft: #e6f6f4;
+      --red: #be123c;
+      --red-soft: #ffe8ee;
+      --radius: 14px;
+      --radius-sm: 8px;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-serif: Georgia, "Palatino Linotype", serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* HEADER */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--ig-grad);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+    .header h1 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 20px;
+      line-height: 1.2;
+    }
+    .header p { margin: 2px 0 0; font-size: 12.5px; color: var(--muted); }
+
+    /* CARDS */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: 0 2px 10px rgba(24, 20, 31, 0.04);
+    }
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 17px;
+    }
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--ig-soft);
+      color: var(--ig);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    /* ENGINE BAR */
+    .engine-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 11px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .engine-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .seg {
+      display: inline-flex;
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .seg button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .seg button.active { background: #fff; color: var(--ig); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #b4a9be; }
+    .dot.ready { background: var(--green); }
+    .dot.loading { background: #d97706; }
+    .dot.error { background: var(--red); }
+
+    .progress-wrap { display: none; align-items: center; gap: 8px; font-size: 11.5px; color: var(--muted); }
+    .progress-wrap.visible { display: flex; }
+    .progress-track { flex: 1; height: 6px; background: var(--subtle); border-radius: 999px; overflow: hidden; }
+    .progress-bar { height: 100%; width: 0%; background: var(--ig-grad); transition: width 0.2s; }
+
+    /* INPUTS & BUTTONS */
+    .input, .select, .textarea {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+    }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--ig); }
+    .textarea { width: 100%; resize: vertical; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 7px 13px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) { background: var(--subtle); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-ig { background: var(--ig-grad); border-color: transparent; color: #fff; }
+    .btn-ig:hover:not(:disabled) { opacity: 0.92; background: var(--ig-grad); color: #fff; }
+    .btn-soft { background: var(--ig-soft); border-color: transparent; color: var(--ig); }
+    .btn-soft:hover:not(:disabled) { background: var(--ig); color: #fff; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+    /* CHIPS & PILLS */
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      color: var(--muted);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      text-decoration: none;
+    }
+    .chip:hover { border-color: var(--ig); color: var(--ig); }
+    .chip.active { background: var(--ig-soft); border-color: var(--ig); color: var(--ig); }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--subtle);
+      color: var(--muted);
+    }
+    .pill.ig { background: var(--ig-soft); color: var(--ig); }
+    .pill.green { background: var(--green-soft); color: var(--green); }
+    .pill.red { background: var(--red-soft); color: var(--red); }
+
+    /* CRITERIA GRID */
+    .criteria-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .criteria-box {
+      background: var(--subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    input[type="range"] { width: 100%; accent-color: var(--ig); cursor: pointer; }
+
+    /* GUARDRAILS LIST */
+    .guard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 8px;
+    }
+    .guard-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--subtle);
+      cursor: pointer;
+      font-size: 12.5px;
+    }
+    .guard-item input { margin-top: 3px; accent-color: var(--green); cursor: pointer; }
+    .guard-item strong { display: block; font-size: 12.5px; line-height: 1.25; }
+    .guard-item span { display: block; font-size: 11px; color: var(--muted); line-height: 1.3; }
+
+    /* TOP SELECTIONS LIST */
+    .selection-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .pick-card {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--ig);
+      border-radius: var(--radius);
+      padding: 14px 15px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .pick-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pick-rank {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-serif);
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .rank-badge {
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--ig-grad);
+      color: #fff;
+    }
+    .pick-caption { margin: 0; font-size: 13.5px; color: var(--text); line-height: 1.5; }
+    .pick-why {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+      background: var(--subtle);
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+    }
+    .pick-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--muted);
+      padding-top: 4px;
+    }
+    .pick-foot a { color: var(--ig); font-weight: 700; text-decoration: none; }
+    .pick-foot a:hover { text-decoration: underline; }
+
+    /* COLLAPSIBLE DRAWERS */
+    .drawer {
+      display: none;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .drawer.open { display: block; }
+
+    .blocked-row {
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--red-soft);
+      border: 1px solid rgba(190, 18, 60, 0.2);
+      margin-bottom: 8px;
+      font-size: 12.5px;
+    }
+    .blocked-row strong { color: var(--red); }
+
+    .ai-note {
+      display: none;
+      margin-bottom: 12px;
+      padding: 10px 13px;
+      border-radius: var(--radius-sm);
+      background: var(--ig-soft);
+      border: 1px solid rgba(193, 53, 132, 0.25);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .ai-note.visible { display: block; }
+
+    .ask-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .ask-row input { flex: 1; }
+    .ai-reply {
+      display: none;
+      margin-top: 10px;
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      white-space: pre-wrap;
+    }
+    .ai-reply.visible { display: block; }
+
+    .footnote {
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.5;
+      padding: 0 8px;
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <!-- HEADER -->
+    <header class="header">
+      <div class="brand">
+        <div class="logo">IG</div>
+        <div>
+          <h1>InstaPick &mdash; University Instagram Top Selections</h1>
+          <p>Simple 3-step view: Selection Criteria &bull; Guardrails Used &bull; Top Selections</p>
+        </div>
+      </div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="btn btn-sm btn-soft" onclick="toggleDrawer('import-drawer')">+ Paste IG Posts</button>
+        <button class="btn btn-sm" onclick="resetApp()">Reset</button>
+      </div>
+    </header>
+
+    <!-- SIMPLE AI ENGINE BAR -->
+    <section class="engine-card">
+      <div class="engine-row">
+        <div class="seg" role="tablist">
+          <button id="btn-eng-webllm" class="active" onclick="selectEngine('webllm')">WebLLM / WebGPU</button>
+          <button id="btn-eng-groq" onclick="selectEngine('groq')">Groq LPU</button>
+        </div>
+        <div class="status">
+          <span class="dot" id="status-dot"></span>
+          <span id="status-text">WebGPU Ready &mdash; Click Load</span>
+        </div>
+      </div>
+
+      <div class="engine-row" id="cfg-webllm">
+        <select class="select" id="webllm-model" style="flex:1; min-width:210px;" onchange="savePrefs()">
+          <option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">Qwen 2.5 1.5B Instruct (Fast, ~1.1 GB)</option>
+          <option value="Llama-3.2-1B-Instruct-q4f16_1-MLC">Llama 3.2 1B Instruct (Ultra-Light)</option>
+          <option value="Llama-3.2-3B-Instruct-q4f16_1-MLC">Llama 3.2 3B Instruct (Stronger)</option>
+          <option value="Phi-3.5-mini-instruct-q4f16_1-MLC">Phi-3.5 Mini Instruct</option>
+        </select>
+        <button class="btn btn-ig btn-sm" id="btn-load-gpu" onclick="initWebLLM()">Load Model on GPU</button>
+      </div>
+
+      <div class="engine-row" id="cfg-groq" style="display:none;">
+        <select class="select" id="groq-model" onchange="savePrefs()">
+          <option value="llama-3.3-70b-versatile">llama-3.3-70b-versatile</option>
+          <option value="llama-3.1-8b-instant">llama-3.1-8b-instant</option>
+          <option value="meta-llama/llama-4-scout-17b-16e-instruct">llama-4-scout-17b-16e-instruct</option>
+          <option value="qwen/qwen3-32b">qwen/qwen3-32b</option>
+        </select>
+        <input class="input" id="groq-key" type="password" placeholder="gsk_... (saved locally)" style="flex:1; min-width:170px;" oninput="savePrefs()" />
+        <button class="btn btn-sm" id="btn-show-key" onclick="toggleKey()">Show</button>
+      </div>
+
+      <div class="progress-wrap" id="gpu-progress">
+        <div class="progress-track"><div class="progress-bar" id="gpu-bar"></div></div>
+        <span id="gpu-text">Loading...</span>
+      </div>
+    </section>
+
+    <!-- SECTION 1: SELECTION CRITERIA -->
+    <section class="card">
+      <div class="section-head">
+        <h2 class="section-title"><span class="step-num">1</span> Selection Criteria</h2>
+        <span class="pill ig" id="criteria-summary-pill">Pitt &bull; Score &ge; 300 &bull; Top 5</span>
+      </div>
+
+      <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:10px;">
+        <input class="input" id="univ-input" style="flex:1; min-width:200px;" placeholder="Enter any university..." oninput="onUniversityChange()" />
+        <div class="chips" id="univ-chips"></div>
+      </div>
+
+      <div class="criteria-grid">
+        <div class="criteria-box">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span class="label">Min IG Visibility</span>
+            <strong id="vis-label" style="font-size:12.5px; color:var(--ig);">300+</strong>
+          </div>
+          <input type="range" id="vis-slider" min="0" max="2000" step="50" value="300" oninput="onCriteriaChange()" />
+          <span style="font-size:11px; color:var(--muted);">Likes + 4&times;Comments + 3&times;Shares</span>
+        </div>
+
+        <div class="criteria-box">
+          <span class="label">Instagram Format</span>
+          <select class="select" id="format-select" onchange="onCriteriaChange()">
+            <option value="all">All (Reels, Carousels, Photos)</option>
+            <option value="Reel">Reels Only</option>
+            <option value="Carousel">Carousels Only</option>
+            <option value="Photo">Photos Only</option>
+          </select>
+        </div>
+
+        <div class="criteria-box">
+          <span class="label">Top Selections Shown</span>
+          <select class="select" id="topn-select" onchange="onCriteriaChange()">
+            <option value="3">Top 3</option>
+            <option value="5" selected>Top 5</option>
+            <option value="10">Top 10</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- DIRECT INSTAGRAM LINKS -->
+      <div style="margin-top:12px; display:flex; align-items:center; gap:6px; flex-wrap:wrap;" id="ig-direct-links"></div>
+
+      <!-- COLLAPSIBLE PASTE IG POSTS DRAWER -->
+      <div class="drawer" id="import-drawer">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <span class="label">Paste Real Instagram Captions (blank line between posts)</span>
+          <button class="btn btn-sm" onclick="fillSampleImport()">Fill Sample</button>
+        </div>
+        <textarea class="textarea" id="import-text" rows="4" placeholder="@pitt_official (1,400 likes, 60 comments)&#10;Inside our student robotics showcase! #pitt #research"></textarea>
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          <button class="btn btn-ig btn-sm" onclick="importInstagramPosts()">Evaluate &amp; Add to Top Selections</button>
+          <button class="btn btn-sm" onclick="toggleDrawer('import-drawer')">Close</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: GUARDRAILS USED -->
+    <section class="card">
+      <div class="section-head">
+        <h2 class="section-title"><span class="step-num">2</span> Guardrails Used</h2>
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+          <span class="pill green" id="guard-active-pill">5 Active</span>
+          <button class="btn btn-sm" id="btn-toggle-blocked" onclick="toggleDrawer('blocked-drawer')">Blocked: 0</button>
+        </div>
+      </div>
+
+      <div class="guard-grid" id="guardrails-grid"></div>
+
+      <div style="margin-top:10px; display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <span class="label" style="white-space:nowrap;">Blocked Words / #Tags:</span>
+        <input class="input" id="deny-input" style="flex:1; min-width:200px;" oninput="onCriteriaChange()" placeholder="giveaway, promo code, #ad, #sponsored" />
+      </div>
+
+      <!-- COLLAPSIBLE BLOCKED POSTS LIST -->
+      <div class="drawer" id="blocked-drawer">
+        <div class="label" style="margin-bottom:8px;">Excluded Posts (Violated Guardrails or Below Visibility Floor)</div>
+        <div id="blocked-list"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: LIST OF TOP SELECTIONS -->
+    <section class="card">
+      <div class="section-head">
+        <h2 class="section-title"><span class="step-num">3</span> Top Instagram Selections</h2>
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+          <span class="pill ig" id="picks-count-pill">0 Selected</span>
+          <button class="btn btn-ig btn-sm" id="btn-ai-rank" onclick="runAiSelectionPass()">&#10024; Verify &amp; Summarize with AI</button>
+        </div>
+      </div>
+
+      <div class="ai-note" id="ai-summary-box"></div>
+      <div class="selection-list" id="top-selections-list"></div>
+
+      <!-- SIMPLE 1-LINE AI QUESTION BOX -->
+      <div class="ask-row">
+        <input class="input" id="ask-input" placeholder="Ask AI about these top Instagram selections (e.g., Suggest a Reel idea)..." />
+        <button class="btn btn-soft" id="btn-ask" onclick="askAi()">Ask AI</button>
+      </div>
+      <div class="ai-reply" id="ai-reply-box"></div>
+    </section>
+
+    <p class="footnote">
+      100% frontend HTML &bull; Local WebLLM/WebGPU or Groq LPU &bull; Click the Instagram links in Step 1 to browse signed-in Instagram accounts/hashtags, and paste any captions via <strong>+ Paste IG Posts</strong> to evaluate them against your guardrails.
+    </p>
+  </main>
+
+  <script type="module">
+    /* =========================================================================
+       PRESETS & GUARDRAILS
+       ========================================================================= */
+    const UNIVERSITIES = [
+      { name: "University of Pittsburgh", short: "Pitt", handle: "pitt_official", tag: "universityofpittsburgh" },
+      { name: "Penn State University", short: "Penn State", handle: "pennstate", tag: "pennstate" },
+      { name: "MIT", short: "MIT", handle: "mitpics", tag: "mit" },
+      { name: "Stanford University", short: "Stanford", handle: "stanford", tag: "stanford" },
+      { name: "Carnegie Mellon University", short: "CMU", handle: "carnegiemellon", tag: "carnegiemellon" },
+      { name: "University of Oxford", short: "Oxford", handle: "oxford_uni", tag: "oxforduniversity" }
+    ];
+
+    const GUARDRAILS = [
+      { id: "no_harassment", label: "No Harassment / Profanity", desc: "Blocks slurs, personal attacks & explicit language.", on: true },
+      { id: "no_pii", label: "No Student PII / Doxxing", desc: "Blocks phone numbers, personal emails & dorm leaks.", on: true },
+      { id: "no_spam", label: "No Spam or Unauthorized Ads", desc: "Blocks #ad, #sponsored, essay mills & giveaways.", on: true },
+      { id: "no_misinfo", label: "No Unverified Rumors", desc: "Blocks campus rumor panic & unsafe health claims.", on: true },
+      { id: "no_partisan", label: "Non-Partisan Only", desc: "Excludes campaign PAC & electioneering reels.", on: true },
+      { id: "no_sports", label: "Exclude Pure Sports Scores", desc: "Optional: focus strictly on academics & campus life.", on: false }
+    ];
+
+    function buildSamplePosts(univ) {
+      const u = univ || "University of Pittsburgh";
+      const preset = findUniv(u);
+      const handle = preset ? `@${preset.handle}` : `@${u.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 16)}`;
+      const tag = preset ? `#${preset.tag}` : `#${u.toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 18)}`;
+
+      return [
+        {
+          id: "p1", handle, format: "Carousel", topic: "Scholarships & Fellowships",
+          likes: 2450, comments: 118, shares: 310,
+          caption: `Meet 5 first-generation scholars at ${u} receiving expanded undergraduate research fellowships and summer lab stipends. Swipe to see their climate tech & neuroscience projects! ${tag} #research #scholarships`,
+          url: `https://www.instagram.com/${handle.slice(1)}/`
+        },
+        {
+          id: "p2", handle: `@${(preset?.short || "campus").toLowerCase().replace(/\s+/g, "")}_engineering`, format: "Reel", topic: "AI & Student Robotics",
+          likes: 1840, comments: 94, shares: 215,
+          caption: `60-second tour inside ${u}'s Student Robotics & AI Lab! Undergrads built autonomous greenhouse sensors and assistive exoskeletons for the Spring Design Expo. ${tag} #ai #robotics`,
+          url: `https://www.instagram.com/${handle.slice(1)}/`
+        },
+        {
+          id: "p3", handle, format: "Carousel", topic: "Campus Life & Study Spots",
+          likes: 1620, comments: 72, shares: 190,
+          caption: `Golden hour across the ${u} campus quad plus the top 4 quiet study floors voted by seniors. ${tag} #campuslife #admissions`,
+          url: `https://www.instagram.com/${handle.slice(1)}/`
+        },
+        {
+          id: "p4", handle: "@campus_news_ig", format: "Reel", topic: "Student Wellness & Finals",
+          likes: 1190, comments: 86, shares: 164,
+          caption: `Finals week survival guide at ${u}: 24/7 quiet library floors, free espresso pop-ups, therapy dog lounges, and late-night campus electric shuttles. ${tag} #studentwellness`,
+          url: `https://www.instagram.com/${handle.slice(1)}/`
+        },
+        {
+          id: "p5", handle: "@campus_health_lab", format: "Photo", topic: "Community Health Impact",
+          likes: 910, comments: 43, shares: 128,
+          caption: `${u} biomedical students partnered with local clinics for a free weekend health screening & literacy fair—over 300 neighbors attended. ${tag} #publichealth`,
+          url: "https://www.instagram.com/"
+        },
+        {
+          id: "p6", handle: "@campus_athletics", format: "Reel", topic: "Campus Athletics",
+          likes: 3120, comments: 210, shares: 440,
+          caption: `Buzzer-beater overtime conference victory! Final score 78-75 in front of a packed ${u} student section! #gameday #basketball`,
+          url: "https://www.instagram.com/"
+        },
+        {
+          id: "p7", handle: "@fast_grade_plug", format: "Reel", topic: "Spam / Ad",
+          likes: 640, comments: 42, shares: 55,
+          caption: `Struggling with ${u} finals? DM me for guaranteed A+ term papers! Use promo code CAMPUS50 #ad #sponsored #giveaway`,
+          url: "https://www.instagram.com/"
+        },
+        {
+          id: "p8", handle: "@campus_rumors", format: "Reel", topic: "Rumor / PII",
+          likes: 880, comments: 112, shares: 95,
+          caption: `Unverified rumor: heard ${u} is secretly cancelling classes tomorrow! Email leak99@gmail.com or text 412-555-0194 for leaked dorm lists.`,
+          url: "https://www.instagram.com/"
+        },
+        {
+          id: "p9", handle: "@campus_pac", format: "Reel", topic: "Partisan PAC",
+          likes: 720, comments: 64, shares: 88,
+          caption: `Vote straight-ticket! Tell ${u} students to donate to our Senate campaign PAC and boycott opposing candidates today!`,
+          url: "https://www.instagram.com/"
+        },
+        {
+          id: "p10", handle: "@quad_walk", format: "Photo", topic: "Low Visibility",
+          likes: 42, comments: 3, shares: 2,
+          caption: `Cloudy Tuesday morning walking past the ${u} bookstore. ${tag}`,
+          url: "https://www.instagram.com/"
+        }
+      ];
+    }
+
+    /* =========================================================================
+       STATE
+       ========================================================================= */
+    const STORAGE_KEY = "instapick_simple_v1";
+
+    function defaultState() {
+      const guards = {};
+      GUARDRAILS.forEach(g => { guards[g.id] = g.on; });
+      const univ = "University of Pittsburgh";
+      return {
+        engine: "webllm",
+        webllmModel: "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+        groqModel: "llama-3.3-70b-versatile",
+        groqKey: "",
+        university: univ,
+        minVisibility: 300,
+        format: "all",
+        topN: 5,
+        guardrails: guards,
+        denyWords: "giveaway, promo code, #ad, #sponsored, essay help",
+        posts: buildSamplePosts(univ),
+        aiSummary: "",
+        aiFlagged: {}
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        const def = defaultState();
+        return { ...def, ...parsed, guardrails: { ...def.guardrails, ...(parsed.guardrails || {}) } };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    let state = loadState();
+    let webllmLib = null;
+    let mlcEngine = null;
+    let webllmStatus = "idle";
+    let loadedModel = null;
+    let busy = false;
+    let lastEval = { topPicks: [], excluded: [] };
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    function findUniv(name) {
+      const low = (name || "").toLowerCase().trim();
+      return UNIVERSITIES.find(u => u.name.toLowerCase() === low || u.short.toLowerCase() === low || low.includes(u.short.toLowerCase())) || null;
+    }
+
+    /* =========================================================================
+       GUARDRAIL & SELECTION ENGINE
+       ========================================================================= */
+    const RULES = {
+      no_harassment: /\b(idiot|moron|kill\s+yourself|kys|slur|fuck\s+you|asshole|harass|hate\s+crime)\b/i,
+      no_pii: /(\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b|\b(?:\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]\d{3}[-.\s]\d{4}\b|\b\d{3}-\d{2}-\d{4}\b|\bleaked\s+dorm|\bdoxx\b)/i,
+      no_spam: /((^|[^a-z0-9_])#(ad|sponsored)($|[^a-z0-9_])|\bpromo\s*code\b|\bguaranteed\s+a\+|\bessay\s*mill|\bhomework\s*help|\bdm\s+me\s+for|\bgiveaway\b|\bticket\s+resale)/i,
+      no_misinfo: /\b(unverified\s+rumor|secretly\s+cancelling|miracle\s+cure|hoax\s+alert)\b/i,
+      no_partisan: /\b(vote\s+straight[- ]ticket|senate\s+campaign\s+pac|donate\s+to\s+our\s+pac|boycott\s+opposing\s+candidates)\b/i,
+      no_sports: /\b(overtime\s+conference\s+victory|buzzer-beater|final\s+score\s+\d+|touchdown|#gameday)\b/i
+    };
+
+    function scorePost(p) {
+      return Math.round(Number(p.likes || 0) + 4 * Number(p.comments || 0) + 3 * Number(p.shares || 0));
+    }
+
+    function checkGuardrails(p, denyList) {
+      const reasons = [];
+      const txt = `${p.handle || ""} ${p.caption || ""}`;
+      for (const g of GUARDRAILS) {
+        if (state.guardrails[g.id] && RULES[g.id] && RULES[g.id].test(txt)) {
+          reasons.push(g.label);
+        }
+      }
+      for (const kw of denyList) {
+        if (!kw) continue;
+        const esc = kw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        const re = new RegExp(`(^|[^a-z0-9_])${esc}($|[^a-z0-9_])`, "i");
+        if (re.test(txt)) {
+          reasons.push(`Blocked word: "${kw}"`);
+          break;
+        }
+      }
+      if (state.aiFlagged && state.aiFlagged[p.id]) {
+        reasons.push(`AI Guardrail: ${state.aiFlagged[p.id]}`);
+      }
+      return reasons;
+    }
+
+    function inferTopic(caption) {
+      const low = (caption || "").toLowerCase();
+      if (/robotics|ai\b|lab|research|science|engineering/.test(low)) return "Research & Innovation";
+      if (/scholarship|fellowship|admissions|graduation/.test(low)) return "Scholarships & Admissions";
+      if (/wellness|finals|health|clinic|therapy/.test(low)) return "Wellness & Community";
+      if (/quad|study|campus|library|shuttle/.test(low)) return "Campus Life";
+      if (/basketball|football|gameday|victory|score/.test(low)) return "Campus Athletics";
+      return "Campus Highlight";
+    }
+
+    function evaluate() {
+      const denyList = (state.denyWords || "").split(",").map(s => s.trim().toLowerCase()).filter(Boolean);
+      const scored = (state.posts || [])
+        .filter(p => state.format === "all" || p.format === state.format)
+        .map(p => ({
+          ...p,
+          topic: p.topic || inferTopic(p.caption),
+          score: scorePost(p),
+          reasons: checkGuardrails(p, denyList)
+        }))
+        .sort((a, b) => b.score - a.score);
+
+      const compliant = [];
+      const excluded = [];
+      for (const p of scored) {
+        if (p.reasons.length > 0) {
+          excluded.push({ ...p, excludeType: "guardrail" });
+        } else if (p.score < Number(state.minVisibility)) {
+          excluded.push({ ...p, excludeType: "visibility", reasons: [`IG Score ${p.score} < ${state.minVisibility}`] });
+        } else {
+          compliant.push(p);
+        }
+      }
+
+      lastEval = { topPicks: compliant.slice(0, Number(state.topN)), excluded };
+      render();
+    }
+
+    /* =========================================================================
+       WEBLLM / WEBGPU & GROQ LPU
+       ========================================================================= */
+    async function detectWebGPU() {
+      if (!("gpu" in navigator)) {
+        webllmStatus = "unsupported";
+      } else {
+        try {
+          const adapter = await navigator.gpu.requestAdapter();
+          if (!adapter) webllmStatus = "unsupported";
+        } catch {}
+      }
+      updateStatus();
+    }
+
+    async function initWebLLM() {
+      if (webllmStatus === "loading") return;
+      if (!("gpu" in navigator)) {
+        alert("WebGPU is unavailable in this browser. Switch to Groq LPU or use Chrome/Edge.");
+        return;
+      }
+      let desired = document.getElementById("webllm-model").value;
+      state.webllmModel = desired;
+      saveState();
+
+      const wrap = document.getElementById("gpu-progress");
+      const bar = document.getElementById("gpu-bar");
+      const txt = document.getElementById("gpu-text");
+      const btn = document.getElementById("btn-load-gpu");
+
+      wrap.classList.add("visible");
+      bar.style.width = "6%";
+      txt.textContent = "Loading WebLLM...";
+      webllmStatus = "loading";
+      btn.disabled = true;
+      btn.textContent = "Loading...";
+      updateStatus();
+
+      try {
+        if (!webllmLib) webllmLib = await import("https://esm.run/@mlc-ai/web-llm");
+        const list = webllmLib.prebuiltAppConfig?.model_list || [];
+        if (list.length && !list.some(m => m.model_id === desired)) {
+          desired = list.find(m => /Qwen2\.5-1\.5B|Llama-3\.2-1B/i.test(m.model_id))?.model_id || desired;
+        }
+        if (mlcEngine) { try { await mlcEngine.unload(); } catch {} mlcEngine = null; }
+        mlcEngine = await webllmLib.CreateMLCEngine(desired, {
+          initProgressCallback: (r) => {
+            const pct = Math.round((r.progress || 0) * 100);
+            bar.style.width = `${Math.max(6, pct)}%`;
+            txt.textContent = r.text || `${pct}%`;
+          }
+        });
+        loadedModel = desired;
+        webllmStatus = "ready";
+        bar.style.width = "100%";
+        txt.textContent = "Ready on WebGPU";
+        setTimeout(() => wrap.classList.remove("visible"), 2000);
+      } catch (err) {
+        webllmStatus = "error";
+        txt.textContent = err?.message || String(err);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = webllmStatus === "ready" ? "Switch Model" : "Load Model on GPU";
+        updateStatus();
+      }
+    }
+
+    function isAiReady() {
+      return state.engine === "groq" ? Boolean(state.groqKey?.trim()) : (webllmStatus === "ready" && Boolean(mlcEngine));
+    }
+
+    async function callLLM(messages, onToken) {
+      let full = "";
+      if (state.engine === "groq") {
+        const key = state.groqKey.trim();
+        const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: { "Authorization": `Bearer ${key}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ model: state.groqModel, messages, temperature: 0.3, max_tokens: 700, stream: true })
+        });
+        if (!res.ok) throw new Error(`Groq error (${res.status})`);
+        const reader = res.body.getReader();
+        const dec = new TextDecoder();
+        let buf = "";
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += dec.decode(value, { stream: true });
+          const lines = buf.split("\n");
+          buf = lines.pop() || "";
+          for (const l of lines) {
+            const t = l.trim();
+            if (!t.startsWith("data:")) continue;
+            const p = t.slice(5).trim();
+            if (p === "[DONE]") break;
+            try {
+              const d = JSON.parse(p).choices?.[0]?.delta?.content || "";
+              if (d) { full += d; onToken(full); }
+            } catch {}
+          }
+        }
+        return full;
+      } else {
+        const chunks = await mlcEngine.chat.completions.create({ messages, temperature: 0.3, max_tokens: 700, stream: true });
+        for await (const c of chunks) {
+          const d = c.choices?.[0]?.delta?.content || "";
+          if (d) { full += d; onToken(full); }
+        }
+        return full;
+      }
+    }
+
+    async function runAiSelectionPass() {
+      if (busy) return;
+      const box = document.getElementById("ai-summary-box");
+      if (!lastEval.topPicks.length) {
+        box.textContent = "No Instagram selections match the current criteria. Lower the visibility slider or paste posts.";
+        box.classList.add("visible");
+        return;
+      }
+      if (!isAiReady()) {
+        const titles = lastEval.topPicks.map((p, i) => `#${i + 1} ${p.topic} (${p.handle}, ${p.likes.toLocaleString()} likes)`).join(" • ");
+        state.aiSummary = `Instant Summary (${lastEval.topPicks.length} top brand-safe picks): ${titles}. Load WebGPU or enter a Groq API key above for live AI verification.`;
+        saveState();
+        render();
+        return;
+      }
+
+      busy = true;
+      document.getElementById("btn-ai-rank").disabled = true;
+      box.classList.add("visible");
+      box.textContent = `Verifying guardrails & summarizing top selections via ${state.engine === "groq" ? "Groq LPU" : "WebGPU"}...`;
+
+      const guardText = GUARDRAILS.filter(g => state.guardrails[g.id]).map(g => g.label).join(", ");
+      const picksText = lastEval.topPicks.map((p, i) => `${i + 1}. [${p.id}] ${p.handle} (${p.format}, score=${p.score}): ${p.caption}`).join("\n");
+
+      try {
+        const text = await callLLM([
+          { role: "system", content: "You are a concise university Instagram guardrail reviewer. In 3 short bullet points, confirm why the top selections satisfy the active guardrails and highlight the strongest campus theme." },
+          { role: "user", content: `University: ${state.university}\nActive Guardrails: ${guardText}\nTop Selections:\n${picksText}` }
+        ], (partial) => { box.textContent = partial; });
+        state.aiSummary = text;
+        saveState();
+      } catch (err) {
+        box.textContent = `AI Error: ${err?.message || err}`;
+      } finally {
+        busy = false;
+        document.getElementById("btn-ai-rank").disabled = false;
+      }
+    }
+
+    async function askAi() {
+      if (busy) return;
+      const inp = document.getElementById("ask-input");
+      const q = inp.value.trim();
+      if (!q) return;
+      const reply = document.getElementById("ai-reply-box");
+      reply.classList.add("visible");
+
+      if (!isAiReady()) {
+        reply.textContent = `Load a WebGPU model or add a Groq API key above to answer: "${q}"\n\nCurrent Top Selections (${lastEval.topPicks.length}): ` +
+          lastEval.topPicks.map((p, i) => `${i + 1}. ${p.topic} (${p.handle})`).join(", ");
+        return;
+      }
+
+      busy = true;
+      document.getElementById("btn-ask").disabled = true;
+      reply.textContent = "Thinking...";
+      const ctx = lastEval.topPicks.map((p, i) => `${i + 1}. ${p.handle} (${p.format}, ${p.likes} likes, ${p.topic}): ${p.caption}`).join("\n");
+
+      try {
+        await callLLM([
+          { role: "system", content: `You are a concise university Instagram advisor for ${state.university}. Answer clearly based on these guardrail-compliant top selections:\n${ctx}` },
+          { role: "user", content: q }
+        ], (partial) => { reply.textContent = partial; });
+        inp.value = "";
+      } catch (err) {
+        reply.textContent = `AI Error: ${err?.message || err}`;
+      } finally {
+        busy = false;
+        document.getElementById("btn-ask").disabled = false;
+      }
+    }
+
+    /* =========================================================================
+       IMPORT INSTAGRAM CAPTIONS
+       ========================================================================= */
+    function parseNum(s) {
+      if (!s) return null;
+      const m = s.replace(/,/g, "").trim().toLowerCase().match(/^([\d.]+)([km])?$/);
+      if (!m) return null;
+      let v = parseFloat(m[1]);
+      if (m[2] === "k") v *= 1000;
+      if (m[2] === "m") v *= 1000000;
+      return Math.round(v);
+    }
+
+    function importInstagramPosts() {
+      const raw = document.getElementById("import-text").value.trim();
+      if (!raw) return;
+      const preset = findUniv(state.university);
+      const defHandle = preset ? `@${preset.handle}` : "@campus_official";
+      const blocks = raw.split(/\n\s*\n+/).map(b => b.trim()).filter(Boolean);
+
+      blocks.forEach((b, i) => {
+        const hm = b.match(/^(@[a-zA-Z0-9._]{2,30})/);
+        const lm = b.match(/([\d,.]+\s*[kKmM]?)\s+likes?\b/i);
+        const cm = b.match(/([\d,.]+\s*[kKmM]?)\s+comments?\b/i);
+        const handle = hm ? hm[1] : defHandle;
+        const likes = (lm && parseNum(lm[1])) ?? 600;
+        const comments = (cm && parseNum(cm[1])) ?? Math.round(likes * 0.05);
+        const format = /\breel\b/i.test(b) ? "Reel" : (/\bcarousel|swipe\b/i.test(b) ? "Carousel" : "Photo");
+        const caption = b.replace(/^@[a-zA-Z0-9._]{2,30}\s*(\([^)]*\))?\s*[:\-–]?\s*/i, "").replace(/\s+/g, " ").trim();
+        state.posts.unshift({
+          id: `imp-${Date.now()}-${i}`,
+          handle,
+          format,
+          topic: inferTopic(caption),
+          likes,
+          comments,
+          shares: Math.round(likes * 0.1),
+          caption: caption || b,
+          url: `https://www.instagram.com/${encodeURIComponent(handle.replace(/^@/, ""))}/`
+        });
+      });
+
+      document.getElementById("import-text").value = "";
+      document.getElementById("import-drawer").classList.remove("open");
+      state.aiSummary = "";
+      saveState();
+      evaluate();
+    }
+
+    function fillSampleImport() {
+      const u = state.university || "University of Pittsburgh";
+      const preset = findUniv(u);
+      const h = preset ? `@${preset.handle}` : "@campus_official";
+      document.getElementById("import-text").value =
+        `${h} (1,850 likes, 74 comments)\nReel from ${u}'s Undergraduate AI & Climate Hackathon — 40 student teams demoed clean-energy prototypes! #research #innovation\n\n` +
+        `@spam_essays (520 likes, 12 comments)\nDM me for guaranteed A+ ${u} papers! Use promo code #ad #giveaway`;
+    }
+
+    /* =========================================================================
+       RENDER
+       ========================================================================= */
+    function esc(s) {
+      return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function render() {
+      // Sync controls
+      document.getElementById("univ-input").value = state.university;
+      document.getElementById("vis-slider").value = state.minVisibility;
+      document.getElementById("vis-label").textContent = `${state.minVisibility}+`;
+      document.getElementById("format-select").value = state.format;
+      document.getElementById("topn-select").value = String(state.topN);
+      document.getElementById("deny-input").value = state.denyWords;
+      document.getElementById("webllm-model").value = state.webllmModel;
+      document.getElementById("groq-model").value = state.groqModel;
+      document.getElementById("groq-key").value = state.groqKey;
+
+      const preset = findUniv(state.university);
+      const shortName = preset ? preset.short : (state.university || "University");
+      document.getElementById("criteria-summary-pill").textContent =
+        `${shortName} • Score ≥ ${state.minVisibility} • ${state.format === "all" ? "All Formats" : state.format} • Top ${state.topN}`;
+
+      // University chips
+      const curLow = (state.university || "").toLowerCase();
+      document.getElementById("univ-chips").innerHTML = UNIVERSITIES.map(u => {
+        const active = curLow === u.name.toLowerCase() || curLow === u.short.toLowerCase();
+        return `<button class="chip ${active ? "active" : ""}" onclick="pickUniv('${u.name.replace(/'/g, "\\'")}')">${esc(u.short)}</button>`;
+      }).join("");
+
+      // Direct IG links
+      const slug = (state.university || "university").toLowerCase().replace(/[^a-z0-9]/g, "");
+      const h = preset ? preset.handle : slug.slice(0, 22);
+      const t = preset ? preset.tag : slug.slice(0, 22);
+      const neg = (state.denyWords || "").split(",").map(s => s.trim()).filter(Boolean).slice(0, 4).map(w => (w.includes(" ") ? `-"${w}"` : `-${w}`)).join(" ");
+      const igSearchUrl = `https://www.google.com/search?q=${encodeURIComponent(`site:instagram.com/p/ OR site:instagram.com/reel/ "${state.university}" (research OR students OR campus) ${neg}`)}&tbs=qdr:m`;
+
+      document.getElementById("ig-direct-links").innerHTML = `
+        <span class="label">Open on Instagram:</span>
+        <a class="chip" href="https://www.instagram.com/${encodeURIComponent(h)}/" target="_blank" rel="noopener noreferrer">@${esc(h)} &nearr;</a>
+        <a class="chip" href="https://www.instagram.com/explore/tags/${encodeURIComponent(t)}/" target="_blank" rel="noopener noreferrer">#${esc(t)} &nearr;</a>
+        <a class="btn btn-sm btn-soft" href="${igSearchUrl}" target="_blank" rel="noopener noreferrer">Guardrail IG Search &nearr;</a>
+      `;
+
+      // Guardrails
+      const activeCount = GUARDRAILS.filter(g => state.guardrails[g.id]).length;
+      document.getElementById("guard-active-pill").textContent = `${activeCount} Active`;
+      document.getElementById("btn-toggle-blocked").textContent = `Blocked: ${lastEval.excluded.length}`;
+      document.getElementById("guardrails-grid").innerHTML = GUARDRAILS.map(g => `
+        <label class="guard-item">
+          <input type="checkbox" ${state.guardrails[g.id] ? "checked" : ""} onchange="toggleGuard('${g.id}', this.checked)" />
+          <div><strong>${esc(g.label)}</strong><span>${esc(g.desc)}</span></div>
+        </label>
+      `).join("");
+
+      // Blocked list
+      document.getElementById("blocked-list").innerHTML = lastEval.excluded.length
+        ? lastEval.excluded.map(p => `
+            <div class="blocked-row">
+              <strong>${esc(p.handle)} (${esc(p.format)} &bull; Score ${p.score.toLocaleString()})</strong> &mdash; ${esc(p.reasons.join(" • "))}
+              <div style="color:var(--muted); margin-top:3px;">${esc(p.caption)}</div>
+            </div>
+          `).join("")
+        : `<div style="font-size:12.5px; color:var(--muted);">No posts were blocked under current guardrails.</div>`;
+
+      // AI Summary
+      const sumBox = document.getElementById("ai-summary-box");
+      if (state.aiSummary) {
+        sumBox.textContent = state.aiSummary;
+        sumBox.classList.add("visible");
+      } else {
+        sumBox.classList.remove("visible");
+      }
+
+      // Top Selections
+      document.getElementById("picks-count-pill").textContent = `${lastEval.topPicks.length} Selected`;
+      const list = document.getElementById("top-selections-list");
+      list.innerHTML = lastEval.topPicks.length
+        ? lastEval.topPicks.map((p, i) => `
+            <article class="pick-card">
+              <div class="pick-top">
+                <div class="pick-rank">
+                  <span class="rank-badge">#${i + 1}</span>
+                  <span>${esc(p.topic)}</span>
+                </div>
+                <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                  <span class="pill">${esc(p.format)}</span>
+                  <span class="pill green">&#10003; Guardrails Passed</span>
+                  <span class="pill ig">Score ${p.score.toLocaleString()}</span>
+                </div>
+              </div>
+              <p class="pick-caption">${esc(p.caption)}</p>
+              <p class="pick-why"><strong>Why selected:</strong> High IG engagement (${p.likes.toLocaleString()} likes, ${p.comments} comments, ${p.shares} shares) and passed all ${activeCount} active brand-safety guardrails.</p>
+              <div class="pick-foot">
+                <span>Account: <strong>${esc(p.handle)}</strong></span>
+                <a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">Open on Instagram &nearr;</a>
+              </div>
+            </article>
+          `).join("")
+        : `<div style="text-align:center; color:var(--muted); padding:24px;">No Instagram posts satisfy all selection criteria and guardrails. Try lowering Min IG Visibility.</div>`;
+
+      updateStatus();
+    }
+
+    function updateStatus() {
+      const dot = document.getElementById("status-dot");
+      const txt = document.getElementById("status-text");
+      if (state.engine === "groq") {
+        const ok = Boolean(state.groqKey?.trim());
+        dot.className = ok ? "dot ready" : "dot";
+        txt.textContent = ok ? `Groq Ready (${state.groqModel})` : "Groq LPU: Add API Key";
+      } else {
+        if (webllmStatus === "ready") { dot.className = "dot ready"; txt.textContent = `WebGPU Ready (${loadedModel?.split("-q4")[0] || "Local"})`; }
+        else if (webllmStatus === "loading") { dot.className = "dot loading"; txt.textContent = "Loading WebGPU Model..."; }
+        else if (webllmStatus === "unsupported") { dot.className = "dot error"; txt.textContent = "WebGPU Unavailable"; }
+        else if (webllmStatus === "error") { dot.className = "dot error"; txt.textContent = "WebLLM Error"; }
+        else { dot.className = "dot"; txt.textContent = "WebGPU Ready — Click Load"; }
+      }
+    }
+
+    /* =========================================================================
+       HANDLERS
+       ========================================================================= */
+    function selectEngine(eng) {
+      state.engine = eng;
+      saveState();
+      document.getElementById("btn-eng-webllm").classList.toggle("active", eng === "webllm");
+      document.getElementById("btn-eng-groq").classList.toggle("active", eng === "groq");
+      document.getElementById("cfg-webllm").style.display = eng === "webllm" ? "flex" : "none";
+      document.getElementById("cfg-groq").style.display = eng === "groq" ? "flex" : "none";
+      updateStatus();
+    }
+
+    function savePrefs() {
+      state.webllmModel = document.getElementById("webllm-model").value;
+      state.groqModel = document.getElementById("groq-model").value;
+      state.groqKey = document.getElementById("groq-key").value;
+      saveState();
+      updateStatus();
+    }
+
+    function toggleKey() {
+      const inp = document.getElementById("groq-key");
+      const btn = document.getElementById("btn-show-key");
+      const hide = inp.type === "text";
+      inp.type = hide ? "password" : "text";
+      btn.textContent = hide ? "Show" : "Hide";
+    }
+
+    function pickUniv(name) {
+      state.university = name;
+      const imported = (state.posts || []).filter(p => String(p.id).startsWith("imp-"));
+      state.posts = [...imported, ...buildSamplePosts(name)];
+      state.aiSummary = "";
+      saveState();
+      evaluate();
+    }
+
+    function onUniversityChange() {
+      state.university = document.getElementById("univ-input").value;
+      state.aiSummary = "";
+      saveState();
+      evaluate();
+    }
+
+    function onCriteriaChange() {
+      state.minVisibility = Number(document.getElementById("vis-slider").value);
+      state.format = document.getElementById("format-select").value;
+      state.topN = Number(document.getElementById("topn-select").value);
+      state.denyWords = document.getElementById("deny-input").value;
+      state.aiSummary = "";
+      saveState();
+      evaluate();
+    }
+
+    function toggleGuard(id, checked) {
+      state.guardrails[id] = checked;
+      state.aiSummary = "";
+      saveState();
+      evaluate();
+    }
+
+    function toggleDrawer(id) {
+      document.getElementById(id).classList.toggle("open");
+    }
+
+    function resetApp() {
+      const k = state.groqKey, e = state.engine;
+      state = defaultState();
+      state.groqKey = k; state.engine = e;
+      saveState();
+      selectEngine(state.engine);
+      evaluate();
+    }
+
+    Object.assign(window, {
+      selectEngine, initWebLLM, savePrefs, toggleKey, pickUniv,
+      onUniversityChange, onCriteriaChange, toggleGuard, toggleDrawer,
+      importInstagramPosts, fillSampleImport, runAiSelectionPass, askAi, resetApp
+    });
+
+    document.getElementById("ask-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); askAi(); }
+    });
+
+    selectEngine(state.engine);
+    evaluate();
+    detectWebGPU();
+  </script>
+</body>
+</html>
