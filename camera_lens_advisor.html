@@ -275,6 +275,8 @@
     }
     .grade-badge.good { background: linear-gradient(135deg, #0f766e, #14b8a6); box-shadow: 0 4px 12px rgba(15, 118, 110, 0.25); }
     .grade-badge.mid { background: linear-gradient(135deg, #1e3a5f, #3b82f6); box-shadow: 0 4px 12px rgba(30, 58, 95, 0.22); }
+    .grade-badge.warn { background: linear-gradient(135deg, #b45309, #f59e0b); box-shadow: 0 4px 12px rgba(180, 83, 9, 0.24); }
+    .grade-badge.poor { background: linear-gradient(135deg, #991b1b, #dc2626); box-shadow: 0 4px 12px rgba(185, 28, 28, 0.26); }
     .grade-letter { font-size: 21px; font-weight: 900; line-height: 1; }
     .grade-num { font-size: 10.5px; font-weight: 700; opacity: 0.92; margin-top: 2px; }
 
@@ -623,8 +625,14 @@
       <!-- GRAPHICAL SCORE COMPARISON BAR CHART -->
       <div class="card">
         <div class="card-head">
-          <h2 class="card-title">Graphical Grade Overview (Top Matches)</h2>
+          <h2 class="card-title">Graphical Grade Overview (A+ to D Scale)</h2>
           <span style="font-size:11.5px; color:var(--muted);" id="live-status-note">Click Search Internet Comments to pull live community quotes</span>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+          <span class="pill accent">A+ / A / A- Top Choose</span>
+          <span class="pill green">B+ / B / B- Solid Fit</span>
+          <span class="pill amber">C+ / C / C- Compromise</span>
+          <span class="pill red">D+ / D Avoid</span>
         </div>
         <svg id="kits-chart-svg" viewBox="0 0 760 155" style="width:100%; height:auto; display:block;"></svg>
       </div>
@@ -1179,15 +1187,20 @@
     }
 
     /* =========================================================================
-       GRADING ENGINE
+       GRADING ENGINE (FULL A+ THROUGH D SCALE)
        ========================================================================= */
     function toLetterGrade(score) {
-      if (score >= 93) return { letter: "A+", cls: "" };
-      if (score >= 88) return { letter: "A", cls: "" };
-      if (score >= 83) return { letter: "A-", cls: "good" };
-      if (score >= 78) return { letter: "B+", cls: "good" };
-      if (score >= 72) return { letter: "B", cls: "mid" };
-      return { letter: "B-", cls: "mid" };
+      if (score >= 93) return { letter: "A+", cls: "", pill: "accent", color: "#c2410c", tier: "A" };
+      if (score >= 90) return { letter: "A", cls: "", pill: "accent", color: "#c2410c", tier: "A" };
+      if (score >= 87) return { letter: "A-", cls: "good", pill: "green", color: "#0f766e", tier: "A" };
+      if (score >= 83) return { letter: "B+", cls: "good", pill: "green", color: "#0f766e", tier: "B" };
+      if (score >= 79) return { letter: "B", cls: "mid", pill: "navy", color: "#1e3a5f", tier: "B" };
+      if (score >= 75) return { letter: "B-", cls: "mid", pill: "navy", color: "#1e3a5f", tier: "B" };
+      if (score >= 71) return { letter: "C+", cls: "warn", pill: "amber", color: "#b45309", tier: "C" };
+      if (score >= 66) return { letter: "C", cls: "warn", pill: "amber", color: "#b45309", tier: "C" };
+      if (score >= 61) return { letter: "C-", cls: "warn", pill: "amber", color: "#b45309", tier: "C" };
+      if (score >= 54) return { letter: "D+", cls: "poor", pill: "red", color: "#b91c1c", tier: "D" };
+      return { letter: "D", cls: "poor", pill: "red", color: "#b91c1c", tier: "D" };
     }
 
     function gradeAllKits() {
@@ -1200,26 +1213,34 @@
       const scored = candidates.map(kit => {
         // Interest alignment (average across selected interests)
         const intAvg = interests.reduce((acc, id) => acc + (kit.fits[id] || 75), 0) / interests.length;
-        // Budget fit penalty if over budget, sweet-spot bonus if within 65%–100% of budget
-        let budgetFit = 95;
+        // Budget fit: strong penalty as kit exceeds budget so mismatched rigs drop cleanly into C / D
+        let budgetFit = 96;
+        let overPenalty = 0;
         if (kit.price > budget) {
           const overPct = (kit.price - budget) / Math.max(400, budget);
-          budgetFit = Math.max(25, 86 - overPct * 140);
+          budgetFit = Math.max(0, 74 - overPct * 78);
+          if (overPct > 0.45) overPenalty = Math.min(20, (overPct - 0.45) * 18);
         } else if (kit.price < budget * 0.45) {
-          budgetFit = 82;
+          budgetFit = 84;
         }
-        // Portability weight
+        // Genre & weight mismatch penalties
+        const genrePenalty = intAvg < 74 ? (74 - intAvg) * 0.75 : 0;
+        const weightPenalty = (wPref === "light" && kit.weightG > 950)
+          ? Math.min(18, (kit.weightG - 950) / 90)
+          : (interests.includes("street") && kit.weightG > 1450 ? Math.min(12, (kit.weightG - 1450) / 130) : 0);
+
         let portFactor = kit.scores.portability;
         let iqFactor = kit.scores.iq;
-        let finalScore;
+        let rawScore;
         if (wPref === "light") {
-          finalScore = intAvg * 0.45 + budgetFit * 0.25 + portFactor * 0.22 + kit.scores.value * 0.08;
+          rawScore = intAvg * 0.44 + budgetFit * 0.28 + portFactor * 0.20 + kit.scores.value * 0.08;
         } else if (wPref === "pro") {
-          finalScore = intAvg * 0.45 + budgetFit * 0.22 + iqFactor * 0.23 + kit.scores.af * 0.10;
+          rawScore = intAvg * 0.44 + budgetFit * 0.26 + iqFactor * 0.20 + kit.scores.af * 0.10;
         } else {
-          finalScore = intAvg * 0.48 + budgetFit * 0.28 + kit.scores.value * 0.12 + kit.scores.af * 0.12;
+          rawScore = intAvg * 0.46 + budgetFit * 0.30 + kit.scores.value * 0.12 + kit.scores.af * 0.12;
         }
-        const rounded = Math.max(55, Math.min(99, Math.round(finalScore)));
+        const finalScore = rawScore - overPenalty - genrePenalty - weightPenalty;
+        const rounded = Math.max(32, Math.min(99, Math.round(finalScore)));
         const grade = toLetterGrade(rounded);
         const withinBudget = kit.price <= budget;
         const delta = budget - kit.price;
@@ -1607,7 +1628,7 @@
               ${avoidKits.map(k => `
                 <div class="avoid-kit-item">
                   <div style="display:flex; justify-content:space-between; gap:6px; align-items:center;">
-                    <span class="pill red">AVOID</span>
+                    <span class="pill red">Grade ${k.grade.letter} (${k.overall}) &bull; AVOID</span>
                     <span style="font-size:12px; font-weight:800; color:#7f1d1d;">$${k.price.toLocaleString()} &bull; ${k.weightG}g</span>
                   </div>
                   <div class="avoid-thumb-row">
@@ -1663,7 +1684,7 @@
         const y = 10 + i * 35;
         const barW = Math.max(20, Math.round((k.overall / 100) * 340));
         const label = `${k.body} + ${k.lens.split(" ").slice(0, 3).join(" ")}`.slice(0, 34);
-        const col = i === 0 ? "#c2410c" : (k.withinBudget ? "#0f766e" : "#94a3b8");
+        const col = k.grade.color || "#c2410c";
         return `
           <text x="4" y="${y + 18}" font-size="12" font-weight="700" fill="#181715">${esc(label)}</text>
           <rect x="275" y="${y + 6}" width="350" height="16" rx="8" fill="#efede8" />
@@ -1678,27 +1699,39 @@
       const svg = document.getElementById("scatter-svg");
       const padL = 52, padR = 24, padT = 20, padB = 38;
       const w = 760 - padL - padR, h = 270 - padT - padB;
-      const maxP = 6000, minS = 60, maxS = 100;
+      const maxP = 6000, minS = 30, maxS = 100;
       const xOf = (p) => padL + (Math.min(maxP, p) / maxP) * w;
       const yOf = (s) => padT + h - ((Math.max(minS, Math.min(maxS, s)) - minS) / (maxS - minS)) * h;
       const budgetX = xOf(state.budget);
 
-      const dots = rankedKits.slice(0, 12).map((k, i) => {
+      // Grade band guide lines (A=87, B=75, C=61, D<61)
+      const bands = [
+        [87, "A", "#0f766e"],
+        [75, "B", "#1e3a5f"],
+        [61, "C / D", "#b91c1c"]
+      ].map(([val, lbl, col]) => {
+        const y = yOf(val).toFixed(1);
+        return `<line x1="${padL}" y1="${y}" x2="${padL + w}" y2="${y}" stroke="${col}" stroke-opacity="0.22" stroke-dasharray="3 4" />
+                <text x="${padL + w - 4}" y="${Number(y) - 3}" text-anchor="end" font-size="9" font-weight="700" fill="${col}" opacity="0.75">${lbl}</text>`;
+      }).join("");
+
+      const dots = rankedKits.map((k, i) => {
         const cx = xOf(k.price).toFixed(1), cy = yOf(k.overall).toFixed(1);
-        const col = i === 0 ? "#c2410c" : (k.withinBudget ? "#0f766e" : "#94a3b8");
+        const col = k.grade.color || "#64748b";
         return `
-          <circle cx="${cx}" cy="${cy}" r="${i < 3 ? 11 : 8}" fill="${col}" fill-opacity="0.22" stroke="${col}" stroke-width="2" />
-          <text x="${cx}" y="${Number(cy) + 3.5}" text-anchor="middle" font-size="9.5" font-weight="800" fill="${col}">${k.grade.letter}</text>
-          <text x="${cx}" y="${Number(cy) - 13}" text-anchor="middle" font-size="9" font-weight="700" fill="#181715">${esc(k.body.replace(/^(Sony|Canon|Nikon|Fujifilm|Panasonic|OM System)\s+/i, ""))}</text>
+          <circle cx="${cx}" cy="${cy}" r="${i < 3 ? 11 : 8.5}" fill="${col}" fill-opacity="0.20" stroke="${col}" stroke-width="2" />
+          <text x="${cx}" y="${Number(cy) + 3.5}" text-anchor="middle" font-size="9.2" font-weight="800" fill="${col}">${k.grade.letter}</text>
+          <text x="${cx}" y="${Number(cy) - 12}" text-anchor="middle" font-size="8.8" font-weight="700" fill="#181715">${esc(k.body.replace(/^(Sony|Canon|Nikon|Fujifilm|Panasonic|OM System)\s+/i, ""))}</text>
         `;
       }).join("");
 
       svg.innerHTML = `
         <rect x="${padL}" y="${padT}" width="${w}" height="${h}" rx="8" fill="#f7f6f3" stroke="#dfdacf" />
+        ${bands}
         <line x1="${budgetX}" y1="${padT}" x2="${budgetX}" y2="${padT + h}" stroke="#c2410c" stroke-width="2" stroke-dasharray="5 4" />
         <text x="${budgetX + 6}" y="${padT + 14}" font-size="10.5" font-weight="800" fill="#c2410c">Your Budget ($${state.budget.toLocaleString()})</text>
         <text x="${padL + w / 2}" y="260" text-anchor="middle" font-size="11" font-weight="700" fill="#5c5850">Total Kit Price ($800 → $6,000)</text>
-        <text x="16" y="${padT + h / 2}" text-anchor="middle" font-size="11" font-weight="700" fill="#5c5850" transform="rotate(-90 16 ${padT + h / 2})">Match Grade (60–100)</text>
+        <text x="16" y="${padT + h / 2}" text-anchor="middle" font-size="11" font-weight="700" fill="#5c5850" transform="rotate(-90 16 ${padT + h / 2})">Grade (D → A+)</text>
         ${dots}
       `;
     }
@@ -1869,12 +1902,12 @@
             ? `<div class="card" style="text-align:center; color:var(--muted);">No live comments match this category/kit filter. Select <strong>All Categories</strong> or pull fresh comments above.</div>`
             : `<div class="card" style="text-align:center; color:var(--muted);">Click <strong>Pull Fresh Comments</strong> above (or search a custom camera/lens) to fetch categorized live community discussions from Hacker News, Photography StackExchange, and Lemmy.</div>`);
 
-      // Compare table
-      document.getElementById("compare-tbody").innerHTML = rankedKits.slice(0, 8).map(k => {
+      // Compare table (Full A+ to D Spectrum across all matching kits)
+      document.getElementById("compare-tbody").innerHTML = rankedKits.map(k => {
         const bestInt = Object.entries(k.fits).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([id]) => INTERESTS.find(i => i.id === id)?.label || id).join(", ");
         return `
           <tr>
-            <td><span class="pill ${k.withinBudget ? "accent" : ""}">${k.grade.letter} (${k.overall})</span></td>
+            <td><span class="pill ${k.grade.pill}">${k.grade.letter} (${k.overall})</span></td>
             <td>
               <div style="display:flex; gap:8px; align-items:center;">
                 <img class="tbl-thumb" src="${esc(k.bodyImg)}" alt="${esc(k.body)}" loading="lazy" referrerpolicy="no-referrer" />
