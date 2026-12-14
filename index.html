@@ -20,6 +20,7 @@
       --yt: #cc0000;
       --li: #0a66c2;
       --cine: #7c3aed;
+      --cam: #c2410c;
     }
     * { box-sizing: border-box; }
     body {
@@ -51,6 +52,7 @@
       transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
     }
     .card:hover { transform: translateY(-3px); border-color: var(--pitt-blue); box-shadow: 0 12px 28px rgba(4, 30, 66, 0.12); }
+    .card.cam { border-top: 4px solid var(--cam); }
     .card.cine { border-top: 4px solid var(--cine); }
     .card.li { border-top: 4px solid var(--li); }
     .card.yt { border-top: 4px solid var(--yt); }
@@ -71,6 +73,7 @@
       background: #e6eefc;
       color: var(--pitt-blue);
     }
+    .card.cam .badge { background: #ffedd5; color: var(--cam); }
     .card.cine .badge { background: #f3e8ff; color: var(--cine); }
     .card.li .badge { background: #e7f2fc; color: var(--li); }
     .card.yt .badge { background: #fff0f2; color: var(--yt); }
@@ -80,6 +83,7 @@
     .card h2 { font-family: Georgia, serif; font-size: 18.5px; margin: 0; line-height: 1.25; }
     .card p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
     .cta { margin-top: auto; padding-top: 8px; font-size: 13px; font-weight: 700; color: var(--pitt-blue); }
+    .card.cam .cta { color: var(--cam); }
     .card.cine .cta { color: var(--cine); }
     .card.li .cta { color: var(--li); }
     .card.yt .cta { color: var(--yt); }
@@ -95,6 +99,12 @@
       <p>100% frontend single-file HTML apps powered by <strong>WebLLM + WebGPU</strong> (local GPU) &amp; <strong>Groq LPU</strong> streaming.</p>
     </header>
     <div class="grid">
+      <a class="card cam" href="camera_lens_advisor.html">
+        <span class="badge">Camera &amp; Lens &bull; Live Reviews</span>
+        <h2>LensCraft — Camera Body &amp; Lens Grader</h2>
+        <p>Graphical 4-tab gear advisor that matches camera body + lens kits to your budget &amp; photography interests, grades options with visual charts, pulls live Internet reviews, and synthesizes recommendations with WebLLM/WebGPU or Groq LPU.</p>
+        <span class="cta">Launch LensCraft Camera Advisor &rarr;</span>
+      </a>
       <a class="card cine" href="movie_studio.html">
         <span class="badge">AI Movie Studio &bull; WebCodecs</span>
         <h2>CineForge — Pure-HTML AI Movie Studio</h2>

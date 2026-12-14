@@ -3,7 +3,9 @@
 100% frontend, single-file HTML web apps powered by **WebLLM + WebGPU** (local in-browser GPU inference, zero API key required) or **Groq LPU** (ultra-fast cloud streaming).
 
 ## Live Apps (GitHub Pages)
-- **Portal (All 11 Apps):** https://cosmosanalytics.github.io/CharleyAI/
+- **Portal (All 12 Apps):** https://cosmosanalytics.github.io/CharleyAI/
+- **LensCraft — Camera Body & Lens Grader:** https://cosmosanalytics.github.io/CharleyAI/camera_lens_advisor.html
+  - Graphical 4-tab camera & lens advisor that scores and letter-grades real mirrorless body + lens kits against your budget, portability preference, and photography interests, pulls live community reviews/comments (Hacker News, Photo StackExchange, Lemmy + direct DPReview/YouTube/Reddit links), plots Price vs. Grade charts, and runs WebLLM/WebGPU or Groq LPU AI review synthesis.
 - **CineForge — Pure-HTML AI Movie Studio:** https://cosmosanalytics.github.io/CharleyAI/movie_studio.html
   - Single-file browser movie studio implementing deterministic 720p HTML5 Canvas rendering, WebLLM/WebGPU or Groq LPU AI Director (Standard Storyboard JSON schema), browser TTS narration + procedural Web Audio score, custom keyframe image upload, and faster-than-real-time WebCodecs .mp4 + MediaRecorder .webm + .srt export.
 - **BrandForge LI — University-Branded LinkedIn Channels:** https://cosmosanalytics.github.io/CharleyAI/linkedin_branded_channels.html
