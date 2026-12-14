@@ -645,30 +645,30 @@
           {
             id: "scene_01",
             duration: 4.0,
-            visualPrompt: "Wide establishing shot of a cybernetic detective under a neon sign, rain streaks, slow dolly-in",
-            canvasProps: { bg: "#0f172a", accent: "#38bdf8", motif: "cyberpunk_rain", cameraZoom: [1.0, 1.15] },
+            visualPrompt: "Wide establishing shot of a cybernetic detective walking under neon rain alongside a hovering AI drone",
+            canvasProps: { bg: "#0f172a", accent: "#38bdf8", motif: "cyberpunk_rain", cast: "detective_and_drone", cameraZoom: [1.0, 1.12] },
             dialogue: { speaker: "Detective", text: "The signal always leads back to Sector 4.", voiceId: "narrator_deep" }
           },
           {
             id: "scene_02",
             duration: 4.5,
-            visualPrompt: "Neon skyline reflected in wet asphalt, drifting holographic beacons, subtle crane tilt",
-            canvasProps: { bg: "#130f26", accent: "#ec4899", motif: "cyberpunk_rain", cameraZoom: [1.08, 1.0] },
+            visualPrompt: "Hovering AI drone scanning wet neon avenue as hover-cars streak past the skyline",
+            canvasProps: { bg: "#130f26", accent: "#ec4899", motif: "cyberpunk_rain", cast: "detective_and_drone", cameraZoom: [1.08, 1.0] },
             dialogue: { speaker: "AI Dispatch", text: "Trace locked. Zero backend servers detected—the broadcast is coming from inside the browser.", voiceId: "synth_calm" }
           },
           {
             id: "scene_03",
             duration: 4.0,
-            visualPrompt: "Dramatic noir spotlight sweeping across shadowed corridor with floating dust motes",
-            canvasProps: { bg: "#0b1120", accent: "#f59e0b", motif: "noir_spotlight", cameraZoom: [1.0, 1.18] },
+            visualPrompt: "Detective confronts a shadowed informant beneath a sweeping noir spotlight",
+            canvasProps: { bg: "#0b1120", accent: "#f59e0b", motif: "noir_spotlight", cast: "two_characters_talk", cameraZoom: [1.0, 1.14] },
             dialogue: { speaker: "Detective", text: "Then whoever built this neural key is running local silicon.", voiceId: "narrator_deep" }
           },
           {
             id: "scene_04",
             duration: 4.0,
-            visualPrompt: "Pulsing neural grid converging into a glowing horizon title card",
-            canvasProps: { bg: "#0f1024", accent: "#a855f7", motif: "kinetic_data", cameraZoom: [1.0, 1.12] },
-            dialogue: { speaker: "Narrator", text: "Neon Rain. Rendered 100 percent locally in HTML5.", voiceId: "narrator_deep" }
+            visualPrompt: "Host and pulsing neural network converging into a glowing finale",
+            canvasProps: { bg: "#0f1024", accent: "#a855f7", motif: "kinetic_data", cast: "host_explainer", cameraZoom: [1.0, 1.1] },
+            dialogue: { speaker: "Narrator", text: "Neon Rain. Animated & rendered 100 percent locally in HTML5.", voiceId: "narrator_deep" }
           }
         ]
       },
@@ -847,6 +847,546 @@
       }
       if (cur) lines.push(cur);
       return lines;
+    }
+
+    /* =========================================================================
+       ARTICULATED MOVING CHARACTERS & DYNAMIC PROPS ENGINE (100% DETERMINISTIC)
+       ========================================================================= */
+    function resolveCast(scene) {
+      if (scene.canvasProps?.cast) return scene.canvasProps.cast;
+      const m = scene.canvasProps?.motif || "cyberpunk_rain";
+      if (m === "space_voyage") return "astronaut_eva";
+      if (m === "campus_sunrise") return "student_and_rover";
+      if (m === "noir_spotlight") return "two_characters_talk";
+      if (m === "kinetic_data") return "host_explainer";
+      return "detective_and_drone";
+    }
+
+    function drawHumanoid(x, groundY, opts) {
+      const {
+        t = 0, facing = 1, scale = 1.0, walking = true, speaking = false,
+        coatColor = "#1e293b", accent = "#38bdf8", skinColor = "#f1c29b",
+        hat = false, cyberVisor = false, hoodie = false, backpack = false,
+        pointing = false, scanner = false, reflection = false
+      } = opts;
+
+      const phase = walking ? t * 6.4 : t * 2.0;
+      const stride = walking ? Math.sin(phase) : 0;
+      const bounce = walking ? Math.abs(Math.sin(phase)) * 7 : Math.sin(t * 2.2) * 2.5;
+      const armSwing = walking ? -stride * 0.55 : Math.sin(t * 3.1) * 0.14;
+      const blink = (t % 3.4) > 3.24;
+      const mouthOpen = speaking ? (0.25 + 0.75 * Math.abs(Math.sin(t * 16) * Math.cos(t * 7.5))) : 0;
+
+      // Ground shadow
+      ctx.save();
+      ctx.fillStyle = "rgba(0, 0, 0, 0.36)";
+      ctx.beginPath();
+      ctx.ellipse(x, groundY + 4, 34 * scale, 9 * scale, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Optional wet-street neon reflection
+      if (reflection) {
+        ctx.save();
+        ctx.globalAlpha = 0.22;
+        ctx.translate(x, groundY + 8);
+        ctx.scale(facing * scale, -0.45 * scale);
+        ctx.fillStyle = accent;
+        ctx.beginPath();
+        ctx.roundRect(-22, 0, 44, 150, 14);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      ctx.translate(x, groundY - bounce * scale);
+      ctx.scale(facing * scale, scale);
+
+      // Back leg
+      const drawLeg = (angle, dark) => {
+        ctx.save();
+        ctx.translate(0, -76);
+        ctx.rotate(angle);
+        ctx.strokeStyle = dark ? "#0b1120" : "#1e293b";
+        ctx.lineWidth = 15;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(0, 40);
+        ctx.lineTo(angle < 0 ? -8 : 6, 72);
+        ctx.stroke();
+        // Boot
+        ctx.fillStyle = dark ? "#070b14" : "#0f172a";
+        ctx.beginPath();
+        ctx.roundRect(-6, 68, 22, 10, 4);
+        ctx.fill();
+        ctx.restore();
+      };
+
+      // Back arm
+      const drawArm = (angle, isFront) => {
+        ctx.save();
+        ctx.translate(isFront ? 6 : -6, -140);
+        let a = angle;
+        if (isFront && pointing) a = -1.15 + Math.sin(t * 5.2) * 0.14;
+        else if (isFront && scanner) a = -0.82 + Math.sin(t * 3.5) * 0.08;
+        else if (isFront && speaking) a = -0.45 + Math.sin(t * 5.5) * 0.25;
+        ctx.rotate(a);
+        ctx.strokeStyle = isFront ? coatColor : "#111827";
+        ctx.lineWidth = 13;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(0, 34);
+        ctx.lineTo(isFront && (pointing || scanner) ? 14 : 6, 62);
+        ctx.stroke();
+        // Hand
+        ctx.fillStyle = skinColor;
+        ctx.beginPath();
+        ctx.arc(isFront && (pointing || scanner) ? 15 : 6, 65, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+        // Scanner holographic cone
+        if (isFront && scanner) {
+          ctx.fillStyle = accent;
+          ctx.fillRect(14, 58, 12, 7);
+          const beam = ctx.createLinearGradient(26, 61, 130, 61);
+          beam.addColorStop(0, accent + "99");
+          beam.addColorStop(1, accent + "00");
+          ctx.fillStyle = beam;
+          ctx.beginPath();
+          ctx.moveTo(26, 60);
+          ctx.lineTo(135, 22);
+          ctx.lineTo(135, 96);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+      };
+
+      drawLeg(-stride * 0.45, true);
+      drawArm(-armSwing, false);
+
+      // Backpack (for student engineer)
+      if (backpack) {
+        ctx.fillStyle = "#334155";
+        ctx.beginPath();
+        ctx.roundRect(-30, -144, 18, 48, 7);
+        ctx.fill();
+        ctx.fillStyle = accent;
+        ctx.fillRect(-28, -132, 12, 4);
+      }
+
+      // Torso / Trenchcoat / Hoodie
+      const coatSway = walking ? Math.sin(phase) * 6 : Math.sin(t * 2.5) * 2;
+      ctx.fillStyle = coatColor;
+      ctx.beginPath();
+      if (hoodie) {
+        ctx.roundRect(-22, -152, 44, 78, 14);
+      } else {
+        // Flowing trenchcoat
+        ctx.moveTo(-20, -152);
+        ctx.lineTo(20, -152);
+        ctx.lineTo(26 + coatSway * 0.5, -52);
+        ctx.lineTo(-28 - coatSway, -52);
+        ctx.closePath();
+      }
+      ctx.fill();
+
+      // Rim highlight along front edge
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(18, -148);
+      ctx.lineTo(21, -78);
+      ctx.stroke();
+
+      // Collar / scarf accent
+      ctx.fillStyle = accent;
+      ctx.beginPath();
+      ctx.roundRect(-14, -156, 28, 10, 4);
+      ctx.fill();
+
+      drawLeg(stride * 0.45, false);
+
+      // Neck + Head (subtle nod when speaking)
+      ctx.save();
+      ctx.translate(0, -162);
+      ctx.rotate(speaking ? Math.sin(t * 5.2) * 0.06 : Math.sin(t * 1.8) * 0.02);
+      ctx.fillStyle = skinColor;
+      ctx.fillRect(-6, -4, 12, 10);
+      ctx.beginPath();
+      ctx.arc(0, -22, 22, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Hair / Hood / Fedora
+      if (hat) {
+        ctx.fillStyle = "#0f172a";
+        ctx.beginPath();
+        ctx.ellipse(2, -37, 30, 6, -0.05, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.roundRect(-18, -54, 34, 18, 6);
+        ctx.fill();
+        ctx.fillStyle = accent;
+        ctx.fillRect(-18, -41, 34, 4);
+      } else {
+        ctx.fillStyle = "#1e1b4b";
+        ctx.beginPath();
+        ctx.arc(-2, -28, 22, Math.PI, Math.PI * 2.02);
+        ctx.fill();
+      }
+
+      // Eyes / Cyber Visor
+      if (cyberVisor) {
+        ctx.fillStyle = "#090d18";
+        ctx.beginPath();
+        ctx.roundRect(2, -29, 20, 9, 3);
+        ctx.fill();
+        ctx.fillStyle = accent;
+        ctx.fillRect(6, -26, 14, 3.5);
+      } else {
+        ctx.fillStyle = "#0f172a";
+        if (blink) {
+          ctx.fillRect(7, -21, 6, 2);
+        } else {
+          ctx.beginPath();
+          ctx.arc(11, -21, 3.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Animated Mouth (lip-sync!)
+      ctx.fillStyle = "#7c2d12";
+      if (mouthOpen > 0.1) {
+        ctx.beginPath();
+        ctx.ellipse(11, -11, 5.5, 2 + mouthOpen * 4.5, 0, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.fillRect(7, -12, 8, 2);
+      }
+      ctx.restore();
+
+      drawArm(armSwing, true);
+
+      // Floating voice wave badge when actively speaking
+      if (speaking) {
+        ctx.save();
+        ctx.translate(34, -184);
+        for (let b = 0; b < 4; b++) {
+          const bh = 6 + Math.abs(Math.sin(t * 14 + b * 1.4)) * 16;
+          ctx.fillStyle = accent;
+          ctx.fillRect(b * 6, -bh / 2, 3.5, bh);
+        }
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    function drawAiDrone(x, y, t, accent, speaking = false) {
+      const bobY = y + Math.sin(t * 3.2) * 14;
+      const swayX = x + Math.cos(t * 1.9) * 10;
+      ctx.save();
+      ctx.translate(swayX, bobY);
+
+      // Outer rotating holo-ring
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 42, 13, Math.sin(t * 1.8) * 0.25, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Hover glow underneath
+      const glow = ctx.createRadialGradient(0, 26, 4, 0, 26, 36);
+      glow.addColorStop(0, accent + "99");
+      glow.addColorStop(1, accent + "00");
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(0, 26, 36, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Core chassis
+      ctx.fillStyle = "#0f172a";
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(0, 0, 24, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Glowing optical eye
+      const eyeR = speaking ? 7 + Math.abs(Math.sin(t * 15)) * 4 : 7;
+      ctx.fillStyle = accent;
+      ctx.beginPath();
+      ctx.arc(-6, -2, eyeR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(-8, -4, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Voice waveform when speaking
+      if (speaking) {
+        for (let i = 0; i < 5; i++) {
+          const h = 6 + Math.abs(Math.sin(t * 16 + i)) * 18;
+          ctx.fillStyle = accent;
+          ctx.fillRect(-52 - i * 6, -h / 2, 3.5, h);
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawMarsRover(x, groundY, t, accent) {
+      ctx.save();
+      ctx.translate(x, groundY);
+
+      // Ground shadow
+      ctx.fillStyle = "rgba(0,0,0,0.35)";
+      ctx.beginPath();
+      ctx.ellipse(0, 6, 86, 11, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Sweeping green LIDAR scan fan
+      const scanAngle = Math.sin(t * 2.6) * 0.22;
+      ctx.save();
+      ctx.translate(42, -96);
+      ctx.rotate(scanAngle);
+      const beam = ctx.createLinearGradient(0, 0, 210, 40);
+      beam.addColorStop(0, "rgba(16, 185, 129, 0.52)");
+      beam.addColorStop(1, "rgba(16, 185, 129, 0)");
+      ctx.fillStyle = beam;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(215, -20);
+      ctx.lineTo(215, 76);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+
+      // Chassis body
+      const bodyBounce = Math.sin(t * 9) * 2;
+      ctx.fillStyle = "#e2e8f0";
+      ctx.beginPath();
+      ctx.roundRect(-66, -68 + bodyBounce, 132, 34, 8);
+      ctx.fill();
+      ctx.fillStyle = accent;
+      ctx.fillRect(-58, -58 + bodyBounce, 116, 8);
+
+      // Camera mast
+      ctx.strokeStyle = "#cbd5e1";
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(32, -68 + bodyBounce);
+      ctx.lineTo(38, -104 + bodyBounce);
+      ctx.stroke();
+      ctx.fillStyle = "#1e293b";
+      ctx.beginPath();
+      ctx.roundRect(24, -112 + bodyBounce, 30, 16, 4);
+      ctx.fill();
+      ctx.fillStyle = "#10b981";
+      ctx.beginPath();
+      ctx.arc(46, -104 + bodyBounce, 4, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 3 visible pairs of rotating wheels
+      [-48, 0, 48].forEach((wx) => {
+        ctx.save();
+        ctx.translate(wx, -18);
+        ctx.rotate(t * 5.2);
+        ctx.fillStyle = "#0f172a";
+        ctx.beginPath();
+        ctx.arc(0, 0, 19, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#94a3b8";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(-14, 0); ctx.lineTo(14, 0);
+        ctx.moveTo(0, -14); ctx.lineTo(0, 14);
+        ctx.stroke();
+        ctx.restore();
+      });
+
+      ctx.restore();
+    }
+
+    function drawAstronaut(x, y, t, accent, speaking = false) {
+      const floatY = y + Math.sin(t * 2.1) * 18;
+      const tilt = Math.sin(t * 1.4) * 0.14;
+      ctx.save();
+      ctx.translate(x, floatY);
+      ctx.rotate(tilt);
+
+      // Jetpack ion thruster flames
+      for (let p = 0; p < 8; p++) {
+        const px = -42 - ((t * 90 + p * 18) % 68);
+        const py = -12 + Math.sin(t * 12 + p) * 8;
+        ctx.fillStyle = `rgba(96, 165, 250, ${0.75 - Math.abs(px + 42) / 90})`;
+        ctx.beginPath();
+        ctx.arc(px, py, 5 - (p % 3), 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Jetpack
+      ctx.fillStyle = "#cbd5e1";
+      ctx.beginPath();
+      ctx.roundRect(-42, -52, 22, 68, 6);
+      ctx.fill();
+
+      // Legs floating
+      ctx.strokeStyle = "#f1f5f9";
+      ctx.lineWidth = 17;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(-8, 22); ctx.lineTo(-18, 68 + Math.sin(t * 3) * 8);
+      ctx.moveTo(10, 22); ctx.lineTo(22, 64 + Math.cos(t * 3) * 8);
+      ctx.stroke();
+
+      // Torso suit
+      ctx.fillStyle = "#f8fafc";
+      ctx.beginPath();
+      ctx.roundRect(-24, -56, 48, 82, 16);
+      ctx.fill();
+      ctx.fillStyle = accent;
+      ctx.fillRect(-14, -30, 28, 14);
+
+      // Arms floating/gesturing
+      ctx.strokeStyle = "#f1f5f9";
+      ctx.lineWidth = 14;
+      ctx.beginPath();
+      ctx.moveTo(-18, -36); ctx.lineTo(-48, -10 + Math.sin(t * 2.8) * 12);
+      ctx.moveTo(20, -36); ctx.lineTo(54, -22 + Math.cos(t * 3.4) * 14);
+      ctx.stroke();
+
+      // Helmet + reflective gold visor
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(2, -82, 28, 0, Math.PI * 2);
+      ctx.fill();
+      const vGrad = ctx.createLinearGradient(-12, -96, 24, -70);
+      vGrad.addColorStop(0, "#fbbf24");
+      vGrad.addColorStop(1, "#b45309");
+      ctx.fillStyle = vGrad;
+      ctx.beginPath();
+      ctx.ellipse(8, -82, 19, 14, 0, 0, Math.PI * 2);
+      ctx.fill();
+      // Visor shine
+      ctx.fillStyle = "rgba(255,255,255,0.6)";
+      ctx.beginPath();
+      ctx.ellipse(13, -88, 6, 3, -0.3, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Comms ring when speaking
+      if (speaking) {
+        ctx.strokeStyle = accent;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(36, -82, 8 + (t * 22 % 16), -0.7, 0.7);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawCastForScene(scene, localT, progress, accentHex, timeInSeconds) {
+      const W = canvas.width;
+      const groundY = 532;
+      const cast = resolveCast(scene);
+      const spk = (scene.dialogue?.speaker || "").toLowerCase();
+      const hasDialogue = Boolean(scene.dialogue?.text);
+
+      if (cast === "detective_and_drone") {
+        // Flying neon hover-cars in mid-ground
+        for (let c = 0; c < 4; c++) {
+          const dir = c % 2 === 0 ? 1 : -1;
+          const speed = 150 + c * 55;
+          const cx = dir === 1 ? ((timeInSeconds * speed + c * 310) % (W + 240)) - 120 : W + 120 - ((timeInSeconds * speed + c * 290) % (W + 240));
+          const cy = 220 + c * 42;
+          ctx.fillStyle = "#090d1a";
+          ctx.beginPath(); ctx.roundRect(cx - 28, cy - 8, 56, 16, 6); ctx.fill();
+          ctx.fillStyle = dir === 1 ? "#38bdf8" : "#f43f5e";
+          ctx.fillRect(dir === 1 ? cx + 22 : cx - 28, cy - 3, 9, 6);
+          ctx.fillStyle = dir === 1 ? "rgba(244,63,94,0.35)" : "rgba(56,189,248,0.35)";
+          ctx.fillRect(dir === 1 ? cx - 72 : cx + 28, cy - 2, 44, 4);
+        }
+        // Wet street floor line
+        ctx.fillStyle = "rgba(15, 23, 42, 0.72)";
+        ctx.fillRect(0, groundY - 6, W, 190);
+        ctx.strokeStyle = accentHex + "66";
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(0, groundY - 6); ctx.lineTo(W, groundY - 6); ctx.stroke();
+
+        const isDroneSpeaking = hasDialogue && /ai|dispatch|system|drone|bot/.test(spk);
+        const detX = 250 + progress * 290;
+        const droneX = 960 - progress * 210;
+        drawHumanoid(detX, groundY, {
+          t: timeInSeconds, facing: 1, scale: 1.2, walking: true,
+          speaking: hasDialogue && !isDroneSpeaking,
+          coatColor: "#1e293b", accent: accentHex, hat: true, cyberVisor: true, scanner: true, reflection: true
+        });
+        drawAiDrone(droneX, 340, timeInSeconds, accentHex, isDroneSpeaking);
+      } else if (cast === "two_characters_talk") {
+        ctx.fillStyle = "rgba(10, 14, 26, 0.76)";
+        ctx.fillRect(0, groundY - 6, W, 190);
+        const leftX = 240 + progress * 210;
+        const rightX = 1040 - progress * 200;
+        const rightSpeaks = hasDialogue && /informant|ai|officer|student|analyst/.test(spk);
+        drawHumanoid(leftX, groundY, {
+          t: timeInSeconds, facing: 1, scale: 1.22, walking: progress < 0.7,
+          speaking: hasDialogue && !rightSpeaks,
+          coatColor: "#1e293b", accent: accentHex, hat: true, cyberVisor: true, reflection: true
+        });
+        drawHumanoid(rightX, groundY, {
+          t: timeInSeconds + 1.1, facing: -1, scale: 1.18, walking: progress < 0.65,
+          speaking: rightSpeaks,
+          coatColor: "#312e81", accent: "#ec4899", hoodie: true, reflection: true
+        });
+      } else if (cast === "student_and_rover") {
+        // Campus ground walkway
+        ctx.fillStyle = "rgba(15, 23, 42, 0.82)";
+        ctx.fillRect(0, groundY - 4, W, 190);
+        // Gliding campus quadcopter in background
+        drawAiDrone(220 + progress * 680, 175, timeInSeconds * 1.4, accentHex, false);
+        // Walking student engineer + rolling Mars rover
+        const stuX = 210 + progress * 250;
+        const rovX = 560 + progress * 330;
+        drawHumanoid(stuX, groundY, {
+          t: timeInSeconds, facing: 1, scale: 1.15, walking: true, speaking: hasDialogue,
+          coatColor: "#1d4ed8", accent: accentHex, hoodie: true, backpack: true, pointing: true
+        });
+        drawMarsRover(rovX, groundY, timeInSeconds, accentHex);
+      } else if (cast === "astronaut_eva") {
+        // Gliding starship in background
+        const shipX = 1080 - progress * 560;
+        const shipY = 200 + Math.sin(timeInSeconds * 1.4) * 14;
+        ctx.save();
+        ctx.translate(shipX, shipY);
+        ctx.fillStyle = "#e2e8f0";
+        ctx.beginPath(); ctx.moveTo(-65, 0); ctx.lineTo(45, -16); ctx.lineTo(35, 0); ctx.lineTo(45, 16); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = accentHex;
+        ctx.fillRect(36, -6, 26 + Math.sin(timeInSeconds * 20) * 6, 12);
+        ctx.restore();
+        // Floating EVA astronaut
+        const astroX = 260 + progress * 350;
+        drawAstronaut(astroX, 375, timeInSeconds, accentHex, hasDialogue);
+      } else if (cast === "host_explainer") {
+        // Animated firing data packets along neural waves
+        for (let p = 0; p < 12; p++) {
+          const px = 480 + ((timeInSeconds * 180 + p * 75) % 720);
+          const py = 240 + (p % 4) * 62 + Math.sin(px * 0.01 + timeInSeconds * 3) * 26;
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath(); ctx.arc(px, py, 4.5, 0, Math.PI * 2); ctx.fill();
+        }
+        const hostX = 280 + progress * 120;
+        drawHumanoid(hostX, groundY, {
+          t: timeInSeconds, facing: 1, scale: 1.22, walking: progress < 0.45,
+          speaking: hasDialogue, coatColor: "#4f46e5", accent: accentHex, hoodie: true, pointing: true
+        });
+      } else {
+        // detective_solo
+        ctx.fillStyle = "rgba(10, 14, 26, 0.72)";
+        ctx.fillRect(0, groundY - 6, W, 190);
+        drawHumanoid(300 + progress * 480, groundY, {
+          t: timeInSeconds, facing: 1, scale: 1.28, walking: true, speaking: hasDialogue,
+          coatColor: "#1e293b", accent: accentHex, hat: true, cyberVisor: true, scanner: true, reflection: true
+        });
+      }
     }
 
     function drawFrame(timeInSeconds) {
@@ -1033,6 +1573,9 @@
           });
         }
       }
+
+      // Draw animated moving characters & interactive scene props
+      drawCastForScene(scene, localT, progress, accentHex, timeInSeconds);
       ctx.restore();
 
       // Cinematic vignette + letterbox bars
@@ -1057,18 +1600,18 @@
       const tagW = ctx.measureText(sTag).width;
       ctx.fillText(sTag, W - tagW - 34, 33);
 
-      // Opening title card on scene 1 (first 2.2s)
-      if (index === 0 && localT < 2.2) {
-        const a = localT < 1.6 ? Math.min(1, localT * 1.6) : Math.max(0, (2.2 - localT) / 0.6);
+      // Opening title card on scene 1 (top-center for first 1.8s so characters remain clearly visible)
+      if (index === 0 && localT < 1.8) {
+        const a = localT < 1.2 ? Math.min(1, localT * 2.0) : Math.max(0, (1.8 - localT) / 0.6);
         ctx.save();
         ctx.globalAlpha = a;
         ctx.fillStyle = "#ffffff";
-        ctx.font = "700 62px Georgia, serif";
+        ctx.font = "700 52px Georgia, serif";
         ctx.textAlign = "center";
-        ctx.fillText(state.storyboard.title || "Untitled Short", W / 2, H * 0.46);
+        ctx.fillText(state.storyboard.title || "Untitled Short", W / 2, H * 0.25);
         ctx.fillStyle = accentHex;
-        ctx.font = "600 18px Inter, sans-serif";
-        ctx.fillText("DIRECTED IN-BROWSER  •  CINEFORGE PURE-HTML STUDIO", W / 2, H * 0.53);
+        ctx.font = "600 16px Inter, sans-serif";
+        ctx.fillText("DIRECTED IN-BROWSER  •  CINEFORGE PURE-HTML STUDIO", W / 2, H * 0.305);
         ctx.restore();
       }
 
@@ -1569,6 +2112,7 @@
               bg: /^#[0-9a-f]{6}$/i.test(s.canvasProps?.bg || "") ? s.canvasProps.bg : "#0f172a",
               accent: /^#[0-9a-f]{6}$/i.test(s.canvasProps?.accent || "") ? s.canvasProps.accent : "#38bdf8",
               motif: ["cyberpunk_rain", "space_voyage", "campus_sunrise", "noir_spotlight", "kinetic_data"].includes(s.canvasProps?.motif) ? s.canvasProps.motif : fallbackMotif,
+              cast: ["detective_and_drone", "two_characters_talk", "student_and_rover", "astronaut_eva", "host_explainer", "detective_solo"].includes(s.canvasProps?.cast) ? s.canvasProps.cast : undefined,
               cameraZoom: Array.isArray(s.canvasProps?.cameraZoom) && s.canvasProps.cameraZoom.length === 2
                 ? [Number(s.canvasProps.cameraZoom[0]) || 1.0, Number(s.canvasProps.cameraZoom[1]) || 1.15]
                 : [1.0, 1.15]
@@ -1611,9 +2155,9 @@
       pre.textContent = `Directing ${count}-scene storyboard JSON via ${state.engine === "groq" ? "Groq LPU" : "WebGPU"}...`;
 
       const sysPrompt =
-        "You are an expert film director outputting a strict JSON Storyboard Data Contract. Return ONLY valid JSON (no markdown fences, no commentary) matching:\n" +
-        `{"title":"Short Title","aspectRatio":"16:9","fps":30,"scenes":[{"id":"scene_01","duration":${segDur},"visualPrompt":"cinematic shot description","canvasProps":{"bg":"#0f172a","accent":"#38bdf8","motif":"${motif}","cameraZoom":[1.0,1.15]},"dialogue":{"speaker":"Character","text":"1 crisp line of spoken dialogue","voiceId":"narrator_deep"}}]}\n` +
-        `Rules: Exactly ${count} scenes, motif must be one of cyberpunk_rain|space_voyage|campus_sunrise|noir_spotlight|kinetic_data, bg dark hex, accent bright hex.`;
+        "You are an expert film director outputting a strict JSON Storyboard Data Contract with moving animated characters. Return ONLY valid JSON (no markdown fences, no commentary) matching:\n" +
+        `{"title":"Short Title","aspectRatio":"16:9","fps":30,"scenes":[{"id":"scene_01","duration":${segDur},"visualPrompt":"cinematic shot description","canvasProps":{"bg":"#0f172a","accent":"#38bdf8","motif":"${motif}","cast":"detective_and_drone","cameraZoom":[1.0,1.14]},"dialogue":{"speaker":"Character","text":"1 crisp line of spoken dialogue","voiceId":"narrator_deep"}}]}\n` +
+        `Rules: Exactly ${count} scenes, motif in cyberpunk_rain|space_voyage|campus_sunrise|noir_spotlight|kinetic_data, cast in detective_and_drone|two_characters_talk|student_and_rover|astronaut_eva|host_explainer|detective_solo, bg dark hex, accent bright hex.`;
 
       try {
         const raw = await streamLLM(
@@ -1685,9 +2229,23 @@
                 ${["cyberpunk_rain", "space_voyage", "campus_sunrise", "noir_spotlight", "kinetic_data"].map(m => `<option value="${m}" ${sc.canvasProps?.motif === m ? "selected" : ""}>${m}</option>`).join("")}
               </select>
             </div>
-            <div><span class="label">Speaker</span><input class="input" value="${esc(sc.dialogue?.speaker || "")}" oninput="updateScene(${i},'speaker',this.value)" /></div>
+            <div><span class="label">Animated Characters</span>
+              <select class="select" onchange="updateScene(${i},'cast',this.value)">
+                ${[
+                  ["detective_and_drone", "Detective + AI Drone"],
+                  ["two_characters_talk", "Two Characters Dialogue"],
+                  ["student_and_rover", "Student + Mars Rover"],
+                  ["astronaut_eva", "EVA Astronaut + Ship"],
+                  ["host_explainer", "Presenter + Data Stream"],
+                  ["detective_solo", "Solo Hero Walk"]
+                ].map(([v, l]) => `<option value="${v}" ${resolveCast(sc) === v ? "selected" : ""}>${l}</option>`).join("")}
+              </select>
+            </div>
           </div>
-          <div><span class="label">Dialogue / Narration</span><input class="input" value="${esc(sc.dialogue?.text || "")}" oninput="updateScene(${i},'text',this.value)" /></div>
+          <div class="grid-2">
+            <div><span class="label">Speaker</span><input class="input" value="${esc(sc.dialogue?.speaker || "")}" oninput="updateScene(${i},'speaker',this.value)" /></div>
+            <div><span class="label">Dialogue / Narration</span><input class="input" value="${esc(sc.dialogue?.text || "")}" oninput="updateScene(${i},'text',this.value)" /></div>
+          </div>
           <div><span class="label">Visual Prompt</span><input class="input" value="${esc(sc.visualPrompt || "")}" oninput="updateScene(${i},'visualPrompt',this.value)" /></div>
         </div>
       `).join("");
@@ -1711,6 +2269,7 @@
       if (!sc) return;
       if (field === "duration") sc.duration = Math.max(1, Math.min(10, Number(val || 4)));
       else if (field === "motif") { sc.canvasProps = sc.canvasProps || {}; sc.canvasProps.motif = val; }
+      else if (field === "cast") { sc.canvasProps = sc.canvasProps || {}; sc.canvasProps.cast = val; }
       else if (field === "speaker") { sc.dialogue = sc.dialogue || {}; sc.dialogue.speaker = val; }
       else if (field === "text") { sc.dialogue = sc.dialogue || {}; sc.dialogue.text = val; }
       else if (field === "visualPrompt") sc.visualPrompt = val;
