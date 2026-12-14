@@ -1,0 +1,1571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CivitasLab — World With vs. Without Capitalization Wellness Simulator (WebLLM / WebGPU &amp; Groq LPU)</title>
+  <style>
+    :root {
+      --bg: #f6f7f5;
+      --surface: #ffffff;
+      --subtle: #eef0ec;
+      --border: #dce0d8;
+      --text: #161b18;
+      --muted: #4c5750;
+      --faint: #7d8982;
+      --cap: #1d4ed8;       /* World A: With Capitalization (Cobalt) */
+      --cap-soft: #eff6ff;
+      --cap-border: #bfdbfe;
+      --com: #0f766e;       /* World B: Without Capitalization (Emerald/Teal) */
+      --com-soft: #ecfdf5;
+      --com-border: #a7f3d0;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --red: #b91c1c;
+      --red-soft: #fef2f2;
+      --accent: #0f766e;
+      --grad: linear-gradient(135deg, #1d4ed8, #0f766e);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-serif: Georgia, "Times New Roman", serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    /* STICKY HEADER + 4 TABS */
+    .top-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .top-inner { max-width: 1020px; margin: 0 auto; padding: 10px 16px 0; }
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--grad);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 16px;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(15, 118, 110, 0.24);
+    }
+    .brand h1 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 17px;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand small {
+      display: block;
+      font-size: 11.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); }
+    .dot.ready { background: var(--com); }
+    .dot.loading { background: var(--amber); animation: pulse 1.1s infinite; }
+    .dot.error { background: var(--red); }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+    .tab {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 9px 6px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      border-bottom: 2.5px solid transparent;
+      white-space: nowrap;
+    }
+    .tab:hover { color: var(--text); }
+    .tab.active { color: var(--com); border-bottom-color: var(--com); }
+    .tab-badge {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--subtle);
+      color: var(--muted);
+    }
+    .tab.active .tab-badge { background: var(--com-soft); color: var(--com); }
+
+    /* LAYOUT */
+    .main { max-width: 1020px; margin: 0 auto; padding: 16px; }
+    .panel { display: none; flex-direction: column; gap: 14px; }
+    .panel.active { display: flex; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 2px 10px rgba(22, 27, 24, 0.04);
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .card-title { margin: 0; font-family: var(--font-serif); font-size: 16.5px; }
+    .label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    /* INPUTS & BUTTONS */
+    .input, .select {
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 13px;
+      color: var(--text);
+      font-family: inherit;
+    }
+    .input:focus, .select:focus { outline: none; border-color: var(--com); }
+    input[type="range"] { width: 100%; accent-color: var(--com); cursor: pointer; }
+    .range-cap { accent-color: var(--cap) !important; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+      transition: all 0.14s;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--com); color: var(--com); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--grad);
+      color: #fff;
+      border: none;
+      box-shadow: 0 3px 10px rgba(15, 118, 110, 0.24);
+    }
+    .btn-primary:hover:not(:disabled) { color: #fff; filter: brightness(1.06); }
+    .btn-cap { background: var(--cap-soft); color: var(--cap); border-color: var(--cap-border); }
+    .btn-com { background: var(--com-soft); color: var(--com); border-color: var(--com-border); }
+    .btn-sm { padding: 5px 9px; font-size: 11.5px; }
+
+    .preset-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .preset-btn {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .preset-btn:hover, .preset-btn.active { background: var(--com-soft); border-color: var(--com-border); color: var(--com); }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--subtle);
+      color: var(--muted);
+    }
+    .pill.cap { background: var(--cap-soft); color: var(--cap); }
+    .pill.com { background: var(--com-soft); color: var(--com); }
+    .pill.amber { background: var(--amber-soft); color: var(--amber); }
+    .pill.red { background: var(--red-soft); color: var(--red); }
+
+    /* DUAL WORLD STAGE */
+    .dual-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .world-box {
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .world-box.cap { border-top: 4px solid var(--cap); }
+    .world-box.com { border-top: 4px solid var(--com); }
+
+    .world-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .world-score {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .grade-pill {
+      min-width: 44px;
+      height: 36px;
+      padding: 0 8px;
+      border-radius: 10px;
+      color: #fff;
+      font-weight: 900;
+      font-size: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .grade-pill.A { background: linear-gradient(135deg, #0f766e, #10b981); }
+    .grade-pill.B { background: linear-gradient(135deg, #1d4ed8, #3b82f6); }
+    .grade-pill.C { background: linear-gradient(135deg, #b45309, #f59e0b); }
+    .grade-pill.D { background: linear-gradient(135deg, #991b1b, #dc2626); }
+
+    .world-canvas {
+      width: 100%;
+      height: 195px;
+      border-radius: 10px;
+      display: block;
+      border: 1px solid var(--border);
+      background: #0f172a;
+    }
+
+    .mini-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .mini-stat {
+      background: var(--subtle);
+      border-radius: 8px;
+      padding: 6px 8px;
+      text-align: center;
+    }
+    .mini-stat b { display: block; font-size: 14px; }
+    .mini-stat span { font-size: 10px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+
+    /* SLIDER BLOCKS */
+    .slider-card {
+      background: var(--subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .slider-row { display: flex; flex-direction: column; gap: 2px; }
+    .slider-meta { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; }
+
+    /* PILLAR BARS */
+    .pillar-row {
+      display: grid;
+      grid-template-columns: 145px 1fr 1fr;
+      gap: 10px;
+      align-items: center;
+      font-size: 12px;
+      padding: 5px 0;
+      border-bottom: 1px solid var(--subtle);
+    }
+    .bar-wrap { display: flex; align-items: center; gap: 7px; }
+    .bar-track { flex: 1; height: 9px; border-radius: 999px; background: var(--subtle); overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width 0.25s; }
+    .bar-fill.cap { background: var(--cap); }
+    .bar-fill.com { background: var(--com); }
+
+    /* TABLE & AI */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.2px; }
+    th, td { padding: 8px 9px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); background: var(--subtle); }
+
+    .seg {
+      display: inline-flex;
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .seg button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .seg button.active { background: #fff; color: var(--com); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+
+    .progress-wrap { display: none; align-items: center; gap: 8px; font-size: 11.5px; color: var(--muted); }
+    .progress-wrap.visible { display: flex; }
+    .progress-track { flex: 1; height: 6px; background: var(--subtle); border-radius: 999px; overflow: hidden; }
+    .progress-bar { height: 100%; width: 0%; background: var(--grad); transition: width 0.2s; }
+
+    .ai-output {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      white-space: pre-wrap;
+      line-height: 1.55;
+    }
+
+    @media (max-width: 720px) {
+      .dual-grid { grid-template-columns: 1fr; }
+      .pillar-row { grid-template-columns: 1fr; gap: 4px; }
+      .tab { font-size: 11.5px; padding: 8px 4px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- STICKY HEADER + 4 TABS -->
+  <div class="top-wrap">
+    <div class="top-inner">
+      <div class="header-row">
+        <div class="brand">
+          <div class="logo">&#9878;</div>
+          <div style="min-width:0;">
+            <h1>CivitasLab &mdash; With vs. Without Capitalization</h1>
+            <small id="header-sub">Dual-World Collective Wellness Simulator &bull; WebLLM / WebGPU &amp; Groq LPU</small>
+          </div>
+        </div>
+        <button class="status-btn" onclick="switchTab('ai')" title="Configure WebLLM / WebGPU or Groq LPU">
+          <span class="dot" id="status-dot"></span>
+          <span id="status-text">Load GPU</span>
+        </button>
+      </div>
+
+      <nav class="tabs" role="tablist">
+        <button class="tab active" id="tab-sim" onclick="switchTab('sim')">
+          Live Worlds
+        </button>
+        <button class="tab" id="tab-methods" onclick="switchTab('methods')">
+          Test Methods
+        </button>
+        <button class="tab" id="tab-log" onclick="switchTab('log')">
+          Experiments <span class="tab-badge" id="badge-runs">0</span>
+        </button>
+        <button class="tab" id="tab-ai" onclick="switchTab('ai')">
+          AI Analyst
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <main class="main">
+    <!-- TAB 1: LIVE DUAL-WORLD SIMULATOR -->
+    <section class="panel active" id="panel-sim">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Scenario &amp; Simulation Controls</h2>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <span class="pill" id="year-pill">Year 25 / 25</span>
+            <span class="pill com" id="winner-pill">Leader: —</span>
+          </div>
+        </div>
+
+        <div class="preset-row" id="preset-row"></div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <button class="btn btn-primary" id="btn-play" onclick="togglePlay()">&#9654; Replay 25-Year Sim</button>
+          <button class="btn btn-com" onclick="optimizeMaxWellness()">&#9889; Auto-Find Max Wellness</button>
+          <button class="btn" onclick="saveCurrentExperiment()">+ Save Run</button>
+          <select class="select" id="shock-select" style="width:auto; min-width:190px; margin-left:auto;" onchange="onShockChange()">
+            <option value="steady">Shock: Steady Conditions</option>
+            <option value="ai_wave">Shock: AI Automation Wave (Yr 10)</option>
+            <option value="climate">Shock: Climate &amp; Supply Crisis (Yr 12)</option>
+            <option value="pandemic">Shock: Global Health Shock (Yr 8)</option>
+            <option value="fusion">Shock: Clean Energy Boom (Yr 14)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- SIDE-BY-SIDE ANIMATED WORLDS -->
+      <div class="dual-grid">
+        <!-- WORLD A: WITH CAPITALIZATION -->
+        <div class="world-box cap">
+          <div class="world-head">
+            <div>
+              <span class="pill cap">World A &bull; With Capitalization</span>
+              <h3 style="margin:4px 0 0; font-family:var(--font-serif); font-size:16px;">Capitalized Market Economy</h3>
+            </div>
+            <div class="world-score">
+              <div style="text-align:right;">
+                <div style="font-size:21px; font-weight:900; color:var(--cap); line-height:1;" id="score-a">—</div>
+                <div style="font-size:10px; font-weight:700; color:var(--muted);">WELLNESS</div>
+              </div>
+              <div class="grade-pill B" id="grade-a">—</div>
+            </div>
+          </div>
+
+          <canvas class="world-canvas" id="canvas-a" width="460" height="195"></canvas>
+
+          <div class="mini-stats">
+            <div class="mini-stat"><b id="stat-a-health" style="color:var(--com);">—</b><span>Health</span></div>
+            <div class="mini-stat"><b id="stat-a-innov" style="color:var(--cap);">—</b><span>Innovation</span></div>
+            <div class="mini-stat"><b id="stat-a-equity" style="color:var(--amber);">—</b><span>Equality</span></div>
+          </div>
+          <div style="font-size:11.8px; color:var(--muted);" id="note-a">Private capital drives R&amp;D velocity; safety nets &amp; equity policies guard against inequality.</div>
+        </div>
+
+        <!-- WORLD B: WITHOUT CAPITALIZATION -->
+        <div class="world-box com">
+          <div class="world-head">
+            <div>
+              <span class="pill com">World B &bull; Without Capitalization</span>
+              <h3 style="margin:4px 0 0; font-family:var(--font-serif); font-size:16px;">Non-Capitalized Commons</h3>
+            </div>
+            <div class="world-score">
+              <div style="text-align:right;">
+                <div style="font-size:21px; font-weight:900; color:var(--com); line-height:1;" id="score-b">—</div>
+                <div style="font-size:10px; font-weight:700; color:var(--muted);">WELLNESS</div>
+              </div>
+              <div class="grade-pill A" id="grade-b">—</div>
+            </div>
+          </div>
+
+          <canvas class="world-canvas" id="canvas-b" width="460" height="195"></canvas>
+
+          <div class="mini-stats">
+            <div class="mini-stat"><b id="stat-b-health" style="color:var(--com);">—</b><span>Health</span></div>
+            <div class="mini-stat"><b id="stat-b-innov" style="color:var(--cap);">—</b><span>Innovation</span></div>
+            <div class="mini-stat"><b id="stat-b-equity" style="color:var(--amber);">—</b><span>Equality</span></div>
+          </div>
+          <div style="font-size:11.8px; color:var(--muted);" id="note-b">Commons allocation &amp; shared ownership protect equality; autonomy &amp; grants sustain innovation.</div>
+        </div>
+      </div>
+
+      <!-- 25-YEAR TRAJECTORY CHART -->
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">25-Year Collective Wellness Trajectory</h2>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <span class="pill cap">&#9644; World A (With Capitalization)</span>
+            <span class="pill com">&#9644; World B (Without Capitalization)</span>
+          </div>
+        </div>
+        <svg id="trajectory-svg" viewBox="0 0 780 210" style="width:100%; height:auto; display:block;"></svg>
+      </div>
+    </section>
+
+    <!-- TAB 2: TEST METHODS (SLIDERS, RADAR CHART & BOTTLENECKS) -->
+    <section class="panel" id="panel-methods">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Tune Policy Methods to Maximize Collective Wellness</h2>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn btn-sm btn-primary" onclick="optimizeMaxWellness()">&#9889; Auto-Optimize Both Worlds</button>
+            <button class="btn btn-sm" onclick="saveCurrentExperiment()">+ Save Run</button>
+          </div>
+        </div>
+
+        <div class="dual-grid">
+          <!-- WORLD A METHODS -->
+          <div class="slider-card" style="border-left:4px solid var(--cap);">
+            <span class="label" style="color:var(--cap);">World A — Capitalization Guardrails &amp; Methods</span>
+            <div class="slider-row">
+              <div class="slider-meta"><span>Universal Safety Net &amp; UBI</span><span id="val-a-ubi">45%</span></div>
+              <input type="range" class="range-cap" id="sl-a-ubi" min="0" max="100" value="45" oninput="onSliderChange()" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-meta"><span>Worker Equity &amp; Antitrust</span><span id="val-a-equity">40%</span></div>
+              <input type="range" class="range-cap" id="sl-a-equity" min="0" max="100" value="40" oninput="onSliderChange()" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-meta"><span>Carbon Pricing &amp; Green Regulation</span><span id="val-a-eco">35%</span></div>
+              <input type="range" class="range-cap" id="sl-a-eco" min="0" max="100" value="35" oninput="onSliderChange()" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-meta"><span>Public Health, Education &amp; Leisure</span><span id="val-a-pub">50%</span></div>
+              <input type="range" class="range-cap" id="sl-a-pub" min="0" max="100" value="50" oninput="onSliderChange()" />
+            </div>
+          </div>
+
+          <!-- WORLD B METHODS -->
+          <div class="slider-card" style="border-left:4px solid var(--com);">
+            <span class="label" style="color:var(--com);">World B — Non-Capitalized Commons Methods</span>
+            <div class="slider-row">
+              <div class="slider-meta"><span>Local Democratic Autonomy (vs. Central Plan)</span><span id="val-b-auton">65%</span></div>
+              <input type="range" id="sl-b-auton" min="0" max="100" value="65" oninput="onSliderChange()" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-meta"><span>Open-Source R&amp;D Grants &amp; Prize Incentives</span><span id="val-b-rnd">60%</span></div>
+              <input type="range" id="sl-b-rnd" min="0" max="100" value="60" oninput="onSliderChange()" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-meta"><span>Circular Commons Ecological Stewardship</span><span id="val-b-eco">70%</span></div>
+              <input type="range" id="sl-b-eco" min="0" max="100" value="70" oninput="onSliderChange()" />
+            </div>
+            <div class="slider-row">
+              <div class="slider-meta"><span>Work-Time Reduction &amp; Community Care</span><span id="val-b-care">75%</span></div>
+              <input type="range" id="sl-b-care" min="0" max="100" value="75" oninput="onSliderChange()" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6-PILLAR RADAR + BAR BREAKDOWN -->
+      <div class="dual-grid">
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">6-Pillar Wellness Radar</h2>
+            <span class="pill">Outer Edge = 100</span>
+          </div>
+          <svg id="radar-svg" viewBox="0 0 340 275" style="width:100%; max-width:340px; margin:0 auto; display:block;"></svg>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">Pillar-by-Pillar Comparison</h2>
+            <span class="pill" id="delta-pill">Δ 0.0</span>
+          </div>
+          <div id="pillars-bars"></div>
+        </div>
+      </div>
+
+      <!-- FAILURE MODES / WHAT TO AVOID -->
+      <div class="card" style="border-top:4px solid var(--red);">
+        <div class="card-head">
+          <h2 class="card-title" style="color:var(--red);">&#9888; Wellness Bottlenecks &amp; Traps to Avoid</h2>
+          <span class="pill red">Live Weakest-Link Audit</span>
+        </div>
+        <div class="dual-grid" id="bottlenecks-box"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SAVED EXPERIMENTS LOG -->
+    <section class="panel" id="panel-log">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Experiment Comparison Log</h2>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn btn-sm btn-primary" onclick="saveCurrentExperiment()">+ Save Current Run</button>
+            <button class="btn btn-sm" onclick="exportReportMd()">Export .md</button>
+            <button class="btn btn-sm" onclick="clearExperiments()">Clear Log</button>
+          </div>
+        </div>
+        <svg id="exp-chart-svg" viewBox="0 0 760 175" style="width:100%; height:auto; display:block;"></svg>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Experiment</th>
+                <th>Shock</th>
+                <th>World A (Capitalized)</th>
+                <th>World B (No Capitalization)</th>
+                <th>Higher Wellness</th>
+                <th>Key Takeaway</th>
+              </tr>
+            </thead>
+            <tbody id="exp-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: AI ECONOMIST & WELLNESS ANALYST -->
+    <section class="panel" id="panel-ai">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">AI Simulation Analyst Engine</h2>
+          <div class="seg" role="tablist">
+            <button id="btn-eng-webllm" class="active" onclick="selectEngine('webllm')">WebLLM / WebGPU</button>
+            <button id="btn-eng-groq" onclick="selectEngine('groq')">Groq LPU</button>
+          </div>
+        </div>
+
+        <div id="cfg-webllm" style="display:flex; gap:8px; flex-wrap:wrap;">
+          <select class="select" id="webllm-model" style="flex:1; min-width:210px;" onchange="savePrefs()">
+            <option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">Qwen 2.5 1.5B Instruct (Fast, ~1.1 GB)</option>
+            <option value="Llama-3.2-1B-Instruct-q4f16_1-MLC">Llama 3.2 1B Instruct (Ultra-Light)</option>
+            <option value="Llama-3.2-3B-Instruct-q4f16_1-MLC">Llama 3.2 3B Instruct (Stronger)</option>
+            <option value="Phi-3.5-mini-instruct-q4f16_1-MLC">Phi-3.5 Mini Instruct</option>
+          </select>
+          <button class="btn btn-primary" id="btn-load-gpu" onclick="initWebLLM()">Load Model on GPU</button>
+        </div>
+
+        <div id="cfg-groq" style="display:none; gap:8px; flex-wrap:wrap;">
+          <select class="select" id="groq-model" style="width:auto; flex:1; min-width:170px;" onchange="savePrefs()">
+            <option value="llama-3.3-70b-versatile">llama-3.3-70b-versatile</option>
+            <option value="llama-3.1-8b-instant">llama-3.1-8b-instant</option>
+            <option value="meta-llama/llama-4-scout-17b-16e-instruct">llama-4-scout-17b-16e-instruct</option>
+            <option value="qwen/qwen3-32b">qwen/qwen3-32b</option>
+          </select>
+          <input class="input" id="groq-key" type="password" placeholder="gsk_... (saved in localStorage only)" style="flex:1; min-width:180px;" oninput="savePrefs()" />
+          <button class="btn btn-sm" id="btn-show-key" onclick="toggleKey()">Show</button>
+        </div>
+
+        <div class="progress-wrap" id="gpu-progress">
+          <div class="progress-track"><div class="progress-bar" id="gpu-bar"></div></div>
+          <span id="gpu-text">Loading...</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Deep Comparative Analysis &amp; Wellness Strategy</h2>
+          <button class="btn btn-sm" onclick="resetApp()">Reset Defaults</button>
+        </div>
+
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-sm btn-primary" onclick="runAiVerdict()">Analyze Current Dual-World Run</button>
+          <button class="btn btn-sm" onclick="askAi('How can World A (With Capitalization) fix inequality and burnout without sacrificing its innovation engine?')">Fix World A Bottlenecks</button>
+          <button class="btn btn-sm" onclick="askAi('How can World B (Without Capitalization) accelerate R&D innovation and personal agency without reintroducing private capital capture?')">Boost World B Innovation</button>
+          <button class="btn btn-sm" onclick="askAi('Design a concrete 5-point hybrid architecture combining the strongest wellness mechanisms from both worlds.')">Design Ultimate Hybrid</button>
+        </div>
+
+        <div style="display:flex; gap:8px;">
+          <input class="input" id="ask-input" placeholder="Ask about trade-offs, UBI vs. commons, AI automation shocks, or policy experiments..." />
+          <button class="btn btn-primary" onclick="askAi()">Ask AI</button>
+        </div>
+
+        <div class="ai-output" id="ai-output">Click "Analyze Current Dual-World Run" (works instantly as a structured audit, or load WebGPU / Groq LPU for deep economic &amp; social synthesis).</div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    /* =========================================================================
+       PRESETS, PILLARS & SYSTEM-DYNAMICS DUAL-WORLD ENGINE
+       ========================================================================= */
+    const PILLARS = [
+      { id: "health", label: "Health & Leisure" },
+      { id: "material", label: "Material Security" },
+      { id: "innovation", label: "Innovation & R&D" },
+      { id: "equality", label: "Equality & Cohesion" },
+      { id: "agency", label: "Autonomy & Agency" },
+      { id: "ecology", label: "Ecological Health" }
+    ];
+
+    const PRESETS = [
+      {
+        id: "baseline",
+        name: "Pure Baseline",
+        desc: "Minimal-regulation Capitalism vs. Central-Planned Commons",
+        shock: "steady",
+        a: { ubi: 15, equity: 15, eco: 15, pub: 25 },
+        b: { auton: 20, rnd: 25, eco: 55, care: 55 }
+      },
+      {
+        id: "nordic_coop",
+        name: "Nordic Hybrid vs. Co-ops",
+        desc: "Strong social-market guardrails vs. democratic cooperative commons",
+        shock: "steady",
+        a: { ubi: 70, equity: 65, eco: 70, pub: 82 },
+        b: { auton: 80, rnd: 72, eco: 78, care: 82 }
+      },
+      {
+        id: "ubi_commons",
+        name: "UBI + Carbon Tax vs. Open Commons",
+        desc: "Dividend-backed markets vs. decentralized open-source commons",
+        shock: "steady",
+        a: { ubi: 85, equity: 60, eco: 85, pub: 72 },
+        b: { auton: 85, rnd: 85, eco: 82, care: 75 }
+      },
+      {
+        id: "ai_shock",
+        name: "AI Automation Stress Test",
+        desc: "Massive Year-10 labor displacement tests both worlds",
+        shock: "ai_wave",
+        a: { ubi: 45, equity: 35, eco: 40, pub: 50 },
+        b: { auton: 70, rnd: 70, eco: 72, care: 80 }
+      },
+      {
+        id: "climate_crisis",
+        name: "Climate Crisis Test",
+        desc: "Year-12 ecological & supply shock tests resilience",
+        shock: "climate",
+        a: { ubi: 55, equity: 50, eco: 80, pub: 65 },
+        b: { auton: 72, rnd: 68, eco: 88, care: 78 }
+      }
+    ];
+
+    const STORAGE_KEY = "civitaslab_wellness_sim_v1";
+
+    function defaultState() {
+      return {
+        activeTab: "sim",
+        presetId: "nordic_coop",
+        shock: "steady",
+        a: { ubi: 70, equity: 65, eco: 70, pub: 82 },
+        b: { auton: 80, rnd: 72, eco: 78, care: 82 },
+        experiments: [],
+        engine: "webllm",
+        webllmModel: "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+        groqModel: "llama-3.3-70b-versatile",
+        groqKey: "",
+        aiOutput: ""
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const p = JSON.parse(raw);
+        return { ...defaultState(), ...p, a: { ...defaultState().a, ...(p.a || {}) }, b: { ...defaultState().b, ...(p.b || {}) } };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    let state = loadState();
+    let simResult = null;
+    let displayYear = 25;
+    let isPlaying = false;
+    let playTimer = null;
+    let animFrameId = null;
+    let agentsA = [], agentsB = [];
+    let webllmLib = null, mlcEngine = null, webllmStatus = "idle", busy = false;
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...state, experiments: (state.experiments || []).slice(0, 15) })); } catch {}
+    }
+
+    function esc(s) {
+      return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function clamp(v, lo = 12, hi = 99) { return Math.max(lo, Math.min(hi, v)); }
+
+    function toGrade(score) {
+      if (score >= 90) return { letter: "A+", cls: "A" };
+      if (score >= 85) return { letter: "A", cls: "A" };
+      if (score >= 81) return { letter: "A-", cls: "A" };
+      if (score >= 76) return { letter: "B+", cls: "B" };
+      if (score >= 71) return { letter: "B", cls: "B" };
+      if (score >= 66) return { letter: "B-", cls: "B" };
+      if (score >= 61) return { letter: "C+", cls: "C" };
+      if (score >= 55) return { letter: "C", cls: "C" };
+      if (score >= 49) return { letter: "C-", cls: "C" };
+      return { letter: "D", cls: "D" };
+    }
+
+    /* =========================================================================
+       DETERMINISTIC 25-YEAR SYSTEM-DYNAMICS MODEL (BALANCED TRADE-OFFS!)
+       ========================================================================= */
+    function simulate25Years(cfgA, cfgB, shock) {
+      const histA = [], histB = [];
+      // Both worlds start from identical Year-0 baseline (62 wellness)
+      let a = { health: 62, material: 64, innovation: 66, equality: 56, agency: 65, ecology: 58 };
+      let b = { health: 62, material: 60, innovation: 58, equality: 68, agency: 60, ecology: 64 };
+
+      const avg = (obj) => (obj.health + obj.material + obj.innovation + obj.equality + obj.agency + obj.ecology) / 6;
+
+      for (let yr = 0; yr <= 25; yr++) {
+        const t = yr / 25;
+        // ---- WORLD A (WITH CAPITALIZATION) TARGET EQUILIBRIUM ----
+        // High baseline innovation & agency, but unchecked capital concentration erodes equality, health (burnout), and ecology.
+        // Over-taxing / extreme rigid regulation (>85%) slightly dampens capital velocity (realistic trade-off curve!).
+        const ubi = cfgA.ubi / 100;
+        const eq = cfgA.equity / 100;
+        const ecoA = cfgA.eco / 100;
+        const pub = cfgA.pub / 100;
+        // Realistic convex trade-offs: over-concentrating taxes/regulation (>75%) crowds out capital velocity & creates inflation/agency drag
+        const fiscalStrainA = Math.pow(Math.max(0, ubi + pub - 1.30), 2) * 58 + Math.pow(Math.max(0, ubi - 0.72), 2) * 45;
+        const regFrictionA = Math.pow(Math.max(0, ecoA - 0.76), 2) * 52 + Math.pow(Math.max(0, eq - 0.78), 2) * 44;
+
+        let tA = {
+          health: 48 + pub * 34 + ubi * 14 + ecoA * 6 - Math.max(0, 0.4 - eq) * 14 - fiscalStrainA * 0.25,
+          material: 60 + ubi * 18 + eq * 14 + pub * 9 - fiscalStrainA * 0.95 - regFrictionA * 0.45,
+          innovation: 88 + eq * 5 + pub * 6 - fiscalStrainA * 1.15 - regFrictionA * 0.95,
+          equality: 30 + ubi * 30 + eq * 28 + pub * 11 - Math.pow(Math.max(0, ubi - 0.82), 2) * 20,
+          agency: 66 + eq * 14 + ubi * 12 + pub * 4 - regFrictionA * 0.85,
+          ecology: 32 + ecoA * 54 + pub * 7 - Math.max(0, 0.35 - ecoA) * 12
+        };
+
+        // ---- WORLD B (WITHOUT CAPITALIZATION) TARGET EQUILIBRIUM ----
+        // Strong baseline equality & ecological care, with realistic convex trade-offs:
+        // <55% autonomy = central-planning bottleneck; >80% autonomy = regional fragmentation; >75% work-time reduction = output/R&D drag.
+        const aut = cfgB.auton / 100;
+        const rnd = cfgB.rnd / 100;
+        const ecoB = cfgB.eco / 100;
+        const care = cfgB.care / 100;
+        const centralBottleneck = Math.max(0, 0.58 - aut) * 46;
+        const fragDragB = Math.pow(Math.max(0, aut - 0.72), 2) * 140;
+        const laborDragB = Math.pow(Math.max(0, care - 0.68), 2) * 150;
+        const ecoStrictDragB = Math.pow(Math.max(0, ecoB - 0.74), 2) * 110;
+
+        let tB = {
+          health: 55 + care * 30 + ecoB * 9 + rnd * 5 - centralBottleneck * 0.35 - fragDragB * 0.25,
+          material: 56 + aut * 21 + rnd * 18 + care * 5 - centralBottleneck * 0.85 - laborDragB * 1.1 - ecoStrictDragB * 0.55,
+          innovation: 36 + rnd * 38 + aut * 20 - centralBottleneck * 0.75 - laborDragB * 0.9 - Math.pow(Math.max(0, rnd - 0.82), 2) * 35,
+          equality: 75 + care * 14 + ecoB * 5 - fragDragB * 1.25 - Math.max(0, 0.3 - aut) * 14,
+          agency: 38 + aut * 42 + care * 11 + rnd * 4 - centralBottleneck * 0.65 - ecoStrictDragB * 0.6,
+          ecology: 49 + ecoB * 40 + care * 6 - Math.max(0, 0.3 - ecoB) * 10 - fragDragB * 0.35
+        };
+
+        // ---- APPLY EXTERNAL SHOCKS FAIRLY TO BOTH WORLDS ----
+        if (shock === "ai_wave" && yr >= 10) {
+          const s = Math.min(1, (yr - 9) / 4);
+          // Capitalized world gets massive innovation jump, but severe inequality/agency hit unless UBI & worker equity are high
+          tA.innovation += 8 * s;
+          tA.equality -= (22 * (1 - ubi * 0.72 - eq * 0.28)) * s;
+          tA.health -= (12 * (1 - ubi * 0.75)) * s;
+          tA.material += (6 * ubi - 8 * (1 - ubi)) * s;
+          // Non-capitalized world absorbs displacement via shared work-time reduction, modest R&D gain
+          tB.innovation += 4 * s;
+          tB.health += (6 * care) * s;
+          tB.material += (5 * rnd - 4 * (1 - aut)) * s;
+        } else if (shock === "climate" && yr >= 12) {
+          const s = Math.min(1, (yr - 11) / 4);
+          tA.ecology -= (24 * (1 - ecoA * 0.78)) * s;
+          tA.material -= (14 * (1 - ecoA * 0.65)) * s;
+          tA.health -= (10 * (1 - pub * 0.6)) * s;
+          tB.ecology -= (18 * (1 - ecoB * 0.8)) * s;
+          tB.material -= (12 * (1 - aut * 0.5 - ecoB * 0.4)) * s;
+          tB.health -= (8 * (1 - care * 0.6)) * s;
+        } else if (shock === "pandemic" && yr >= 8 && yr <= 16) {
+          const s = yr <= 11 ? (yr - 7) / 4 : (17 - yr) / 5;
+          tA.health -= (22 * (1 - pub * 0.72)) * s;
+          tA.innovation += 5 * s; // rapid vaccine mobilization
+          tA.equality -= (12 * (1 - ubi * 0.7)) * s;
+          tB.health -= (16 * (1 - care * 0.7)) * s;
+          tB.agency -= (10 * (1 - aut * 0.6)) * s;
+        } else if (shock === "fusion" && yr >= 14) {
+          const s = Math.min(1, (yr - 13) / 4);
+          tA.material += 10 * s;
+          tA.ecology += 11 * s;
+          tA.innovation += 6 * s;
+          tB.material += 12 * s;
+          tB.ecology += 12 * s;
+          tB.health += 5 * s;
+        }
+
+        // Smooth exponential transition toward target state each year
+        const alpha = yr === 0 ? 0 : 0.22;
+        for (const p of PILLARS) {
+          a[p.id] = clamp(a[p.id] + (clamp(tA[p.id]) - a[p.id]) * alpha);
+          b[p.id] = clamp(b[p.id] + (clamp(tB[p.id]) - b[p.id]) * alpha);
+        }
+
+        histA.push({ year: yr, ...a, wellness: Number(avg(a).toFixed(1)) });
+        histB.push({ year: yr, ...b, wellness: Number(avg(b).toFixed(1)) });
+      }
+
+      return { histA, histB, finalA: histA[25], finalB: histB[25] };
+    }
+
+    /* =========================================================================
+       ANIMATED DUAL-WORLD CITIZEN ECOSYSTEM CANVASES
+       ========================================================================= */
+    function initAgents() {
+      agentsA = []; agentsB = [];
+      for (let i = 0; i < 42; i++) {
+        agentsA.push({
+          x: 24 + Math.random() * 412,
+          y: 118 + Math.random() * 62,
+          vx: (Math.random() - 0.5) * 1.1,
+          vy: (Math.random() - 0.5) * 0.35,
+          tier: i / 42 // represents income/status percentile
+        });
+        agentsB.push({
+          x: 24 + Math.random() * 412,
+          y: 118 + Math.random() * 62,
+          vx: (Math.random() - 0.5) * 1.1,
+          vy: (Math.random() - 0.5) * 0.35,
+          tier: i / 42
+        });
+      }
+    }
+
+    function drawWorldCanvas(canvasId, snap, agents, isCap) {
+      const c = document.getElementById(canvasId);
+      if (!c) return;
+      const ctx = c.getContext("2d");
+      const W = c.width, H = c.height;
+
+      // Sky color shifts with ecological health
+      const eco = snap.ecology / 100;
+      const skyTop = eco > 0.65 ? (isCap ? "#1e3a8a" : "#115e59") : (eco > 0.45 ? "#475569" : "#574136");
+      const skyBot = eco > 0.65 ? (isCap ? "#93c5fd" : "#99f6e4") : (eco > 0.45 ? "#cbd5e1" : "#d6c5b3");
+      const grad = ctx.createLinearGradient(0, 0, 0, H * 0.65);
+      grad.addColorStop(0, skyTop);
+      grad.addColorStop(1, skyBot);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Sun / Innovation glow
+      const glowR = 16 + (snap.innovation / 100) * 18;
+      ctx.beginPath();
+      ctx.arc(isCap ? W - 56 : 56, 38, glowR, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(254, 240, 138, ${0.35 + (snap.innovation / 100) * 0.45})`;
+      ctx.fill();
+
+      // City skyline / Commons architecture reflects Material Security & Innovation
+      const bCount = 11;
+      for (let i = 0; i < bCount; i++) {
+        const bx = 14 + i * 40;
+        const baseH = 26 + ((i * 19) % 34);
+        const h = baseH * (0.55 + (snap.material / 100) * 0.8);
+        const by = 112 - h;
+        ctx.fillStyle = isCap ? (i % 2 === 0 ? "#1e293b" : "#334155") : (i % 2 === 0 ? "#134e4a" : "#1f5f5b");
+        ctx.fillRect(bx, by, 28, h);
+        // Lit windows proportional to innovation/material
+        ctx.fillStyle = "rgba(254, 249, 195, 0.72)";
+        const rows = Math.max(1, Math.floor(h / 12));
+        for (let r = 0; r < rows; r++) {
+          if ((i + r) % 3 !== 0 || snap.material > 70) {
+            ctx.fillRect(bx + 5, by + 5 + r * 10, 6, 5);
+            ctx.fillRect(bx + 16, by + 5 + r * 10, 6, 5);
+          }
+        }
+        // Green roofs / trees proportional to ecology
+        if (eco > 0.48 && (i % 2 === 0 || eco > 0.72)) {
+          ctx.beginPath();
+          ctx.arc(bx + 33, 108, 7 + eco * 5, 0, Math.PI * 2);
+          ctx.fillStyle = eco > 0.7 ? "#16a34a" : "#4d7c0f";
+          ctx.fill();
+        }
+      }
+
+      // Ground park / plaza
+      ctx.fillStyle = eco > 0.55 ? "#d1fae5" : "#e5e7eb";
+      ctx.fillRect(0, 112, W, H - 112);
+
+      // Moving Citizen Agents — individual wellbeing depends on average wellness + Equality spread!
+      const speedMult = 0.45 + (snap.agency / 100) * 0.95;
+      const spread = (100 - snap.equality) * 0.65; // lower equality = wider gap between top & bottom citizens
+      for (const ag of agents) {
+        ag.x += ag.vx * speedMult;
+        ag.y += ag.vy * speedMult;
+        if (ag.x < 12 || ag.x > W - 12) ag.vx *= -1;
+        if (ag.y < 120 || ag.y > H - 12) ag.vy *= -1;
+
+        const personalWell = snap.wellness + (ag.tier - 0.5) * spread;
+        const col = personalWell >= 74 ? "#059669" : (personalWell >= 56 ? "#d97706" : "#dc2626");
+
+        // Tiny walking citizen (head + body)
+        ctx.beginPath();
+        ctx.arc(ag.x, ag.y - 6, 3.3, 0, Math.PI * 2);
+        ctx.fillStyle = col;
+        ctx.fill();
+        ctx.fillRect(ag.x - 2.5, ag.y - 2, 5, 6);
+      }
+
+      // Compact HUD watermark
+      ctx.fillStyle = "rgba(15, 23, 42, 0.76)";
+      ctx.fillRect(8, 8, 178, 22);
+      ctx.fillStyle = "#fff";
+      ctx.font = "700 10.5px Inter, sans-serif";
+      ctx.fillText(`Yr ${snap.year} • Eco ${Math.round(snap.ecology)} • Agency ${Math.round(snap.agency)}`, 15, 22);
+    }
+
+    function animationLoop() {
+      if (simResult) {
+        const idx = Math.max(0, Math.min(25, displayYear));
+        drawWorldCanvas("canvas-a", simResult.histA[idx], agentsA, true);
+        drawWorldCanvas("canvas-b", simResult.histB[idx], agentsB, false);
+      }
+      animFrameId = requestAnimationFrame(animationLoop);
+    }
+
+    /* =========================================================================
+       SVG CHARTS (TRAJECTORY, RADAR, EXPERIMENT COMPARISON)
+       ========================================================================= */
+    function renderTrajectoryChart() {
+      const svg = document.getElementById("trajectory-svg");
+      const { histA, histB } = simResult;
+      const padL = 44, padR = 24, padT = 18, padB = 30;
+      const w = 780 - padL - padR, h = 210 - padT - padB;
+      const xOf = (yr) => padL + (yr / 25) * w;
+      const yOf = (v) => padT + h - ((Math.max(25, Math.min(100, v)) - 25) / 75) * h;
+
+      const ptsA = histA.map(d => `${xOf(d.year).toFixed(1)},${yOf(d.wellness).toFixed(1)}`).join(" ");
+      const ptsB = histB.map(d => `${xOf(d.year).toFixed(1)},${yOf(d.wellness).toFixed(1)}`).join(" ");
+      const curX = xOf(displayYear).toFixed(1);
+
+      const grid = [40, 60, 80, 95].map(v => {
+        const y = yOf(v).toFixed(1);
+        return `<line x1="${padL}" y1="${y}" x2="${padL + w}" y2="${y}" stroke="#e5e7eb" stroke-dasharray="3 3" />
+                <text x="${padL - 6}" y="${Number(y) + 3.5}" text-anchor="end" font-size="10" font-weight="700" fill="#7d8982">${v}</text>`;
+      }).join("");
+
+      const shockYr = { ai_wave: 10, climate: 12, pandemic: 8, fusion: 14 }[state.shock];
+      const shockLine = shockYr
+        ? `<line x1="${xOf(shockYr)}" y1="${padT}" x2="${xOf(shockYr)}" y2="${padT + h}" stroke="#b45309" stroke-width="1.5" stroke-dasharray="4 3" />
+           <text x="${xOf(shockYr) + 5}" y="${padT + 12}" font-size="9.5" font-weight="800" fill="#b45309">Shock Yr ${shockYr}</text>`
+        : "";
+
+      const aNow = histA[displayYear], bNow = histB[displayYear];
+      svg.innerHTML = `
+        <rect x="${padL}" y="${padT}" width="${w}" height="${h}" rx="8" fill="#fafbf9" stroke="#dce0d8" />
+        ${grid}
+        ${shockLine}
+        <line x1="${curX}" y1="${padT}" x2="${curX}" y2="${padT + h}" stroke="#94a3b8" stroke-width="1.2" />
+        <polyline fill="none" stroke="#1d4ed8" stroke-width="3" points="${ptsA}" />
+        <polyline fill="none" stroke="#0f766e" stroke-width="3" points="${ptsB}" />
+        <circle cx="${curX}" cy="${yOf(aNow.wellness)}" r="5" fill="#1d4ed8" stroke="#fff" stroke-width="2" />
+        <circle cx="${curX}" cy="${yOf(bNow.wellness)}" r="5" fill="#0f766e" stroke="#fff" stroke-width="2" />
+        <text x="${padL}" y="201" font-size="10.5" font-weight="700" fill="#4c5750">Year 0</text>
+        <text x="${padL + w / 2}" y="201" text-anchor="middle" font-size="10.5" font-weight="700" fill="#4c5750">Simulation Horizon (Years)</text>
+        <text x="${padL + w}" y="201" text-anchor="end" font-size="10.5" font-weight="700" fill="#4c5750">Year 25</text>
+      `;
+    }
+
+    function renderRadarChart() {
+      const svg = document.getElementById("radar-svg");
+      const cx = 170, cy = 138, R = 95;
+      const a = simResult.histA[displayYear], b = simResult.histB[displayYear];
+
+      const pt = (idx, val) => {
+        const ang = -Math.PI / 2 + (idx * 2 * Math.PI) / 6;
+        const r = (val / 100) * R;
+        return [cx + Math.cos(ang) * r, cy + Math.sin(ang) * r];
+      };
+
+      const rings = [33, 66, 100].map(v => {
+        const pts = PILLARS.map((_, i) => pt(i, v).map(n => n.toFixed(1)).join(",")).join(" ");
+        return `<polygon points="${pts}" fill="none" stroke="#dce0d8" stroke-width="1" />`;
+      }).join("");
+
+      const spokes = PILLARS.map((p, i) => {
+        const [x, y] = pt(i, 100);
+        const [lx, ly] = pt(i, 118);
+        return `<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#dce0d8" />
+                <text x="${lx.toFixed(1)}" y="${(ly + 3).toFixed(1)}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#4c5750">${esc(p.label.split(" ")[0])}</text>`;
+      }).join("");
+
+      const polyA = PILLARS.map((p, i) => pt(i, a[p.id]).map(n => n.toFixed(1)).join(",")).join(" ");
+      const polyB = PILLARS.map((p, i) => pt(i, b[p.id]).map(n => n.toFixed(1)).join(",")).join(" ");
+
+      svg.innerHTML = `
+        ${rings}
+        ${spokes}
+        <polygon points="${polyA}" fill="#1d4ed8" fill-opacity="0.18" stroke="#1d4ed8" stroke-width="2.2" />
+        <polygon points="${polyB}" fill="#0f766e" fill-opacity="0.18" stroke="#0f766e" stroke-width="2.2" />
+      `;
+    }
+
+    function renderExperimentChart() {
+      const svg = document.getElementById("exp-chart-svg");
+      const runs = (state.experiments || []).slice(0, 6);
+      if (!runs.length) {
+        svg.innerHTML = `<text x="380" y="90" text-anchor="middle" font-size="13" fill="#7d8982">Click "+ Save Current Run" or "Auto-Find Max Wellness" to compare experiments visually.</text>`;
+        return;
+      }
+      svg.innerHTML = runs.map((r, i) => {
+        const y = 8 + i * 27;
+        const wA = Math.round((r.scoreA / 100) * 230);
+        const wB = Math.round((r.scoreB / 100) * 230);
+        return `
+          <text x="4" y="${y + 15}" font-size="11" font-weight="700" fill="#161b18">${esc(r.name.slice(0, 26))}</text>
+          <rect x="200" y="${y + 3}" width="${wA}" height="8" rx="4" fill="#1d4ed8" />
+          <text x="${206 + wA}" y="${y + 10}" font-size="9.5" font-weight="800" fill="#1d4ed8">A: ${r.scoreA}</text>
+          <rect x="200" y="${y + 13}" width="${wB}" height="8" rx="4" fill="#0f766e" />
+          <text x="${206 + wB}" y="${y + 20}" font-size="9.5" font-weight="800" fill="#0f766e">B: ${r.scoreB}</text>
+          <text x="752" y="${y + 15}" text-anchor="end" font-size="10.5" font-weight="800" fill="${r.scoreA >= r.scoreB ? "#1d4ed8" : "#0f766e"}">${esc(r.winner)}</text>
+        `;
+      }).join("");
+    }
+
+    /* =========================================================================
+       RENDER ALL UI
+       ========================================================================= */
+    function renderAll() {
+      simResult = simulate25Years(state.a, state.b, state.shock);
+      const a = simResult.histA[displayYear];
+      const b = simResult.histB[displayYear];
+      const gA = toGrade(a.wellness), gB = toGrade(b.wellness);
+      const delta = Number((a.wellness - b.wellness).toFixed(1));
+
+      document.getElementById("year-pill").textContent = `Year ${displayYear} / 25`;
+      document.getElementById("shock-select").value = state.shock;
+
+      const winTxt = Math.abs(delta) < 0.8
+        ? "Virtual Tie (Balanced)"
+        : (delta > 0 ? `World A +${delta} pts` : `World B +${Math.abs(delta)} pts`);
+      const winPill = document.getElementById("winner-pill");
+      winPill.textContent = `Leader: ${winTxt}`;
+      winPill.className = `pill ${delta > 0.8 ? "cap" : "com"}`;
+      document.getElementById("header-sub").textContent = `Yr ${displayYear} • World A: ${a.wellness} (${gA.letter}) vs. World B: ${b.wellness} (${gB.letter})`;
+
+      // World A & B scorecards
+      document.getElementById("score-a").textContent = a.wellness.toFixed(1);
+      document.getElementById("grade-a").textContent = gA.letter;
+      document.getElementById("grade-a").className = `grade-pill ${gA.cls}`;
+      document.getElementById("stat-a-health").textContent = Math.round(a.health);
+      document.getElementById("stat-a-innov").textContent = Math.round(a.innovation);
+      document.getElementById("stat-a-equity").textContent = Math.round(a.equality);
+
+      document.getElementById("score-b").textContent = b.wellness.toFixed(1);
+      document.getElementById("grade-b").textContent = gB.letter;
+      document.getElementById("grade-b").className = `grade-pill ${gB.cls}`;
+      document.getElementById("stat-b-health").textContent = Math.round(b.health);
+      document.getElementById("stat-b-innov").textContent = Math.round(b.innovation);
+      document.getElementById("stat-b-equity").textContent = Math.round(b.equality);
+
+      // Sliders sync
+      [["a", "ubi"], ["a", "equity"], ["a", "eco"], ["a", "pub"], ["b", "auton"], ["b", "rnd"], ["b", "eco"], ["b", "care"]].forEach(([w, k]) => {
+        document.getElementById(`sl-${w}-${k}`).value = state[w][k];
+        document.getElementById(`val-${w}-${k}`).textContent = `${state[w][k]}%`;
+      });
+
+      // Presets
+      document.getElementById("preset-row").innerHTML = PRESETS.map(p =>
+        `<button class="preset-btn ${p.id === state.presetId ? "active" : ""}" onclick="applyPreset('${p.id}')" title="${esc(p.desc)}">${esc(p.name)}</button>`
+      ).join("");
+
+      // Pillar bars
+      document.getElementById("delta-pill").textContent = `A vs B: ${delta >= 0 ? "+" : ""}${delta}`;
+      document.getElementById("pillars-bars").innerHTML = PILLARS.map(p => `
+        <div class="pillar-row">
+          <strong style="font-size:11.8px;">${esc(p.label)}</strong>
+          <div class="bar-wrap">
+            <div class="bar-track"><div class="bar-fill cap" style="width:${Math.round(a[p.id])}%"></div></div>
+            <span style="width:26px; font-weight:800; color:var(--cap); text-align:right;">${Math.round(a[p.id])}</span>
+          </div>
+          <div class="bar-wrap">
+            <div class="bar-track"><div class="bar-fill com" style="width:${Math.round(b[p.id])}%"></div></div>
+            <span style="width:26px; font-weight:800; color:var(--com); text-align:right;">${Math.round(b[p.id])}</span>
+          </div>
+        </div>
+      `).join("");
+
+      // Bottlenecks / Traps to Avoid
+      const weakA = [...PILLARS].sort((x, y) => a[x.id] - a[y.id])[0];
+      const weakB = [...PILLARS].sort((x, y) => b[x.id] - b[y.id])[0];
+      document.getElementById("bottlenecks-box").innerHTML = `
+        <div style="background:var(--red-soft); border:1px solid #fecaca; border-radius:10px; padding:10px 12px; font-size:12.2px; color:#7f1d1d;">
+          <strong style="display:block; margin-bottom:3px;">World A (Capitalized) Weakest Pillar: ${esc(weakA.label)} (${Math.round(a[weakA.id])}/100)</strong>
+          Avoid leaving ${esc(weakA.label.toLowerCase())} unguarded by market externalities—raise ${weakA.id === "ecology" ? "Carbon Pricing" : weakA.id === "equality" ? "UBI & Worker Equity" : "Public Health & Leisure"} while watching fiscal drag.
+        </div>
+        <div style="background:var(--red-soft); border:1px solid #fecaca; border-radius:10px; padding:10px 12px; font-size:12.2px; color:#7f1d1d;">
+          <strong style="display:block; margin-bottom:3px;">World B (No Capitalization) Weakest Pillar: ${esc(weakB.label)} (${Math.round(b[weakB.id])}/100)</strong>
+          Avoid rigid central command or under-funded R&amp;D—boost ${weakB.id === "innovation" ? "Open-Source R&D Grants" : weakB.id === "agency" ? "Local Democratic Autonomy" : "Commons Stewardship & Autonomy"} to lift total wellness.
+        </div>
+      `;
+
+      // Experiments log
+      document.getElementById("badge-runs").textContent = (state.experiments || []).length;
+      document.getElementById("exp-tbody").innerHTML = (state.experiments || []).length
+        ? state.experiments.map(r => `
+            <tr>
+              <td><strong>${esc(r.name)}</strong></td>
+              <td>${esc(r.shock)}</td>
+              <td><span class="pill cap">${r.gradeA} (${r.scoreA})</span></td>
+              <td><span class="pill com">${r.gradeB} (${r.scoreB})</span></td>
+              <td><strong>${esc(r.winner)}</strong></td>
+              <td style="color:var(--muted);">${esc(r.note)}</td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="6" style="text-align:center; color:var(--muted); padding:14px;">No saved experiments yet. Adjust methods or click <strong>Auto-Find Max Wellness</strong> to log runs.</td></tr>`;
+
+      renderTrajectoryChart();
+      renderRadarChart();
+      renderExperimentChart();
+
+      document.getElementById("webllm-model").value = state.webllmModel;
+      document.getElementById("groq-model").value = state.groqModel;
+      document.getElementById("groq-key").value = state.groqKey;
+      if (state.aiOutput) document.getElementById("ai-output").textContent = state.aiOutput;
+      updateStatus();
+    }
+
+    /* =========================================================================
+       INTERACTIVE CONTROLS & MAX-WELLNESS AUTO-OPTIMIZER
+       ========================================================================= */
+    function onSliderChange() {
+      state.presetId = "custom";
+      state.a = {
+        ubi: Number(document.getElementById("sl-a-ubi").value),
+        equity: Number(document.getElementById("sl-a-equity").value),
+        eco: Number(document.getElementById("sl-a-eco").value),
+        pub: Number(document.getElementById("sl-a-pub").value)
+      };
+      state.b = {
+        auton: Number(document.getElementById("sl-b-auton").value),
+        rnd: Number(document.getElementById("sl-b-rnd").value),
+        eco: Number(document.getElementById("sl-b-eco").value),
+        care: Number(document.getElementById("sl-b-care").value)
+      };
+      saveState(); renderAll();
+    }
+
+    function onShockChange() {
+      state.shock = document.getElementById("shock-select").value;
+      saveState(); renderAll();
+    }
+
+    function applyPreset(id) {
+      const p = PRESETS.find(x => x.id === id);
+      if (!p) return;
+      state.presetId = id;
+      state.shock = p.shock;
+      state.a = { ...p.a };
+      state.b = { ...p.b };
+      displayYear = 25;
+      saveState(); renderAll();
+    }
+
+    function togglePlay() {
+      if (isPlaying) {
+        clearInterval(playTimer); isPlaying = false;
+        document.getElementById("btn-play").innerHTML = "&#9654; Replay 25-Year Sim";
+        return;
+      }
+      isPlaying = true;
+      displayYear = 0;
+      document.getElementById("btn-play").innerHTML = "&#9724; Pause";
+      renderAll();
+      playTimer = setInterval(() => {
+        displayYear++;
+        renderAll();
+        if (displayYear >= 25) {
+          clearInterval(playTimer); isPlaying = false;
+          document.getElementById("btn-play").innerHTML = "&#9654; Replay 25-Year Sim";
+        }
+      }, 170);
+    }
+
+    function optimizeMaxWellness() {
+      // Search policy grid across both worlds under the active shock to discover highest collective wellness!
+      let bestA = { score: -1, cfg: state.a };
+      let bestB = { score: -1, cfg: state.b };
+      const steps = [40, 55, 65, 75, 85, 95];
+      for (const u of steps) {
+        for (const eq of steps) {
+          for (const ec of steps) {
+            for (const pb of steps) {
+              const res = simulate25Years({ ubi: u, equity: eq, eco: ec, pub: pb }, state.b, state.shock);
+              if (res.finalA.wellness > bestA.score) bestA = { score: res.finalA.wellness, cfg: { ubi: u, equity: eq, eco: ec, pub: pb } };
+            }
+          }
+        }
+      }
+      for (const au of steps) {
+        for (const rn of steps) {
+          for (const ec of steps) {
+            for (const ca of steps) {
+              const res = simulate25Years(bestA.cfg, { auton: au, rnd: rn, eco: ec, care: ca }, state.shock);
+              if (res.finalB.wellness > bestB.score) bestB = { score: res.finalB.wellness, cfg: { auton: au, rnd: rn, eco: ec, care: ca } };
+            }
+          }
+        }
+      }
+      state.presetId = "optimized";
+      state.a = bestA.cfg;
+      state.b = bestB.cfg;
+      displayYear = 25;
+      saveState();
+      renderAll();
+      saveCurrentExperiment(`Auto-Optimized (${state.shock})`);
+    }
+
+    function saveCurrentExperiment(customName) {
+      const a = simResult.finalA, b = simResult.finalB;
+      const gA = toGrade(a.wellness), gB = toGrade(b.wellness);
+      const presetName = PRESETS.find(p => p.id === state.presetId)?.name || "Custom Mix";
+      const winner = Math.abs(a.wellness - b.wellness) < 0.8 ? "Tie" : (a.wellness > b.wellness ? "World A (Cap)" : "World B (No Cap)");
+      const weakA = [...PILLARS].sort((x, y) => a[x.id] - a[y.id])[0].label;
+      const weakB = [...PILLARS].sort((x, y) => b[x.id] - b[y.id])[0].label;
+      state.experiments = [
+        {
+          id: Date.now(),
+          name: customName || `${presetName} #${(state.experiments?.length || 0) + 1}`,
+          shock: state.shock,
+          scoreA: a.wellness,
+          gradeA: gA.letter,
+          scoreB: b.wellness,
+          gradeB: gB.letter,
+          winner,
+          note: `A bottleneck: ${weakA}; B bottleneck: ${weakB}`
+        },
+        ...(state.experiments || [])
+      ].slice(0, 15);
+      saveState(); renderAll();
+    }
+
+    function clearExperiments() { state.experiments = []; saveState(); renderAll(); }
+
+    /* =========================================================================
+       WEBLLM / WEBGPU & GROQ LPU AI ANALYST
+       ========================================================================= */
+    async function detectWebGPU() {
+      if (!("gpu" in navigator)) webllmStatus = "unsupported";
+      else { try { if (!(await navigator.gpu.requestAdapter())) webllmStatus = "unsupported"; } catch {} }
+      updateStatus();
+    }
+
+    function updateStatus() {
+      const dot = document.getElementById("status-dot"), txt = document.getElementById("status-text");
+      if (state.engine === "groq") {
+        const ok = Boolean(state.groqKey?.trim());
+        dot.className = ok ? "dot ready" : "dot";
+        txt.textContent = ok ? "Groq Ready" : "Groq Key";
+      } else {
+        if (webllmStatus === "ready") { dot.className = "dot ready"; txt.textContent = "GPU Ready"; }
+        else if (webllmStatus === "loading") { dot.className = "dot loading"; txt.textContent = "Loading GPU"; }
+        else if (webllmStatus === "unsupported" || webllmStatus === "error") { dot.className = "dot error"; txt.textContent = "Use Groq"; }
+        else { dot.className = "dot"; txt.textContent = "Load GPU"; }
+      }
+    }
+
+    async function initWebLLM() {
+      if (webllmStatus === "loading") return;
+      if (!("gpu" in navigator)) { alert("WebGPU unavailable. Switch to Groq LPU or open in Chrome/Edge."); return; }
+      let desired = document.getElementById("webllm-model").value;
+      state.webllmModel = desired; saveState();
+      const wrap = document.getElementById("gpu-progress"), bar = document.getElementById("gpu-bar"), txt = document.getElementById("gpu-text"), btn = document.getElementById("btn-load-gpu");
+      wrap.classList.add("visible"); bar.style.width = "6%"; txt.textContent = "Loading WebLLM...";
+      webllmStatus = "loading"; btn.disabled = true; btn.textContent = "Loading...";
+      updateStatus();
+      try {
+        if (!webllmLib) webllmLib = await import("https://esm.run/@mlc-ai/web-llm");
+        const list = webllmLib.prebuiltAppConfig?.model_list || [];
+        if (list.length && !list.some(m => m.model_id === desired)) {
+          desired = list.find(m => /Qwen2\.5-1\.5B|Llama-3\.2-1B/i.test(m.model_id))?.model_id || desired;
+        }
+        if (mlcEngine) { try { await mlcEngine.unload(); } catch {} mlcEngine = null; }
+        mlcEngine = await webllmLib.CreateMLCEngine(desired, {
+          initProgressCallback: (r) => { const pct = Math.round((r.progress || 0) * 100); bar.style.width = `${Math.max(6, pct)}%`; txt.textContent = r.text || `${pct}%`; }
+        });
+        webllmStatus = "ready"; bar.style.width = "100%"; txt.textContent = "Ready on WebGPU";
+        setTimeout(() => wrap.classList.remove("visible"), 2000);
+      } catch (err) {
+        webllmStatus = "error"; txt.textContent = err?.message || String(err);
+      } finally {
+        btn.disabled = false; btn.textContent = webllmStatus === "ready" ? "Switch Model" : "Load Model on GPU";
+        updateStatus();
+      }
+    }
+
+    function isAiReady() { return state.engine === "groq" ? Boolean(state.groqKey?.trim()) : (webllmStatus === "ready" && Boolean(mlcEngine)); }
+
+    async function callLLM(messages, onToken) {
+      let full = "";
+      if (state.engine === "groq") {
+        const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: { "Authorization": `Bearer ${state.groqKey.trim()}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ model: state.groqModel, messages, temperature: 0.35, max_tokens: 850, stream: true })
+        });
+        if (!res.ok) throw new Error(`Groq error (${res.status})`);
+        const reader = res.body.getReader(), dec = new TextDecoder();
+        let buf = "";
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += dec.decode(value, { stream: true });
+          const lines = buf.split("\n"); buf = lines.pop() || "";
+          for (const l of lines) {
+            const t = l.trim(); if (!t.startsWith("data:")) continue;
+            const p = t.slice(5).trim(); if (p === "[DONE]") break;
+            try { const d = JSON.parse(p).choices?.[0]?.delta?.content || ""; if (d) { full += d; onToken(full); } } catch {}
+          }
+        }
+        return full;
+      } else {
+        const chunks = await mlcEngine.chat.completions.create({ messages, temperature: 0.35, max_tokens: 850, stream: true });
+        for await (const c of chunks) { const d = c.choices?.[0]?.delta?.content || ""; if (d) { full += d; onToken(full); } }
+        return full;
+      }
+    }
+
+    function buildSimContext() {
+      const a = simResult.finalA, b = simResult.finalB;
+      return `SHOCK SCENARIO: ${state.shock}
+WORLD A (WITH CAPITALIZATION) — Year 25 Wellness: ${a.wellness}/100 (${toGrade(a.wellness).letter})
+- Policy Levers: UBI=${state.a.ubi}%, Worker Equity/Antitrust=${state.a.equity}%, Carbon/Eco Pricing=${state.a.eco}%, Public Health/Ed=${state.a.pub}%
+- 6 Pillars: Health=${Math.round(a.health)}, Material=${Math.round(a.material)}, Innovation=${Math.round(a.innovation)}, Equality=${Math.round(a.equality)}, Agency=${Math.round(a.agency)}, Ecology=${Math.round(a.ecology)}
+
+WORLD B (WITHOUT CAPITALIZATION) — Year 25 Wellness: ${b.wellness}/100 (${toGrade(b.wellness).letter})
+- Policy Levers: Local Autonomy=${state.b.auton}%, Open R&D Grants=${state.b.rnd}%, Eco Stewardship=${state.b.eco}%, Work-Time/Care=${state.b.care}%
+- 6 Pillars: Health=${Math.round(b.health)}, Material=${Math.round(b.material)}, Innovation=${Math.round(b.innovation)}, Equality=${Math.round(b.equality)}, Agency=${Math.round(b.agency)}, Ecology=${Math.round(b.ecology)}`;
+    }
+
+    async function runAiVerdict() {
+      if (busy) return;
+      const out = document.getElementById("ai-output");
+      const a = simResult.finalA, b = simResult.finalB;
+      if (!isAiReady()) {
+        const winner = a.wellness >= b.wellness ? "World A (With Capitalization)" : "World B (Without Capitalization)";
+        state.aiOutput = `INSTANT SIMULATION AUDIT (${state.shock}):\n` +
+          `• Leader: ${winner} (${a.wellness} vs. ${b.wellness})\n` +
+          `• World A Strengths: Innovation (${Math.round(a.innovation)}), Material (${Math.round(a.material)}) | Watch: Equality (${Math.round(a.equality)}), Ecology (${Math.round(a.ecology)})\n` +
+          `• World B Strengths: Equality (${Math.round(b.equality)}), Ecology (${Math.round(b.ecology)}) | Watch: Innovation (${Math.round(b.innovation)}), Agency (${Math.round(b.agency)})\n\n` +
+          `Load a local WebGPU model or enter a Groq API key above for nuanced AI policy synthesis & next-experiment suggestions.`;
+        out.textContent = state.aiOutput; saveState(); return;
+      }
+      busy = true;
+      out.textContent = `Synthesizing dual-world wellness comparison via ${state.engine === "groq" ? "Groq LPU" : "WebGPU"}...`;
+      try {
+        state.aiOutput = await callLLM([
+          { role: "system", content: "You are a balanced, evidence-driven economist, systems thinker, and public-wellness researcher. Compare World A (with capitalization) and World B (without capitalization) objectively without ideological bias. Highlight what maximized collective wellness, what bottlenecks held each world back, and 3 concrete policy adjustments to test next." },
+          { role: "user", content: buildSimContext() }
+        ], (p) => { out.textContent = p; });
+        saveState();
+      } catch (e) { out.textContent = `AI Error: ${e?.message || e}`; }
+      finally { busy = false; }
+    }
+
+    async function askAi(overrideQ) {
+      if (busy) return;
+      const inp = document.getElementById("ask-input");
+      const q = (overrideQ !== undefined ? overrideQ : inp.value).trim();
+      if (!q) return;
+      switchTab("ai");
+      const out = document.getElementById("ai-output");
+      if (!isAiReady()) { out.textContent = `Load a WebGPU model or enter a Groq API key above to ask: "${q}"`; return; }
+      busy = true; out.textContent = "Analyzing wellness trade-offs...";
+      try {
+        state.aiOutput = await callLLM([
+          { role: "system", content: `You are a balanced systems economist analyzing a dual-world wellness simulation.\n${buildSimContext()}` },
+          { role: "user", content: q }
+        ], (p) => { out.textContent = p; });
+        if (overrideQ === undefined) inp.value = "";
+        saveState();
+      } catch (e) { out.textContent = `AI Error: ${e?.message || e}`; }
+      finally { busy = false; }
+    }
+
+    function switchTab(id) {
+      state.activeTab = id; saveState();
+      ["sim", "methods", "log", "ai"].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle("active", t === id);
+        document.getElementById(`panel-${t}`).classList.toggle("active", t === id);
+      });
+    }
+
+    function selectEngine(eng) {
+      state.engine = eng; saveState();
+      document.getElementById("btn-eng-webllm").classList.toggle("active", eng === "webllm");
+      document.getElementById("btn-eng-groq").classList.toggle("active", eng === "groq");
+      document.getElementById("cfg-webllm").style.display = eng === "webllm" ? "flex" : "none";
+      document.getElementById("cfg-groq").style.display = eng === "groq" ? "flex" : "none";
+      updateStatus();
+    }
+
+    function savePrefs() {
+      state.webllmModel = document.getElementById("webllm-model").value;
+      state.groqModel = document.getElementById("groq-model").value;
+      state.groqKey = document.getElementById("groq-key").value;
+      saveState(); updateStatus();
+    }
+
+    function toggleKey() {
+      const inp = document.getElementById("groq-key"), btn = document.getElementById("btn-show-key");
+      const hide = inp.type === "text"; inp.type = hide ? "password" : "text"; btn.textContent = hide ? "Show" : "Hide";
+    }
+
+    function exportReportMd() {
+      const a = simResult.finalA, b = simResult.finalB;
+      const lines = [
+        `# CivitasLab — Dual-World Collective Wellness Simulation Report`,
+        `- **Shock Scenario:** ${state.shock}`,
+        `- **World A (With Capitalization):** ${a.wellness}/100 (${toGrade(a.wellness).letter})`,
+        `- **World B (Without Capitalization):** ${b.wellness}/100 (${toGrade(b.wellness).letter})`,
+        ``,
+        `## 6-Pillar Breakdown`,
+        `| Pillar | World A (Capitalized) | World B (No Capitalization) |`,
+        `| --- | ---: | ---: |`,
+        ...PILLARS.map(p => `| ${p.label} | ${Math.round(a[p.id])} | ${Math.round(b[p.id])} |`),
+        ``,
+        `## Saved Experiments`,
+        ...(state.experiments || []).map(r => `- **${r.name}** (${r.shock}): A=${r.scoreA} (${r.gradeA}) vs B=${r.scoreB} (${r.gradeB}) → ${r.winner}`)
+      ];
+      const blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const el = document.createElement("a"); el.href = url; el.download = "civitaslab_wellness_report.md"; el.click(); URL.revokeObjectURL(url);
+    }
+
+    function resetApp() {
+      const k = state.groqKey, e = state.engine;
+      state = defaultState(); state.groqKey = k; state.engine = e; displayYear = 25;
+      saveState(); selectEngine(state.engine); switchTab("sim"); renderAll();
+    }
+
+    Object.assign(window, {
+      switchTab, applyPreset, onSliderChange, onShockChange, togglePlay,
+      optimizeMaxWellness, saveCurrentExperiment, clearExperiments,
+      selectEngine, initWebLLM, savePrefs, toggleKey, runAiVerdict, askAi,
+      exportReportMd, resetApp
+    });
+
+    document.getElementById("ask-input").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); askAi(); } });
+
+    initAgents();
+    selectEngine(state.engine);
+    switchTab(state.activeTab || "sim");
+    detectWebGPU();
+    renderAll();
+    animationLoop();
+  </script>
+</body>
+</html>

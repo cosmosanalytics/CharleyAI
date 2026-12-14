@@ -3,7 +3,9 @@
 100% frontend, single-file HTML web apps powered by **WebLLM + WebGPU** (local in-browser GPU inference, zero API key required) or **Groq LPU** (ultra-fast cloud streaming).
 
 ## Live Apps (GitHub Pages)
-- **Portal (All 13 Apps):** https://cosmosanalytics.github.io/CharleyAI/
+- **Portal (All 14 Apps):** https://cosmosanalytics.github.io/CharleyAI/
+- **CivitasLab — Dual-World Wellness Simulator (With vs. Without Capitalization):** https://cosmosanalytics.github.io/CharleyAI/wellness_world_simulator.html
+  - Pure-HTML 4-tab macroeconomic & collective wellness simulator comparing a capitalized market economy against a non-capitalized commons over 25 years, featuring live animated citizen ecosystems, 8 policy sliders, external shock tests (AI Automation, Climate Crisis, Pandemic, Clean Energy), 6-pillar radar & trajectory charts, an auto-wellness optimizer, experiment log, and WebLLM/WebGPU or Groq LPU AI policy synthesis.
 - **CleanStream AI — YouTube Ad & Sponsor Stripper:** https://cosmosanalytics.github.io/CharleyAI/youtube_ad_stripper.html
   - Pure-HTML 4-tab YouTube player using the official YouTube IFrame API, live SponsorBlock timestamps, and WebLLM/WebGPU or Groq LPU transcript scanning to auto-skip in-video sponsor reads, merch plugs, promos, and filler on a graphical color-coded timeline, plus ad-free summaries and FFmpeg clean-cut export.
 - **LensCraft — Camera Body & Lens Grader:** https://cosmosanalytics.github.io/CharleyAI/camera_lens_advisor.html
