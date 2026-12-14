@@ -240,6 +240,7 @@
     .pill.green { background: var(--green-soft); color: var(--green); }
     .pill.navy { background: var(--navy-soft); color: var(--navy); }
     .pill.amber { background: var(--amber-soft); color: var(--amber); }
+    .pill.red { background: #fef2f2; color: #b91c1c; }
 
     /* KIT CARDS */
     .kit-card {
@@ -285,13 +286,54 @@
 
     .kit-visual-row {
       display: grid;
-      grid-template-columns: 165px 1fr;
+      grid-template-columns: 280px 1fr;
       gap: 14px;
       align-items: center;
       background: var(--subtle);
       border-radius: var(--radius-sm);
       padding: 11px 13px;
     }
+    .gear-photos {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .gear-photo-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .gear-photo-box {
+      position: relative;
+      height: 108px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .gear-photo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .gear-photo-cap {
+      padding: 4px 6px;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      background: #faf9f6;
+      border-top: 1px solid var(--border);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: center;
+    }
+    .gear-photo-cap span { color: var(--accent); margin-right: 3px; }
     .meters { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px; }
     .meter-item { display: flex; flex-direction: column; gap: 3px; }
     .meter-meta { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: var(--muted); }
@@ -312,6 +354,87 @@
     }
     .pc-box.pro { background: var(--green-soft); }
     .pc-box.con { background: var(--amber-soft); }
+    .pc-box.avoid {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #7f1d1d;
+      font-size: 12.2px;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+    }
+
+    /* WHAT TO AVOID SECTION */
+    .avoid-card {
+      background: var(--surface);
+      border: 1px solid #fecaca;
+      border-top: 4px solid #b91c1c;
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 3px 12px rgba(185, 28, 28, 0.06);
+    }
+    .avoid-kit-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 10px;
+    }
+    .avoid-kit-item {
+      border: 1px solid #fecaca;
+      background: #fffafa;
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .avoid-thumb-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .avoid-thumb-row img {
+      width: 100%;
+      height: 76px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid #f3d4d4;
+      background: #fff;
+      display: block;
+    }
+    .avoid-traps {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .trap-pill {
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      background: #fef2f2;
+      border-left: 3px solid #b91c1c;
+      font-size: 12px;
+      color: #7f1d1d;
+    }
+    .trap-pill strong { color: #991b1b; display: block; margin-bottom: 2px; }
+
+    .review-filters {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: var(--subtle);
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+    }
+    .tbl-thumb {
+      width: 44px;
+      height: 32px;
+      object-fit: cover;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: #fff;
+      flex-shrink: 0;
+    }
 
     .review-quote {
       border-left: 3px solid var(--accent);
@@ -398,7 +521,7 @@
     @media (max-width: 660px) {
       .kit-top { grid-template-columns: auto 1fr; }
       .price-box { grid-column: 1 / -1; text-align: left; display: flex; gap: 8px; align-items: baseline; }
-      .kit-visual-row, .pros-cons, .grid-2 { grid-template-columns: 1fr; }
+      .kit-visual-row, .pros-cons, .grid-2, .review-filters, .avoid-traps { grid-template-columns: 1fr; }
       .tab { font-size: 11.5px; padding: 8px 4px; }
     }
   </style>
@@ -506,8 +629,15 @@
         <svg id="kits-chart-svg" viewBox="0 0 760 155" style="width:100%; height:auto; display:block;"></svg>
       </div>
 
-      <!-- GRADED KIT CARDS -->
+      <!-- GRADED KIT CARDS (WHAT TO CHOOSE) -->
+      <div class="card-head" style="padding:2px 2px 0;">
+        <h2 class="card-title">&#9989; What to Choose &mdash; Top Graded Body + Lens Kits</h2>
+        <span class="pill green">Real Body &amp; Lens Photos</span>
+      </div>
       <div id="kits-list" style="display:flex; flex-direction:column; gap:14px;"></div>
+
+      <!-- WHAT TO AVOID SECTION -->
+      <div id="avoid-section"></div>
     </section>
 
     <!-- TAB 2: LIVE INTERNET REVIEWS & COMMUNITY COMMENTS -->
@@ -521,11 +651,25 @@
           <input class="input" id="custom-gear-query" style="flex:1; min-width:200px;" placeholder="Search any camera or lens (e.g., Sony a7C II 40mm, Fujifilm X-T5 Sigma 18-50)..." />
           <button class="btn btn-soft" onclick="searchCustomGearQuery()">Search Web</button>
         </div>
-        <div style="display:flex; gap:6px; flex-wrap:wrap;" id="review-source-pills">
+        <div class="review-filters">
+          <div>
+            <span class="label">Comment Category</span>
+            <select class="select" id="review-cat-filter" onchange="onReviewFilterChange()" style="margin-top:3px;">
+              <option value="all">All Categories</option>
+            </select>
+          </div>
+          <div>
+            <span class="label">Filter by Camera / Kit</span>
+            <select class="select" id="review-kit-filter" onchange="onReviewFilterChange()" style="margin-top:3px;">
+              <option value="all">All Kits &amp; Searches</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;" id="review-source-pills">
           <span class="pill navy">Hacker News Comments</span>
           <span class="pill green">Photography Stack Exchange</span>
           <span class="pill accent">Lemmy Photography</span>
-          <span class="pill">Direct DPReview / YouTube / Reddit Links</span>
+          <span style="margin-left:auto; font-size:11.5px; font-weight:700; color:var(--muted);" id="review-filter-count">0 comments</span>
         </div>
       </div>
 
@@ -613,7 +757,8 @@
         </div>
 
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button class="btn btn-sm btn-soft" onclick="runAiGradeSummary()">Grade Top Kits Using Live Comments</button>
+          <button class="btn btn-sm btn-soft" onclick="runAiGradeSummary()">Grade What to Choose &amp; Avoid</button>
+          <button class="btn btn-sm" onclick="askAi('What camera bodies, lenses, or buying traps should I AVOID for my exact budget and photography interests, and why?')">What to Avoid?</button>
           <button class="btn btn-sm" onclick="askAi('Compare my #1 and #2 recommended body+lens kits head-to-head. Which one has better real-world autofocus, ergonomics, and lens ecosystem?')">Compare #1 vs #2</button>
           <button class="btn btn-sm" onclick="askAi('How could I buy a similar setup used/refurbished to save $400 without losing key image quality?')">Used Market Savings</button>
           <button class="btn btn-sm" onclick="askAi('Suggest the best 2nd lens to add next year for my #1 recommended camera body.')">2nd Lens Upgrade Path</button>
@@ -658,7 +803,10 @@
         fits: { street: 86, portraits: 74, video: 84, landscape: 82, wildlife: 78, lowlight: 68 },
         pros: "Super-lightweight 8.3x travel zoom with Canon Dual Pixel CMOS AF II.",
         cons: "Slower variable aperture in dim rooms; limited native RF-S prime lineup.",
-        consensus: "Reviewers praise the R50's effortless subject tracking and travel versatility at a starter price."
+        consensus: "Reviewers praise the R50's effortless subject tracking and travel versatility at a starter price.",
+        bodyImg: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a5/Canon_EOS_R50%2C_White%2C_3.jpg/500px-Canon_EOS_R50%2C_White%2C_3.jpg",
+        lensImg: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/Canon_EOS_R50_mit_Canon_RF-S_18-150mm_F3.5-6.3_IS_STM_Objektiv_31.12.2025.jpg/500px-Canon_EOS_R50_mit_Canon_RF-S_18-150mm_F3.5-6.3_IS_STM_Objektiv_31.12.2025.jpg",
+        avoid: "Avoid if you shoot dark indoor events or want shallow portrait bokeh (f/6.3 telephoto aperture struggles in low light); also avoid Canon's bulky full-frame RF L glass on this tiny grip."
       },
       {
         id: "zve10ii-16",
@@ -675,7 +823,10 @@
         fits: { street: 84, portraits: 78, video: 96, landscape: 84, wildlife: 55, lowlight: 90 },
         pros: "10-bit 4K60 video, razor-sharp f/1.4 low-light prime, huge E-mount lens ecosystem.",
         cons: "No EVF viewfinder and no in-body stabilization (uses digital Active SteadyShot).",
-        consensus: "Creator communities call Sigma 16mm f/1.4 + ZV-E10 series the value benchmark for YouTube and indoor video."
+        consensus: "Creator communities call Sigma 16mm f/1.4 + ZV-E10 series the value benchmark for YouTube and indoor video.",
+        bodyImg: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Sony_ZV-E10_with_Sony_E_16-50mm_F3.5-5.6_OSS_PZ_-_by_Henry_S%C3%B6derlund_%2851375243603%29.jpg/500px-Sony_ZV-E10_with_Sony_E_16-50mm_F3.5-5.6_OSS_PZ_-_by_Henry_S%C3%B6derlund_%2851375243603%29.jpg",
+        lensImg: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Sigma_16mm_F1.4_DC_DN_Contemporary.jpg/500px-Sigma_16mm_F1.4_DC_DN_Contemporary.jpg",
+        avoid: "Avoid for bright outdoor stills photography (no EVF viewfinder and no mechanical shutter) or handheld walking video without a gimbal (no IBIS)."
       },
       {
         id: "a6400-1850",
@@ -692,7 +843,10 @@
         fits: { street: 93, portraits: 85, video: 80, landscape: 84, wildlife: 72, lowlight: 82 },
         pros: "Constant f/2.8 zoom smaller than a soda can; weather-sealed body with rock-solid eye AF.",
         cons: "No IBIS stabilization and older Sony menu layout compared to a6700.",
-        consensus: "Widely recommended on photography forums as the highest-value compact f/2.8 travel kit under $1,500."
+        consensus: "Widely recommended on photography forums as the highest-value compact f/2.8 travel kit under $1,500.",
+        bodyImg: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Sony_ILCE-6400_27_Feb_2019a.jpg/500px-Sony_ILCE-6400_27_Feb_2019a.jpg",
+        lensImg: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Sigma_18-50mm_F2.8_DC_DN_-_Contemporary%2C_Canon_RF_%283-4_cropped%29.jpg/500px-Sigma_18-50mm_F2.8_DC_DN_-_Contemporary%2C_Canon_RF_%283-4_cropped%29.jpg",
+        avoid: "Avoid for serious handheld 4K video (no IBIS + noticeable rolling shutter) or paid multi-hour events where dual card slots and modern 10-bit video matter."
       },
       {
         id: "om5-1245",
@@ -709,7 +863,10 @@
         fits: { street: 91, portraits: 73, video: 76, landscape: 93, wildlife: 84, lowlight: 70 },
         pros: "IP53 rainproof sealing, class-leading 7.5-stop IBIS, Live ND & Handheld High-Res 50MP.",
         cons: "Smaller MFT sensor has less shallow depth-of-field and lower high-ISO headroom than Full-Frame.",
-        consensus: "Backpackers and hikers rave about carrying a truly weatherproof PRO lens kit at just 668g."
+        consensus: "Backpackers and hikers rave about carrying a truly weatherproof PRO lens kit at just 668g.",
+        bodyImg: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Front_Body_Black_OM-5-II_Jun26_A7CR_11301.jpg/500px-Front_Body_Black_OM-5-II_Jun26_A7CR_11301.jpg",
+        lensImg: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Olympus_M.Zuiko_Digital_ED_12-40mm_f-2.8_PRO_front_311035_PSD.jpg/500px-Olympus_M.Zuiko_Digital_ED_12-40mm_f-2.8_PRO_front_311035_PSD.jpg",
+        avoid: "Avoid if creamy Full-Frame bokeh, dim nightclub/wedding ISO 6400+ shots, or modern USB-C charging (uses older Micro-USB) are top priorities."
       },
       {
         id: "xs20-1850",
@@ -726,7 +883,10 @@
         fits: { street: 92, portraits: 86, video: 94, landscape: 86, wildlife: 74, lowlight: 83 },
         pros: "Beloved Film Simulations straight out of camera, 7-stop IBIS, 6.2K open-gate video, deep grip.",
         cons: "Continuous AF tracking slightly trails Sony a6700 in erratic fast action.",
-        consensus: "Reviewers highlight X-S20's giant battery upgrade and effortless JPEG color science for travel hybrid shooters."
+        consensus: "Reviewers highlight X-S20's giant battery upgrade and effortless JPEG color science for travel hybrid shooters.",
+        bodyImg: "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Fujifilm_X-S20_19_aug_2023a.jpg/500px-Fujifilm_X-S20_19_aug_2023a.jpg",
+        lensImg: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Sigma_18-50mm_F2.8_DC_DN_-_Contemporary%2C_Canon_RF_%283-4_cropped%29.jpg/500px-Sigma_18-50mm_F2.8_DC_DN_-_Contemporary%2C_Canon_RF_%283-4_cropped%29.jpg",
+        avoid: "Avoid for erratic high-speed wildlife/sports tracking (trails Sony/Canon AI AF) or paid commercial weddings requiring dual SD card redundancy."
       },
       {
         id: "a6700-1850",
@@ -743,7 +903,10 @@
         fits: { street: 94, portraits: 88, video: 95, landscape: 86, wildlife: 86, lowlight: 85 },
         pros: "Dedicated AI subject-recognition AF chip, 5-axis IBIS, 4K120 video, featherweight constant f/2.8 zoom.",
         cons: "Single SD card slot and slightly small EVF magnification compared to full-frame bodies.",
-        consensus: "Consistently top-graded APS-C hybrid setup across DPReview and Reddit for pairing flagship AF with compact glass."
+        consensus: "Consistently top-graded APS-C hybrid setup across DPReview and Reddit for pairing flagship AF with compact glass.",
+        bodyImg: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Sony_ILCE-6700_19_aug_2023a.jpg/500px-Sony_ILCE-6700_19_aug_2023a.jpg",
+        lensImg: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Sigma_18-50mm_F2.8_DC_DN_-_Contemporary%2C_Canon_RF_%283-4_cropped%29.jpg/500px-Sigma_18-50mm_F2.8_DC_DN_-_Contemporary%2C_Canon_RF_%283-4_cropped%29.jpg",
+        avoid: "Avoid for mission-critical paid weddings (only 1 SD card slot) or if you shoot mostly in dimly lit reception halls where Full-Frame + f/1.8 primes shine."
       },
       {
         id: "r8-50-24105",
@@ -760,7 +923,10 @@
         fits: { street: 87, portraits: 93, video: 88, landscape: 88, wildlife: 78, lowlight: 91 },
         pros: "Same flagship Full-Frame sensor & AF as R6 II in a tiny 461g body; dreamy 50mm f/1.8 portrait bokeh.",
         cons: "No in-body IBIS and smaller LP-E17 battery requires carrying a spare.",
-        consensus: "Widely praised as the most accessible entry into modern Full-Frame image quality and low-light portraits."
+        consensus: "Widely praised as the most accessible entry into modern Full-Frame image quality and low-light portraits.",
+        bodyImg: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/Canon_EOS_R8_27_may_2023a.jpg/500px-Canon_EOS_R8_27_may_2023a.jpg",
+        lensImg: "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Canon_RF_50mm_F1.8_STM_%281-1_cropped%29.jpg/500px-Canon_RF_50mm_F1.8_STM_%281-1_cropped%29.jpg",
+        avoid: "Avoid for unstabilized handheld video (no IBIS), long paid shoots (small LP-E17 battery + single SD slot), or if you rely on budget third-party Full-Frame lenses."
       },
       {
         id: "s5ii-2060-50",
@@ -777,7 +943,10 @@
         fits: { street: 80, portraits: 90, video: 98, landscape: 91, wildlife: 74, lowlight: 91 },
         pros: "Active cooling fan (unlimited 6K open-gate recording), phase-detect AF, gimbal-like IBIS, dual SD slots.",
         cons: "Heavier body than Sony a7C II; slightly fewer budget third-party telephoto zooms.",
-        consensus: "Filmmakers and value-focused hybrid shooters rate S5 II bundle kits unbeatable for pro video under $2,300."
+        consensus: "Filmmakers and value-focused hybrid shooters rate S5 II bundle kits unbeatable for pro video under $2,300.",
+        bodyImg: "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Panasonic_LUMIX_S5II_front_view.jpg/500px-Panasonic_LUMIX_S5II_front_view.jpg",
+        lensImg: "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/Panasonic_Lumix_DC-S5II_with_Lumix_S_50mm_1.8_2023-02-06.jpg/500px-Panasonic_Lumix_DC-S5II_with_Lumix_S_50mm_1.8_2023-02-06.jpg",
+        avoid: "Avoid if you want an ultra-light pocketable travel kit (1.09kg bulk) or need deep telephoto birding lenses at budget prices."
       },
       {
         id: "zf-40",
@@ -794,7 +963,10 @@
         fits: { street: 96, portraits: 89, video: 84, landscape: 88, wildlife: 72, lowlight: 95 },
         pros: "Gorgeous brass tactile dials, astonishing 8-stop IBIS, Expeed 7 low-light AF down to -10 EV.",
         cons: "Retro flat grip benefits from an add-on grip when mounting heavy telephotos.",
-        consensus: "Enthusiasts adore the Zf + 40mm f/2 for pure shooting joy and extraordinary nighttime street photography."
+        consensus: "Enthusiasts adore the Zf + 40mm f/2 for pure shooting joy and extraordinary nighttime street photography.",
+        bodyImg: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Nikon_Z_f_8_nov_2023a.jpg/500px-Nikon_Z_f_8_nov_2023a.jpg",
+        lensImg: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Nikon_Nikkor_Z_40mm_F2_%2851607832457%29.jpg/500px-Nikon_Nikkor_Z_40mm_F2_%2851607832457%29.jpg",
+        avoid: "Avoid pairing with heavy pro telephotos without an aftermarket grip (flat retro body strains wrists), or if you need flexible zoom framing on a single trip."
       },
       {
         id: "a6700-70350",
@@ -811,7 +983,10 @@
         fits: { street: 52, portraits: 75, video: 82, landscape: 84, wildlife: 97, lowlight: 72 },
         pros: "525mm equivalent reach in a ~1.1kg package with dedicated Bird/Animal/Insect AI tracking.",
         cons: "Telephoto-only focal range—pair with a wide zoom later for travel or indoors.",
-        consensus: "Birders and sports photographers call the 70-350mm G + a6700 the sharpest lightweight wildlife kit under $2.5k."
+        consensus: "Birders and sports photographers call the 70-350mm G + a6700 the sharpest lightweight wildlife kit under $2.5k.",
+        bodyImg: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Sony_ILCE-6700_19_aug_2023a.jpg/500px-Sony_ILCE-6700_19_aug_2023a.jpg",
+        lensImg: "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Sony_E_70-350mm_F4.5-6.3_G_OSS_5_%28my_objectif%29.jpg/500px-Sony_E_70-350mm_F4.5-6.3_G_OSS_5_%28my_objectif%29.jpg",
+        avoid: "Avoid as your only lens for street, interiors, or travel (105mm minimum equivalent focal length is far too tight for everyday wide scenes)."
       },
       {
         id: "xt5-23",
@@ -828,7 +1003,10 @@
         fits: { street: 96, portraits: 91, video: 83, landscape: 94, wildlife: 76, lowlight: 91 },
         pros: "40MP high-resolution sensor, razor-sharp weather-sealed f/1.4 prime, 3-way tilt screen & dual SD slots.",
         cons: "Fixed focal length requires zooming with your feet; video AF behind Sony/Canon.",
-        consensus: "Photographers love the X-T5's pure stills-first dials and 40MP detail resolving power with modern WR primes."
+        consensus: "Photographers love the X-T5's pure stills-first dials and 40MP detail resolving power with modern WR primes.",
+        bodyImg: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Fujifilm_X-T5_4_nov_2022a.jpg/500px-Fujifilm_X-T5_4_nov_2022a.jpg",
+        lensImg: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/Fujifilm_Fujinon_XF_23mm_F1.4_R_LM_WR_%2852367929102%29.jpg/500px-Fujifilm_Fujinon_XF_23mm_F1.4_R_LM_WR_%2852367929102%29.jpg",
+        avoid: "Avoid if you primarily shoot fast-moving video/vlogs (tilt-only screen doesn't flip forward) or prefer zoom flexibility over a fixed 35mm-equivalent prime."
       },
       {
         id: "a7cii-2875",
@@ -845,7 +1023,10 @@
         fits: { street: 93, portraits: 94, video: 92, landscape: 93, wildlife: 80, lowlight: 94 },
         pros: "33MP Full-Frame + AI AF chip in a compact rangefinder body paired with crisp, light f/2.8 zoom.",
         cons: "Single SD slot and smaller corner EVF compared to full-size a7 IV.",
-        consensus: "Frequently voted the ultimate do-everything Full-Frame travel & portrait kit on camera communities."
+        consensus: "Frequently voted the ultimate do-everything Full-Frame travel & portrait kit on camera communities.",
+        bodyImg: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Sony_ILCE-7CM2_8_nov_2023a.jpg/500px-Sony_ILCE-7CM2_8_nov_2023a.jpg",
+        lensImg: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Tamron_28-75mm_F2.8_Di_III_VXD_G2_%28Model_A063Z%29_%2853612884176%29.jpg/500px-Tamron_28-75mm_F2.8_Di_III_VXD_G2_%28Model_A063Z%29_%2853612884176%29.jpg",
+        avoid: "Avoid for paid wedding photography needing dual SD card backup, or if you dislike smaller corner-mounted viewfinders with large lenses."
       },
       {
         id: "a7iv-2875",
@@ -862,7 +1043,10 @@
         fits: { street: 84, portraits: 95, video: 92, landscape: 94, wildlife: 82, lowlight: 95 },
         pros: "Pro workhorse ergonomics, dual card slots (CFexpress A + SD), 33MP detail, vast E-mount glass.",
         cons: "4K60 video has a 1.5x APS-C crop.",
-        consensus: "The gold-standard commercial hybrid workhorse cited across wedding, event, and studio reviews."
+        consensus: "The gold-standard commercial hybrid workhorse cited across wedding, event, and studio reviews.",
+        bodyImg: "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/Sony_A7_IV_%28ILCE-7M4%29_-_by_Henry_S%C3%B6derlund_%2851739988735%29.jpg/500px-Sony_A7_IV_%28ILCE-7M4%29_-_by_Henry_S%C3%B6derlund_%2851739988735%29.jpg",
+        lensImg: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Tamron_28-75mm_F2.8_Di_III_VXD_G2_%28Model_A063Z%29_%2853612884176%29.jpg/500px-Tamron_28-75mm_F2.8_Di_III_VXD_G2_%28Model_A063Z%29_%2853612884176%29.jpg",
+        avoid: "Avoid if you need uncropped 4K60 video (1.5x APS-C crop) or want a featherweight everyday carry under 900g."
       },
       {
         id: "z6iii-24120",
@@ -879,7 +1063,10 @@
         fits: { street: 82, portraits: 90, video: 96, landscape: 96, wildlife: 88, lowlight: 92 },
         pros: "Blazing partially-stacked sensor (6K N-RAW, 20fps), brightest EVF in class, legendary 24-120mm f/4 S optics.",
         cons: "f/4 maximum aperture gives slightly less background blur than f/2.8 zooms indoors.",
-        consensus: "Reviewers hail the Z 24-120mm f/4 S as the finest all-in-one landscape/travel zoom ever built."
+        consensus: "Reviewers hail the Z 24-120mm f/4 S as the finest all-in-one landscape/travel zoom ever built.",
+        bodyImg: "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Nikon_Z6III_13_jul_2024a.jpg/500px-Nikon_Z6III_13_jul_2024a.jpg",
+        lensImg: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Nikon_NIKKOR_Z_24-120mm_f_4_S_%2851793292337%29.jpg/500px-Nikon_NIKKOR_Z_24-120mm_f_4_S_%2851793292337%29.jpg",
+        avoid: "Avoid if you shoot mostly indoor low-light portraits without flash (f/4 zoom needs a fast prime) or want a sub-1kg compact street kit."
       },
       {
         id: "r6ii-2470",
@@ -896,7 +1083,10 @@
         fits: { street: 72, portraits: 98, video: 95, landscape: 92, wildlife: 90, lowlight: 98 },
         pros: "Unstoppable 40fps AF, best-in-class ergonomics, L-series f/2.8 optics with dual IS stabilization.",
         cons: "Heavy pro combo (~1.57kg) and premium L-lens investment.",
-        consensus: "Wedding and event pros consistently award the R6 II + 24-70L top marks for reliability under pressure."
+        consensus: "Wedding and event pros consistently award the R6 II + 24-70L top marks for reliability under pressure.",
+        bodyImg: "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Canon_EOS_R6_Mark_II_9_jan_2023b.jpg/500px-Canon_EOS_R6_Mark_II_9_jan_2023b.jpg",
+        lensImg: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Canon_EOS_R5%2BRF_24-70mm_f2.8L_IS_USM_%284%29.jpg/500px-Canon_EOS_R5%2BRF_24-70mm_f2.8L_IS_USM_%284%29.jpg",
+        avoid: "Avoid for casual travel/hiking (1.57kg wrist fatigue) or tighter budgets—Canon's closed RF Full-Frame lens ecosystem makes future lens upgrades pricey."
       },
       {
         id: "z8-180600",
@@ -913,9 +1103,35 @@
         fits: { street: 38, portraits: 78, video: 92, landscape: 91, wildlife: 99, lowlight: 88 },
         pros: "Blackout-free 45MP stacked sensor, 8K60 RAW video, internal-zoom 600mm super-telephoto reach.",
         cons: "Dedicated heavy wildlife rig (~2.9kg); overkill for casual everyday carry.",
-        consensus: "Widely crowned the #1 dream wildlife & action combo on DPReview and birding communities."
+        consensus: "Widely crowned the #1 dream wildlife & action combo on DPReview and birding communities.",
+        bodyImg: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/Nikon_Z8_%2852956802197%29.jpg/500px-Nikon_Z8_%2852956802197%29.jpg",
+        lensImg: "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Nikon_NIKKOR_Z_180-600mm_f_5.6-6.3_VR_%2853959907371%29.jpg/500px-Nikon_NIKKOR_Z_180-600mm_f_5.6-6.3_VR_%2853959907371%29.jpg",
+        avoid: "Avoid for everyday street, portraits, or carry-on minimalism (~2.9kg dedicated wildlife rig requires a backpack/monopod and costs $5,600+)."
       }
     ];
+
+    const REVIEW_CATEGORIES = [
+      { id: "af", label: "Autofocus & Tracking", re: /\b(af|autofocus|focus|eye[- ]?af|tracking|bird|wildlife|subject|burst|fps|shutter|sports)\b/i },
+      { id: "iq", label: "Image Quality & Low-Light", re: /\b(sharp|sharpness|bokeh|noise|iso|dynamic range|low[- ]?light|night|color|colour|megapixel|mp|sensor|full[- ]?frame|aps-?c|raw|film sim|jpeg)\b/i },
+      { id: "video", label: "Video & Stabilization", re: /\b(video|4k|6k|8k|ibis|stabiliz|overheat|vlog|cinema|rolling shutter|open[- ]?gate|log|crop|audio|mic|gimbal|hybrid)\b/i },
+      { id: "ergonomics", label: "Size, Weight & Ergonomics", re: /\b(weight|heavy|light|lightweight|compact|small|grip|evf|viewfinder|dial|menu|battery|weather|seal|travel|carry|pocket|ergonomic|build|hand)\b/i },
+      { id: "lens", label: "Lenses & Mount Ecosystem", re: /\b(lens|lenses|glass|mount|zoom|prime|aperture|f\/?[1-9]|sigma|tamron|nikkor|fujinon|telephoto|focal|\d+mm|adapter)\b/i },
+      { id: "value", label: "Value, Price & Reliability", re: /\b(price|budget|cost|worth|value|cheap|expensive|used|refurb|card slot|sd slot|dual|reliable|upgrade|recommend|buy|avoid|money|\$\d+)\b/i }
+    ];
+
+    function classifyReview(item) {
+      const hay = `${item.title || ""} ${item.text || ""}`;
+      const matched = [];
+      for (const cat of REVIEW_CATEGORIES) {
+        if (cat.re.test(hay)) matched.push(cat.id);
+      }
+      const primary = matched[0] || "general";
+      return { ...item, category: primary, categories: matched.length ? matched : ["general"] };
+    }
+
+    function categoryLabel(id) {
+      return REVIEW_CATEGORIES.find(c => c.id === id)?.label || "General Gear Discussion";
+    }
 
     /* =========================================================================
        STATE
@@ -929,6 +1145,8 @@
         weightPref: "balanced",
         brand: "all",
         interests: ["street", "portraits", "video"],
+        reviewCategory: "all",
+        reviewKit: "all",
         engine: "webllm",
         webllmModel: "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
         groqModel: "llama-3.3-70b-versatile",
@@ -1091,7 +1309,7 @@
         })
       ];
       await Promise.allSettled(jobs);
-      return found;
+      return found.map(classifyReview);
     }
 
     async function searchLiveInternetReviews() {
@@ -1220,10 +1438,13 @@
 
     function buildGearContext() {
       const top4 = rankedKits.slice(0, 4).map((k, i) =>
-        `${i + 1}. [${k.grade.letter} ${k.overall}/100] ${k.body} + ${k.lens} ($${k.price}, ${k.weightG}g, ${k.sensor}) — Pros: ${k.pros} Cons: ${k.cons}`
+        `${i + 1}. [${k.grade.letter} ${k.overall}/100] ${k.body} + ${k.lens} ($${k.price}, ${k.weightG}g, ${k.sensor}) — Choose: ${k.pros} | Avoid if: ${k.avoid}`
       ).join("\n");
-      const revs = (state.liveReviews || []).slice(0, 6).map(r => `- [${r.source}] ${r.title}: ${r.text.slice(0, 140)}`).join("\n");
-      return `BUDGET: $${state.budget}\nINTERESTS: ${state.interests.join(", ")}\nPORTABILITY PREF: ${state.weightPref}\n\nTOP GRADED KITS:\n${top4}\n\nLIVE PULLED COMMUNITY COMMENTS:\n${revs || "(none pulled yet)"}`;
+      const avoid3 = getAvoidKits().map((k, i) =>
+        `${i + 1}. [AVOID] ${k.body} + ${k.lens} ($${k.price}, ${k.weightG}g) — Why skip: ${k.avoidReason}`
+      ).join("\n");
+      const revs = (state.liveReviews || []).slice(0, 6).map(r => `- [${r.source} • ${categoryLabel(r.category)}] ${r.title}: ${r.text.slice(0, 140)}`).join("\n");
+      return `BUDGET: $${state.budget}\nINTERESTS: ${state.interests.join(", ")}\nPORTABILITY PREF: ${state.weightPref}\n\nWHAT TO CHOOSE (TOP GRADED KITS):\n${top4}\n\nWHAT TO AVOID FOR THIS PROFILE:\n${avoid3}\n\nLIVE PULLED COMMUNITY COMMENTS:\n${revs || "(none pulled yet)"}`;
     }
 
     function openAiGradePass() { switchTab("ai"); runAiGradeSummary(); }
@@ -1233,16 +1454,18 @@
       const out = document.getElementById("ai-output");
       out.classList.add("visible");
       if (!isAiReady()) {
-        state.aiOutput = `Instant Graded Recommendation (Budget $${state.budget}, Interests: ${state.interests.join(", ")}):\n` +
-          rankedKits.slice(0, 4).map((k, i) => `${i + 1}. [${k.grade.letter} • ${k.overall}/100] ${k.body} + ${k.lens} ($${k.price.toLocaleString()}, ${k.weightG}g) — ${k.consensus}`).join("\n") +
+        const avoidList = getAvoidKits().map((k, i) => `${i + 1}. [SKIP] ${k.body} + ${k.lens} ($${k.price.toLocaleString()}) — ${k.avoidReason}`).join("\n");
+        state.aiOutput = `WHAT TO CHOOSE (Budget $${state.budget.toLocaleString()}, Interests: ${state.interests.join(", ")}):\n` +
+          rankedKits.slice(0, 3).map((k, i) => `${i + 1}. [${k.grade.letter} • ${k.overall}/100] ${k.body} + ${k.lens} ($${k.price.toLocaleString()}, ${k.weightG}g) — ${k.consensus}`).join("\n") +
+          `\n\nWHAT TO AVOID FOR YOUR PROFILE:\n${avoidList}` +
           `\n\nLoad a WebGPU model or add a Groq API key above for custom AI review synthesis.`;
         out.textContent = state.aiOutput; saveState(); return;
       }
       busy = true;
-      out.textContent = `Grading top camera & lens combos via ${state.engine === "groq" ? "Groq LPU" : "WebGPU"}...`;
+      out.textContent = `Grading What to Choose & What to Avoid via ${state.engine === "groq" ? "Groq LPU" : "WebGPU"}...`;
       try {
         state.aiOutput = await callLLM([
-          { role: "system", content: "You are a candid, expert photography gear reviewer. Grade the top 3 camera body + lens kits for the user's exact budget and interests, citing trade-offs and any live pulled community comments." },
+          { role: "system", content: "You are a candid, expert photography gear reviewer. Always structure your answer with two clear sections: (1) WHAT TO CHOOSE — grade the top 3 camera body + lens kits for the user's budget & interests citing live community comments; and (2) WHAT TO AVOID — name specific bodies, lenses, or buying traps to skip for this profile and why." },
           { role: "user", content: buildGearContext() }
         ], (p) => { out.textContent = p; });
         saveState();
@@ -1274,6 +1497,145 @@
     /* =========================================================================
        GRAPHICAL SVG RENDERERS (CAMERA SILHOUETTE, BAR CHART, SCATTER PLOT)
        ========================================================================= */
+    /* =========================================================================
+       REAL CAMERA & LENS PHOTOS + WHAT TO AVOID ENGINE
+       ========================================================================= */
+    function gearPhotosHtml(kit) {
+      const shortLens = kit.lens.split(" ").slice(0, 3).join(" ");
+      return `
+        <div class="gear-photos">
+          <div class="gear-photo-card" title="${esc(kit.body)} (Wikimedia Commons)">
+            <div class="gear-photo-box">
+              <img src="${esc(kit.bodyImg)}" alt="${esc(kit.body)} camera body" loading="lazy" referrerpolicy="no-referrer"
+                   onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+              <div style="display:none; padding:6px;">${cameraSvg(kit)}</div>
+            </div>
+            <div class="gear-photo-cap"><span>Body</span>${esc(kit.body)}</div>
+          </div>
+          <div class="gear-photo-card" title="${esc(kit.lens)} (Wikimedia Commons)">
+            <div class="gear-photo-box">
+              <img src="${esc(kit.lensImg)}" alt="${esc(kit.lens)} lens" loading="lazy" referrerpolicy="no-referrer"
+                   onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+              <div style="display:none; font-size:11px; color:var(--muted); text-align:center; padding:8px;">${esc(shortLens)}</div>
+            </div>
+            <div class="gear-photo-cap"><span>Lens</span>${esc(shortLens)}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function getAvoidKits() {
+      const budget = Number(state.budget || 2200);
+      const ints = state.interests.length ? state.interests : ["street"];
+      const topIds = new Set(rankedKits.slice(0, 5).map(k => k.id));
+      const pool = rankedKits.filter(k => !topIds.has(k.id));
+      const candidates = pool.length ? pool : rankedKits.slice(-3);
+
+      // Rank worst fits for user's exact profile (over-budget + low interest match + heavy when light preferred)
+      return [...candidates].map(k => {
+        const reasons = [];
+        if (k.price > budget) reasons.push(`$${(k.price - budget).toLocaleString()} over your $${budget.toLocaleString()} budget`);
+        if (k.interestScore < 76) reasons.push(`weak ${k.interestScore}/100 match for ${ints.map(id => INTERESTS.find(i => i.id === id)?.label || id).slice(0, 2).join(" & ")}`);
+        if (state.weightPref === "light" && k.weightG > 1050) reasons.push(`too heavy at ${k.weightG}g for ultra-light carry`);
+        if (!reasons.length) reasons.push(k.avoid);
+        const mismatchScore = (k.price > budget ? 40 + (k.price - budget) / 100 : 0) + (100 - k.interestScore) + (state.weightPref === "light" && k.weightG > 1000 ? 25 : 0);
+        return { ...k, mismatchScore, avoidReason: `${reasons.join(" • ")}. ${k.avoid}` };
+      }).sort((a, b) => b.mismatchScore - a.mismatchScore).slice(0, 3);
+    }
+
+    function getAvoidTraps() {
+      const budget = Number(state.budget || 2200);
+      const ints = state.interests;
+      const traps = [];
+      if (budget <= 2200) {
+        traps.push({
+          title: "Avoid Overspending on Body + Dim Kit Lens",
+          detail: "Putting 85% of a sub-$2,200 budget into a Full-Frame body with a slow f/4–7.1 kit zoom yields worse low-light & bokeh than an APS-C body paired with a fast f/2.8 or f/1.4 lens."
+        });
+      } else {
+        traps.push({
+          title: "Avoid Closed-Mount Lock-In Without Checking Lens Prices",
+          detail: "Before spending $2,500+, price out your 2nd and 3rd lenses. Third-party Sigma/Tamron options save $800–$1,500 over first-party pro zooms."
+        });
+      }
+      if (ints.includes("street") || state.weightPref === "light") {
+        traps.push({
+          title: "Avoid 1.5kg+ Pro Brick Zooms for Street & Travel",
+          detail: "Heavy f/2.8 Full-Frame telephotos and 2.5kg wildlife rigs look great on spec sheets but frequently get left in the hotel room."
+        });
+      }
+      if (ints.includes("video")) {
+        traps.push({
+          title: "Avoid Non-IBIS Bodies for Handheld Video",
+          detail: "Skip cameras without In-Body Image Stabilization (like ZV-E10 II, a6400, or EOS R8) if you shoot handheld walking 4K without a gimbal."
+        });
+      }
+      if (ints.includes("lowlight") || ints.includes("portraits")) {
+        traps.push({
+          title: "Avoid Variable-Aperture f/4.5–6.3 Superzooms Indoors",
+          detail: "Slow travel zooms force ISO 6400–12800 in dim rooms and flatten portrait backgrounds. Choose constant f/2.8 zooms or f/1.4–f/1.8 primes instead."
+        });
+      }
+      if (ints.includes("wildlife")) {
+        traps.push({
+          title: "Avoid Short <200mm Lenses or Older Contrast-AF Bodies",
+          detail: "Wildlife & sports demand 400mm+ equivalent reach and modern AI subject-tracking AF; cropping a 70mm photo destroys fine feather/action detail."
+        });
+      }
+      if (traps.length < 4) {
+        traps.push({
+          title: "Avoid Single-Slot Cameras for Paid Client Events",
+          detail: "If you shoot weddings or paid gigs, avoid single-SD-slot bodies (a6700, EOS R8, a7C II) — one corrupted card can wipe an entire shoot."
+        });
+      }
+      return traps.slice(0, 4);
+    }
+
+    function renderAvoidSection() {
+      const avoidKits = getAvoidKits();
+      const traps = getAvoidTraps();
+      document.getElementById("avoid-section").innerHTML = `
+        <div class="avoid-card">
+          <div class="card-head">
+            <h2 class="card-title" style="color:#991b1b;">&#9940; What to Avoid for Your Budget &amp; Interests</h2>
+            <span class="pill red">Skip These Mismatches &amp; Traps</span>
+          </div>
+
+          <div>
+            <span class="label" style="color:#991b1b; display:block; margin-bottom:7px;">Kits to Skip / Avoid for Your Current Profile</span>
+            <div class="avoid-kit-grid">
+              ${avoidKits.map(k => `
+                <div class="avoid-kit-item">
+                  <div style="display:flex; justify-content:space-between; gap:6px; align-items:center;">
+                    <span class="pill red">AVOID</span>
+                    <span style="font-size:12px; font-weight:800; color:#7f1d1d;">$${k.price.toLocaleString()} &bull; ${k.weightG}g</span>
+                  </div>
+                  <div class="avoid-thumb-row">
+                    <img src="${esc(k.bodyImg)}" alt="${esc(k.body)}" loading="lazy" referrerpolicy="no-referrer" />
+                    <img src="${esc(k.lensImg)}" alt="${esc(k.lens)}" loading="lazy" referrerpolicy="no-referrer" />
+                  </div>
+                  <div style="font-weight:800; font-size:13px; color:var(--text); line-height:1.25;">${esc(k.body)} + ${esc(k.lens)}</div>
+                  <div style="font-size:11.8px; color:#7f1d1d; line-height:1.45;">${esc(k.avoidReason)}</div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+
+          <div>
+            <span class="label" style="color:#991b1b; display:block; margin-bottom:7px;">Buying Traps to Avoid</span>
+            <div class="avoid-traps">
+              ${traps.map(t => `
+                <div class="trap-pill">
+                  <strong>&#9888; ${esc(t.title)}</strong>
+                  ${esc(t.detail)}
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     function cameraSvg(kit) {
       const isFF = kit.sensor.includes("Full-Frame");
       const isTele = /180-600|70-350|18-150/.test(kit.lens);
@@ -1369,15 +1731,16 @@
 
       renderBarChart();
       renderScatterChart();
+      renderAvoidSection();
 
-      // Kit cards
+      // Kit cards (What to Choose)
       document.getElementById("kits-list").innerHTML = shownKits.map((k, idx) => {
         const q = encodeURIComponent(`${k.body} ${k.lens} review`);
         const liveMatches = (state.liveReviews || []).filter(r => r.kitId === k.id).slice(0, 2);
         const liveHtml = liveMatches.length
           ? liveMatches.map(r => `
               <div class="review-quote">
-                <strong>${esc(r.source)}</strong> (${esc(r.author)}): "${esc(r.text.slice(0, 175))}"
+                <strong>${esc(r.source)}</strong> &bull; <span style="color:var(--navy); font-weight:700;">${esc(categoryLabel(r.category))}</span> (${esc(r.author)}): "${esc(r.text.slice(0, 175))}"
                 <a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">Source &nearr;</a>
               </div>
             `).join("")
@@ -1406,7 +1769,7 @@
             </div>
 
             <div class="kit-visual-row">
-              ${cameraSvg(k)}
+              ${gearPhotosHtml(k)}
               <div class="meters">
                 ${[
                   ["Interest Fit", k.interestScore, true],
@@ -1425,8 +1788,12 @@
             </div>
 
             <div class="pros-cons">
-              <div class="pc-box pro"><strong style="color:var(--green);">Strengths:</strong> ${esc(k.pros)}</div>
-              <div class="pc-box con"><strong style="color:var(--amber);">Trade-offs:</strong> ${esc(k.cons)}</div>
+              <div class="pc-box pro"><strong style="color:var(--green);">&#9989; Why Choose:</strong> ${esc(k.pros)}</div>
+              <div class="pc-box con"><strong style="color:var(--amber);">&#9878; Trade-offs:</strong> ${esc(k.cons)}</div>
+            </div>
+
+            <div class="pc-box avoid">
+              <strong style="color:#991b1b;">&#9940; What to Avoid / Skip This Kit If:</strong> ${esc(k.avoid)}
             </div>
 
             ${liveHtml}
@@ -1437,19 +1804,57 @@
               <a class="ref-link" href="https://www.youtube.com/results?search_query=${q}" target="_blank" rel="noopener noreferrer">YouTube Reviews &nearr;</a>
               <a class="ref-link" href="https://www.reddit.com/search/?q=${q}&sort=top" target="_blank" rel="noopener noreferrer">Reddit Comments &nearr;</a>
               <a class="ref-link" href="https://www.bhphotovideo.com/c/search?q=${encodeURIComponent(k.body + " " + k.lens)}" target="_blank" rel="noopener noreferrer">B&amp;H Specs &nearr;</a>
-              <button class="btn btn-sm btn-soft" style="margin-left:auto;" onclick="askAi('Give a candid buying verdict on ${k.body.replace(/'/g, "\\'")} + ${k.lens.replace(/'/g, "\\'")} for my $${state.budget} budget and interests (${state.interests.join(", ")}).')">AI Verdict &rarr;</button>
+              <button class="btn btn-sm" onclick="jumpToKitReviews('${k.id}')">Comments &rarr;</button>
+              <button class="btn btn-sm btn-soft" style="margin-left:auto;" onclick="askAi('Give a candid buying verdict (what to choose and what to avoid) on ${k.body.replace(/'/g, "\\'")} + ${k.lens.replace(/'/g, "\\'")} for my $${state.budget} budget and interests (${state.interests.join(", ")}).')">AI Verdict &rarr;</button>
             </div>
           </article>
         `;
       }).join("");
 
-      // Live Reviews tab
+      // Live Reviews tab — ensure all reviews are categorized, populate dropdowns, filter cleanly
+      const allRevs = (state.liveReviews || []).map(r => (r.category && Array.isArray(r.categories)) ? r : classifyReview(r));
+      state.liveReviews = allRevs;
+
+      // Populate Category Dropdown with live counts
+      const catSel = document.getElementById("review-cat-filter");
+      const catCounts = {};
+      allRevs.forEach(r => (r.categories || [r.category || "general"]).forEach(c => { catCounts[c] = (catCounts[c] || 0) + 1; }));
+      const catOpts = [
+        `<option value="all">All Categories (${allRevs.length})</option>`,
+        ...REVIEW_CATEGORIES.map(c => `<option value="${c.id}">${esc(c.label)} (${catCounts[c.id] || 0})</option>`),
+        `<option value="general">General Gear Discussion (${catCounts.general || 0})</option>`
+      ];
+      catSel.innerHTML = catOpts.join("");
+      catSel.value = state.reviewCategory || "all";
+
+      // Populate Kit Dropdown with live counts
+      const kitSel = document.getElementById("review-kit-filter");
+      const kitCounts = {};
+      allRevs.forEach(r => { const kid = r.kitId || "custom"; kitCounts[kid] = (kitCounts[kid] || 0) + 1; });
+      const kitOpts = [`<option value="all">All Kits &amp; Searches (${allRevs.length})</option>`];
+      Object.entries(kitCounts).forEach(([kid, cnt]) => {
+        const kit = CAMERA_KITS.find(k => k.id === kid);
+        const lbl = kit ? `${kit.body} + ${kit.lens.split(" ").slice(0, 3).join(" ")}` : "Custom Web Search";
+        kitOpts.push(`<option value="${esc(kid)}">${esc(lbl)} (${cnt})</option>`);
+      });
+      kitSel.innerHTML = kitOpts.join("");
+      if (!Object.prototype.hasOwnProperty.call(kitCounts, state.reviewKit)) state.reviewKit = "all";
+      kitSel.value = state.reviewKit || "all";
+
+      const filteredRevs = allRevs.filter(r => {
+        const catOk = state.reviewCategory === "all" || (r.categories || [r.category]).includes(state.reviewCategory);
+        const kitOk = state.reviewKit === "all" || (r.kitId || "custom") === state.reviewKit;
+        return catOk && kitOk;
+      });
+      document.getElementById("review-filter-count").textContent = `Showing ${filteredRevs.length} of ${allRevs.length} comments`;
+
       const revEl = document.getElementById("live-reviews-list");
-      revEl.innerHTML = (state.liveReviews || []).length
-        ? state.liveReviews.map(r => `
+      revEl.innerHTML = filteredRevs.length
+        ? filteredRevs.map(r => `
             <article class="review-card">
               <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; align-items:center;">
                 <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+                  <span class="pill green">${esc(categoryLabel(r.category))}</span>
                   <span class="pill navy">${esc(r.source)}</span>
                   <span class="pill accent">${esc(r.query)}</span>
                   <strong style="font-size:12.5px;">${esc(r.author)}</strong>
@@ -1460,7 +1865,9 @@
               <div style="font-size:12.5px; color:var(--muted);">${esc(r.text)}</div>
             </article>
           `).join("")
-        : `<div class="card" style="text-align:center; color:var(--muted);">Click <strong>Pull Fresh Comments</strong> above (or search a custom camera/lens) to fetch live community discussions from Hacker News, Photography StackExchange, and Lemmy.</div>`;
+        : (allRevs.length
+            ? `<div class="card" style="text-align:center; color:var(--muted);">No live comments match this category/kit filter. Select <strong>All Categories</strong> or pull fresh comments above.</div>`
+            : `<div class="card" style="text-align:center; color:var(--muted);">Click <strong>Pull Fresh Comments</strong> above (or search a custom camera/lens) to fetch categorized live community discussions from Hacker News, Photography StackExchange, and Lemmy.</div>`);
 
       // Compare table
       document.getElementById("compare-tbody").innerHTML = rankedKits.slice(0, 8).map(k => {
@@ -1468,7 +1875,12 @@
         return `
           <tr>
             <td><span class="pill ${k.withinBudget ? "accent" : ""}">${k.grade.letter} (${k.overall})</span></td>
-            <td><strong>${esc(k.body)}</strong><br/><span style="color:var(--muted); font-size:11.5px;">+ ${esc(k.lens)}</span></td>
+            <td>
+              <div style="display:flex; gap:8px; align-items:center;">
+                <img class="tbl-thumb" src="${esc(k.bodyImg)}" alt="${esc(k.body)}" loading="lazy" referrerpolicy="no-referrer" />
+                <div><strong>${esc(k.body)}</strong><br/><span style="color:var(--muted); font-size:11.5px;">+ ${esc(k.lens)}</span></div>
+              </div>
+            </td>
             <td>${esc(k.sensor)}</td>
             <td>${k.weightG}g</td>
             <td><strong>$${k.price.toLocaleString()}</strong></td>
@@ -1545,18 +1957,52 @@
       const hide = inp.type === "text"; inp.type = hide ? "password" : "text"; btn.textContent = hide ? "Show" : "Hide";
     }
 
+    function onReviewFilterChange() {
+      state.reviewCategory = document.getElementById("review-cat-filter").value;
+      state.reviewKit = document.getElementById("review-kit-filter").value;
+      saveState(); renderAll();
+    }
+
+    function jumpToKitReviews(kitId) {
+      state.reviewCategory = "all";
+      state.reviewKit = kitId;
+      saveState();
+      switchTab("reviews");
+      if (!(state.liveReviews || []).some(r => r.kitId === kitId)) {
+        const kit = CAMERA_KITS.find(k => k.id === kitId);
+        if (kit) {
+          document.getElementById("custom-gear-query").value = kit.body;
+          pullReviewsForTerm(kit.body, kit.id).then(res => {
+            state.liveReviews = [...res, ...(state.liveReviews || []).filter(r => r.kitId !== kit.id)];
+            saveState(); renderAll();
+          });
+        }
+      } else {
+        renderAll();
+      }
+    }
+
     function exportGearReport() {
       const lines = [
         `# LensCraft — Camera Body & Lens Graded Report`,
         `- **Budget:** $${state.budget.toLocaleString()} | **Interests:** ${state.interests.join(", ")} | **Portability:** ${state.weightPref}`,
-        ``
+        ``,
+        `## What to Choose (Top Graded Kits)`
       ];
       rankedKits.slice(0, 5).forEach((k, i) => {
-        lines.push(`## #${i + 1} [${k.grade.letter} • ${k.overall}/100] ${k.body} + ${k.lens} ($${k.price.toLocaleString()})`);
+        lines.push(`### #${i + 1} [${k.grade.letter} • ${k.overall}/100] ${k.body} + ${k.lens} ($${k.price.toLocaleString()})`);
         lines.push(`- **Specs:** ${k.sensor} | ${k.focal} | ${k.weightG}g`);
-        lines.push(`- **Strengths:** ${k.pros}`);
+        lines.push(`- **Why Choose:** ${k.pros}`);
         lines.push(`- **Trade-offs:** ${k.cons}`);
+        lines.push(`- **Avoid If:** ${k.avoid}`);
         lines.push(`- **Reviewer Consensus:** ${k.consensus}\n`);
+      });
+      lines.push(`## What to Avoid for Your Budget & Interests`);
+      getAvoidKits().forEach((k, i) => {
+        lines.push(`- **Skip #${i + 1}: ${k.body} + ${k.lens} ($${k.price.toLocaleString()})** — ${k.avoidReason}`);
+      });
+      getAvoidTraps().forEach(t => {
+        lines.push(`- **Trap — ${t.title}:** ${t.detail}`);
       });
       const blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
       const url = URL.createObjectURL(blob);
@@ -1571,7 +2017,8 @@
 
     Object.assign(window, {
       switchTab, onFilterChange, toggleInterest, searchLiveInternetReviews,
-      searchCustomGearQuery, selectEngine, initWebLLM, savePrefs, toggleKey,
+      searchCustomGearQuery, onReviewFilterChange, jumpToKitReviews,
+      selectEngine, initWebLLM, savePrefs, toggleKey,
       openAiGradePass, runAiGradeSummary, askAi, exportGearReport, resetApp
     });
 
