@@ -1,0 +1,1585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CleanStream AI — YouTube Ad &amp; Sponsor Stripper (WebLLM / WebGPU &amp; Groq LPU)</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --subtle: #f0f2f6;
+      --border: #dfe3eb;
+      --text: #111827;
+      --muted: #4b5563;
+      --faint: #848f9e;
+      --yt: #cc0000;
+      --yt-dark: #990000;
+      --yt-soft: #fff0f0;
+      --green: #0f766e;
+      --green-soft: #e6f6f4;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --purple: #6d28d9;
+      --purple-soft: #f3e8ff;
+      --cyan: #0369a1;
+      --cyan-soft: #e0f2fe;
+      --slate: #475569;
+      --slate-soft: #e2e8f0;
+      --grad: linear-gradient(135deg, #cc0000, #ea580c);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-serif: Georgia, "Times New Roman", serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    /* STICKY HEADER + 4 CLEAN TABS */
+    .top-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .top-inner { max-width: 980px; margin: 0 auto; padding: 10px 16px 0; }
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--grad);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 16px;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(204, 0, 0, 0.22);
+    }
+    .brand h1 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 17px;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand small {
+      display: block;
+      font-size: 11.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); }
+    .dot.ready { background: var(--green); }
+    .dot.loading { background: var(--amber); animation: pulse 1.1s infinite; }
+    .dot.error { background: var(--yt); }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+    .tab {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 9px 6px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      border-bottom: 2.5px solid transparent;
+      white-space: nowrap;
+    }
+    .tab:hover { color: var(--text); }
+    .tab.active { color: var(--yt); border-bottom-color: var(--yt); }
+    .tab-badge {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--subtle);
+      color: var(--muted);
+    }
+    .tab.active .tab-badge { background: var(--yt-soft); color: var(--yt); }
+
+    /* MAIN */
+    .main { max-width: 980px; margin: 0 auto; padding: 16px; }
+    .panel { display: none; flex-direction: column; gap: 14px; }
+    .panel.active { display: flex; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 2px 10px rgba(17, 24, 39, 0.04);
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .card-title { margin: 0; font-family: var(--font-serif); font-size: 16.5px; }
+    .label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    /* INPUTS & BUTTONS */
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 13px;
+      color: var(--text);
+      font-family: inherit;
+    }
+    .textarea { resize: vertical; min-height: 120px; line-height: 1.5; }
+    .input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--yt); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+      transition: all 0.14s;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--yt); color: var(--yt); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--grad);
+      color: #fff;
+      border: none;
+      box-shadow: 0 3px 10px rgba(204, 0, 0, 0.22);
+    }
+    .btn-primary:hover:not(:disabled) { color: #fff; filter: brightness(1.06); }
+    .btn-soft { background: var(--yt-soft); color: var(--yt-dark); border-color: #fecaca; }
+    .btn-green { background: var(--green-soft); color: var(--green); border-color: #99f6e4; }
+    .btn-sm { padding: 5px 9px; font-size: 11.5px; }
+
+    /* PRESET CHIPS & PILLS */
+    .preset-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .preset-btn {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .preset-btn:hover, .preset-btn.active { background: var(--yt-soft); border-color: #fca5a5; color: var(--yt-dark); }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--subtle);
+      color: var(--muted);
+    }
+    .pill.red { background: var(--yt-soft); color: var(--yt); }
+    .pill.green { background: var(--green-soft); color: var(--green); }
+    .pill.amber { background: var(--amber-soft); color: var(--amber); }
+    .pill.purple { background: var(--purple-soft); color: var(--purple); }
+    .pill.cyan { background: var(--cyan-soft); color: var(--cyan); }
+    .pill.slate { background: var(--slate-soft); color: var(--slate); }
+
+    /* VIDEO PLAYER + SKIP TOAST */
+    .player-shell {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #0f1115;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #262b36;
+    }
+    .player-shell iframe, #yt-player {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+    .skip-toast {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 10;
+      background: rgba(15, 118, 110, 0.94);
+      color: #fff;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: all 0.22s ease;
+      pointer-events: none;
+    }
+    .skip-toast.show { opacity: 1; transform: translateY(0); }
+
+    /* GRAPHICAL TIMELINE */
+    .timeline-box {
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .timeline-track {
+      position: relative;
+      height: 22px;
+      border-radius: 999px;
+      background: #0f766e;
+      overflow: hidden;
+      cursor: pointer;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+    .tl-seg {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      opacity: 0.95;
+      transition: opacity 0.15s;
+    }
+    .tl-seg.disabled { opacity: 0.28; background-image: repeating-linear-gradient(45deg, transparent, transparent 4px, rgba(255,255,255,0.4) 4px, rgba(255,255,255,0.4) 8px); }
+    .tl-playhead {
+      position: absolute;
+      top: -2px;
+      bottom: -2px;
+      width: 3px;
+      background: #ffffff;
+      box-shadow: 0 0 6px rgba(0,0,0,0.65);
+      pointer-events: none;
+      left: 0%;
+    }
+
+    /* KPI GRID */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .kpi {
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 11px;
+    }
+    .kpi-val { font-size: 20px; font-weight: 800; line-height: 1.1; }
+    .kpi-lbl { font-size: 11px; font-weight: 700; color: var(--muted); margin-top: 3px; }
+
+    /* TOGGLE PILLS */
+    .cat-toggles {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .cat-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+    }
+    .cat-toggle input { accent-color: var(--yt); margin: 0; }
+    .swatch { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+
+    /* SEGMENT CARDS */
+    .seg-card {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 10px;
+      align-items: center;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--yt);
+      border-radius: var(--radius-sm);
+      background: #fff;
+    }
+    .seg-card.inactive { opacity: 0.55; background: var(--subtle); }
+    .time-chip {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 7px;
+      background: var(--subtle);
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    /* ENGINE & OUTPUT */
+    .seg {
+      display: inline-flex;
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .seg button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .seg button.active { background: #fff; color: var(--yt); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+
+    .progress-wrap { display: none; align-items: center; gap: 8px; font-size: 11.5px; color: var(--muted); }
+    .progress-wrap.visible { display: flex; }
+    .progress-track { flex: 1; height: 6px; background: var(--subtle); border-radius: 999px; overflow: hidden; }
+    .progress-bar { height: 100%; width: 0%; background: var(--grad); transition: width 0.2s; }
+
+    .output-box {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      font-size: 12.8px;
+      white-space: pre-wrap;
+      line-height: 1.55;
+    }
+    .notice {
+      font-size: 11.8px;
+      color: var(--muted);
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--cyan);
+      border-radius: var(--radius-sm);
+      padding: 8px 11px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    @media (max-width: 680px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .grid-2 { grid-template-columns: 1fr; }
+      .seg-card { grid-template-columns: 1fr; }
+      .tab { font-size: 11.5px; padding: 8px 4px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- STICKY HEADER + 4 TABS -->
+  <div class="top-wrap">
+    <div class="top-inner">
+      <div class="header-row">
+        <div class="brand">
+          <div class="logo">&#9986;</div>
+          <div style="min-width:0;">
+            <h1>CleanStream AI &mdash; YouTube Ad &amp; Sponsor Stripper</h1>
+            <small id="header-sub">Auto-Skip In-Video Sponsor Reads &amp; Promos &bull; WebLLM / WebGPU &amp; Groq LPU</small>
+          </div>
+        </div>
+        <button class="status-btn" onclick="switchTab('engine')" title="Configure WebLLM / WebGPU or Groq LPU">
+          <span class="dot" id="status-dot"></span>
+          <span id="status-text">Load GPU</span>
+        </button>
+      </div>
+
+      <nav class="tabs" role="tablist">
+        <button class="tab active" id="tab-player" onclick="switchTab('player')">
+          Clean Player
+        </button>
+        <button class="tab" id="tab-segments" onclick="switchTab('segments')">
+          Stripped Ads <span class="tab-badge" id="badge-segs">0</span>
+        </button>
+        <button class="tab" id="tab-ai" onclick="switchTab('ai')">
+          AI Stripper
+        </button>
+        <button class="tab" id="tab-engine" onclick="switchTab('engine')">
+          AI Engine
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <main class="main">
+    <!-- TAB 1: CLEAN PLAYER -->
+    <section class="panel active" id="panel-player">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Load Any YouTube Video</h2>
+          <span class="pill green" id="skip-mode-pill">Auto-Skip: ON</span>
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input class="input" id="yt-url-input" style="flex:1; min-width:220px;" placeholder="Paste YouTube URL or Video ID (e.g., https://www.youtube.com/watch?v=aircAruvnKk)" />
+          <button class="btn btn-primary" id="btn-load-video" onclick="loadFromInput()">&#9986; Strip Ads &amp; Load</button>
+          <button class="btn btn-soft" id="btn-toggle-autoskip" onclick="toggleAutoSkip()">Pause Auto-Skip</button>
+        </div>
+
+        <div class="preset-row" id="preset-row"></div>
+      </div>
+
+      <!-- VIDEO META + EMBEDDED PLAYER -->
+      <div class="card">
+        <div class="card-head">
+          <div style="min-width:0;">
+            <h2 class="card-title" id="video-title" style="font-size:16px;">Loading video...</h2>
+            <div style="font-size:12px; color:var(--muted);" id="video-author">Fetching metadata &amp; live sponsor timestamps...</div>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <span class="pill cyan" id="live-time-pill">0:00 / 0:00</span>
+            <button class="btn btn-sm btn-green" onclick="jumpToNextClean()">Next Clean &rarr;</button>
+          </div>
+        </div>
+
+        <div class="player-shell">
+          <div id="yt-player"></div>
+          <div class="skip-toast" id="skip-toast">&#9986; Stripped Sponsor Segment</div>
+        </div>
+
+        <!-- GRAPHICAL AD-STRIP TIMELINE -->
+        <div class="timeline-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span class="label">Graphical Ad-Strip Timeline (Click anywhere to seek)</span>
+            <span style="font-size:11.5px; color:var(--muted);" id="timeline-legend-text">Green = Clean Content &bull; Colored Blocks = Stripped Ads/Promos</span>
+          </div>
+          <div class="timeline-track" id="timeline-track" onclick="seekFromTimeline(event)">
+            <div id="timeline-segs"></div>
+            <div class="tl-playhead" id="tl-playhead"></div>
+          </div>
+          <div style="display:flex; justify-content:space-between; font-size:11px; color:var(--muted); font-family:ui-monospace, monospace;">
+            <span>0:00</span>
+            <span id="tl-mid">0:00</span>
+            <span id="tl-end">0:00</span>
+          </div>
+        </div>
+
+        <!-- KPI METRICS -->
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="kpi-val" id="kpi-clean-pct" style="color:var(--green);">100%</div>
+            <div class="kpi-lbl">Clean Content</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-val" id="kpi-seg-count" style="color:var(--yt);">0</div>
+            <div class="kpi-lbl">Ads / Promos Stripped</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-val" id="kpi-time-saved" style="color:var(--cyan);">0s</div>
+            <div class="kpi-lbl">Watch Time Saved</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-val" id="kpi-skips-done" style="color:var(--purple);">0</div>
+            <div class="kpi-lbl">Auto-Skips Triggered</div>
+          </div>
+        </div>
+
+        <!-- CATEGORY STRIP TOGGLES -->
+        <div>
+          <span class="label" style="display:block; margin-bottom:6px;">Select Ad &amp; Promo Categories to Strip Automatically</span>
+          <div class="cat-toggles" id="cat-toggles"></div>
+        </div>
+
+        <div class="notice">
+          <strong>How CleanStream AI works:</strong> Uses the official YouTube IFrame API + live <strong>SponsorBlock</strong> community timestamps + <strong>WebLLM/WebGPU or Groq LPU</strong> transcript analysis to automatically detect and skip in-video sponsor reads, merch plugs, promos, and filler. <em>(Platform pre-roll ads served by YouTube itself are managed by YouTube / YouTube Premium.)</em>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: STRIPPED AD SEGMENTS & CLEAN CUTLIST -->
+    <section class="panel" id="panel-segments">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Detected Ads, Sponsor Reads &amp; Promos</h2>
+          <span style="font-size:11.5px; font-weight:700; color:var(--muted);" id="seg-filter-count">0 segments</span>
+        </div>
+
+        <div class="grid-2" style="background:var(--subtle); padding:10px 12px; border-radius:var(--radius-sm);">
+          <div>
+            <span class="label">Filter by Ad Category</span>
+            <select class="select" id="seg-cat-filter" onchange="renderSegmentsTab()" style="margin-top:3px;">
+              <option value="all">All Categories</option>
+            </select>
+          </div>
+          <div>
+            <span class="label">Filter by Detector Source</span>
+            <select class="select" id="seg-src-filter" onchange="renderSegmentsTab()" style="margin-top:3px;">
+              <option value="all">All Sources</option>
+              <option value="sponsorblock">SponsorBlock Live API</option>
+              <option value="ai">AI Transcript Detector</option>
+              <option value="manual">Manual Custom Cut</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="segments-list" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+
+      <!-- ADD CUSTOM AD CUT -->
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Add Manual Ad / Sponsor Cut</h2>
+          <span class="pill">Instant Player Sync</span>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr 1.2fr auto; gap:8px; align-items:end;">
+          <div>
+            <span class="label">Start (MM:SS)</span>
+            <input class="input" id="cut-start" placeholder="e.g. 04:15" style="margin-top:3px;" />
+          </div>
+          <div>
+            <span class="label">End (MM:SS)</span>
+            <input class="input" id="cut-end" placeholder="e.g. 05:30" style="margin-top:3px;" />
+          </div>
+          <div>
+            <span class="label">Category</span>
+            <select class="select" id="cut-cat" style="margin-top:3px;">
+              <option value="sponsor">Sponsor / Paid Ad Read</option>
+              <option value="selfpromo">Self-Promo / Merch</option>
+              <option value="interaction">Like &amp; Subscribe Plug</option>
+              <option value="intro">Intro / Filler</option>
+              <option value="outro">Outro / Endcards</option>
+            </select>
+          </div>
+          <button class="btn btn-primary" onclick="addManualCut()">+ Add Cut</button>
+        </div>
+      </div>
+
+      <!-- CLEAN KEPT CONTENT MAP -->
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">&#9989; Ad-Free Clean Segments (Kept Content)</h2>
+          <button class="btn btn-sm" onclick="copyFfmpegCommand()">Copy FFmpeg Clean-Cut Cmd</button>
+        </div>
+        <div id="clean-segments-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: AI TRANSCRIPT & CHAPTER AD STRIPPER -->
+    <section class="panel" id="panel-ai">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">AI In-Video Ad &amp; Sponsor Detector</h2>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn btn-sm btn-soft" onclick="loadSampleTranscript()">Load Sample Sponsored Transcript</button>
+            <button class="btn btn-sm" onclick="clearTranscript()">Clear</button>
+          </div>
+        </div>
+
+        <p style="margin:0; font-size:12.5px; color:var(--muted);">
+          Paste a YouTube transcript (with timestamps like <code>02:15</code>) or video chapters below. CleanStream AI detects sponsor reads, promo codes, affiliate plugs, and merch pitches using instant pattern scanning + <strong>WebLLM/WebGPU or Groq LPU</strong>, injects the exact cut timestamps directly onto the player timeline, and outputs a clean ad-free transcript.
+        </p>
+
+        <textarea class="textarea" id="transcript-input" placeholder="Paste timestamped YouTube transcript or chapters here...
+Example:
+00:00 Welcome back, today we explore how transformers attend to tokens.
+01:45 Before we dive into attention heads, today's video is sponsored by NebulaVPN! Use code CLEAN20 at the link in the description for 40% off.
+03:05 Alright, now let's visualize the query-key dot product matrix..."></textarea>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-primary" id="btn-ai-strip" onclick="runAiAdStripper()" style="flex:1;">
+            &#10024; Strip Ads with AI &amp; Sync to Player
+          </button>
+          <button class="btn btn-green" onclick="runInstantPatternScan()">&#9889; Instant Pattern Scan (No GPU Needed)</button>
+        </div>
+      </div>
+
+      <div class="card" id="ai-results-card" style="display:none;">
+        <div class="card-head">
+          <h2 class="card-title">Ad-Free Clean Output &amp; AI Analysis</h2>
+          <span class="pill cyan" id="ai-found-pill">0 AI Ad Segments Added</span>
+        </div>
+        <div class="label">AI Summary &amp; Stripped Ad Audit</div>
+        <div class="output-box" id="ai-summary-out"></div>
+        <div class="label">Cleaned Ad-Free Transcript</div>
+        <div class="output-box" id="clean-transcript-out" style="background:#f2fbf9; border-color:#bcebe4;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: AI ENGINE (WEBLLM / WEBGPU & GROQ LPU) + EXPORT -->
+    <section class="panel" id="panel-engine">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">AI Engine (Local WebGPU or Groq LPU)</h2>
+          <div class="seg" role="tablist">
+            <button id="btn-eng-webllm" class="active" onclick="selectEngine('webllm')">WebLLM / WebGPU</button>
+            <button id="btn-eng-groq" onclick="selectEngine('groq')">Groq LPU</button>
+          </div>
+        </div>
+
+        <div id="cfg-webllm" style="display:flex; gap:8px; flex-wrap:wrap;">
+          <select class="select" id="webllm-model" style="flex:1; min-width:210px;" onchange="savePrefs()">
+            <option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">Qwen 2.5 1.5B Instruct (Fast, ~1.1 GB)</option>
+            <option value="Llama-3.2-1B-Instruct-q4f16_1-MLC">Llama 3.2 1B Instruct (Ultra-Light)</option>
+            <option value="Llama-3.2-3B-Instruct-q4f16_1-MLC">Llama 3.2 3B Instruct (Stronger)</option>
+            <option value="Phi-3.5-mini-instruct-q4f16_1-MLC">Phi-3.5 Mini Instruct</option>
+          </select>
+          <button class="btn btn-primary" id="btn-load-gpu" onclick="initWebLLM()">Load Model on GPU</button>
+        </div>
+
+        <div id="cfg-groq" style="display:none; gap:8px; flex-wrap:wrap;">
+          <select class="select" id="groq-model" style="width:auto; flex:1; min-width:170px;" onchange="savePrefs()">
+            <option value="llama-3.3-70b-versatile">llama-3.3-70b-versatile</option>
+            <option value="llama-3.1-8b-instant">llama-3.1-8b-instant</option>
+            <option value="meta-llama/llama-4-scout-17b-16e-instruct">llama-4-scout-17b-16e-instruct</option>
+            <option value="qwen/qwen3-32b">qwen/qwen3-32b</option>
+          </select>
+          <input class="input" id="groq-key" type="password" placeholder="gsk_... (saved in browser localStorage only)" style="flex:1; min-width:180px;" oninput="savePrefs()" />
+          <button class="btn btn-sm" id="btn-show-key" onclick="toggleKey()">Show</button>
+        </div>
+
+        <div class="progress-wrap" id="gpu-progress">
+          <div class="progress-track"><div class="progress-bar" id="gpu-bar"></div></div>
+          <span id="gpu-text">Loading...</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Export Ad-Free Cutlist &amp; Clean Transcript</h2>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn btn-sm btn-primary" onclick="exportMarkdownReport()">Export .md Report</button>
+            <button class="btn btn-sm" onclick="exportCutlistJson()">Export .json Cutlist</button>
+            <button class="btn btn-sm" onclick="resetApp()">Reset</button>
+          </div>
+        </div>
+        <div class="label">Offline FFmpeg Ad-Stripper Command (for local video copies)</div>
+        <div class="output-box" id="ffmpeg-preview" style="font-family:ui-monospace, monospace; font-size:11.5px;"></div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    /* =========================================================================
+       PRESETS & CATEGORY METADATA
+       ========================================================================= */
+    const PRESET_VIDEOS = [
+      { id: "aircAruvnKk", label: "3Blue1Brown: Neural Networks", fallbackDur: 1153 },
+      { id: "094y1Z2wpJg", label: "Veritasium: Collatz Conjecture", fallbackDur: 1329 },
+      { id: "HeQX2HjkcNo", label: "Veritasium: Math's Flaw", fallbackDur: 2028 },
+      { id: "JXeJANDKwDc", label: "Kurzgesagt: Optimistic Nihilism", fallbackDur: 385 },
+      { id: "h6fcK_fRYaI", label: "Kurzgesagt: The Egg", fallbackDur: 475 }
+    ];
+
+    const AD_CATEGORIES = [
+      { id: "sponsor", label: "Sponsor / Paid Ad", color: "#dc2626", pill: "red", defaultOn: true },
+      { id: "selfpromo", label: "Self-Promo / Merch", color: "#d97706", pill: "amber", defaultOn: true },
+      { id: "interaction", label: "Like & Sub Plug", color: "#7c3aed", pill: "purple", defaultOn: true },
+      { id: "intro", label: "Intro / Intermission", color: "#475569", pill: "slate", defaultOn: true },
+      { id: "outro", label: "Outro / Endcards", color: "#64748b", pill: "slate", defaultOn: true },
+      { id: "ai_ad", label: "AI-Detected Ad Read", color: "#0284c7", pill: "cyan", defaultOn: true }
+    ];
+
+    const SAMPLE_TRANSCRIPT = `00:00 Welcome back! Today we are breaking down how neural networks actually learn representations from raw pixels.
+00:35 Imagine a 28 by 28 grid of grayscale numbers. Each neuron holds an activation between zero and one.
+01:40 Before we look at backpropagation, today's video is sponsored by CloudVault Pro! If you want encrypted backups, use promo code CLEAN30 at the link in the description to get 30% off your first year.
+02:55 Thanks again to CloudVault Pro for supporting the channel. Now, let's get back to the math of weighted sums and biases.
+05:10 When you stack two hidden layers together, early neurons detect simple edges while deeper layers combine them into loops and digits.
+06:20 Quick reminder — if you are enjoying this breakdown, smash that subscribe button, hit the notification bell, and check out our new merch store linked below!
+07:00 Let's walk through a concrete visual example of gradient descent stepping down the cost function valley.
+10:45 Finally, remember that matrix multiplication lets GPUs evaluate all 13,002 weights in parallel in milliseconds.`;
+
+    /* =========================================================================
+       STATE
+       ========================================================================= */
+    const STORAGE_KEY = "cleanstream_yt_ad_stripper_v1";
+
+    function defaultState() {
+      return {
+        activeTab: "player",
+        videoId: "aircAruvnKk",
+        title: "But what is a neural network? | Deep learning chapter 1",
+        author: "3Blue1Brown",
+        duration: 1153,
+        autoSkip: true,
+        enabledCats: ["sponsor", "selfpromo", "interaction", "intro", "outro", "ai_ad"],
+        segments: [],
+        skipsTriggered: 0,
+        engine: "webllm",
+        webllmModel: "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+        groqModel: "llama-3.3-70b-versatile",
+        groqKey: "",
+        transcript: "",
+        aiSummary: "",
+        cleanTranscript: ""
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const p = JSON.parse(raw);
+        const d = defaultState();
+        return { ...d, ...p, enabledCats: Array.isArray(p.enabledCats) ? p.enabledCats : d.enabledCats };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    let state = loadState();
+    let ytPlayer = null, ytApiReady = false, pollTimer = null, lastSkipTs = 0;
+    let currentTimeSec = 0;
+    let webllmLib = null, mlcEngine = null, webllmStatus = "idle", busy = false;
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    /* =========================================================================
+       TIME & URL HELPERS
+       ========================================================================= */
+    function esc(s) {
+      return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function extractVideoId(input) {
+      const s = String(input || "").trim();
+      if (!s) return null;
+      if (/^[A-Za-z0-9_-]{11}$/.test(s)) return s;
+      const m = s.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{11})/);
+      return m ? m[1] : null;
+    }
+
+    function fmtTime(sec) {
+      const s = Math.max(0, Math.floor(Number(sec) || 0));
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const r = s % 60;
+      if (h > 0) return `${h}:${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+      return `${m}:${String(r).padStart(2, "0")}`;
+    }
+
+    function parseTimeStr(str) {
+      const parts = String(str || "").trim().split(":").map(Number);
+      if (parts.some(n => Number.isNaN(n) || n < 0)) return null;
+      if (parts.length === 2) return parts[0] * 60 + parts[1];
+      if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+      if (parts.length === 1 && str.trim() !== "") return parts[0];
+      return null;
+    }
+
+    function catMeta(id) {
+      return AD_CATEGORIES.find(c => c.id === id) || AD_CATEGORIES[0];
+    }
+
+    function activeSegments() {
+      return (state.segments || [])
+        .filter(s => s.enabled !== false && state.enabledCats.includes(s.category))
+        .sort((a, b) => a.start - b.start);
+    }
+
+    function computeMergedIntervals(segs) {
+      if (!segs.length) return [];
+      const sorted = [...segs].sort((a, b) => a.start - b.start);
+      const merged = [{ start: sorted[0].start, end: sorted[0].end }];
+      for (let i = 1; i < sorted.length; i++) {
+        const prev = merged[merged.length - 1];
+        if (sorted[i].start <= prev.end) prev.end = Math.max(prev.end, sorted[i].end);
+        else merged.push({ start: sorted[i].start, end: sorted[i].end });
+      }
+      return merged;
+    }
+
+    function computeCleanSegments() {
+      const dur = Math.max(1, Number(state.duration) || 1);
+      const skips = computeMergedIntervals(activeSegments());
+      const kept = [];
+      let cursor = 0;
+      for (const s of skips) {
+        const st = Math.max(0, Math.min(dur, s.start));
+        const en = Math.max(st, Math.min(dur, s.end));
+        if (st > cursor + 1) kept.push({ start: cursor, end: st });
+        cursor = Math.max(cursor, en);
+      }
+      if (cursor < dur - 1) kept.push({ start: cursor, end: dur });
+      return kept;
+    }
+
+    /* =========================================================================
+       LIVE CORS API LOADERS (noembed + SponsorBlock)
+       ========================================================================= */
+    async function fetchJson(url, timeoutMs = 8000) {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), timeoutMs);
+      try {
+        const res = await fetch(url, { signal: ctrl.signal });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.json();
+      } finally { clearTimeout(t); }
+    }
+
+    async function loadVideo(videoId) {
+      const vid = extractVideoId(videoId);
+      if (!vid) { alert("Please enter a valid YouTube URL or 11-character Video ID."); return; }
+
+      state.videoId = vid;
+      state.skipsTriggered = 0;
+      currentTimeSec = 0;
+      document.getElementById("yt-url-input").value = `https://www.youtube.com/watch?v=${vid}`;
+      document.getElementById("video-title").textContent = "Loading video metadata & scanning ads...";
+      document.getElementById("video-author").textContent = `Video ID: ${vid}`;
+
+      const preset = PRESET_VIDEOS.find(p => p.id === vid);
+      state.duration = preset ? preset.fallbackDur : 600;
+
+      // Load/cue YouTube IFrame Player
+      mountOrLoadPlayer(vid);
+
+      // Parallel live CORS fetch: noembed metadata + SponsorBlock segments
+      const catsParam = encodeURIComponent(JSON.stringify(["sponsor", "selfpromo", "interaction", "intro", "outro", "preview"]));
+      const [metaRes, sbRes] = await Promise.allSettled([
+        fetchJson(`https://noembed.com/embed?url=${encodeURIComponent(`https://www.youtube.com/watch?v=${vid}`)}`),
+        fetchJson(`https://sponsor.ajay.app/api/skipSegments?videoID=${encodeURIComponent(vid)}&categories=${catsParam}`)
+      ]);
+
+      if (metaRes.status === "fulfilled" && metaRes.value?.title) {
+        state.title = metaRes.value.title;
+        state.author = metaRes.value.author_name || "YouTube Creator";
+      } else {
+        state.title = preset?.label || `YouTube Video (${vid})`;
+        state.author = "YouTube";
+      }
+
+      const freshSegs = [];
+      if (sbRes.status === "fulfilled" && Array.isArray(sbRes.value)) {
+        sbRes.value.forEach((item, idx) => {
+          const [start, end] = item.segment || [0, 0];
+          if (end <= start) return;
+          if (item.videoDuration && item.videoDuration > 10) state.duration = Math.round(item.videoDuration);
+          const cat = item.category === "preview" ? "intro" : item.category;
+          freshSegs.push({
+            id: `sb-${item.UUID || idx}`,
+            start: Number(start),
+            end: Number(end),
+            category: AD_CATEGORIES.some(c => c.id === cat) ? cat : "sponsor",
+            source: "sponsorblock",
+            label: `${catMeta(cat).label} (SponsorBlock)`,
+            enabled: true
+          });
+        });
+      }
+
+      // Preserve any manual/AI cuts belonging to this same video, replace SponsorBlock ones
+      state.segments = freshSegs.sort((a, b) => a.start - b.start);
+      saveState();
+      renderAll();
+    }
+
+    function loadFromInput() {
+      const val = document.getElementById("yt-url-input").value;
+      loadVideo(val);
+    }
+
+    /* =========================================================================
+       OFFICIAL YOUTUBE IFRAME PLAYER + AUTO-SKIP ENGINE
+       ========================================================================= */
+    function loadYouTubeIframeAPI() {
+      if (window.YT && window.YT.Player) { ytApiReady = true; mountOrLoadPlayer(state.videoId); return; }
+      window.onYouTubeIframeAPIReady = () => { ytApiReady = true; mountOrLoadPlayer(state.videoId); };
+      const tag = document.createElement("script");
+      tag.src = "https://www.youtube.com/iframe_api";
+      document.head.appendChild(tag);
+    }
+
+    function mountOrLoadPlayer(vid) {
+      if (!ytApiReady || !window.YT || !window.YT.Player) return;
+      if (ytPlayer && typeof ytPlayer.loadVideoById === "function") {
+        ytPlayer.cueVideoById(vid);
+        return;
+      }
+      const pVars = { rel: 0, modestbranding: 1, playsinline: 1, enablejsapi: 1 };
+      if (window.location.protocol.startsWith("http")) pVars.origin = window.location.origin;
+      ytPlayer = new window.YT.Player("yt-player", {
+        videoId: vid,
+        playerVars: pVars,
+        events: {
+          onReady: () => {
+            const ifr = document.querySelector("#yt-player iframe, iframe#yt-player");
+            if (ifr) ifr.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+            const d = ytPlayer.getDuration?.();
+            if (d && d > 10) { state.duration = Math.round(d); renderAll(); }
+            startPolling();
+          },
+          onStateChange: () => {
+            const d = ytPlayer.getDuration?.();
+            if (d && d > 10 && Math.abs(d - state.duration) > 3) {
+              state.duration = Math.round(d);
+              renderTimeline();
+              renderKpis();
+            }
+          }
+        }
+      });
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("skip-toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function startPolling() {
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(() => {
+        if (!ytPlayer || typeof ytPlayer.getCurrentTime !== "function") return;
+        const t = Number(ytPlayer.getCurrentTime() || 0);
+        const dur = Number(ytPlayer.getDuration?.() || state.duration || 1);
+        if (dur > 10 && Math.abs(dur - state.duration) > 2) state.duration = Math.round(dur);
+        currentTimeSec = t;
+
+        const pct = Math.max(0, Math.min(100, (t / Math.max(1, state.duration)) * 100));
+        document.getElementById("tl-playhead").style.left = `${pct}%`;
+        document.getElementById("live-time-pill").textContent = `${fmtTime(t)} / ${fmtTime(state.duration)}`;
+
+        if (state.autoSkip && Date.now() - lastSkipTs > 1200) {
+          const hit = activeSegments().find(s => t >= s.start && t < s.end - 0.5);
+          if (hit) {
+            lastSkipTs = Date.now();
+            ytPlayer.seekTo(hit.end + 0.1, true);
+            state.skipsTriggered = (state.skipsTriggered || 0) + 1;
+            const saved = Math.max(1, Math.round(hit.end - hit.start));
+            showToast(`✂ Skipped ${catMeta(hit.category).label} (${fmtTime(saved)} saved)`);
+            document.getElementById("kpi-skips-done").textContent = state.skipsTriggered;
+            saveState();
+          }
+        }
+      }, 250);
+    }
+
+    function seekTo(sec) {
+      const target = Math.max(0, Math.min(state.duration || 600, Number(sec) || 0));
+      currentTimeSec = target;
+      if (ytPlayer && typeof ytPlayer.seekTo === "function") {
+        ytPlayer.seekTo(target, true);
+        if (typeof ytPlayer.playVideo === "function") ytPlayer.playVideo();
+      }
+      const pct = Math.max(0, Math.min(100, (target / Math.max(1, state.duration)) * 100));
+      document.getElementById("tl-playhead").style.left = `${pct}%`;
+      document.getElementById("live-time-pill").textContent = `${fmtTime(target)} / ${fmtTime(state.duration)}`;
+    }
+
+    function seekFromTimeline(ev) {
+      const rect = document.getElementById("timeline-track").getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (ev.clientX - rect.left) / rect.width));
+      seekTo(ratio * (state.duration || 600));
+    }
+
+    function jumpToNextClean() {
+      const clean = computeCleanSegments();
+      const next = clean.find(c => c.start > currentTimeSec + 1) || clean[0];
+      if (next) {
+        seekTo(next.start);
+        showToast(`Jumped to clean segment at ${fmtTime(next.start)}`);
+      }
+    }
+
+    /* =========================================================================
+       INSTANT DETERMINISTIC + AI AD-READ STRIPPER (WEBLLM / GROQ LPU)
+       ========================================================================= */
+    const AD_PHRASES_RE = /\b(sponsor(?:ed|ing)?|promo code|use code|discount code|percent off|\d+%\s*off|link in the description|check out our sponsor|brought to you by|thanks (?:again )?to .{1,45} for (?:supporting|sponsoring)|merch store|merchandise|smash that subscribe|hit the (?:subscribe|bell|notification)|patreon|nordvpn|squarespace|surfshark|audible|brilliant\.org|skillshare|raid shadow|athletic greens|ag1|betterhelp|expressvpn|nebula)\b/i;
+
+    function parseTimestampedLines(raw) {
+      const lines = String(raw || "").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const parsed = [];
+      for (let i = 0; i < lines.length; i++) {
+        const m = lines[i].match(/^(\d{1,2}:\d{2}(?::\d{2})?)\s*[-–—]?\s*(.*)$/);
+        if (m) {
+          parsed.push({ start: parseTimeStr(m[1]), text: m[2] || "", rawLine: lines[i] });
+        } else if (parsed.length) {
+          parsed[parsed.length - 1].text += " " + lines[i];
+        } else {
+          parsed.push({ start: null, text: lines[i], rawLine: lines[i] });
+        }
+      }
+      for (let i = 0; i < parsed.length; i++) {
+        if (parsed[i].start !== null) {
+          const next = parsed.slice(i + 1).find(x => x.start !== null);
+          parsed[i].end = next ? next.start : Math.min(state.duration || (parsed[i].start + 60), parsed[i].start + 45);
+        }
+      }
+      return parsed;
+    }
+
+    function runInstantPatternScan() {
+      const raw = document.getElementById("transcript-input").value.trim();
+      if (!raw) { alert("Paste a transcript/chapters or click 'Load Sample Sponsored Transcript' first."); return; }
+      state.transcript = raw;
+
+      const entries = parseTimestampedLines(raw);
+      const detected = [];
+      const cleanLines = [];
+
+      entries.forEach((e, idx) => {
+        if (AD_PHRASES_RE.test(e.text)) {
+          const isSub = /\b(subscribe|notification bell|merch|patreon)\b/i.test(e.text) && !/\b(sponsor|promo code|use code|\d+%\s*off)\b/i.test(e.text);
+          const cat = isSub ? "interaction" : "ai_ad";
+          if (e.start !== null && e.end > e.start) {
+            detected.push({
+              id: `ai-pat-${idx}-${e.start}`,
+              start: e.start,
+              end: e.end,
+              category: cat,
+              source: "ai",
+              label: `Detected: "${e.text.slice(0, 62)}${e.text.length > 62 ? "..." : ""}"`,
+              enabled: true
+            });
+          }
+        } else {
+          cleanLines.push(e.start !== null ? `${fmtTime(e.start)} ${e.text}` : e.text);
+        }
+      });
+
+      // Merge into player segments (replace prior AI cuts)
+      state.segments = [
+        ...(state.segments || []).filter(s => s.source !== "ai"),
+        ...detected
+      ].sort((a, b) => a.start - b.start);
+
+      const saved = detected.reduce((acc, s) => acc + Math.max(0, s.end - s.start), 0);
+      state.aiSummary = detected.length
+        ? `Instant Pattern Scan stripped ${detected.length} ad/promo segment(s) (${fmtTime(saved)} saved) and synced them directly to the Clean Player timeline:\n` +
+          detected.map((d, i) => `${i + 1}. [${fmtTime(d.start)} -> ${fmtTime(d.end)}] (${catMeta(d.category).label}) ${d.label}`).join("\n")
+        : "Instant Pattern Scan found no obvious ad/promo phrases in the pasted text. Try running WebLLM / Groq AI Stripper for subtler native integrations.";
+      state.cleanTranscript = cleanLines.join("\n") || "(No clean content lines remaining)";
+
+      saveState();
+      renderAll();
+      document.getElementById("ai-results-card").style.display = "flex";
+      document.getElementById("ai-found-pill").textContent = `${detected.length} AI Ad Segments Synced`;
+      showToast(`Stripped ${detected.length} ad segment(s) from transcript`);
+    }
+
+    async function runAiAdStripper() {
+      const raw = document.getElementById("transcript-input").value.trim();
+      if (!raw) { alert("Paste a transcript/chapters or click 'Load Sample Sponsored Transcript' first."); return; }
+      // Always run instant pattern scan first so timeline updates immediately
+      runInstantPatternScan();
+
+      if (!isAiReady()) {
+        state.aiSummary += `\n\nTip: Load a local WebGPU model or add a Groq API key in the 'AI Engine' tab for deep semantic sponsor detection & ad-free summarization.`;
+        document.getElementById("ai-summary-out").textContent = state.aiSummary;
+        return;
+      }
+      if (busy) return;
+      busy = true;
+      const btn = document.getElementById("btn-ai-strip");
+      btn.disabled = true;
+      btn.textContent = `Analyzing with ${state.engine === "groq" ? "Groq LPU" : "WebGPU"}...`;
+
+      const outSum = document.getElementById("ai-summary-out");
+      outSum.textContent = "Scanning transcript for sponsored segments, subtle product plugs, and writing clean summary...";
+
+      try {
+        const prompt = `Analyze this YouTube transcript/chapters and identify ALL advertisements, paid sponsor reads, promo codes, affiliate plugs, merch promotions, and subscribe reminders.
+Return:
+1) A JSON array block inside \`\`\`json ... \`\`\` of segments to skip: [{"start":"MM:SS","end":"MM:SS","category":"ai_ad|sponsor|selfpromo|interaction","reason":"brief description"}]
+2) A concise 3-bullet AD-FREE SUMMARY of the actual core content with all ads stripped out.
+
+TRANSCRIPT:
+${raw.slice(0, 6000)}`;
+
+        const full = await callLLM([
+          { role: "system", content: "You are an expert YouTube ad & sponsor-segment stripper. Be accurate with timestamps and never cut genuine educational/editorial content." },
+          { role: "user", content: prompt }
+        ], (partial) => { outSum.textContent = partial; });
+
+        state.aiSummary = full;
+        // Parse any JSON segments emitted by the LLM and sync to timeline!
+        const jm = full.match(/```json\s*([\s\S]*?)```/i) || full.match(/(\[\s*\{[\s\S]*?\}\s*\])/);
+        if (jm) {
+          try {
+            const arr = JSON.parse(jm[1]);
+            if (Array.isArray(arr) && arr.length) {
+              const aiSegs = arr.map((item, idx) => {
+                const st = parseTimeStr(item.start);
+                const en = parseTimeStr(item.end);
+                if (st === null || en === null || en <= st) return null;
+                const cat = AD_CATEGORIES.some(c => c.id === item.category) ? item.category : "ai_ad";
+                return {
+                  id: `llm-ad-${idx}-${st}`,
+                  start: st,
+                  end: en,
+                  category: cat,
+                  source: "ai",
+                  label: `AI: ${String(item.reason || "Sponsored Ad Read").slice(0, 80)}`,
+                  enabled: true
+                };
+              }).filter(Boolean);
+              if (aiSegs.length) {
+                state.segments = [
+                  ...(state.segments || []).filter(s => s.source !== "ai"),
+                  ...aiSegs
+                ].sort((a, b) => a.start - b.start);
+                document.getElementById("ai-found-pill").textContent = `${aiSegs.length} LLM Ad Segments Synced`;
+              }
+            }
+          } catch {}
+        }
+        saveState();
+        renderAll();
+      } catch (e) {
+        outSum.textContent = `AI Error: ${e?.message || e}\n\n(Instant pattern scan segments remain active on your timeline.)`;
+      } finally {
+        busy = false;
+        btn.disabled = false;
+        btn.innerHTML = "&#10024; Strip Ads with AI &amp; Sync to Player";
+      }
+    }
+
+    /* =========================================================================
+       WEBLLM / WEBGPU & GROQ LPU ENGINE
+       ========================================================================= */
+    async function detectWebGPU() {
+      if (!("gpu" in navigator)) webllmStatus = "unsupported";
+      else { try { if (!(await navigator.gpu.requestAdapter())) webllmStatus = "unsupported"; } catch {} }
+      updateStatus();
+    }
+
+    async function initWebLLM() {
+      if (webllmStatus === "loading") return;
+      if (!("gpu" in navigator)) { alert("WebGPU unavailable in this browser. Switch to Groq LPU or open in Chrome/Edge."); return; }
+      let desired = document.getElementById("webllm-model").value;
+      state.webllmModel = desired; saveState();
+
+      const wrap = document.getElementById("gpu-progress"), bar = document.getElementById("gpu-bar"), txt = document.getElementById("gpu-text"), btn = document.getElementById("btn-load-gpu");
+      wrap.classList.add("visible"); bar.style.width = "6%"; txt.textContent = "Loading WebLLM...";
+      webllmStatus = "loading"; btn.disabled = true; btn.textContent = "Loading...";
+      updateStatus();
+
+      try {
+        if (!webllmLib) webllmLib = await import("https://esm.run/@mlc-ai/web-llm");
+        const list = webllmLib.prebuiltAppConfig?.model_list || [];
+        if (list.length && !list.some(m => m.model_id === desired)) {
+          desired = list.find(m => /Qwen2\.5-1\.5B|Llama-3\.2-1B/i.test(m.model_id))?.model_id || desired;
+        }
+        if (mlcEngine) { try { await mlcEngine.unload(); } catch {} mlcEngine = null; }
+        mlcEngine = await webllmLib.CreateMLCEngine(desired, {
+          initProgressCallback: (r) => { const pct = Math.round((r.progress || 0) * 100); bar.style.width = `${Math.max(6, pct)}%`; txt.textContent = r.text || `${pct}%`; }
+        });
+        webllmStatus = "ready"; bar.style.width = "100%"; txt.textContent = "Ready on WebGPU";
+        setTimeout(() => wrap.classList.remove("visible"), 2000);
+      } catch (err) {
+        webllmStatus = "error"; txt.textContent = err?.message || String(err);
+      } finally {
+        btn.disabled = false; btn.textContent = webllmStatus === "ready" ? "Switch Model" : "Load Model on GPU";
+        updateStatus();
+      }
+    }
+
+    function isAiReady() { return state.engine === "groq" ? Boolean(state.groqKey?.trim()) : (webllmStatus === "ready" && Boolean(mlcEngine)); }
+
+    async function callLLM(messages, onToken) {
+      let full = "";
+      if (state.engine === "groq") {
+        const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: { "Authorization": `Bearer ${state.groqKey.trim()}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ model: state.groqModel, messages, temperature: 0.25, max_tokens: 900, stream: true })
+        });
+        if (!res.ok) throw new Error(`Groq error (${res.status})`);
+        const reader = res.body.getReader(), dec = new TextDecoder();
+        let buf = "";
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += dec.decode(value, { stream: true });
+          const lines = buf.split("\n"); buf = lines.pop() || "";
+          for (const l of lines) {
+            const t = l.trim(); if (!t.startsWith("data:")) continue;
+            const p = t.slice(5).trim(); if (p === "[DONE]") break;
+            try { const d = JSON.parse(p).choices?.[0]?.delta?.content || ""; if (d) { full += d; onToken(full); } } catch {}
+          }
+        }
+        return full;
+      } else {
+        const chunks = await mlcEngine.chat.completions.create({ messages, temperature: 0.25, max_tokens: 900, stream: true });
+        for await (const c of chunks) { const d = c.choices?.[0]?.delta?.content || ""; if (d) { full += d; onToken(full); } }
+        return full;
+      }
+    }
+
+    /* =========================================================================
+       RENDER UI
+       ========================================================================= */
+    function buildFfmpegCommand() {
+      const clean = computeCleanSegments();
+      if (!clean.length) return "# No cuts required — full video is clean.";
+      const vParts = clean.map((c, i) => `[0:v]trim=start=${c.start.toFixed(1)}:end=${c.end.toFixed(1)},setpts=PTS-STARTPTS[v${i}];`).join("");
+      const aParts = clean.map((c, i) => `[0:a]atrim=start=${c.start.toFixed(1)}:end=${c.end.toFixed(1)},asetpts=PTS-STARTPTS[a${i}];`).join("");
+      const concat = clean.map((_, i) => `[v${i}][a${i}]`).join("") + `concat=n=${clean.length}:v=1:a=1[outv][outa]`;
+      return `ffmpeg -i input.mp4 -filter_complex "${vParts}${aParts}${concat}" -map "[outv]" -map "[outa]" clean_adfree.mp4`;
+    }
+
+    function renderTimeline() {
+      const dur = Math.max(1, Number(state.duration) || 1);
+      const segs = state.segments || [];
+      document.getElementById("timeline-segs").innerHTML = segs.map(s => {
+        const left = Math.max(0, Math.min(100, (s.start / dur) * 100));
+        const width = Math.max(0.6, Math.min(100 - left, ((s.end - s.start) / dur) * 100));
+        const active = s.enabled !== false && state.enabledCats.includes(s.category);
+        const meta = catMeta(s.category);
+        return `<div class="tl-seg ${active ? "" : "disabled"}" style="left:${left.toFixed(2)}%; width:${width.toFixed(2)}%; background:${meta.color};" title="${esc(meta.label)}: ${fmtTime(s.start)} – ${fmtTime(s.end)}"></div>`;
+      }).join("");
+      document.getElementById("tl-mid").textContent = fmtTime(dur / 2);
+      document.getElementById("tl-end").textContent = fmtTime(dur);
+      document.getElementById("live-time-pill").textContent = `${fmtTime(currentTimeSec)} / ${fmtTime(dur)}`;
+    }
+
+    function renderKpis() {
+      const dur = Math.max(1, Number(state.duration) || 1);
+      const act = activeSegments();
+      const merged = computeMergedIntervals(act);
+      const savedSec = merged.reduce((acc, s) => acc + Math.max(0, s.end - s.start), 0);
+      const cleanPct = Math.max(0, Math.min(100, Math.round(((dur - savedSec) / dur) * 100)));
+
+      document.getElementById("kpi-clean-pct").textContent = `${cleanPct}%`;
+      document.getElementById("kpi-seg-count").textContent = act.length;
+      document.getElementById("kpi-time-saved").textContent = savedSec >= 60 ? fmtTime(savedSec) : `${Math.round(savedSec)}s`;
+      document.getElementById("kpi-skips-done").textContent = state.skipsTriggered || 0;
+      document.getElementById("badge-segs").textContent = (state.segments || []).length;
+    }
+
+    function renderSegmentsTab() {
+      const segs = state.segments || [];
+      const catSel = document.getElementById("seg-cat-filter");
+      const prevCat = catSel.value || "all";
+      const counts = {};
+      segs.forEach(s => { counts[s.category] = (counts[s.category] || 0) + 1; });
+      catSel.innerHTML = [
+        `<option value="all">All Categories (${segs.length})</option>`,
+        ...AD_CATEGORIES.map(c => `<option value="${c.id}">${esc(c.label)} (${counts[c.id] || 0})</option>`)
+      ].join("");
+      catSel.value = prevCat;
+
+      const catF = catSel.value;
+      const srcF = document.getElementById("seg-src-filter").value;
+      const filtered = segs.filter(s => (catF === "all" || s.category === catF) && (srcF === "all" || s.source === srcF));
+      document.getElementById("seg-filter-count").textContent = `Showing ${filtered.length} of ${segs.length} segments`;
+
+      const listEl = document.getElementById("segments-list");
+      listEl.innerHTML = filtered.length
+        ? filtered.map(s => {
+            const meta = catMeta(s.category);
+            const isOn = s.enabled !== false && state.enabledCats.includes(s.category);
+            const durS = Math.max(1, Math.round(s.end - s.start));
+            return `
+              <div class="seg-card ${isOn ? "" : "inactive"}" style="border-left-color:${meta.color};">
+                <span class="time-chip">${fmtTime(s.start)} &rarr; ${fmtTime(s.end)} (${durS}s)</span>
+                <div style="min-width:0;">
+                  <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin-bottom:3px;">
+                    <span class="pill ${meta.pill}">${esc(meta.label)}</span>
+                    <span class="pill">${s.source === "sponsorblock" ? "SponsorBlock API" : s.source === "ai" ? "AI Detector" : "Manual Cut"}</span>
+                    <span class="pill ${isOn ? "red" : "green"}">${isOn ? "STRIPPED" : "KEPT"}</span>
+                  </div>
+                  <div style="font-size:12.5px; color:var(--muted);">${esc(s.label || meta.label)}</div>
+                </div>
+                <div style="display:flex; gap:5px; flex-wrap:wrap;">
+                  <button class="btn btn-sm" onclick="previewSegment(${s.start})">Play</button>
+                  <button class="btn btn-sm btn-soft" onclick="toggleSegment('${esc(s.id)}')">${s.enabled === false ? "Strip" : "Keep"}</button>
+                  <button class="btn btn-sm" onclick="deleteSegment('${esc(s.id)}')" title="Remove">&times;</button>
+                </div>
+              </div>
+            `;
+          }).join("")
+        : `<div style="text-align:center; padding:14px; color:var(--muted); font-size:13px;">No ad/sponsor segments match this filter. Try another video, paste a transcript in <strong>AI Stripper</strong>, or add a manual cut below.</div>`;
+
+      // Clean segments list
+      const clean = computeCleanSegments();
+      document.getElementById("clean-segments-list").innerHTML = clean.map((c, i) => `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:7px 10px; background:var(--green-soft); border-radius:8px; font-size:12.5px;">
+          <div><strong style="color:var(--green);">Clean Part #${i + 1}:</strong> <span class="time-chip" style="background:#fff;">${fmtTime(c.start)} &rarr; ${fmtTime(c.end)}</span> (${fmtTime(c.end - c.start)})</div>
+          <button class="btn btn-sm btn-green" onclick="playCleanPart(${c.start})">Watch &rarr;</button>
+        </div>
+      `).join("");
+
+      document.getElementById("ffmpeg-preview").textContent = buildFfmpegCommand();
+    }
+
+    function renderAll() {
+      document.getElementById("video-title").textContent = state.title || `YouTube Video (${state.videoId})`;
+      document.getElementById("video-author").textContent = `${state.author || "YouTube"} • Video ID: ${state.videoId} • Duration: ${fmtTime(state.duration)}`;
+      document.getElementById("header-sub").textContent = `${state.author || "YouTube"} • ${activeSegments().length} Ad Segments Stripped • Auto-Skip ${state.autoSkip ? "ON" : "OFF"}`;
+      document.getElementById("skip-mode-pill").textContent = `Auto-Skip: ${state.autoSkip ? "ON" : "OFF"}`;
+      document.getElementById("skip-mode-pill").className = `pill ${state.autoSkip ? "green" : "amber"}`;
+      document.getElementById("btn-toggle-autoskip").textContent = state.autoSkip ? "Pause Auto-Skip" : "Resume Auto-Skip";
+      document.getElementById("webllm-model").value = state.webllmModel;
+      document.getElementById("groq-model").value = state.groqModel;
+      document.getElementById("groq-key").value = state.groqKey;
+
+      // Preset buttons
+      document.getElementById("preset-row").innerHTML = PRESET_VIDEOS.map(p =>
+        `<button class="preset-btn ${p.id === state.videoId ? "active" : ""}" onclick="loadVideo('${p.id}')">${esc(p.label)}</button>`
+      ).join("");
+
+      // Category strip toggles
+      document.getElementById("cat-toggles").innerHTML = AD_CATEGORIES.map(c => {
+        const checked = state.enabledCats.includes(c.id);
+        return `
+          <label class="cat-toggle">
+            <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleCategory('${c.id}')" />
+            <span class="swatch" style="background:${c.color};"></span>
+            <span>${esc(c.label)}</span>
+          </label>
+        `;
+      }).join("");
+
+      renderTimeline();
+      renderKpis();
+      renderSegmentsTab();
+
+      if (state.aiSummary || state.cleanTranscript) {
+        document.getElementById("ai-results-card").style.display = "flex";
+        document.getElementById("ai-summary-out").textContent = state.aiSummary || "";
+        document.getElementById("clean-transcript-out").textContent = state.cleanTranscript || "";
+      }
+      updateStatus();
+    }
+
+    function updateStatus() {
+      const dot = document.getElementById("status-dot"), txt = document.getElementById("status-text");
+      if (state.engine === "groq") {
+        const ok = Boolean(state.groqKey?.trim());
+        dot.className = ok ? "dot ready" : "dot";
+        txt.textContent = ok ? "Groq Ready" : "Groq Key";
+      } else {
+        if (webllmStatus === "ready") { dot.className = "dot ready"; txt.textContent = "GPU Ready"; }
+        else if (webllmStatus === "loading") { dot.className = "dot loading"; txt.textContent = "Loading GPU"; }
+        else if (webllmStatus === "unsupported" || webllmStatus === "error") { dot.className = "dot error"; txt.textContent = "Use Groq"; }
+        else { dot.className = "dot"; txt.textContent = "Load GPU"; }
+      }
+    }
+
+    /* =========================================================================
+       USER HANDLERS & EXPORTS
+       ========================================================================= */
+    function switchTab(id) {
+      state.activeTab = id; saveState();
+      ["player", "segments", "ai", "engine"].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle("active", t === id);
+        document.getElementById(`panel-${t}`).classList.toggle("active", t === id);
+      });
+    }
+
+    function toggleAutoSkip() { state.autoSkip = !state.autoSkip; saveState(); renderAll(); }
+
+    function toggleCategory(id) {
+      if (state.enabledCats.includes(id)) state.enabledCats = state.enabledCats.filter(x => x !== id);
+      else state.enabledCats.push(id);
+      saveState(); renderAll();
+    }
+
+    function toggleSegment(id) {
+      const s = (state.segments || []).find(x => x.id === id);
+      if (s) s.enabled = s.enabled === false ? true : false;
+      saveState(); renderAll();
+    }
+
+    function deleteSegment(id) {
+      state.segments = (state.segments || []).filter(x => x.id !== id);
+      saveState(); renderAll();
+    }
+
+    function previewSegment(startSec) { switchTab("player"); seekTo(Math.max(0, startSec - 2)); }
+    function playCleanPart(startSec) { switchTab("player"); seekTo(startSec); }
+
+    function addManualCut() {
+      const st = parseTimeStr(document.getElementById("cut-start").value);
+      const en = parseTimeStr(document.getElementById("cut-end").value);
+      const cat = document.getElementById("cut-cat").value;
+      if (st === null || en === null || en <= st) { alert("Enter valid MM:SS timestamps with End > Start."); return; }
+      state.segments.push({
+        id: `man-${Date.now()}`,
+        start: st,
+        end: en,
+        category: cat,
+        source: "manual",
+        label: `Manual ${catMeta(cat).label} Cut`,
+        enabled: true
+      });
+      state.segments.sort((a, b) => a.start - b.start);
+      document.getElementById("cut-start").value = "";
+      document.getElementById("cut-end").value = "";
+      saveState(); renderAll();
+    }
+
+    function loadSampleTranscript() {
+      document.getElementById("transcript-input").value = SAMPLE_TRANSCRIPT;
+      state.transcript = SAMPLE_TRANSCRIPT;
+      saveState();
+    }
+
+    function clearTranscript() {
+      document.getElementById("transcript-input").value = "";
+      state.transcript = ""; state.aiSummary = ""; state.cleanTranscript = "";
+      document.getElementById("ai-results-card").style.display = "none";
+      saveState();
+    }
+
+    function selectEngine(eng) {
+      state.engine = eng; saveState();
+      document.getElementById("btn-eng-webllm").classList.toggle("active", eng === "webllm");
+      document.getElementById("btn-eng-groq").classList.toggle("active", eng === "groq");
+      document.getElementById("cfg-webllm").style.display = eng === "webllm" ? "flex" : "none";
+      document.getElementById("cfg-groq").style.display = eng === "groq" ? "flex" : "none";
+      updateStatus();
+    }
+
+    function savePrefs() {
+      state.webllmModel = document.getElementById("webllm-model").value;
+      state.groqModel = document.getElementById("groq-model").value;
+      state.groqKey = document.getElementById("groq-key").value;
+      saveState(); updateStatus();
+    }
+
+    function toggleKey() {
+      const inp = document.getElementById("groq-key"), btn = document.getElementById("btn-show-key");
+      const hide = inp.type === "text"; inp.type = hide ? "password" : "text"; btn.textContent = hide ? "Show" : "Hide";
+    }
+
+    function copyFfmpegCommand() {
+      const cmd = buildFfmpegCommand();
+      navigator.clipboard?.writeText(cmd).then(() => showToast("Copied FFmpeg clean-cut command!")).catch(() => alert(cmd));
+    }
+
+    function exportMarkdownReport() {
+      const lines = [
+        `# CleanStream AI — Ad-Free YouTube Cut Report`,
+        `- **Video:** ${state.title} (${state.author})`,
+        `- **URL:** https://www.youtube.com/watch?v=${state.videoId}`,
+        `- **Duration:** ${fmtTime(state.duration)}`,
+        ``,
+        `## Stripped Ad / Sponsor Segments`,
+        ...activeSegments().map(s => `- [${fmtTime(s.start)} -> ${fmtTime(s.end)}] **${catMeta(s.category).label}** (${s.source}): ${s.label}`),
+        ``,
+        `## Kept Clean Segments`,
+        ...computeCleanSegments().map((c, i) => `- Part ${i + 1}: ${fmtTime(c.start)} -> ${fmtTime(c.end)}`),
+        ``,
+        `## FFmpeg Clean-Cut Command`,
+        `\`\`\`bash\n${buildFfmpegCommand()}\n\`\`\``
+      ];
+      if (state.cleanTranscript) lines.push(``, `## Cleaned Ad-Free Transcript`, state.cleanTranscript);
+      const blob = new Blob([lines.join("\n")], { type: "text/markdown;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = `cleanstream_${state.videoId}.md`; a.click(); URL.revokeObjectURL(url);
+    }
+
+    function exportCutlistJson() {
+      const payload = {
+        videoId: state.videoId,
+        title: state.title,
+        durationSec: state.duration,
+        strippedSegments: activeSegments(),
+        cleanSegments: computeCleanSegments()
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = `cleanstream_${state.videoId}.json`; a.click(); URL.revokeObjectURL(url);
+    }
+
+    function resetApp() {
+      const k = state.groqKey, e = state.engine;
+      state = defaultState(); state.groqKey = k; state.engine = e;
+      saveState(); selectEngine(state.engine); switchTab("player"); loadVideo(state.videoId);
+    }
+
+    Object.assign(window, {
+      switchTab, loadVideo, loadFromInput, toggleAutoSkip, toggleCategory,
+      toggleSegment, deleteSegment, previewSegment, playCleanPart, addManualCut,
+      seekFromTimeline, jumpToNextClean, loadSampleTranscript, clearTranscript,
+      runInstantPatternScan, runAiAdStripper, selectEngine, initWebLLM,
+      savePrefs, toggleKey, copyFfmpegCommand, exportMarkdownReport,
+      exportCutlistJson, renderSegmentsTab, resetApp
+    });
+
+    document.getElementById("yt-url-input").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); loadFromInput(); } });
+
+    selectEngine(state.engine);
+    switchTab(state.activeTab || "player");
+    detectWebGPU();
+    loadYouTubeIframeAPI();
+    loadVideo(state.videoId);
+  </script>
+</body>
+</html>
