@@ -893,7 +893,7 @@
       {
         id: "cyber_convoy",
         title: "The Midnight Delivery",
-        logline: "During a citywide blackout in Sector Nine, Scout Kael and Unit-7 race a runaway convoy truck to restore power before the bridge closes.",
+        logline: "During a citywide blackout in Sector Nine, Scout Kael and Unit-7 take turns across four solo acts to restore the power grid before midnight.",
         env: "cyberpunk",
         fx: "rain",
         music: "bad_cat",
@@ -902,16 +902,16 @@
         spotlights: true,
         cinema: false,
         scenes: [
-          { beat: "Act I: Setup", duration: 5, lead: "soldier", co: "robot", prop: "truck", speaker: "lead", action: "run", coAction: "wave", camera: "tracking", path: "s-curve", fromX: -4.8, toX: -0.6, dialogue: "Unit-7! The grid just died across Sector Nine — I've got the backup core, but the supply truck won't stop!" },
-          { beat: "Act II: Conflict", duration: 5, lead: "robot", co: "soldier", prop: "truck", speaker: "lead", action: "wave", coAction: "idle", camera: "over-shoulder", path: "arc-front", fromX: -0.6, toX: 0.7, dialogue: "The bridge locks in sixty seconds, Kael! Toss me the core — I'll cut across the avenue and intercept it!" },
-          { beat: "Act III: Climax", duration: 5, lead: "robot", co: "soldier", prop: "parrot", speaker: "co", action: "jump", coAction: "run", camera: "orbit", path: "circle", fromX: 0.4, toX: 0.4, dialogue: "Look up! Echo spotted an open lane through the neon plaza — jump now and lock the core in!" },
-          { beat: "Act IV: Resolution", duration: 5, lead: "robot", co: "soldier", prop: "truck", speaker: "lead", action: "thumbsup", coAction: "idle", camera: "crane-up", path: "straight", fromX: 0.4, toX: 0.4, dialogue: "Core locked! The skyline is glowing again — Sector Nine is safe tonight, partner." }
+          { beat: "Act I: Setup", duration: 5, lead: "soldier", action: "run", camera: "tracking", path: "s-curve", fromX: -4.8, toX: -0.4, dialogue: "The power grid just went dark across Sector Nine — I have to sprint the backup core to the substation before midnight!" },
+          { beat: "Act II: Conflict", duration: 5, lead: "robot", action: "wave", camera: "dolly", path: "arc-front", fromX: -2.2, toX: 0.4, dialogue: "Unit-7 receiving your signal, Kael! The main bridge locks in sixty seconds — rerouting power through the neon avenue now!" },
+          { beat: "Act III: Climax", duration: 5, lead: "soldier", action: "run", camera: "orbit", path: "circle", fromX: 0.0, toX: 0.2, dialogue: "Almost there! Pushing through the storm with ten seconds left on the clock — dropping the core into the relay!" },
+          { beat: "Act IV: Resolution", duration: 5, lead: "robot", action: "thumbsup", camera: "crane-up", path: "straight", fromX: 0.0, toX: 0.0, dialogue: "Power restored! The entire skyline is glowing again — Sector Nine is safe tonight." }
         ]
       },
       {
         id: "tokyo_festival",
         title: "The Lost Fox of Little Tokyo",
-        logline: "When a small shrine fox gets separated in bustling Little Tokyo at dusk, a gentle street robot and a clever parrot guide it safely home.",
+        logline: "Separated from its hillside shrine at dusk, a lone fox navigates Little Tokyo while a kind robot lights the way home.",
         env: "tokyo",
         fx: "fireflies",
         music: "rollin5",
@@ -920,16 +920,16 @@
         spotlights: false,
         cinema: true,
         scenes: [
-          { beat: "Act I: Setup", duration: 5, lead: "fox", co: "robot", prop: "parrot", speaker: "co", action: "walk", coAction: "wave", camera: "establishing", path: "arc-front", fromX: -4.2, toX: -1.0, dialogue: "Hey little guy... did you wander down from the hillside shrine? The evening tram is way too loud for you." },
-          { beat: "Act II: Conflict", duration: 5, lead: "fox", co: "robot", prop: "parrot", speaker: "lead", action: "survey", coAction: "walk", camera: "dolly", path: "straight", fromX: -1.0, toX: -0.4, dialogue: "Every alley looks the same in the lantern mist — I can't find the cedar gate before nightfall!" },
-          { beat: "Act III: Climax", duration: 5, lead: "fox", co: "robot", prop: "parrot", speaker: "co", action: "run", coAction: "wave", camera: "orbit", path: "s-curve", fromX: -2.4, toX: 1.0, dialogue: "Look, our friend Pip sees the red torii gate from the rooftops! Follow the fireflies around this corner!" },
-          { beat: "Act IV: Resolution", duration: 5, lead: "robot", co: "fox", prop: "parrot", speaker: "lead", action: "dance", coAction: "survey", camera: "crane-up", path: "straight", fromX: -0.4, toX: -0.4, dialogue: "We made it! Welcome home, little fox — come visit the plaza anytime." }
+          { beat: "Act I: Setup", duration: 5, lead: "fox", action: "walk", camera: "establishing", path: "arc-front", fromX: -4.2, toX: -0.6, dialogue: "The evening lanterns are turning on, and I wandered too far from the cedar shrine..." },
+          { beat: "Act II: Conflict", duration: 5, lead: "fox", action: "survey", camera: "dolly", path: "straight", fromX: -0.6, toX: -0.2, dialogue: "Every street looks the same in the twilight mist — which way leads back up the hill?" },
+          { beat: "Act III: Climax", duration: 5, lead: "robot", action: "wave", camera: "orbit", path: "s-curve", fromX: -2.4, toX: 0.8, dialogue: "Over here, little traveler! Follow the glowing fireflies past the tram stop toward the red gate!" },
+          { beat: "Act IV: Resolution", duration: 5, lead: "fox", action: "run", camera: "crane-up", path: "arc-back", fromX: -1.6, toX: 1.6, dialogue: "I see the shrine lantern! Thank you, kind friend — I'm finally home!" }
         ]
       },
       {
         id: "emerald_wild",
         title: "The Meadow Race",
-        logline: "A playful race between Rusty the Fox and Unit-7 across Emerald Meadow turns into an unforgettable alliance when a wild stallion joins the trail.",
+        logline: "A solo sprint across sunlit Emerald Meadow tests Rusty the Fox's courage from starting line to triumphant finish.",
         env: "park",
         fx: "fireflies",
         music: "trio_strings",
@@ -938,16 +938,16 @@
         spotlights: false,
         cinema: false,
         scenes: [
-          { beat: "Act I: Setup", duration: 5, lead: "fox", co: "robot", prop: "parrot", speaker: "lead", action: "walk", coAction: "wave", camera: "establishing", path: "arc-front", fromX: -4.2, toX: -1.0, dialogue: "Think those metal boots can outrun four paws, Unit-7? First one to the old pine grove wins!" },
-          { beat: "Act II: Twist", duration: 5, lead: "fox", co: "robot", prop: "horse", speaker: "co", action: "survey", coAction: "wave", camera: "dolly", path: "straight", fromX: -1.0, toX: -0.5, dialogue: "Wait — hear that thunder? A wild stallion just entered the meadow trail, and he's fast!" },
-          { beat: "Act III: Climax", duration: 5, lead: "fox", co: "robot", prop: "horse", speaker: "lead", action: "run", coAction: "run", camera: "tracking", path: "s-curve", fromX: -4.0, toX: 1.2, dialogue: "Don't slow down now! Side by side through the curve — let's race the wind together!" },
-          { beat: "Act IV: Resolution", duration: 5, lead: "robot", co: "fox", prop: "parrot", speaker: "lead", action: "thumbsup", coAction: "survey", camera: "orbit", path: "circle", fromX: 0.6, toX: 0.6, dialogue: "A photo finish! Looks like nobody loses when you run with good friends." }
+          { beat: "Act I: Setup", duration: 5, lead: "fox", action: "walk", camera: "establishing", path: "arc-front", fromX: -4.2, toX: -0.8, dialogue: "Morning dew on the grass and a clear breeze — today I finally beat the meadow trail record." },
+          { beat: "Act II: Twist", duration: 5, lead: "horse", action: "run", camera: "tracking", path: "straight", fromX: -5.2, toX: 3.0, dialogue: "Thunder echoes down the valley as the swift wild stallion sets a blistering pace ahead!" },
+          { beat: "Act III: Climax", duration: 5, lead: "fox", action: "run", camera: "orbit", path: "s-curve", fromX: -3.6, toX: 1.4, dialogue: "Fast paws through the bend — one final burst past the pine grove to beat the clock!" },
+          { beat: "Act IV: Resolution", duration: 5, lead: "robot", action: "thumbsup", camera: "closeup", path: "straight", fromX: 0.0, toX: 0.0, dialogue: "New meadow record confirmed! What an incredible run from start to finish." }
         ]
       },
       {
         id: "studio_show",
         title: "Curtain Call",
-        logline: "Minutes before opening night, nervous understudy Nova suffers stage fright — until veteran performer Unit-7 sparks a show-stopping duet.",
+        logline: "Minutes before opening night, nervous understudy Nova conquers stage fright under the spotlights to earn a standing ovation.",
         env: "studio",
         fx: "none",
         music: "rollin5",
@@ -956,10 +956,10 @@
         spotlights: true,
         cinema: true,
         scenes: [
-          { beat: "Act I: Setup", duration: 5, lead: "xbot", co: "robot", prop: "none", speaker: "lead", action: "idle", coAction: "walk", camera: "low-angle", path: "straight", fromX: 1.2, toX: 1.2, dialogue: "The house lights are dimming and the crowd is packed... what if I miss the opening step?" },
-          { beat: "Act II: Encouragement", duration: 5, lead: "robot", co: "xbot", prop: "none", speaker: "lead", action: "wave", coAction: "agree", camera: "over-shoulder", path: "arc-back", fromX: -3.4, toX: -0.8, dialogue: "Breathe, Nova. Every standing ovation starts with one brave step into the spotlight. I'm right beside you." },
-          { beat: "Act III: Climax", duration: 5, lead: "robot", co: "xbot", prop: "parrot", speaker: "co", action: "dance", coAction: "run", camera: "orbit", path: "circle", fromX: -0.2, toX: 0.0, dialogue: "Hit the music! We've got the rhythm — let's give them a finale they'll never forget!" },
-          { beat: "Act IV: Resolution", duration: 5, lead: "robot", co: "xbot", prop: "none", speaker: "lead", action: "thumbsup", coAction: "agree", camera: "crane-up", path: "straight", fromX: 0.0, toX: 0.0, dialogue: "Listen to that applause, Nova — you owned the whole theater tonight!" }
+          { beat: "Act I: Setup", duration: 5, lead: "xbot", action: "idle", camera: "low-angle", path: "straight", fromX: 0.0, toX: 0.0, dialogue: "The house lights are dimming and the theater is packed... what if I freeze on the opening step?" },
+          { beat: "Act II: Encouragement", duration: 5, lead: "robot", action: "wave", camera: "dolly", path: "arc-back", fromX: -2.8, toX: 0.0, dialogue: "From the wings: Breathe, Nova! Every standing ovation starts with one brave step into the light." },
+          { beat: "Act III: Climax", duration: 5, lead: "xbot", action: "run", camera: "orbit", path: "circle", fromX: 0.0, toX: 0.0, dialogue: "The jazz band just hit my cue — no more holding back, this stage is mine!" },
+          { beat: "Act IV: Resolution", duration: 5, lead: "robot", action: "dance", camera: "crane-up", path: "straight", fromX: 0.0, toX: 0.0, dialogue: "Listen to that crowd roar — an unforgettable opening night!" }
         ]
       }
     ];
@@ -967,7 +967,7 @@
     /* =========================================================================
        STATE
        ========================================================================= */
-    const STORAGE_KEY = "cine3d_studio_v4b";
+    const STORAGE_KEY = "cine3d_studio_v4c";
 
     function defaultState() {
       return {
@@ -1737,14 +1737,13 @@
       if (!info) return;
       const { idx, scene, localT, dur, frac } = info;
       const lead = actorMap.get(scene.lead) || actorMap.values().next().value;
-      const co = scene.co && scene.co !== "none" ? actorMap.get(scene.co) : null;
-      const prop = scene.prop && scene.prop !== "none" ? actorMap.get(scene.prop) : null;
 
+      // Strictly ONE solo character on stage per Act!
       for (const [, obj] of actorMap.entries()) {
-        obj.root.visible = (obj === lead || (co && obj === co && co !== lead) || (prop && obj === prop && prop !== lead && prop !== co));
+        obj.root.visible = (obj === lead);
       }
 
-      // 1. Lead Actor along Curved 3D Waypoint Path
+      // Solo Character along Curved 3D Waypoint Path
       const curve = buildActorCurve(scene);
       updatePathVisual(scene, curve);
       let focusX = 0, focusZ = 0.6;
@@ -1755,67 +1754,41 @@
         if (Math.hypot(tan.x, tan.z) > 0.05 && (scene.path !== "straight" || Math.abs((scene.toX ?? 0.5) - (scene.fromX ?? -3.0)) > 0.15)) {
           lead.root.rotation.y = Math.atan2(tan.x, tan.z);
         } else {
-          lead.root.rotation.y = 0.35;
+          lead.root.rotation.y = 0.2;
         }
         playActorClip(lead, scene.action);
         if (lead.mixer) lead.mixer.update(dt);
         focusX = pos.x; focusZ = pos.z;
       }
 
-      // 2. Co-Star
-      if (co && co !== lead) {
-        co.root.position.set(2.0, co.flyY || 0, 0.2);
-        co.root.rotation.y = -0.65;
-        playActorClip(co, scene.coAction || "idle");
-        if (co.mixer) co.mixer.update(dt);
-      }
-
-      // 3. Third 3D Asset (Vehicle / Flying Companion / Wildlife Prop)
-      if (prop && prop !== lead && prop !== co) {
-        if (prop.flyY > 0) {
-          const ang = t * 0.95;
-          prop.root.position.set(Math.cos(ang) * 3.8, prop.flyY + Math.sin(t * 2.2) * 0.3, Math.sin(ang) * 2.4 - 1.4);
-          prop.root.rotation.y = -ang;
-        } else if (prop.isVehicle || scene.prop === "horse") {
-          const vx = -9.5 + frac * 19.0;
-          prop.root.position.set(vx, 0, -2.6);
-          prop.root.rotation.y = Math.PI / 2;
-        } else {
-          prop.root.position.set(-2.4, 0, -2.2);
-          prop.root.rotation.y = 0.4;
-        }
-        playActorClip(prop, "walk");
-        if (prop.mixer) prop.mixer.update(dt);
-      }
-
-      // 8 Camera Moves
+      // 8 Camera Moves focused squarely on the single Act character
       if (driveCamera) {
         const cam = scene.camera || "orbit";
         if (cam === "orbit") {
           const a = -0.55 + frac * 1.5;
-          camera.position.set(focusX + Math.sin(a) * 7.2, 2.8, Math.cos(a) * 7.2);
+          camera.position.set(focusX + Math.sin(a) * 6.8, 2.6, focusZ + Math.cos(a) * 6.8);
           controls.target.set(focusX, 1.35, focusZ);
         } else if (cam === "dolly") {
-          camera.position.set(focusX + 0.5, 2.1 - frac * 0.35, 8.2 - frac * 3.8);
+          camera.position.set(focusX + 0.4, 2.05 - frac * 0.3, focusZ + 7.6 - frac * 3.4);
           controls.target.set(focusX, 1.35, focusZ);
         } else if (cam === "tracking") {
-          camera.position.set(focusX - 1.6, 2.4, 6.6);
-          controls.target.set(focusX + 0.6, 1.3, -0.4);
+          camera.position.set(focusX - 1.4, 2.35, focusZ + 5.8);
+          controls.target.set(focusX + 0.4, 1.3, focusZ);
         } else if (cam === "closeup") {
-          camera.position.set(focusX + 0.25, 1.85, 3.7 - frac * 0.35);
+          camera.position.set(focusX + 0.25, 1.85, focusZ + 3.4 - frac * 0.35);
           controls.target.set(focusX, 1.45, focusZ);
         } else if (cam === "over-shoulder") {
-          camera.position.set(focusX - 1.8, 2.25, 3.2 - frac * 0.5);
-          controls.target.set(co ? co.root.position.x : focusX + 1.8, 1.45, 0.2);
+          camera.position.set(focusX - 1.8, 2.15, focusZ + 3.2 - frac * 0.4);
+          controls.target.set(focusX, 1.4, focusZ);
         } else if (cam === "crane-up") {
-          camera.position.set(0.3, 1.8 + frac * 4.8, 7.8 + frac * 2.2);
-          controls.target.set(focusX, 1.3, -0.5);
+          camera.position.set(focusX + 0.3, 1.8 + frac * 4.6, focusZ + 7.2 + frac * 2.0);
+          controls.target.set(focusX, 1.3, focusZ);
         } else if (cam === "low-angle") {
-          camera.position.set(focusX + 1.4 - frac * 0.8, 0.85, 5.2);
-          controls.target.set(focusX, 1.6, focusZ);
+          camera.position.set(focusX + 1.3 - frac * 0.7, 0.85, focusZ + 4.8);
+          controls.target.set(focusX, 1.55, focusZ);
         } else {
-          camera.position.set(0.5, 4.4 - frac * 0.5, 10.6 - frac * 1.2);
-          controls.target.set(0.2, 1.25, -0.4);
+          camera.position.set(focusX + 0.4, 4.1 - frac * 0.4, focusZ + 9.6 - frac * 1.1);
+          controls.target.set(focusX, 1.25, focusZ);
         }
       }
       controls.update();
@@ -1829,10 +1802,9 @@
       }
       document.getElementById("fade-curtain").style.opacity = Math.max(0, Math.min(1, fadeOp)).toFixed(2);
 
-      // 3D Speech Bubble + HUD + Subtitles
-      const speakerObj = scene.speaker === "co" && co ? co : lead;
-      const speakerId = scene.speaker === "co" && co ? scene.co : scene.lead;
-      projectBubble(speakerObj, ASSETS.find(a => a.id === speakerId)?.name || "Actor");
+      // 3D Speech Bubble + HUD + Subtitles (always tracks the solo character!)
+      const speakerId = scene.lead;
+      projectBubble(lead, ASSETS.find(a => a.id === speakerId)?.name || "Actor");
 
       const tot = totalDuration();
       const beatTxt = scene.beat ? `${scene.beat.toUpperCase()} • ` : `SCENE ${idx + 1} / ${state.movie.scenes.length} • `;
@@ -2012,7 +1984,7 @@
         const d = Math.max(2, Number(s.duration) || 5);
         const st = fmtSrtTime(cur), en = fmtSrtTime(cur + d);
         cur += d;
-        const spk = ASSETS.find(a => a.id === (s.speaker === "co" ? s.co : s.lead))?.name || "Narrator";
+        const spk = ASSETS.find(a => a.id === s.lead)?.name || "Narrator";
         return `${i + 1}\n${st} --> ${en}\n[${spk}] ${s.dialogue || ""}\n`;
       });
       const blob = new Blob([blocks.join("\n")], { type: "text/plain;charset=utf-8" });
@@ -2030,20 +2002,18 @@
       const env = /tokyo|japan|tram|diorama/.test(p) ? "tokyo" : (/cyber|neon|city|future|rain/.test(p) ? "cyberpunk" : (/moon|space|mars|star|lunar/.test(p) ? "moon" : (/studio|stage|show|spotlight/.test(p) ? "studio" : (/park|forest|fox|horse|nature|meadow/.test(p) ? "park" : "sunset"))));
       const musicMap = { cyberpunk: "bad_cat", tokyo: "rollin5", park: "trio_strings", moon: "ghost_dance", studio: "rollin5", sunset: "js_song" };
       const lead = /fox/.test(p) ? "fox" : (/soldier|scout|chase|hero/.test(p) ? "soldier" : (/xbot|human|android/.test(p) ? "xbot" : "robot"));
-      const co = lead === "robot" ? (/fox/.test(p) ? "fox" : "xbot") : "robot";
-      const prop = /truck|car|convoy|vehicle/.test(p) ? "truck" : (/horse|steed/.test(p) ? "horse" : (/bird|parrot|fly/.test(p) ? "parrot" : (env === "cyberpunk" ? "truck" : "parrot")));
+      const alt = lead === "robot" ? (/fox/.test(p) ? "fox" : "xbot") : "robot";
       const leadName = ASSETS.find(a => a.id === lead)?.name || "Hero";
-      const coName = ASSETS.find(a => a.id === co)?.name || "Companion";
-      const shortTitle = promptText.split(/\s+/).slice(0, 6).join(" ") || "An Unexpected Journey";
+      const shortTitle = promptText.split(/\s+/).slice(0, 6).join(" ") || "A Solo Journey";
       return {
         title: shortTitle,
-        logline: `A 4-act adventure where ${leadName} and ${coName} overcome a sudden obstacle in their quest: "${promptText}".`,
+        logline: `A focused 4-act story following ${leadName} one character per act: "${promptText}".`,
         env, fx: "auto", music: musicMap[env] || "bad_cat", ambience: "auto", bloom: true, spotlights: env === "cyberpunk" || env === "studio" || env === "moon", cinema: false,
         scenes: [
-          { beat: "Act I: Setup", duration: 5, lead, co, prop, speaker: "lead", action: "walk", coAction: "wave", camera: "establishing", path: "arc-front", fromX: -4.2, toX: -0.9, dialogue: `Something extraordinary is happening here — ${promptText}. We have to move before sunset!` },
-          { beat: "Act II: Conflict", duration: 5, lead, co, prop, speaker: "co", action: /chase|run|race/.test(p) ? "run" : "survey", coAction: "wave", camera: "over-shoulder", path: "s-curve", fromX: -0.9, toX: 0.2, dialogue: `Hold on! The path ahead is blocked and time is running out — how do we get past this together?` },
-          { beat: "Act III: Climax", duration: 5, lead, co, prop, speaker: "lead", action: /dance|party/.test(p) ? "dance" : "jump", coAction: "run", camera: "orbit", path: "circle", fromX: 0.2, toX: 0.4, dialogue: `Follow my lead on three! If we time this leap right, we'll break right through!` },
-          { beat: "Act IV: Resolution", duration: 5, lead, co, prop, speaker: "co", action: "thumbsup", coAction: "agree", camera: "crane-up", path: "straight", fromX: 0.4, toX: 0.4, dialogue: `We actually pulled it off! I couldn't have asked for a better partner on this journey.` }
+          { beat: "Act I: Setup", duration: 5, lead, action: "walk", camera: "establishing", path: "arc-front", fromX: -4.2, toX: -0.6, dialogue: `Something extraordinary just began — ${promptText}. I have to reach the other side before dark.` },
+          { beat: "Act II: Conflict", duration: 5, lead: alt, action: /chase|run|race/.test(p) ? "run" : "wave", camera: "dolly", path: "s-curve", fromX: -2.0, toX: 0.4, dialogue: `The main road ahead is sealed and the clock is ticking — sending a signal to guide the next move!` },
+          { beat: "Act III: Climax", duration: 5, lead, action: /dance|party/.test(p) ? "dance" : "run", camera: "orbit", path: "circle", fromX: 0.0, toX: 0.2, dialogue: `No turning back now! One final sprint through the curve to make it in time!` },
+          { beat: "Act IV: Resolution", duration: 5, lead, action: "thumbsup", camera: "crane-up", path: "straight", fromX: 0.0, toX: 0.0, dialogue: `I made it! Everything worked out better than I ever hoped.` }
         ]
       };
     }
@@ -2055,7 +2025,7 @@
 
       if (!isAiReady()) {
         state.presetId = "custom"; state.movie = deterministicDirect(prompt);
-        log.textContent = `Wrote 4-Act storyline for: "${prompt}"\n(Tip: Load WebGPU or add a Groq API key in AI Director for bespoke AI-written characters, twists, and dialogue.)`;
+        log.textContent = `Wrote 4-Act solo-character storyline for: "${prompt}"\n(Tip: Load WebGPU or add a Groq API key in AI Director for bespoke AI-written dialogue.)`;
         applyMovieToStage(true);
         return;
       }
@@ -2064,14 +2034,14 @@
       busy = true;
       const btn = document.getElementById("btn-direct");
       btn.disabled = true; btn.textContent = `Writing 4-Act Script via ${state.engine === "groq" ? "Groq LPU" : "WebGPU"}...`;
-      log.textContent = "Crafting 4-Act Storyline & 3D Choreography JSON...";
+      log.textContent = "Crafting 4-Act Storyline (1 Character per Act)...";
 
       const assetIds = ASSETS.map(a => a.id).join("|");
       const musicIds = MUSIC_LIBRARY.map(m => m.id).join("|");
-      const sys = `You are an award-winning animated short-film writer and 3D Director. Write a REAL, emotionally engaging 4-Act story (Act I: Setup, Act II: Conflict, Act III: Climax, Act IV: Resolution) with natural back-and-forth spoken character dialogue. NEVER mention 3D models, cameras, JSON, or software in dialogue.
+      const sys = `You are an award-winning animated short-film writer and 3D Director. Write a REAL, emotionally engaging 4-Act story (Act I: Setup, Act II: Conflict, Act III: Climax, Act IV: Resolution) with STRICTLY ONE character ("lead") appearing on screen in each act (no co-stars or props in the same act). You may keep the same character or switch solo characters between acts. NEVER mention 3D models, cameras, JSON, or software in dialogue.
 Output ONLY valid JSON matching this schema:
-{"title":"Compelling Film Title","logline":"1-sentence movie premise","env":"cyberpunk|tokyo|park|sunset|moon|studio","fx":"auto|rain|fireflies|stars|none","music":"${musicIds}","ambience":"auto|rain|park|space|none","bloom":true,"spotlights":true,"cinema":false,"scenes":[{"beat":"Act I: Setup","duration":5,"lead":"${assetIds}","co":"${assetIds}|none","prop":"${assetIds}|none","speaker":"lead|co","action":"walk|run|wave|dance|jump|thumbsup|survey|idle","coAction":"idle|walk|agree|wave|run","camera":"establishing|orbit|dolly|tracking|closeup|over-shoulder|crane-up|low-angle","path":"straight|arc-front|arc-back|s-curve|circle","fromX":-3.8,"toX":0.4,"dialogue":"vivid in-character spoken line advancing the plot"}]}
-Always write 4 scenes with alternating speakers ("lead" and "co") so the story flows clearly from setup to conflict to climax to resolution.`;
+{"title":"Compelling Film Title","logline":"1-sentence movie premise","env":"cyberpunk|tokyo|park|sunset|moon|studio","fx":"auto|rain|fireflies|stars|none","music":"${musicIds}","ambience":"auto|rain|park|space|none","bloom":true,"spotlights":true,"cinema":false,"scenes":[{"beat":"Act I: Setup","duration":5,"lead":"${assetIds}","action":"walk|run|wave|dance|jump|thumbsup|survey|idle","camera":"establishing|orbit|dolly|tracking|closeup|crane-up|low-angle","path":"straight|arc-front|arc-back|s-curve|circle","fromX":-3.8,"toX":0.4,"dialogue":"vivid in-character spoken line advancing the plot"}]}
+Always write 4 acts with a clear beginning, conflict, climax, and resolution.`;
 
       try {
         const raw = await callLLM([
@@ -2191,8 +2161,7 @@ Always write 4 scenes with alternating speakers ("lead" and "co") so the story f
           </div>
           <div style="font-size:11px; color:var(--muted);">Clips (${(a.clips || []).length}): ${esc((a.clips || []).slice(0, 5).join(", ") || "loading...")}</div>
           <div style="display:flex; gap:5px; margin-top:auto;">
-            <button class="btn btn-sm btn-soft" style="flex:1;" onclick="castAsset('${esc(a.id)}','lead')">Cast Lead</button>
-            <button class="btn btn-sm" style="flex:1;" onclick="castAsset('${esc(a.id)}','prop')">Set Prop</button>
+            <button class="btn btn-sm btn-soft" style="flex:1;" onclick="castAsset('${esc(a.id)}','lead')">Cast Across Acts</button>
           </div>
         </div>
       `).join("");
@@ -2278,18 +2247,15 @@ Always write 4 scenes with alternating speakers ("lead" and "co") so the story f
             </div>
           </div>
           <div class="scene-edit-grid">
-            <div><span class="label">Lead Actor</span><select class="select" onchange="updateSceneField(${i},'lead',this.value)" style="margin-top:3px;">${assetOpts(s.lead)}</select></div>
-            <div><span class="label">Co-Star</span><select class="select" onchange="updateSceneField(${i},'co',this.value)" style="margin-top:3px;">${assetOpts(s.co || "none", true)}</select></div>
-            <div><span class="label">3D Prop / Vehicle</span><select class="select" onchange="updateSceneField(${i},'prop',this.value)" style="margin-top:3px;">${assetOpts(s.prop || "none", true)}</select></div>
+            <div><span class="label">Solo Character</span><select class="select" onchange="updateSceneField(${i},'lead',this.value)" style="margin-top:3px;">${assetOpts(s.lead)}</select></div>
+            <div><span class="label">Animation</span><select class="select" onchange="updateSceneField(${i},'action',this.value)" style="margin-top:3px;">${ACTIONS.map(a => `<option value="${a}" ${a === s.action ? "selected" : ""}>${a}</option>`).join("")}</select></div>
             <div><span class="label">Camera Shot</span><select class="select" onchange="updateSceneField(${i},'camera',this.value)" style="margin-top:3px;">${CAMERAS.map(c => `<option value="${c}" ${c === s.camera ? "selected" : ""}>${c}</option>`).join("")}</select></div>
-          </div>
-          <div class="scene-edit-grid">
-            <div><span class="label">Lead Animation</span><select class="select" onchange="updateSceneField(${i},'action',this.value)" style="margin-top:3px;">${ACTIONS.map(a => `<option value="${a}" ${a === s.action ? "selected" : ""}>${a}</option>`).join("")}</select></div>
             <div><span class="label">3D Waypoint Path</span><select class="select" onchange="updateSceneField(${i},'path',this.value)" style="margin-top:3px;">${PATH_MODES.map(p => `<option value="${p}" ${(s.path || "straight") === p ? "selected" : ""}>${p}</option>`).join("")}</select></div>
-            <div><span class="label">Speaker Bubble</span><select class="select" onchange="updateSceneField(${i},'speaker',this.value)" style="margin-top:3px;"><option value="lead" ${s.speaker !== "co" ? "selected" : ""}>Lead Actor</option><option value="co" ${s.speaker === "co" ? "selected" : ""}>Co-Star</option></select></div>
-            <div><span class="label">Duration (sec)</span><input class="input" type="number" min="2" max="15" value="${s.duration}" onchange="updateSceneField(${i},'duration',Number(this.value))" style="margin-top:3px;" /></div>
           </div>
-          <input class="input" value="${esc(s.dialogue)}" onchange="updateSceneField(${i},'dialogue',this.value)" placeholder="Spoken dialogue..." />
+          <div style="display:grid; grid-template-columns:1fr 120px; gap:8px;">
+            <input class="input" value="${esc(s.dialogue)}" onchange="updateSceneField(${i},'dialogue',this.value)" placeholder="Spoken dialogue..." />
+            <input class="input" type="number" min="2" max="15" value="${s.duration}" onchange="updateSceneField(${i},'duration',Number(this.value))" title="Duration (sec)" />
+          </div>
         </div>
       `).join("");
       document.getElementById("raw-json").value = JSON.stringify(state.movie, null, 2);
@@ -2473,7 +2439,7 @@ Always write 4 scenes with alternating speakers ("lead" and "co") so the story f
     }
 
     function addScene() {
-      state.movie.scenes.push({ duration: 5, lead: "robot", co: "fox", prop: "parrot", speaker: "lead", action: "wave", coAction: "survey", camera: "orbit", path: "arc-front", fromX: -2.0, toX: 0.4, dialogue: "A brand-new curved-path 3D scene unfolds." });
+      state.movie.scenes.push({ beat: `Act ${state.movie.scenes.length + 1}`, duration: 5, lead: "robot", action: "wave", camera: "orbit", path: "arc-front", fromX: -2.0, toX: 0.4, dialogue: "A new solo chapter unfolds on stage." });
       saveState(); renderStageChrome();
     }
 
