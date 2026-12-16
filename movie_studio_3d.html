@@ -503,9 +503,32 @@
     .act-card.done .act-card-head { color: var(--green); }
     .act-card-char { font-size: 12px; font-weight: 800; color: var(--text); }
     .act-card-line { font-size: 11px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .step-pills { display: flex; gap: 3px; flex-wrap: wrap; margin-top: 3px; }
+    .step-chip {
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 5px;
+      background: var(--subtle);
+      color: var(--muted);
+    }
+    .step-chip.now { background: var(--accent); color: #fff; }
+    .step-chip.past { background: #ccfbf1; color: var(--green); }
+    .action-seq-row {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr 0.7fr 0.7fr 0.7fr 0.7fr 0.8fr 0.9fr auto;
+      gap: 5px;
+      align-items: center;
+      padding: 6px 8px;
+      background: var(--subtle);
+      border-radius: 8px;
+      font-size: 11.5px;
+    }
+    .action-seq-row .input, .action-seq-row .select { padding: 5px 6px; font-size: 11.5px; }
 
     @media (max-width: 720px) {
       .scene-edit-grid, .act-strip { grid-template-columns: 1fr 1fr; }
+      .action-seq-row { grid-template-columns: 1fr 1fr 1fr; }
       .voice-row { grid-template-columns: 1fr 1fr; }
       .tab { font-size: 10.8px; padding: 8px 2px; gap: 3px; }
       .tab-badge { display: none; }
@@ -852,7 +875,8 @@
       { id: "flamingo", name: "Sky Flamingo", kind: "actor", role: "Aerial Messenger", voicePitch: 1.45, url: `${THREE_GLB}Flamingo.glb`, targetHeight: 1.2, flyY: 2.4, status: "loading", clips: [] }
     ];
 
-    const ACTIONS = ["idle", "walk", "run", "wave", "dance", "jump", "thumbsup", "survey"];
+    const ACTIONS = ["idle", "walk", "walkback", "run", "wave", "dance", "jump", "thumbsup", "survey"];
+    const GLOW_MODES = ["none", "cyan", "amber", "gold", "magenta", "beam"];
     const CAMERAS = ["establishing", "orbit", "dolly", "tracking", "closeup", "over-shoulder", "crane-up", "low-angle"];
     const PATH_MODES = ["straight", "arc-front", "arc-back", "s-curve", "circle"];
 
@@ -921,7 +945,7 @@
     const DEFAULT_STORY = {
       id: "starlight_messenger",
       title: "The Starlight Messenger",
-      logline: "When a mysterious signal descends over the neon avenue at dusk, four solo acts follow Maya, Night Courier Leo, and the BrainStem Mech as they unlock the starlight portal before midnight.",
+      logline: "When a mysterious signal descends over the neon avenue at dusk, four choreographed solo acts follow Maya, Night Courier Leo, and the BrainStem Mech as they unlock the starlight portal before midnight.",
       env: "cyberpunk",
       fx: "rain",
       music: "bad_cat",
@@ -930,17 +954,49 @@
       spotlights: true,
       cinema: false,
       scenes: [
-        { beat: "Act I: Setup", duration: 5, lead: "maya", action: "walk", camera: "tracking", path: "arc-front", fromX: -4.2, toX: -0.4, dialogue: "The streetlights just started humming in harmony... something from beyond the clouds is signaling the avenue!" },
-        { beat: "Act II: Conflict", duration: 5, lead: "cesium", action: "walk", camera: "dolly", path: "straight", fromX: -3.0, toX: 0.4, dialogue: "Courier Leo reporting in! The relay tower lost power in the storm — I'm carrying the last frequency key to the guardian!" },
-        { beat: "Act III: Climax", duration: 5, lead: "brainstem", action: "walk", camera: "orbit", path: "s-curve", fromX: -2.4, toX: 0.6, dialogue: "BrainStem Guardian online. Key accepted — aligning quantum gyroscopes to launch the starlight beam into the sky!" },
-        { beat: "Act IV: Resolution", duration: 5, lead: "maya", action: "dance", camera: "crane-up", path: "straight", fromX: 0.0, toX: 0.0, dialogue: "Look up — the golden beam reached the stars! The whole city is dancing beneath the lights tonight!" }
+        {
+          beat: "Act I: Setup", duration: 8, lead: "maya", camera: "tracking", path: "arc-front",
+          dialogue: "The streetlights just started humming in harmony... something from beyond the clouds is signaling the avenue!",
+          actions: [
+            { name: "Walk Down Avenue", clip: "walk", duration: 3.0, speed: 1.0, fromX: -4.2, toX: -0.5, fromZ: 0.6, toZ: 1.4, turnDeg: 0, glow: "none" },
+            { name: "Stop & Look Skyward", clip: "idle", duration: 2.5, speed: 0.85, fromX: -0.5, toX: -0.5, fromZ: 1.4, toZ: 1.4, turnDeg: -25, glow: "cyan" },
+            { name: "Step Back in Awe", clip: "walkback", duration: 2.5, speed: 0.9, fromX: -0.5, toX: -1.7, fromZ: 1.4, toZ: 0.8, turnDeg: 0, glow: "cyan" }
+          ]
+        },
+        {
+          beat: "Act II: Conflict", duration: 8, lead: "cesium", camera: "dolly", path: "straight",
+          dialogue: "Courier Leo reporting in! The relay tower lost power in the storm — I'm carrying the last frequency key to the guardian!",
+          actions: [
+            { name: "Sprint Into Plaza", clip: "run", duration: 2.8, speed: 1.55, fromX: -4.6, toX: -0.6, fromZ: 0.5, toZ: 0.5, turnDeg: 0, glow: "none" },
+            { name: "Pivot & Scan Storm", clip: "walk", duration: 2.4, speed: 0.35, fromX: -0.6, toX: -0.6, fromZ: 0.5, toZ: 0.5, turnDeg: -130, glow: "amber" },
+            { name: "Dash to Relay", clip: "run", duration: 2.8, speed: 1.75, fromX: -0.6, toX: 2.8, fromZ: 0.5, toZ: 0.1, turnDeg: 0, glow: "amber" }
+          ]
+        },
+        {
+          beat: "Act III: Climax", duration: 8, lead: "brainstem", camera: "orbit", path: "s-curve",
+          dialogue: "BrainStem Guardian online. Key accepted — aligning quantum gyroscopes to launch the starlight beam into the sky!",
+          actions: [
+            { name: "Heavy March In", clip: "walk", duration: 2.6, speed: 0.75, fromX: -3.2, toX: 0.0, fromZ: 0.8, toZ: 0.4, turnDeg: 0, glow: "cyan" },
+            { name: "Gyro Power Spin", clip: "walk", duration: 2.6, speed: 1.65, fromX: 0.0, toX: 0.0, fromZ: 0.4, toZ: 0.4, turnDeg: 360, glow: "gold" },
+            { name: "Fire Starlight Beam", clip: "walk", duration: 2.8, speed: 0.55, fromX: 0.0, toX: 0.0, fromZ: 0.4, toZ: 0.4, turnDeg: 45, glow: "beam" }
+          ]
+        },
+        {
+          beat: "Act IV: Resolution", duration: 8, lead: "maya", camera: "crane-up", path: "straight",
+          dialogue: "Look up — the golden beam reached the stars! The whole city is dancing beneath the lights tonight!",
+          actions: [
+            { name: "Walk Under Lights", clip: "walk", duration: 2.4, speed: 1.0, fromX: -2.8, toX: 0.0, fromZ: 0.6, toZ: 0.4, turnDeg: 0, glow: "gold" },
+            { name: "Celebration Samba", clip: "dance", duration: 3.4, speed: 1.15, fromX: 0.0, toX: 0.0, fromZ: 0.4, toZ: 0.4, turnDeg: 180, glow: "beam" },
+            { name: "Heroic Finale Pose", clip: "idle", duration: 2.2, speed: 0.9, fromX: 0.0, toX: 0.0, fromZ: 0.4, toZ: 0.4, turnDeg: 0, glow: "gold" }
+          ]
+        }
       ]
     };
 
     /* =========================================================================
        STATE
        ========================================================================= */
-    const STORAGE_KEY = "cine3d_studio_v5";
+    const STORAGE_KEY = "cine3d_studio_v6";
 
     function defaultState() {
       return {
@@ -1056,6 +1112,22 @@
     scene3d.add(pathGroup);
     let lastPathKey = "";
 
+    // 3D Starlight Sky Beam FX (triggered by action steps with glow === "beam")
+    const skyBeamGroup = new THREE.Group();
+    const beamOuter = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.95, 1.35, 22, 24, 1, true),
+      new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.22, side: THREE.DoubleSide, depthWrite: false })
+    );
+    beamOuter.position.y = 11;
+    const beamCore = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.28, 0.42, 22, 16, 1, true),
+      new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false })
+    );
+    beamCore.position.y = 11;
+    skyBeamGroup.add(beamOuter, beamCore);
+    skyBeamGroup.visible = false;
+    scene3d.add(skyBeamGroup);
+
     // Full .glb Environment Set Cache (Littlest Tokyo + Custom Uploaded Set)
     const loadedSets = new Map(); // id -> { root, mixer }
     let activeSetMixer = null;
@@ -1166,8 +1238,9 @@
       if (!actorObj || !actorObj.mixer || !actorObj.clips.length) return;
       const wanted = String(actionName || "idle").toLowerCase();
       const aliases = {
-        walk: ["walk", "walking", "flamingo", "run"],
-        run: ["run", "running", "walk", "samba"],
+        walkback: ["walkingback", "walkback", "walk"],
+        walk: ["walking", "walk", "flamingo", "run"],
+        run: ["run", "running", "walking", "walk", "samba"],
         wave: ["wave", "idle", "survey", "samba"],
         dance: ["samba", "dance", "jump", "wave"],
         jump: ["jump", "samba", "run", "dance"],
@@ -1601,7 +1674,8 @@
           stepTimer = setInterval(() => {
             if (!playing || !document.getElementById("chk-sfx").checked) return;
             const info = getSceneAt(movieTime);
-            if (info && (info.scene.action === "walk" || info.scene.action === "run")) playSfx("step");
+            const cl = info ? getActionStepAt(info.scene, info.localT).step.clip : "";
+            if (cl === "walk" || cl === "run" || cl === "walkback") playSfx("step");
           }, 520);
         }
       } catch {}
@@ -1671,15 +1745,22 @@
       } catch {}
     }
 
+    function getSceneDuration(s) {
+      if (Array.isArray(s?.actions) && s.actions.length) {
+        return s.actions.reduce((acc, st) => acc + Math.max(0.8, Number(st.duration) || 2.5), 0);
+      }
+      return Math.max(2, Number(s?.duration) || 5);
+    }
+
     function totalDuration() {
-      return (state.movie.scenes || []).reduce((acc, s) => acc + Math.max(2, Number(s.duration) || 5), 0);
+      return (state.movie.scenes || []).reduce((acc, s) => acc + getSceneDuration(s), 0);
     }
 
     function getSceneAt(t) {
       let acc = 0;
       const scenes = state.movie.scenes || [];
       for (let i = 0; i < scenes.length; i++) {
-        const d = Math.max(2, Number(scenes[i].duration) || 5);
+        const d = getSceneDuration(scenes[i]);
         if (t < acc + d || i === scenes.length - 1) {
           const localT = Math.max(0, t - acc);
           return { idx: i, scene: scenes[i], localT, dur: d, frac: Math.max(0, Math.min(1, localT / d)) };
@@ -1687,6 +1768,36 @@
         acc += d;
       }
       return null;
+    }
+
+    function getActionStepAt(scene, localT) {
+      const list = Array.isArray(scene?.actions) && scene.actions.length
+        ? scene.actions
+        : [{ name: scene.action || "Action", clip: scene.action || "walk", duration: scene.duration || 5, speed: 1.0, fromX: scene.fromX ?? -3, toX: scene.toX ?? 0.5, fromZ: 0.6, toZ: 0.6, turnDeg: 0, glow: "none" }];
+      let acc = 0;
+      for (let i = 0; i < list.length; i++) {
+        const d = Math.max(0.8, Number(list[i].duration) || 2.5);
+        if (localT < acc + d || i === list.length - 1) {
+          const sf = Math.max(0, Math.min(1, (localT - acc) / d));
+          return { stepIdx: i, totalSteps: list.length, step: list[i], stepFrac: sf };
+        }
+        acc += d;
+      }
+      return { stepIdx: 0, totalSteps: 1, step: list[0], stepFrac: 0 };
+    }
+
+    function applyActorGlow(actorObj, glowMode) {
+      if (!actorObj || actorObj.lastGlow === glowMode) return;
+      actorObj.lastGlow = glowMode;
+      const hexMap = { cyan: 0x0ea5e9, amber: 0xd97706, gold: 0xeab308, magenta: 0xc026d3, beam: 0x38bdf8 };
+      const col = hexMap[glowMode] || 0x000000;
+      const intensity = glowMode && glowMode !== "none" ? (glowMode === "beam" ? 0.55 : 0.35) : 0;
+      actorObj.root.traverse(obj => {
+        if (obj.isMesh && obj.material && obj.material.emissive) {
+          obj.material.emissive.setHex(col);
+          obj.material.emissiveIntensity = intensity;
+        }
+      });
     }
 
     function projectBubble(targetObj, speakerName) {
@@ -1715,22 +1826,74 @@
         obj.root.visible = (obj === lead);
       }
 
-      // Solo Character along Curved 3D Waypoint Path
-      const curve = buildActorCurve(scene);
-      updatePathVisual(scene, curve);
+      // Solo Character executing per-Act Multi-Step Action Sequence!
+      const actStep = getActionStepAt(scene, localT);
+      const { stepIdx, totalSteps, step, stepFrac } = actStep;
+      const smoothFrac = stepFrac * stepFrac * (3 - 2 * stepFrac); // smoothstep easing
+
+      // Optional 3D path preview connects all steps in this Act
+      if (state.showPaths && Array.isArray(scene.actions) && scene.actions.length) {
+        const key = `seq-${idx}-${scene.actions.map(a => `${a.fromX},${a.toX}`).join("|")}`;
+        if (key !== lastPathKey) {
+          lastPathKey = key;
+          while (pathGroup.children.length) pathGroup.remove(pathGroup.children[0]);
+          const pts = [];
+          scene.actions.forEach(st => {
+            pts.push(new THREE.Vector3(Number(st.fromX ?? 0), 0.08, Number(st.fromZ ?? 0.6)));
+            pts.push(new THREE.Vector3(Number(st.toX ?? 0), 0.08, Number(st.toZ ?? 0.6)));
+          });
+          const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0x38bdf8 }));
+          pathGroup.add(line);
+          pts.forEach((p, pi) => {
+            const m = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 10), new THREE.MeshBasicMaterial({ color: pi === pts.length - 1 ? 0x22c55e : 0x38bdf8 }));
+            m.position.copy(p); pathGroup.add(m);
+          });
+        }
+        pathGroup.visible = true;
+      } else {
+        pathGroup.visible = false;
+      }
+
       let focusX = 0, focusZ = 0.6;
       if (lead) {
-        const pos = curve.getPointAt(frac);
-        const tan = curve.getTangentAt(frac);
-        lead.root.position.set(pos.x, lead.flyY || 0, pos.z);
-        if (Math.hypot(tan.x, tan.z) > 0.05 && (scene.path !== "straight" || Math.abs((scene.toX ?? 0.5) - (scene.fromX ?? -3.0)) > 0.15)) {
-          lead.root.rotation.y = Math.atan2(tan.x, tan.z);
-        } else {
-          lead.root.rotation.y = 0.2;
+        const fx = Number(step.fromX ?? 0), tx = Number(step.toX ?? fx);
+        const fz = Number(step.fromZ ?? 0.6), tz = Number(step.toZ ?? fz);
+        const curX = fx + (tx - fx) * smoothFrac;
+        const curZ = fz + (tz - fz) * smoothFrac;
+        lead.root.position.set(curX, lead.flyY || 0, curZ);
+
+        // Heading: face movement direction (or reverse if walking backwards) + explicit turnDeg choreography!
+        const dx = tx - fx, dz = tz - fz;
+        const moveDist = Math.hypot(dx, dz);
+        let baseYaw = moveDist > 0.15 ? Math.atan2(dx, dz) : 0.15;
+        if (step.clip === "walkback" && moveDist > 0.15) baseYaw += Math.PI;
+        const spinRad = ((Number(step.turnDeg) || 0) * Math.PI / 180) * smoothFrac;
+        lead.root.rotation.y = baseYaw + spinRad;
+
+        // Subtle power-surge scale pulse on beam/gold steps
+        const sc = step.glow === "beam" ? (1.06 + Math.sin(t * 7) * 0.03) : (step.glow === "gold" && Number(step.turnDeg) >= 180 ? 1.08 : 1.0);
+        lead.root.scale.setScalar(sc);
+
+        playActorClip(lead, step.clip || "walk");
+        if (lead.mixer) {
+          lead.mixer.timeScale = Math.max(0.2, Math.min(2.5, Number(step.speed) || 1.0));
+          lead.mixer.update(dt);
         }
-        playActorClip(lead, scene.action);
-        if (lead.mixer) lead.mixer.update(dt);
-        focusX = pos.x; focusZ = pos.z;
+        applyActorGlow(lead, step.glow || "none");
+        focusX = curX; focusZ = curZ;
+
+        // Fire 3D Starlight Sky Beam FX when step.glow === "beam"
+        if (step.glow === "beam") {
+          skyBeamGroup.visible = true;
+          skyBeamGroup.position.set(curX, 0, curZ);
+          beamOuter.rotation.y = t * 1.4;
+          beamCore.scale.x = 0.9 + Math.sin(t * 10) * 0.18;
+          beamCore.scale.z = beamCore.scale.x;
+        } else {
+          skyBeamGroup.visible = false;
+        }
+      } else {
+        skyBeamGroup.visible = false;
       }
 
       // 8 Camera Moves focused squarely on the single Act character
@@ -1779,19 +1942,22 @@
       projectBubble(lead, ASSETS.find(a => a.id === speakerId)?.name || "Actor");
 
       const tot = totalDuration();
-      const beatTxt = scene.beat ? `${scene.beat.toUpperCase()} • ` : `SCENE ${idx + 1} / ${state.movie.scenes.length} • `;
-      document.getElementById("hud-scene").textContent = `${beatTxt}${(scene.camera || "orbit").toUpperCase()} SHOT`;
+      const beatTxt = scene.beat ? `${scene.beat.toUpperCase()} • ` : `ACT ${idx + 1} • `;
+      document.getElementById("hud-scene").textContent = `${beatTxt}STEP ${stepIdx + 1}/${totalSteps}: ${(step.name || step.clip || "ACTION").toUpperCase()}`;
       document.getElementById("hud-time").textContent = `${fmtSec(t)} / ${fmtSec(tot)}`;
       document.getElementById("subtitle-text").textContent = scene.dialogue || "";
 
       document.querySelectorAll(".act-card").forEach((el, i) => {
         el.classList.toggle("active", i === idx);
         el.classList.toggle("done", i < idx);
+        el.querySelectorAll(".step-chip").forEach((ch, si) => {
+          ch.className = `step-chip ${i === idx && si === stepIdx ? "now" : ((i < idx || (i === idx && si < stepIdx)) ? "past" : "")}`;
+        });
       });
 
       if (playing && !exporting && idx !== lastSceneIdx) {
         if (lastSceneIdx >= 0) playSfx("whoosh");
-        if (scene.action === "thumbsup" || scene.action === "dance") setTimeout(() => { if (playing) playSfx("chime"); }, 600);
+        if (scene.actions?.some(a => a.glow === "beam" || a.clip === "dance")) setTimeout(() => { if (playing) playSfx("chime"); }, 1200);
         lastSceneIdx = idx;
         speakLine(scene.dialogue, speakerId, idx);
       }
@@ -1954,7 +2120,7 @@
     function exportSrtSubtitles() {
       let cur = 0;
       const blocks = (state.movie.scenes || []).map((s, i) => {
-        const d = Math.max(2, Number(s.duration) || 5);
+        const d = getSceneDuration(s);
         const st = fmtSrtTime(cur), en = fmtSrtTime(cur + d);
         cur += d;
         const spk = ASSETS.find(a => a.id === s.lead)?.name || "Narrator";
@@ -1980,25 +2146,57 @@
       const shortTitle = promptText.split(/\s+/).slice(0, 6).join(" ") || "A Solo Journey";
       return {
         title: shortTitle,
-        logline: `A focused 4-act story following ${leadName} one character per act: "${promptText}".`,
+        logline: `A 4-act choreographed story following ${leadName} (one solo character per act): "${promptText}".`,
         env, fx: "auto", music: musicMap[env] || "bad_cat", ambience: "auto", bloom: true, spotlights: env === "cyberpunk" || env === "studio" || env === "moon", cinema: false,
         scenes: [
-          { beat: "Act I: Setup", duration: 5, lead, action: "walk", camera: "establishing", path: "arc-front", fromX: -4.2, toX: -0.6, dialogue: `Something extraordinary just began — ${promptText}. I have to reach the other side before dark.` },
-          { beat: "Act II: Conflict", duration: 5, lead: alt, action: /chase|run|race/.test(p) ? "run" : "wave", camera: "dolly", path: "s-curve", fromX: -2.0, toX: 0.4, dialogue: `The main road ahead is sealed and the clock is ticking — sending a signal to guide the next move!` },
-          { beat: "Act III: Climax", duration: 5, lead, action: /dance|party/.test(p) ? "dance" : "run", camera: "orbit", path: "circle", fromX: 0.0, toX: 0.2, dialogue: `No turning back now! One final sprint through the curve to make it in time!` },
-          { beat: "Act IV: Resolution", duration: 5, lead, action: "thumbsup", camera: "crane-up", path: "straight", fromX: 0.0, toX: 0.0, dialogue: `I made it! Everything worked out better than I ever hoped.` }
+          {
+            beat: "Act I: Setup", duration: 8, lead, camera: "tracking",
+            dialogue: `Something extraordinary just began — ${promptText}. I have to move before nightfall!`,
+            actions: [
+              { name: "Enter Scene", clip: "walk", duration: 3.0, speed: 1.0, fromX: -4.2, toX: -0.6, fromZ: 0.6, toZ: 1.2, turnDeg: 0, glow: "none" },
+              { name: "Pause & Observe", clip: "idle", duration: 2.5, speed: 0.85, fromX: -0.6, toX: -0.6, fromZ: 1.2, toZ: 1.2, turnDeg: -35, glow: "cyan" },
+              { name: "Step Back Ready", clip: "walkback", duration: 2.5, speed: 0.9, fromX: -0.6, toX: -1.6, fromZ: 1.2, toZ: 0.8, turnDeg: 0, glow: "cyan" }
+            ]
+          },
+          {
+            beat: "Act II: Conflict", duration: 8, lead: alt, camera: "dolly",
+            dialogue: `The path ahead is sealed and time is running out — scanning for a way through!`,
+            actions: [
+              { name: "Rush Forward", clip: "run", duration: 2.8, speed: 1.5, fromX: -4.0, toX: -0.4, fromZ: 0.5, toZ: 0.5, turnDeg: 0, glow: "none" },
+              { name: "Scan Obstacles", clip: "survey", duration: 2.4, speed: 0.5, fromX: -0.4, toX: -0.4, fromZ: 0.5, toZ: 0.5, turnDeg: -110, glow: "amber" },
+              { name: "Sprint Past", clip: "run", duration: 2.8, speed: 1.65, fromX: -0.4, toX: 2.6, fromZ: 0.5, toZ: 0.2, turnDeg: 0, glow: "amber" }
+            ]
+          },
+          {
+            beat: "Act III: Climax", duration: 8, lead, camera: "orbit",
+            dialogue: `No turning back now! Focusing every ounce of energy to break through!`,
+            actions: [
+              { name: "Advance to Center", clip: "walk", duration: 2.6, speed: 0.9, fromX: -2.8, toX: 0.0, fromZ: 0.6, toZ: 0.4, turnDeg: 0, glow: "cyan" },
+              { name: "Power Spin", clip: "run", duration: 2.6, speed: 1.5, fromX: 0.0, toX: 0.0, fromZ: 0.4, toZ: 0.4, turnDeg: 360, glow: "gold" },
+              { name: "Unleash Signal", clip: "idle", duration: 2.8, speed: 0.7, fromX: 0.0, toX: 0.0, fromZ: 0.4, toZ: 0.4, turnDeg: 30, glow: "beam" }
+            ]
+          },
+          {
+            beat: "Act IV: Resolution", duration: 8, lead, camera: "crane-up",
+            dialogue: `We made it! Everything worked out better than I ever hoped!`,
+            actions: [
+              { name: "Step Into Light", clip: "walk", duration: 2.4, speed: 1.0, fromX: -2.4, toX: 0.0, fromZ: 0.6, toZ: 0.4, turnDeg: 0, glow: "gold" },
+              { name: "Victory Dance", clip: "dance", duration: 3.4, speed: 1.15, fromX: 0.0, toX: 0.0, fromZ: 0.4, toZ: 0.4, turnDeg: 180, glow: "beam" },
+              { name: "Final Pose", clip: "idle", duration: 2.2, speed: 0.9, fromX: 0.0, toX: 0.0, fromZ: 0.4, toZ: 0.4, turnDeg: 0, glow: "gold" }
+            ]
+          }
         ]
       };
     }
 
     async function directMovieFromPrompt() {
       const prompt = (document.getElementById("story-prompt").value || "").trim();
-      if (!prompt) { alert("Enter a story prompt (or pick a preset button below)."); return; }
+      if (!prompt) { alert("Enter a story prompt to direct a 4-act movie."); return; }
       const log = document.getElementById("ai-log");
 
       if (!isAiReady()) {
-        state.presetId = "custom"; state.movie = deterministicDirect(prompt);
-        log.textContent = `Wrote 4-Act solo-character storyline for: "${prompt}"\n(Tip: Load WebGPU or add a Groq API key in AI Director for bespoke AI-written dialogue.)`;
+        state.movie = deterministicDirect(prompt);
+        log.textContent = `Choreographed 4-Act movie (3 action steps per Act) for: "${prompt}"\n(Tip: Load WebGPU or add a Groq API key in AI Director for bespoke AI-written choreography & dialogue.)`;
         applyMovieToStage(true);
         return;
       }
@@ -2006,15 +2204,15 @@
       if (busy) return;
       busy = true;
       const btn = document.getElementById("btn-direct");
-      btn.disabled = true; btn.textContent = `Writing 4-Act Script via ${state.engine === "groq" ? "Groq LPU" : "WebGPU"}...`;
-      log.textContent = "Crafting 4-Act Storyline (1 Character per Act)...";
+      btn.disabled = true; btn.textContent = `Choreographing 4 Acts via ${state.engine === "groq" ? "Groq LPU" : "WebGPU"}...`;
+      log.textContent = "Crafting 4-Act Storyline with 3-Step Action Sequences per Act...";
 
       const assetIds = ASSETS.map(a => a.id).join("|");
       const musicIds = MUSIC_LIBRARY.map(m => m.id).join("|");
-      const sys = `You are an award-winning animated short-film writer and 3D Director. Write a REAL, emotionally engaging 4-Act story (Act I: Setup, Act II: Conflict, Act III: Climax, Act IV: Resolution) with STRICTLY ONE character ("lead") appearing on screen in each act (no co-stars or props in the same act). You may keep the same character or switch solo characters between acts. NEVER mention 3D models, cameras, JSON, or software in dialogue.
+      const sys = `You are an award-winning animated short-film writer and 3D Choreographer. Write ONE cohesive 4-Act story (Act I: Setup, Act II: Conflict, Act III: Climax, Act IV: Resolution) with STRICTLY ONE character ("lead") per act, AND design a 3-step sequence of physical actions ("actions" array) inside EVERY act! NEVER mention 3D models, cameras, JSON, or software in dialogue.
 Output ONLY valid JSON matching this schema:
-{"title":"Compelling Film Title","logline":"1-sentence movie premise","env":"cyberpunk|tokyo|park|sunset|moon|studio","fx":"auto|rain|fireflies|stars|none","music":"${musicIds}","ambience":"auto|rain|park|space|none","bloom":true,"spotlights":true,"cinema":false,"scenes":[{"beat":"Act I: Setup","duration":5,"lead":"${assetIds}","action":"walk|run|wave|dance|jump|thumbsup|survey|idle","camera":"establishing|orbit|dolly|tracking|closeup|crane-up|low-angle","path":"straight|arc-front|arc-back|s-curve|circle","fromX":-3.8,"toX":0.4,"dialogue":"vivid in-character spoken line advancing the plot"}]}
-Always write 4 acts with a clear beginning, conflict, climax, and resolution.`;
+{"title":"Compelling Title","logline":"1-sentence story premise","env":"cyberpunk|tokyo|park|sunset|moon|studio","fx":"auto|rain|fireflies|stars|none","music":"${musicIds}","ambience":"auto|rain|park|space|none","bloom":true,"spotlights":true,"cinema":false,"scenes":[{"beat":"Act I: Setup","lead":"${assetIds}","camera":"establishing|orbit|dolly|tracking|closeup|crane-up|low-angle","dialogue":"vivid in-character spoken line","actions":[{"name":"Walk In","clip":"walk|walkback|run|dance|idle|survey","duration":2.8,"speed":1.0,"fromX":-4.0,"toX":-0.5,"fromZ":0.6,"toZ":0.6,"turnDeg":0,"glow":"none|cyan|amber|gold|magenta|beam"}]}]}
+Each of the 4 acts MUST have 3 distinct choreographed action steps in actions[].`;
 
       try {
         const raw = await callLLM([
@@ -2206,12 +2404,16 @@ Always write 4 acts with a clear beginning, conflict, climax, and resolution.`;
         (allowNone ? `<option value="none" ${sel === "none" ? "selected" : ""}>(None)</option>` : "") +
         ASSETS.map(a => `<option value="${esc(a.id)}" ${a.id === sel ? "selected" : ""}>${esc(a.name)}</option>`).join("");
 
-      document.getElementById("scenes-editor").innerHTML = scenes.map((s, i) => `
+      document.getElementById("scenes-editor").innerHTML = scenes.map((s, i) => {
+        const acts = Array.isArray(s.actions) && s.actions.length ? s.actions : [];
+        const durTot = getSceneDuration(s).toFixed(1);
+        return `
         <div class="scene-edit-card">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
-            <strong>${esc(s.beat || `Scene ${i + 1}`)} &bull; (${s.duration}s) ${sceneVoiceMap.has(i) ? '<span class="pill green">Custom Voice Clip</span>' : ""}</strong>
+            <strong>${esc(s.beat || `Act ${i + 1}`)} &bull; (${durTot}s &bull; ${acts.length} Action Steps) ${sceneVoiceMap.has(i) ? '<span class="pill green">Custom Voice Clip</span>' : ""}</strong>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <label class="btn btn-sm btn-soft" style="cursor:pointer;">
+              <button class="btn btn-sm btn-soft" onclick="addActionStep(${i})">+ Action Step</button>
+              <label class="btn btn-sm" style="cursor:pointer;">
                 + Voice Clip
                 <input type="file" accept="audio/*" style="display:none;" onchange="handleSceneVoiceUpload(event, ${i})" />
               </label>
@@ -2219,31 +2421,43 @@ Always write 4 acts with a clear beginning, conflict, climax, and resolution.`;
               ${scenes.length > 1 ? `<button class="btn btn-sm" onclick="removeScene(${i})">&times;</button>` : ""}
             </div>
           </div>
-          <div class="scene-edit-grid">
+          <div style="display:grid; grid-template-columns:1fr 1fr 2fr; gap:8px;">
             <div><span class="label">Solo Character</span><select class="select" onchange="updateSceneField(${i},'lead',this.value)" style="margin-top:3px;">${assetOpts(s.lead)}</select></div>
-            <div><span class="label">Animation</span><select class="select" onchange="updateSceneField(${i},'action',this.value)" style="margin-top:3px;">${ACTIONS.map(a => `<option value="${a}" ${a === s.action ? "selected" : ""}>${a}</option>`).join("")}</select></div>
             <div><span class="label">Camera Shot</span><select class="select" onchange="updateSceneField(${i},'camera',this.value)" style="margin-top:3px;">${CAMERAS.map(c => `<option value="${c}" ${c === s.camera ? "selected" : ""}>${c}</option>`).join("")}</select></div>
-            <div><span class="label">3D Waypoint Path</span><select class="select" onchange="updateSceneField(${i},'path',this.value)" style="margin-top:3px;">${PATH_MODES.map(p => `<option value="${p}" ${(s.path || "straight") === p ? "selected" : ""}>${p}</option>`).join("")}</select></div>
+            <div><span class="label">Spoken Dialogue</span><input class="input" value="${esc(s.dialogue)}" onchange="updateSceneField(${i},'dialogue',this.value)" style="margin-top:3px;" /></div>
           </div>
-          <div style="display:grid; grid-template-columns:1fr 120px; gap:8px;">
-            <input class="input" value="${esc(s.dialogue)}" onchange="updateSceneField(${i},'dialogue',this.value)" placeholder="Spoken dialogue..." />
-            <input class="input" type="number" min="2" max="15" value="${s.duration}" onchange="updateSceneField(${i},'duration',Number(this.value))" title="Duration (sec)" />
+          <div style="display:flex; flex-direction:column; gap:5px; margin-top:2px;">
+            <span class="label">Action Sequence (Step Name &bull; Clip &bull; Sec &bull; Speed &bull; FromX &rarr; ToX &bull; Spin&deg; &bull; FX)</span>
+            ${acts.map((st, si) => `
+              <div class="action-seq-row">
+                <input class="input" value="${esc(st.name || `Step ${si + 1}`)}" onchange="updateActionStep(${i},${si},'name',this.value)" placeholder="Step name" />
+                <select class="select" onchange="updateActionStep(${i},${si},'clip',this.value)">${ACTIONS.map(a => `<option value="${a}" ${a === st.clip ? "selected" : ""}>${a}</option>`).join("")}</select>
+                <input class="input" type="number" step="0.5" min="1" max="10" value="${st.duration}" onchange="updateActionStep(${i},${si},'duration',Number(this.value))" title="Duration (sec)" />
+                <input class="input" type="number" step="0.1" min="0.2" max="2.5" value="${st.speed ?? 1}" onchange="updateActionStep(${i},${si},'speed',Number(this.value))" title="Anim speed" />
+                <input class="input" type="number" step="0.5" min="-6" max="6" value="${st.fromX ?? 0}" onchange="updateActionStep(${i},${si},'fromX',Number(this.value))" title="From X" />
+                <input class="input" type="number" step="0.5" min="-6" max="6" value="${st.toX ?? 0}" onchange="updateActionStep(${i},${si},'toX',Number(this.value))" title="To X" />
+                <input class="input" type="number" step="15" min="-360" max="360" value="${st.turnDeg ?? 0}" onchange="updateActionStep(${i},${si},'turnDeg',Number(this.value))" title="Spin degrees" />
+                <select class="select" onchange="updateActionStep(${i},${si},'glow',this.value)">${GLOW_MODES.map(g => `<option value="${g}" ${(st.glow || "none") === g ? "selected" : ""}>${g}</option>`).join("")}</select>
+                ${acts.length > 1 ? `<button class="btn btn-sm" onclick="removeActionStep(${i},${si})">&times;</button>` : `<span></span>`}
+              </div>
+            `).join("")}
           </div>
-        </div>
-      `).join("");
+        </div>`;
+      }).join("");
       document.getElementById("raw-json").value = JSON.stringify(state.movie, null, 2);
     }
 
     function renderStageChrome() {
       document.getElementById("movie-title-heading").textContent = state.movie.title || "4-Act 3D Story";
-      document.getElementById("movie-logline").textContent = state.movie.logline || "One continuous 4-act 3D story with one solo character per act.";
+      document.getElementById("movie-logline").textContent = state.movie.logline || "One continuous 4-act 3D story with choreographed action sequences.";
       document.getElementById("story-beats-row").innerHTML = (state.movie.scenes || []).map((s, i) => {
         const charName = ASSETS.find(a => a.id === s.lead)?.name || s.lead;
+        const stepsHtml = (s.actions || []).map((st, si) => `<span class="step-chip ${i === 0 && si === 0 ? "now" : ""}">${si + 1}. ${esc(st.name || st.clip)}</span>`).join("");
         return `
           <button class="act-card ${i === 0 ? "active" : ""}" onclick="jumpToScene(${i})">
             <span class="act-card-head">${esc(s.beat || `Act ${i + 1}`)}</span>
             <span class="act-card-char">${esc(charName)}</span>
-            <span class="act-card-line">${esc(s.dialogue || "")}</span>
+            <div class="step-pills">${stepsHtml}</div>
           </button>
         `;
       }).join("");
@@ -2401,7 +2615,7 @@ Always write 4 acts with a clear beginning, conflict, climax, and resolution.`;
 
     function jumpToScene(idx) {
       let acc = 0;
-      for (let i = 0; i < idx; i++) acc += Math.max(2, Number(state.movie.scenes[i]?.duration) || 5);
+      for (let i = 0; i < idx; i++) acc += getSceneDuration(state.movie.scenes[i]);
       movieTime = acc + 0.05; lastSceneIdx = -1; lastPathKey = "";
       switchTab("stage");
     }
@@ -2413,8 +2627,42 @@ Always write 4 acts with a clear beginning, conflict, climax, and resolution.`;
       saveState(); renderStageChrome();
     }
 
+    function updateActionStep(sceneIdx, stepIdx, key, val) {
+      const s = state.movie.scenes[sceneIdx];
+      if (!s || !s.actions?.[stepIdx]) return;
+      s.actions[stepIdx][key] = val;
+      lastPathKey = "";
+      saveState(); renderStageChrome();
+    }
+
+    function addActionStep(sceneIdx) {
+      const s = state.movie.scenes[sceneIdx];
+      if (!s) return;
+      if (!Array.isArray(s.actions)) s.actions = [];
+      const prev = s.actions[s.actions.length - 1];
+      const startX = prev ? Number(prev.toX ?? 0) : -2;
+      s.actions.push({ name: `Step ${s.actions.length + 1}`, clip: "walk", duration: 2.5, speed: 1.0, fromX: startX, toX: Math.min(4, startX + 1.5), fromZ: 0.5, toZ: 0.5, turnDeg: 0, glow: "none" });
+      lastPathKey = "";
+      saveState(); renderStageChrome();
+    }
+
+    function removeActionStep(sceneIdx, stepIdx) {
+      const s = state.movie.scenes[sceneIdx];
+      if (!s || !Array.isArray(s.actions) || s.actions.length <= 1) return;
+      s.actions.splice(stepIdx, 1);
+      lastPathKey = "";
+      saveState(); renderStageChrome();
+    }
+
     function addScene() {
-      state.movie.scenes.push({ beat: `Act ${state.movie.scenes.length + 1}`, duration: 5, lead: "maya", action: "dance", camera: "orbit", path: "arc-front", fromX: -2.0, toX: 0.4, dialogue: "A new solo chapter unfolds on stage." });
+      state.movie.scenes.push({
+        beat: `Act ${state.movie.scenes.length + 1}`, duration: 8, lead: "maya", camera: "orbit",
+        dialogue: "A new choreographed solo act unfolds on stage.",
+        actions: [
+          { name: "Walk In", clip: "walk", duration: 3.0, speed: 1.0, fromX: -3.0, toX: 0.0, fromZ: 0.6, toZ: 0.5, turnDeg: 0, glow: "none" },
+          { name: "Turn & Dance", clip: "dance", duration: 3.0, speed: 1.1, fromX: 0.0, toX: 0.0, fromZ: 0.5, toZ: 0.5, turnDeg: 180, glow: "gold" }
+        ]
+      });
       saveState(); renderStageChrome();
     }
 
@@ -2478,7 +2726,7 @@ Always write 4 acts with a clear beginning, conflict, climax, and resolution.`;
       selectMusicTrack, previewMusicTrack, stopAudioPreview, handleMusicUpload,
       handleSceneVoiceUpload, onMixerChange, onAmbienceChange, onMusicToggle,
       onSfxToggle, updateVoiceCast, auditionVoice, playSfx,
-      updateSceneField, addScene, removeScene, applyRawJson,
+      updateSceneField, updateActionStep, addActionStep, removeActionStep, addScene, removeScene, applyRawJson,
       downloadStoryboardJson, exportMp4Video, exportWebmVideo, exportSrtSubtitles,
       selectEngine, initWebLLM, savePrefs, toggleKey, resetApp
     });
