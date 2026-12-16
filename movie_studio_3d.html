@@ -587,7 +587,7 @@
           <div class="subtitle-bar">
             <span class="subtitle-text" id="subtitle-text">Loading rigged 3D .glb actors &amp; vehicles...</span>
           </div>
-          <div class="stage-loading" id="stage-loading">Loading 7 real rigged .glb 3D assets...</div>
+          <div class="stage-loading" id="stage-loading">Loading 8 rigged 3D character models...</div>
         </div>
 
         <!-- LIVE WORLD, FX, BLOOM, PATHS & LETTERBOX BAR -->
@@ -834,20 +834,22 @@
     import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 
     /* =========================================================================
-       7 RIGGED 3D ASSETS + FULL LITTLEST TOKYO .GLB DIORAMA
+       8 FRESH RIGGED 3D MODELS (BABYLONJS, KHRONOS & THREE.JS .GLB / .GLTF)
        ========================================================================= */
     const THREE_GLB = "https://cdn.jsdelivr.net/gh/mrdoob/three.js@r170/examples/models/gltf/";
     const KHRONOS_GLB = "https://cdn.jsdelivr.net/gh/KhronosGroup/glTF-Sample-Assets@main/Models/";
+    const BABYLON_GLB = "https://cdn.jsdelivr.net/gh/BabylonJS/Assets@master/meshes/";
     const TOKYO_GLB = `${THREE_GLB}LittlestTokyo.glb`;
 
     const ASSETS = [
-      { id: "robot", name: "Expressive Robot", kind: "actor", role: "Sci-Fi Lead", voicePitch: 1.18, url: `${THREE_GLB}RobotExpressive/RobotExpressive.glb`, targetHeight: 2.1, status: "loading", clips: [] },
-      { id: "xbot", name: "Xbot Humanoid", kind: "actor", role: "Android Co-Star", voicePitch: 0.92, url: `${THREE_GLB}Xbot.glb`, targetHeight: 2.0, status: "loading", clips: [] },
-      { id: "soldier", name: "Explorer Scout", kind: "actor", role: "Adventure Hero", voicePitch: 0.85, url: `${THREE_GLB}Soldier.glb`, targetHeight: 2.0, status: "loading", clips: [] },
-      { id: "fox", name: "Forest Fox", kind: "actor", role: "Animated Wildlife", voicePitch: 1.35, url: `${KHRONOS_GLB}Fox/glTF-Binary/Fox.glb`, targetHeight: 1.05, status: "loading", clips: [] },
-      { id: "horse", name: "Galloping Horse", kind: "prop", role: "Animated Steed", voicePitch: 0.8, url: `${THREE_GLB}Horse.glb`, targetHeight: 2.0, status: "loading", clips: [] },
-      { id: "parrot", name: "Sky Parrot", kind: "prop", role: "Flying Companion", voicePitch: 1.5, url: `${THREE_GLB}Parrot.glb`, targetHeight: 0.85, flyY: 3.3, status: "loading", clips: [] },
-      { id: "truck", name: "Utility Truck", kind: "prop", role: "Rolling 3D Vehicle", voicePitch: 0.75, url: `${KHRONOS_GLB}CesiumMilkTruck/glTF-Binary/CesiumMilkTruck.glb`, targetHeight: 2.2, isVehicle: true, status: "loading", clips: [] }
+      { id: "maya", name: "Maya (Heroine)", kind: "actor", role: "Lead Performer", voicePitch: 1.15, url: `${BABYLON_GLB}HVGirl.glb`, targetHeight: 2.05, status: "loading", clips: [] },
+      { id: "alien", name: "Zyx (Holo-Alien)", kind: "actor", role: "Hologram Emissary", voicePitch: 1.32, url: `${BABYLON_GLB}Alien/Alien.gltf`, targetHeight: 1.45, flyY: 0.75, status: "loading", clips: [] },
+      { id: "brainstem", name: "BrainStem Mech", kind: "actor", role: "Cyber Guardian", voicePitch: 0.72, url: `${KHRONOS_GLB}BrainStem/glTF-Binary/BrainStem.glb`, targetHeight: 2.25, status: "loading", clips: [] },
+      { id: "michelle", name: "Michelle", kind: "actor", role: "Street Dancer", voicePitch: 1.08, url: `${THREE_GLB}Michelle.glb`, targetHeight: 2.0, status: "loading", clips: [] },
+      { id: "cesium", name: "Cesium Courier", kind: "actor", role: "Night Runner", voicePitch: 0.90, url: `${KHRONOS_GLB}CesiumMan/glTF-Binary/CesiumMan.glb`, targetHeight: 2.0, status: "loading", clips: [] },
+      { id: "yeti", name: "Frost Yeti", kind: "actor", role: "Mythic Giant", voicePitch: 0.65, url: `${BABYLON_GLB}Yeti/MayaExport/glTF/Yeti.gltf`, targetHeight: 2.35, status: "loading", clips: [] },
+      { id: "fox", name: "Forest Fox", kind: "actor", role: "Wild Guide", voicePitch: 1.35, url: `${KHRONOS_GLB}Fox/glTF-Binary/Fox.glb`, targetHeight: 1.05, status: "loading", clips: [] },
+      { id: "flamingo", name: "Sky Flamingo", kind: "actor", role: "Aerial Messenger", voicePitch: 1.45, url: `${THREE_GLB}Flamingo.glb`, targetHeight: 1.2, flyY: 2.4, status: "loading", clips: [] }
     ];
 
     const ACTIONS = ["idle", "walk", "run", "wave", "dance", "jump", "thumbsup", "survey"];
@@ -917,9 +919,9 @@
     ];
 
     const DEFAULT_STORY = {
-      id: "midnight_delivery",
-      title: "The Midnight Delivery",
-      logline: "During a citywide blackout in Sector Nine, four consecutive solo acts race against midnight to deliver the last power core and bring the neon skyline back to life.",
+      id: "starlight_messenger",
+      title: "The Starlight Messenger",
+      logline: "When a mysterious signal descends over the neon avenue at dusk, four solo acts follow Maya, Night Courier Leo, and the BrainStem Mech as they unlock the starlight portal before midnight.",
       env: "cyberpunk",
       fx: "rain",
       music: "bad_cat",
@@ -928,17 +930,17 @@
       spotlights: true,
       cinema: false,
       scenes: [
-        { beat: "Act I: Setup", duration: 5, lead: "soldier", action: "run", camera: "tracking", path: "s-curve", fromX: -4.8, toX: -0.4, dialogue: "The power grid just went dark across Sector Nine — I have to sprint the backup core to the substation before midnight!" },
-        { beat: "Act II: Conflict", duration: 5, lead: "robot", action: "wave", camera: "dolly", path: "arc-front", fromX: -2.2, toX: 0.4, dialogue: "Unit-7 receiving your distress ping, Kael! The main bridge seals in sixty seconds — rerouting emergency power along the neon avenue now!" },
-        { beat: "Act III: Climax", duration: 5, lead: "soldier", action: "run", camera: "orbit", path: "circle", fromX: 0.0, toX: 0.2, dialogue: "Ten seconds left! Pushing through the storm with everything I've got — locking the backup core into the junction relay!" },
-        { beat: "Act IV: Resolution", duration: 5, lead: "robot", action: "thumbsup", camera: "crane-up", path: "straight", fromX: 0.0, toX: 0.0, dialogue: "Relay online! The whole skyline is glowing again — Sector Nine is safe tonight." }
+        { beat: "Act I: Setup", duration: 5, lead: "maya", action: "walk", camera: "tracking", path: "arc-front", fromX: -4.2, toX: -0.4, dialogue: "The streetlights just started humming in harmony... something from beyond the clouds is signaling the avenue!" },
+        { beat: "Act II: Conflict", duration: 5, lead: "cesium", action: "walk", camera: "dolly", path: "straight", fromX: -3.0, toX: 0.4, dialogue: "Courier Leo reporting in! The relay tower lost power in the storm — I'm carrying the last frequency key to the guardian!" },
+        { beat: "Act III: Climax", duration: 5, lead: "brainstem", action: "walk", camera: "orbit", path: "s-curve", fromX: -2.4, toX: 0.6, dialogue: "BrainStem Guardian online. Key accepted — aligning quantum gyroscopes to launch the starlight beam into the sky!" },
+        { beat: "Act IV: Resolution", duration: 5, lead: "maya", action: "dance", camera: "crane-up", path: "straight", fromX: 0.0, toX: 0.0, dialogue: "Look up — the golden beam reached the stars! The whole city is dancing beneath the lights tonight!" }
       ]
     };
 
     /* =========================================================================
        STATE
        ========================================================================= */
-    const STORAGE_KEY = "cine3d_studio_v4d";
+    const STORAGE_KEY = "cine3d_studio_v5";
 
     function defaultState() {
       return {
@@ -1164,14 +1166,14 @@
       if (!actorObj || !actorObj.mixer || !actorObj.clips.length) return;
       const wanted = String(actionName || "idle").toLowerCase();
       const aliases = {
-        walk: ["walk", "walking", "parrot", "horse", "wheels"],
-        run: ["run", "running", "gallop", "walk"],
-        wave: ["wave", "agree", "thumbsup", "survey", "idle"],
-        dance: ["dance", "jump", "wave", "run"],
-        jump: ["jump", "run", "dance"],
-        thumbsup: ["thumbsup", "yes", "agree", "wave", "survey"],
+        walk: ["walk", "walking", "flamingo", "run"],
+        run: ["run", "running", "walk", "samba"],
+        wave: ["wave", "idle", "survey", "samba"],
+        dance: ["samba", "dance", "jump", "wave"],
+        jump: ["jump", "samba", "run", "dance"],
+        thumbsup: ["samba", "thumbsup", "idle", "wave"],
         survey: ["survey", "idle", "standing", "walk"],
-        idle: ["idle", "standing", "survey", "parrot"]
+        idle: ["idle", "standing", "survey", "flamingo"]
       };
       const keys = aliases[wanted] || [wanted, "idle"];
       let clip = null;
@@ -1972,8 +1974,8 @@
       const p = promptText.toLowerCase();
       const env = /tokyo|japan|tram|diorama/.test(p) ? "tokyo" : (/cyber|neon|city|future|rain/.test(p) ? "cyberpunk" : (/moon|space|mars|star|lunar/.test(p) ? "moon" : (/studio|stage|show|spotlight/.test(p) ? "studio" : (/park|forest|fox|horse|nature|meadow/.test(p) ? "park" : "sunset"))));
       const musicMap = { cyberpunk: "bad_cat", tokyo: "rollin5", park: "trio_strings", moon: "ghost_dance", studio: "rollin5", sunset: "js_song" };
-      const lead = /fox/.test(p) ? "fox" : (/soldier|scout|chase|hero/.test(p) ? "soldier" : (/xbot|human|android/.test(p) ? "xbot" : "robot"));
-      const alt = lead === "robot" ? (/fox/.test(p) ? "fox" : "xbot") : "robot";
+      const lead = /fox/.test(p) ? "fox" : (/alien|zyx|ufo|space/.test(p) ? "alien" : (/mech|robot|brainstem|cyber/.test(p) ? "brainstem" : (/yeti|snow|giant|monster/.test(p) ? "yeti" : (/bird|flamingo|fly/.test(p) ? "flamingo" : (/michelle/.test(p) ? "michelle" : (/courier|man|run/.test(p) ? "cesium" : "maya"))))));
+      const alt = lead === "maya" ? "alien" : (lead === "alien" ? "brainstem" : "maya");
       const leadName = ASSETS.find(a => a.id === lead)?.name || "Hero";
       const shortTitle = promptText.split(/\s+/).slice(0, 6).join(" ") || "A Solo Journey";
       return {
@@ -2412,7 +2414,7 @@ Always write 4 acts with a clear beginning, conflict, climax, and resolution.`;
     }
 
     function addScene() {
-      state.movie.scenes.push({ beat: `Act ${state.movie.scenes.length + 1}`, duration: 5, lead: "robot", action: "wave", camera: "orbit", path: "arc-front", fromX: -2.0, toX: 0.4, dialogue: "A new solo chapter unfolds on stage." });
+      state.movie.scenes.push({ beat: `Act ${state.movie.scenes.length + 1}`, duration: 5, lead: "maya", action: "dance", camera: "orbit", path: "arc-front", fromX: -2.0, toX: 0.4, dialogue: "A new solo chapter unfolds on stage." });
       saveState(); renderStageChrome();
     }
 
