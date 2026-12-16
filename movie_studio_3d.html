@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cine3D Studio v3 — Pure-HTML 3D AI Movie Maker (Three.js + Bloom + WebCodecs MP4 + WebLLM / Groq)</title>
+  <title>Cine3D Studio v4 — Pure-HTML 3D AI Movie Maker (3D Assets + Real Music, Voices &amp; SFX + WebLLM / Groq)</title>
   <script type="importmap">
     {
       "imports": {
@@ -120,7 +120,7 @@
     .dot.error { background: var(--red); }
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 
-    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+    .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; }
     .tab {
       display: flex;
       align-items: center;
@@ -453,9 +453,36 @@
     .progress-track { flex: 1; height: 6px; background: var(--subtle); border-radius: 999px; overflow: hidden; }
     .progress-bar { height: 100%; width: 0%; background: var(--grad); transition: width 0.2s; }
 
+    /* AUDIO & VOICE CASTING STUDIO */
+    .track-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(235px, 1fr)); gap: 9px; }
+    .track-card {
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: border-color 0.14s, background 0.14s;
+    }
+    .track-card.selected { border-color: var(--accent); background: var(--accent-soft); }
+    .mixer-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; background: var(--subtle); padding: 11px 12px; border-radius: var(--radius-sm); }
+    .voice-row {
+      display: grid;
+      grid-template-columns: 150px 1.6fr 110px 110px auto;
+      gap: 8px;
+      align-items: center;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: #fff;
+    }
+
     @media (max-width: 720px) {
       .scene-edit-grid { grid-template-columns: 1fr 1fr; }
-      .tab { font-size: 11.5px; padding: 8px 4px; }
+      .voice-row { grid-template-columns: 1fr 1fr; }
+      .tab { font-size: 10.8px; padding: 8px 2px; gap: 3px; }
+      .tab-badge { display: none; }
     }
   </style>
 </head>
@@ -467,8 +494,8 @@
         <div class="brand">
           <div class="logo">3D</div>
           <div style="min-width:0;">
-            <h1>Cine3D Studio v3 &mdash; Cinematic 3D AI Movie Maker</h1>
-            <small id="header-sub">Full .glb Sets &bull; Curved Paths &bull; Bloom Post-FX &bull; WebCodecs MP4 + SRT &bull; WebLLM / Groq</small>
+            <h1>Cine3D Studio v4 &mdash; 3D AI Movie &amp; Audio Studio</h1>
+            <small id="header-sub">3D .glb Sets &amp; Actors &bull; Real Music Tracks, Neural Voices &amp; Foley SFX &bull; MP4 + WebLLM / Groq</small>
           </div>
         </div>
         <button class="status-btn" onclick="switchTab('ai')" title="Configure WebLLM / WebGPU or Groq LPU">
@@ -483,6 +510,9 @@
         </button>
         <button class="tab" id="tab-assets" onclick="switchTab('assets')">
           3D Assets <span class="tab-badge" id="badge-assets">7</span>
+        </button>
+        <button class="tab" id="tab-audio" onclick="switchTab('audio')">
+          Audio <span class="tab-badge" id="badge-audio">7</span>
         </button>
         <button class="tab" id="tab-scenes" onclick="switchTab('scenes')">
           Scenes <span class="tab-badge" id="badge-scenes">4</span>
@@ -585,8 +615,12 @@
             <input type="checkbox" id="chk-tts" checked style="margin-right:4px;" /> Voices
           </label>
           <label class="pill" style="cursor:pointer; padding:6px 9px;">
-            <input type="checkbox" id="chk-music" checked style="margin-right:4px;" /> Score
+            <input type="checkbox" id="chk-music" checked onchange="onMusicToggle()" style="margin-right:4px;" /> Music
           </label>
+          <label class="pill" style="cursor:pointer; padding:6px 9px;">
+            <input type="checkbox" id="chk-sfx" checked onchange="onSfxToggle()" style="margin-right:4px;" /> SFX
+          </label>
+          <button class="btn btn-sm btn-soft" onclick="switchTab('audio')" id="btn-stage-track">&#127925; Score: Bad Cat</button>
           <div style="display:flex; gap:6px; margin-left:auto; flex-wrap:wrap;">
             <button class="btn btn-green btn-sm" id="btn-export-mp4" onclick="exportMp4Video()">&#11015; Export .mp4</button>
             <button class="btn btn-sm" id="btn-export-webm" onclick="exportWebmVideo()">.webm</button>
@@ -620,6 +654,71 @@
           Supports DRACO-compressed and standard <code>.glb</code> / <code>.gltf</code> files. Load the built-in animated <strong>Littlest Tokyo</strong> 3D diorama from the <strong>3D Set</strong> dropdown on the Stage tab, or upload your own Blender / Sketchfab 3D environment!
         </p>
         <div class="asset-grid" id="asset-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: AUDIO, REAL MUSIC LIBRARY, FOLEY SFX & VOICE CASTING -->
+    <section class="panel" id="panel-audio">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">&#127925; Soundtrack &amp; Music Assets (CC0 / Open Audio + Custom Upload)</h2>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <label class="btn btn-primary btn-sm" style="cursor:pointer;">
+              + Upload Music (.mp3 / .wav / .ogg)
+              <input type="file" accept="audio/*" style="display:none;" onchange="handleMusicUpload(event)" />
+            </label>
+            <button class="btn btn-sm" onclick="stopAudioPreview()">&#9724; Stop Preview</button>
+          </div>
+        </div>
+        <p style="margin:0; font-size:12.5px; color:var(--muted);">
+          Real royalty-free recorded film scores (Kevin MacLeod orchestral/jazz/ambient + Three.js electronic/acoustic tracks), a built-in multi-instrument Web Audio composer, and custom music upload (e.g., Suno / Udio / local tracks). Music automatically ducks under character dialogue!
+        </p>
+        <div class="track-grid" id="music-grid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">&#127898; Cinema Sound Mixer &amp; Foley Ambience</h2>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn btn-sm" onclick="playSfx('whoosh')">Test Whoosh</button>
+            <button class="btn btn-sm" onclick="playSfx('chime')">Test Chime</button>
+            <button class="btn btn-sm" onclick="playSfx('step')">Test Footstep</button>
+          </div>
+        </div>
+        <div class="mixer-grid">
+          <div>
+            <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700;"><span>Music Volume</span><span id="val-vol-music">45%</span></div>
+            <input type="range" id="sl-vol-music" min="0" max="100" value="45" oninput="onMixerChange()" style="width:100%; accent-color:var(--accent);" />
+          </div>
+          <div>
+            <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700;"><span>Ambience &amp; SFX</span><span id="val-vol-sfx">40%</span></div>
+            <input type="range" id="sl-vol-sfx" min="0" max="100" value="40" oninput="onMixerChange()" style="width:100%; accent-color:var(--green);" />
+          </div>
+          <div>
+            <span class="label">Ambient Soundscape</span>
+            <select class="select" id="amb-select" onchange="onAmbienceChange()" style="margin-top:3px; padding:6px 8px; font-size:12px;">
+              <option value="auto">Auto (Match 3D World)</option>
+              <option value="rain">Neon Rain &amp; City Rumble</option>
+              <option value="park">Meadow Breeze &amp; Birds</option>
+              <option value="space">Lunar Deep-Space Hum</option>
+              <option value="none">Silent (Off)</option>
+            </select>
+          </div>
+          <label style="display:flex; align-items:center; gap:7px; font-size:12.5px; font-weight:700; cursor:pointer;">
+            <input type="checkbox" id="chk-duck" checked onchange="onMixerChange()" /> Auto-Duck Music During Speech
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">&#127908; Multi-Character Voice Casting (Neural / OS Voices + Custom Clips)</h2>
+          <span class="pill green" id="voices-count-pill">Detecting system voices...</span>
+        </div>
+        <p style="margin:0; font-size:12.5px; color:var(--muted);">
+          Assign distinct real browser/OS neural voices, pitch, and speed to each 3D character — or upload a custom recorded / ElevenLabs voice clip per scene in the <strong>Scenes</strong> tab.
+        </p>
+        <div id="voice-cast-list" style="display:flex; flex-direction:column; gap:8px;"></div>
       </div>
     </section>
 
@@ -724,12 +823,76 @@
     const CAMERAS = ["establishing", "orbit", "dolly", "tracking", "closeup", "over-shoulder", "crane-up", "low-angle"];
     const PATH_MODES = ["straight", "arc-front", "arc-back", "s-curve", "circle"];
 
+    /* =========================================================================
+       REAL ROYALTY-FREE MUSIC LIBRARY (CORS-VERIFIED .MP3 / .OGG + SYNTH)
+       ========================================================================= */
+    const MUSIC_LIBRARY = [
+      {
+        id: "bad_cat",
+        name: "Bad Cat (Synthwave Electronic)",
+        artist: "Skullbeatz (CC / Three.js)",
+        mood: "Cyberpunk • Action",
+        type: "stream",
+        url: "https://cdn.jsdelivr.net/gh/mrdoob/three.js@r170/examples/sounds/376737_Skullbeatz___Bad_Cat_Maste.mp3"
+      },
+      {
+        id: "rollin5",
+        name: "Rollin at 5 (Smooth Jazz Lounge)",
+        artist: "Kevin MacLeod (CC-BY)",
+        mood: "Tokyo • Studio",
+        type: "stream",
+        url: "https://upload.wikimedia.org/wikipedia/commons/9/99/Kevin_MacLeod_-_Rollin_at_5_-_210_-_full.ogg"
+      },
+      {
+        id: "trio_strings",
+        name: "Trio for Piano, Violin & Viola",
+        artist: "Kevin MacLeod (CC-BY)",
+        mood: "Orchestral • Meadow",
+        type: "stream",
+        url: "https://upload.wikimedia.org/wikipedia/commons/b/b9/Kevin_MacLeod_-_Trio_for_Piano_Violin_and_Viola.ogg"
+      },
+      {
+        id: "ghost_dance",
+        name: "Ghost Dance (Atmospheric Strings)",
+        artist: "Kevin MacLeod (CC-BY)",
+        mood: "Lunar • Sci-Fi Mystery",
+        type: "stream",
+        url: "https://upload.wikimedia.org/wikipedia/commons/8/84/Ghost_Dance_%28MacLeod%2C_Kevin%29_%28ISRC_USUAN1100573%29.oga"
+      },
+      {
+        id: "js_song",
+        name: "J's Song (Warm Acoustic Indie)",
+        artist: "Three.js Open Audio",
+        mood: "Sunset • Adventure",
+        type: "stream",
+        url: "https://cdn.jsdelivr.net/gh/mrdoob/three.js@r170/examples/sounds/358232_j_s_song.mp3"
+      },
+      {
+        id: "utopia",
+        name: "Project Utopia (Sci-Fi Pulse)",
+        artist: "Three.js Open Audio",
+        mood: "Futuristic • Minimal",
+        type: "stream",
+        url: "https://cdn.jsdelivr.net/gh/mrdoob/three.js@r170/examples/sounds/Project_Utopia.ogg"
+      },
+      {
+        id: "synth_pro",
+        name: "Built-in Multi-Track Synth",
+        artist: "Web Audio Composer (Offline)",
+        mood: "Adaptive Bass + Chords + Arp",
+        type: "synth",
+        url: ""
+      }
+    ];
+
     const PRESETS = [
       {
         id: "cyber_convoy",
         title: "Cyberpunk Neon Convoy",
         env: "cyberpunk",
         fx: "rain",
+        music: "bad_cat",
+        ambience: "rain",
         bloom: true,
         spotlights: true,
         cinema: false,
@@ -745,6 +908,8 @@
         title: "Littlest Tokyo Showcase",
         env: "tokyo",
         fx: "fireflies",
+        music: "rollin5",
+        ambience: "park",
         bloom: true,
         spotlights: false,
         cinema: true,
@@ -759,6 +924,8 @@
         title: "Emerald Meadow Encounter",
         env: "park",
         fx: "fireflies",
+        music: "trio_strings",
+        ambience: "park",
         bloom: false,
         spotlights: false,
         cinema: false,
@@ -773,13 +940,15 @@
         title: "Soundstage Spotlight Duel",
         env: "studio",
         fx: "none",
+        music: "rollin5",
+        ambience: "none",
         bloom: true,
         spotlights: true,
         cinema: true,
         scenes: [
           { duration: 5, lead: "robot", co: "xbot", prop: "none", speaker: "lead", action: "walk", coAction: "idle", camera: "low-angle", path: "arc-back", fromX: -3.8, toX: -0.9, dialogue: "Cinema Soundstage One — volumetric bloom spotlights and 2.39:1 widescreen active." },
           { duration: 5, lead: "xbot", co: "robot", prop: "none", speaker: "lead", action: "agree", coAction: "wave", camera: "over-shoulder", path: "straight", fromX: 1.5, toX: 1.2, dialogue: "Camera B rolling. Fade transitions smooth every single scene cut." },
-          { duration: 5, lead: "robot", co: "xbot", prop: "parrot", speaker: "lead", action: "dance", coAction: "run", camera: "orbit", path: "circle", fromX: -0.2, toX: 0.0, dialogue: "Cue the synth score and orbit 360 degrees around the stage!" }
+          { duration: 5, lead: "robot", co: "xbot", prop: "parrot", speaker: "lead", action: "dance", coAction: "run", camera: "orbit", path: "circle", fromX: -0.2, toX: 0.0, dialogue: "Cue the live jazz score and orbit 360 degrees around the stage!" }
         ]
       }
     ];
@@ -787,7 +956,7 @@
     /* =========================================================================
        STATE
        ========================================================================= */
-    const STORAGE_KEY = "cine3d_studio_v3";
+    const STORAGE_KEY = "cine3d_studio_v4";
 
     function defaultState() {
       return {
@@ -795,6 +964,10 @@
         presetId: "cyber_convoy",
         movie: JSON.parse(JSON.stringify(PRESETS[0])),
         showPaths: false,
+        volMusic: 45,
+        volSfx: 40,
+        autoDuck: true,
+        voiceCast: {}, // actorId -> { voiceName, pitch, rate }
         engine: "webllm",
         webllmModel: "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
         groqModel: "llama-3.3-70b-versatile",
@@ -1256,11 +1429,264 @@
     window.addEventListener("resize", resizeStage);
 
     /* =========================================================================
-       PLAYBACK, TRANSITIONS, SPEECH BUBBLES & RENDER PASS
+       CINEMA SOUNDSTAGE ENGINE: REAL MUSIC STREAMS + MULTI-TRACK SYNTH +
+       FOLEY AMBIENCE + SFX + NEURAL VOICE CASTING + AUTO-DUCKING
        ========================================================================= */
     let playing = false, exporting = false, movieTime = 0, lastSceneIdx = -1;
     let clock = new THREE.Clock();
-    let audioCtx = null, scoreGain = null, scoreTimer = null, audioDest = null;
+    let audioCtx = null, audioDest = null, musicGain = null, sfxGain = null, ambGain = null;
+    let musicAudioEl = null, musicMediaNode = null, currentMusicUrl = "";
+    let synthTimer = null, ambNode = null, birdTimer = null, stepTimer = null;
+    let sceneVoiceMap = new Map(); // sceneIndex -> blobUrl for custom uploaded voiceover
+    let activeVoiceAudio = null;
+    let systemVoices = [];
+
+    function initAudioGraph() {
+      if (audioCtx) { if (audioCtx.state === "suspended") audioCtx.resume(); return; }
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      audioDest = audioCtx.createMediaStreamDestination();
+      musicGain = audioCtx.createGain();
+      sfxGain = audioCtx.createGain();
+      ambGain = audioCtx.createGain();
+
+      musicGain.gain.value = (state.volMusic ?? 45) / 100;
+      sfxGain.gain.value = (state.volSfx ?? 40) / 100;
+      ambGain.gain.value = ((state.volSfx ?? 40) / 100) * 0.45;
+
+      [musicGain, sfxGain, ambGain].forEach(n => {
+        n.connect(audioCtx.destination);
+        n.connect(audioDest);
+      });
+    }
+
+    function duckMusic(isSpeaking) {
+      if (!audioCtx || !musicGain) return;
+      const base = (state.volMusic ?? 45) / 100;
+      const target = (isSpeaking && state.autoDuck !== false) ? base * 0.35 : base;
+      musicGain.gain.setTargetAtTime(target, audioCtx.currentTime, 0.14);
+    }
+
+    function playSfx(kind) {
+      if (!document.getElementById("chk-sfx").checked) return;
+      try {
+        initAudioGraph();
+        const now = audioCtx.currentTime;
+        if (kind === "whoosh") {
+          const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.35, audioCtx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * Math.sin((i / data.length) * Math.PI);
+          const src = audioCtx.createBufferSource(); src.buffer = buf;
+          const flt = audioCtx.createBiquadFilter(); flt.type = "bandpass";
+          flt.frequency.setValueAtTime(280, now); flt.frequency.exponentialRampToValueAtTime(1400, now + 0.18); flt.frequency.exponentialRampToValueAtTime(220, now + 0.34);
+          const g = audioCtx.createGain(); g.gain.setValueAtTime(0.45, now); g.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+          src.connect(flt); flt.connect(g); g.connect(sfxGain); src.start(now);
+        } else if (kind === "chime") {
+          [523.25, 659.25, 783.99].forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator(); const g = audioCtx.createGain();
+            osc.type = "sine"; osc.frequency.value = freq;
+            g.gain.setValueAtTime(0.001, now + idx * 0.06);
+            g.gain.exponentialRampToValueAtTime(0.22, now + idx * 0.06 + 0.04);
+            g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.06 + 0.55);
+            osc.connect(g); g.connect(sfxGain); osc.start(now + idx * 0.06); osc.stop(now + idx * 0.06 + 0.6);
+          });
+        } else if (kind === "step") {
+          const osc = audioCtx.createOscillator(); const g = audioCtx.createGain();
+          osc.type = "triangle"; osc.frequency.setValueAtTime(125, now); osc.frequency.exponentialRampToValueAtTime(48, now + 0.07);
+          g.gain.setValueAtTime(0.28, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.connect(g); g.connect(sfxGain); osc.start(now); osc.stop(now + 0.09);
+        }
+      } catch {}
+    }
+
+    function effectiveAmbience() {
+      const a = state.movie.ambience || "auto";
+      if (a !== "auto") return a;
+      const e = state.movie.env || "cyberpunk";
+      if (e === "cyberpunk") return "rain";
+      if (e === "park" || e === "tokyo" || e === "sunset") return "park";
+      if (e === "moon") return "space";
+      return "none";
+    }
+
+    function startAmbienceBed() {
+      stopAmbienceBed();
+      if (!document.getElementById("chk-sfx").checked) return;
+      const mode = effectiveAmbience();
+      if (mode === "none") return;
+      try {
+        initAudioGraph();
+        if (mode === "rain" || mode === "park") {
+          const len = audioCtx.sampleRate * 2;
+          const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+          const d = buf.getChannelData(0);
+          let b0 = 0;
+          for (let i = 0; i < len; i++) { b0 = 0.96 * b0 + (Math.random() * 2 - 1) * 0.08; d[i] = b0 * 3.5; }
+          const src = audioCtx.createBufferSource(); src.buffer = buf; src.loop = true;
+          const flt = audioCtx.createBiquadFilter();
+          flt.type = mode === "rain" ? "bandpass" : "lowpass";
+          flt.frequency.value = mode === "rain" ? 1350 : 480;
+          src.connect(flt); flt.connect(ambGain); src.start();
+          ambNode = src;
+
+          if (mode === "park") {
+            birdTimer = setInterval(() => {
+              if (!playing || !document.getElementById("chk-sfx").checked) return;
+              const now = audioCtx.currentTime;
+              const osc = audioCtx.createOscillator(); const g = audioCtx.createGain();
+              osc.type = "sine"; const base = 1800 + Math.random() * 900;
+              osc.frequency.setValueAtTime(base, now); osc.frequency.exponentialRampToValueAtTime(base * 1.35, now + 0.08); osc.frequency.exponentialRampToValueAtTime(base * 0.9, now + 0.16);
+              g.gain.setValueAtTime(0.001, now); g.gain.exponentialRampToValueAtTime(0.08, now + 0.03); g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+              osc.connect(g); g.connect(ambGain); osc.start(now); osc.stop(now + 0.2);
+            }, 2400);
+          }
+        } else if (mode === "space") {
+          const osc = audioCtx.createOscillator(); const g = audioCtx.createGain();
+          osc.type = "sine"; osc.frequency.value = 65.41; g.gain.value = 0.3;
+          osc.connect(g); g.connect(ambGain); osc.start();
+          ambNode = osc;
+        }
+      } catch {}
+    }
+
+    function stopAmbienceBed() {
+      clearInterval(birdTimer);
+      try { if (ambNode) { ambNode.stop(); ambNode.disconnect(); } } catch {}
+      ambNode = null;
+    }
+
+    function startMultiTrackSynth() {
+      clearInterval(synthTimer);
+      initAudioGraph();
+      const chords = {
+        cyberpunk: [[130.81, 155.56, 196.0], [116.54, 146.83, 174.61], [103.83, 130.81, 155.56], [98.0, 123.47, 146.83]],
+        park: [[130.81, 164.81, 196.0], [174.61, 220.0, 261.63], [146.83, 174.61, 220.0], [196.0, 246.94, 293.66]],
+        moon: [[110.0, 130.81, 164.81], [98.0, 123.47, 146.83], [87.31, 110.0, 130.81], [82.41, 103.83, 123.47]]
+      };
+      const prog = chords[state.movie.env] || chords.park;
+      let beat = 0;
+      synthTimer = setInterval(() => {
+        if (!playing || !document.getElementById("chk-music").checked) return;
+        const now = audioCtx.currentTime;
+        const chord = prog[Math.floor(beat / 4) % prog.length];
+        // Bass + Warm Pad on downbeat
+        if (beat % 4 === 0) {
+          chord.forEach((f, idx) => {
+            const osc = audioCtx.createOscillator(); const g = audioCtx.createGain();
+            osc.type = idx === 0 ? "sawtooth" : "triangle";
+            osc.frequency.value = idx === 0 ? f * 0.5 : f * 2;
+            const flt = audioCtx.createBiquadFilter(); flt.type = "lowpass"; flt.frequency.value = 950;
+            g.gain.setValueAtTime(0.001, now); g.gain.exponentialRampToValueAtTime(idx === 0 ? 0.14 : 0.08, now + 0.15); g.gain.exponentialRampToValueAtTime(0.001, now + 1.55);
+            osc.connect(flt); flt.connect(g); g.connect(musicGain); osc.start(now); osc.stop(now + 1.6);
+          });
+        }
+        // Arpeggio note every beat
+        const arp = audioCtx.createOscillator(); const ag = audioCtx.createGain();
+        arp.type = "triangle"; arp.frequency.value = chord[beat % chord.length] * 4;
+        ag.gain.setValueAtTime(0.001, now); ag.gain.exponentialRampToValueAtTime(0.09, now + 0.03); ag.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+        arp.connect(ag); ag.connect(musicGain); arp.start(now); arp.stop(now + 0.36);
+        beat++;
+      }, 400);
+    }
+
+    function startMovieAudio(previewTrackId = null) {
+      stopAudio();
+      const trackId = previewTrackId || state.movie.music || "bad_cat";
+      const track = MUSIC_LIBRARY.find(t => t.id === trackId) || MUSIC_LIBRARY[0];
+      try {
+        initAudioGraph();
+        if (previewTrackId || document.getElementById("chk-music").checked) {
+          if (track.type === "stream" && track.url) {
+            if (!musicAudioEl) {
+              musicAudioEl = new Audio();
+              musicAudioEl.crossOrigin = "anonymous";
+              musicAudioEl.loop = true;
+              musicMediaNode = audioCtx.createMediaElementSource(musicAudioEl);
+              musicMediaNode.connect(musicGain);
+            }
+            if (currentMusicUrl !== track.url) {
+              currentMusicUrl = track.url;
+              musicAudioEl.src = track.url;
+            }
+            musicAudioEl.currentTime = 0;
+            musicAudioEl.play().catch(() => { if (!previewTrackId) startMultiTrackSynth(); });
+          } else {
+            startMultiTrackSynth();
+          }
+        }
+        if (!previewTrackId) {
+          startAmbienceBed();
+          stepTimer = setInterval(() => {
+            if (!playing || !document.getElementById("chk-sfx").checked) return;
+            const info = getSceneAt(movieTime);
+            if (info && (info.scene.action === "walk" || info.scene.action === "run")) playSfx("step");
+          }, 520);
+        }
+      } catch {}
+    }
+
+    function stopAudio() {
+      clearInterval(synthTimer);
+      clearInterval(stepTimer);
+      stopAmbienceBed();
+      try { if (musicAudioEl) musicAudioEl.pause(); } catch {}
+      try { if (activeVoiceAudio) { activeVoiceAudio.pause(); activeVoiceAudio = null; } } catch {}
+      try { window.speechSynthesis?.cancel(); } catch {}
+      duckMusic(false);
+    }
+
+    function loadSystemVoices() {
+      if (!("speechSynthesis" in window)) return;
+      const raw = window.speechSynthesis.getVoices() || [];
+      if (!raw.length) return;
+      // Prioritize English & Natural/Neural/Google voices first
+      systemVoices = [...raw].sort((a, b) => {
+        const sA = (/natural|online|google/i.test(a.name) ? 4 : 0) + (/^en/i.test(a.lang) ? 2 : 0);
+        const sB = (/natural|online|google/i.test(b.name) ? 4 : 0) + (/^en/i.test(b.lang) ? 2 : 0);
+        return sB - sA;
+      });
+      // Auto-assign distinct real voices to each 3D actor if not already cast
+      ASSETS.forEach((a, idx) => {
+        if (!state.voiceCast[a.id]) {
+          const picked = systemVoices[idx % systemVoices.length];
+          state.voiceCast[a.id] = { voiceName: picked?.name || "", pitch: a.voicePitch || 1.0, rate: 1.02 };
+        }
+      });
+      renderAudioTab();
+    }
+
+    function speakLine(text, speakerId, sceneIdx = -1) {
+      if (exporting || !document.getElementById("chk-tts").checked) return;
+      // 1. Play custom uploaded voice clip (.mp3/.wav) for this scene if provided!
+      if (sceneIdx >= 0 && sceneVoiceMap.has(sceneIdx)) {
+        try {
+          initAudioGraph();
+          if (activeVoiceAudio) activeVoiceAudio.pause();
+          activeVoiceAudio = new Audio(sceneVoiceMap.get(sceneIdx));
+          const src = audioCtx.createMediaElementSource(activeVoiceAudio);
+          src.connect(audioCtx.destination); src.connect(audioDest);
+          duckMusic(true);
+          activeVoiceAudio.onended = () => duckMusic(false);
+          activeVoiceAudio.play().catch(() => duckMusic(false));
+          return;
+        } catch {}
+      }
+      // 2. Otherwise use the cast real browser/OS neural voice with auto-ducking!
+      if (!("speechSynthesis" in window) || !text) return;
+      try {
+        window.speechSynthesis.cancel();
+        const cast = state.voiceCast[speakerId] || {};
+        const asset = ASSETS.find(a => a.id === speakerId);
+        const u = new SpeechSynthesisUtterance(text);
+        const matched = systemVoices.find(v => v.name === cast.voiceName);
+        if (matched) u.voice = matched;
+        u.pitch = Number(cast.pitch ?? asset?.voicePitch ?? 1.0);
+        u.rate = Number(cast.rate ?? 1.02);
+        u.onstart = () => duckMusic(true);
+        u.onend = () => duckMusic(false);
+        u.onerror = () => duckMusic(false);
+        window.speechSynthesis.speak(u);
+      } catch {}
+    }
 
     function totalDuration() {
       return (state.movie.scenes || []).reduce((acc, s) => acc + Math.max(2, Number(s.duration) || 5), 0);
@@ -1278,58 +1704,6 @@
         acc += d;
       }
       return null;
-    }
-
-    function speakLine(text, speakerId) {
-      if (exporting || !document.getElementById("chk-tts").checked || !("speechSynthesis" in window) || !text) return;
-      try {
-        window.speechSynthesis.cancel();
-        const asset = ASSETS.find(a => a.id === speakerId);
-        const u = new SpeechSynthesisUtterance(text);
-        u.rate = 1.03; u.pitch = asset?.voicePitch || 1.0;
-        window.speechSynthesis.speak(u);
-      } catch {}
-    }
-
-    function startSynthScore() {
-      if (!document.getElementById("chk-music").checked) return;
-      try {
-        if (!audioCtx) {
-          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-          audioDest = audioCtx.createMediaStreamDestination();
-          scoreGain = audioCtx.createGain();
-          scoreGain.gain.value = 0.07;
-          scoreGain.connect(audioCtx.destination);
-          scoreGain.connect(audioDest);
-        }
-        if (audioCtx.state === "suspended") audioCtx.resume();
-        const scales = {
-          cyberpunk: [196, 233.08, 261.63, 293.66, 349.23, 293.66],
-          tokyo: [261.63, 293.66, 329.63, 392.0, 440.0, 523.25],
-          park: [261.63, 293.66, 329.63, 392.0, 440.0, 392.0],
-          moon: [174.61, 220.0, 261.63, 329.63, 261.63, 220.0]
-        };
-        const notes = scales[state.movie.env] || [220, 261.63, 329.63, 392.0, 329.63, 293.66];
-        let step = 0;
-        clearInterval(scoreTimer);
-        scoreTimer = setInterval(() => {
-          if (!playing || !document.getElementById("chk-music").checked) return;
-          const osc = audioCtx.createOscillator();
-          const g = audioCtx.createGain();
-          osc.type = state.movie.env === "cyberpunk" ? "sawtooth" : "triangle";
-          osc.frequency.value = notes[step++ % notes.length];
-          g.gain.setValueAtTime(0.001, audioCtx.currentTime);
-          g.gain.exponentialRampToValueAtTime(0.14, audioCtx.currentTime + 0.12);
-          g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.85);
-          osc.connect(g); g.connect(scoreGain);
-          osc.start(); osc.stop(audioCtx.currentTime + 0.9);
-        }, 800);
-      } catch {}
-    }
-
-    function stopAudio() {
-      clearInterval(scoreTimer);
-      try { window.speechSynthesis?.cancel(); } catch {}
     }
 
     function projectBubble(targetObj, speakerName) {
@@ -1455,8 +1829,10 @@
       document.getElementById("subtitle-text").textContent = scene.dialogue || "";
 
       if (playing && !exporting && idx !== lastSceneIdx) {
+        if (lastSceneIdx >= 0) playSfx("whoosh");
+        if (scene.action === "thumbsup" || scene.action === "dance") setTimeout(() => { if (playing) playSfx("chime"); }, 600);
         lastSceneIdx = idx;
-        speakLine(scene.dialogue, speakerId);
+        speakLine(scene.dialogue, speakerId, idx);
       }
 
       document.querySelectorAll(".scene-block").forEach((el, i) => {
@@ -1588,7 +1964,7 @@
       btn.disabled = true; btn.textContent = "Rec...";
       restartMovie(); playing = true;
       document.getElementById("btn-play").innerHTML = "&#9724; Pause";
-      startSynthScore();
+      startMovieAudio();
 
       const stream = canvas.captureStream(30);
       if (audioDest) audioDest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
@@ -1636,12 +2012,13 @@
     function deterministicDirect(promptText) {
       const p = promptText.toLowerCase();
       const env = /tokyo|japan|tram|diorama/.test(p) ? "tokyo" : (/cyber|neon|city|future|rain/.test(p) ? "cyberpunk" : (/moon|space|mars|star|lunar/.test(p) ? "moon" : (/studio|stage|show|spotlight/.test(p) ? "studio" : (/park|forest|fox|horse|nature|meadow/.test(p) ? "park" : "sunset"))));
+      const musicMap = { cyberpunk: "bad_cat", tokyo: "rollin5", park: "trio_strings", moon: "ghost_dance", studio: "rollin5", sunset: "js_song" };
       const lead = /fox/.test(p) ? "fox" : (/soldier|scout|chase|hero/.test(p) ? "soldier" : (/xbot|human|android/.test(p) ? "xbot" : "robot"));
       const co = lead === "robot" ? (/fox/.test(p) ? "fox" : "xbot") : "robot";
       const prop = /truck|car|convoy|vehicle/.test(p) ? "truck" : (/horse|steed/.test(p) ? "horse" : (/bird|parrot|fly/.test(p) ? "parrot" : (env === "cyberpunk" ? "truck" : "parrot")));
       const shortTitle = promptText.split(/\s+/).slice(0, 5).join(" ") || "Custom 3D Short";
       return {
-        title: shortTitle, env, fx: "auto", bloom: true, spotlights: env === "cyberpunk" || env === "studio" || env === "moon", cinema: false,
+        title: shortTitle, env, fx: "auto", music: musicMap[env] || "bad_cat", ambience: "auto", bloom: true, spotlights: env === "cyberpunk" || env === "studio" || env === "moon", cinema: false,
         scenes: [
           { duration: 5, lead, co, prop, speaker: "lead", action: "walk", coAction: "wave", camera: "establishing", path: "arc-front", fromX: -4.2, toX: -0.9, dialogue: `Opening scene: ${promptText}` },
           { duration: 5, lead, co, prop, speaker: "co", action: /chase|run|race/.test(p) ? "run" : "wave", coAction: "agree", camera: "over-shoulder", path: "s-curve", fromX: -0.9, toX: 0.2, dialogue: "Over-the-shoulder shot tracks curved 3D waypoint movement." },
@@ -1670,8 +2047,9 @@
       log.textContent = "Generating v3 Cinematic 3D Storyboard JSON...";
 
       const assetIds = ASSETS.map(a => a.id).join("|");
-      const sys = `You are a 3D Film Director. Output ONLY valid JSON matching this schema:
-{"title":"Short Title","env":"cyberpunk|tokyo|park|sunset|moon|studio","fx":"auto|rain|fireflies|stars|none","bloom":true,"spotlights":true,"cinema":false,"scenes":[{"duration":5,"lead":"${assetIds}","co":"${assetIds}|none","prop":"${assetIds}|none","speaker":"lead|co","action":"walk|run|wave|dance|jump|thumbsup|survey|idle","coAction":"idle|walk|agree|wave|run","camera":"establishing|orbit|dolly|tracking|closeup|over-shoulder|crane-up|low-angle","path":"straight|arc-front|arc-back|s-curve|circle","fromX":-3.8,"toX":0.4,"dialogue":"1 short vivid spoken line"}]}
+      const musicIds = MUSIC_LIBRARY.map(m => m.id).join("|");
+      const sys = `You are a 3D Film & Audio Director. Output ONLY valid JSON matching this schema:
+{"title":"Short Title","env":"cyberpunk|tokyo|park|sunset|moon|studio","fx":"auto|rain|fireflies|stars|none","music":"${musicIds}","ambience":"auto|rain|park|space|none","bloom":true,"spotlights":true,"cinema":false,"scenes":[{"duration":5,"lead":"${assetIds}","co":"${assetIds}|none","prop":"${assetIds}|none","speaker":"lead|co","action":"walk|run|wave|dance|jump|thumbsup|survey|idle","coAction":"idle|walk|agree|wave|run","camera":"establishing|orbit|dolly|tracking|closeup|over-shoulder|crane-up|low-angle","path":"straight|arc-front|arc-back|s-curve|circle","fromX":-3.8,"toX":0.4,"dialogue":"1 short vivid spoken line"}]}
 Create 3 to 4 scenes.`;
 
       try {
@@ -1799,6 +2177,65 @@ Create 3 to 4 scenes.`;
       `).join("");
     }
 
+    function renderAudioTab() {
+      document.getElementById("badge-audio").textContent = MUSIC_LIBRARY.length;
+      const activeId = state.movie.music || "bad_cat";
+      const activeTrack = MUSIC_LIBRARY.find(m => m.id === activeId) || MUSIC_LIBRARY[0];
+      document.getElementById("btn-stage-track").innerHTML = `&#127925; Score: ${esc(activeTrack.name.split("(")[0].trim())}`;
+
+      document.getElementById("music-grid").innerHTML = MUSIC_LIBRARY.map(m => {
+        const sel = m.id === activeId;
+        return `
+          <div class="track-card ${sel ? "selected" : ""}">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+              <strong style="font-size:13px;">${esc(m.name)}</strong>
+              <span class="pill ${sel ? "accent" : (m.type === "stream" ? "green" : "cyan")}">${sel ? "Active" : (m.type === "stream" ? "CC Audio" : "Synth")}</span>
+            </div>
+            <div style="font-size:11.5px; color:var(--muted);">${esc(m.artist)} &bull; ${esc(m.mood)}</div>
+            <div style="display:flex; gap:6px; margin-top:auto;">
+              <button class="btn btn-sm" onclick="previewMusicTrack('${esc(m.id)}')">&#9654; Preview</button>
+              <button class="btn btn-sm ${sel ? "btn-primary" : "btn-soft"}" style="flex:1;" onclick="selectMusicTrack('${esc(m.id)}')">${sel ? "Selected" : "Use Score"}</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // Sync mixer sliders
+      document.getElementById("sl-vol-music").value = state.volMusic ?? 45;
+      document.getElementById("val-vol-music").textContent = `${state.volMusic ?? 45}%`;
+      document.getElementById("sl-vol-sfx").value = state.volSfx ?? 40;
+      document.getElementById("val-vol-sfx").textContent = `${state.volSfx ?? 40}%`;
+      document.getElementById("amb-select").value = state.movie.ambience || "auto";
+      document.getElementById("chk-duck").checked = state.autoDuck !== false;
+
+      // Render Voice Casting rows
+      document.getElementById("voices-count-pill").textContent = systemVoices.length
+        ? `${systemVoices.length} Real Browser / OS Voices Ready`
+        : "Browser TTS + Custom Clip Upload Ready";
+      const voiceOpts = (sel) => systemVoices.length
+        ? systemVoices.slice(0, 35).map(v => `<option value="${esc(v.name)}" ${v.name === sel ? "selected" : ""}>${esc(v.name)} (${esc(v.lang)})</option>`).join("")
+        : `<option value="">Default Browser Voice</option>`;
+
+      document.getElementById("voice-cast-list").innerHTML = ASSETS.filter(a => a.kind === "actor" || a.id === "parrot").map(a => {
+        const cast = state.voiceCast[a.id] || { voiceName: "", pitch: a.voicePitch || 1.0, rate: 1.02 };
+        return `
+          <div class="voice-row">
+            <div><strong style="font-size:13px;">${esc(a.name)}</strong><div style="font-size:11px; color:var(--muted);">${esc(a.role)}</div></div>
+            <select class="select" onchange="updateVoiceCast('${esc(a.id)}','voiceName',this.value)" style="padding:6px 8px; font-size:12px;">${voiceOpts(cast.voiceName)}</select>
+            <div>
+              <span class="label">Pitch ${Number(cast.pitch).toFixed(2)}</span>
+              <input type="range" min="0.5" max="1.8" step="0.05" value="${cast.pitch}" oninput="updateVoiceCast('${esc(a.id)}','pitch',Number(this.value))" style="width:100%; accent-color:var(--accent);" />
+            </div>
+            <div>
+              <span class="label">Speed ${Number(cast.rate).toFixed(2)}</span>
+              <input type="range" min="0.7" max="1.4" step="0.05" value="${cast.rate}" oninput="updateVoiceCast('${esc(a.id)}','rate',Number(this.value))" style="width:100%; accent-color:var(--green);" />
+            </div>
+            <button class="btn btn-sm btn-soft" onclick="auditionVoice('${esc(a.id)}')">&#9654; Test</button>
+          </div>
+        `;
+      }).join("");
+    }
+
     function renderScenesTab() {
       const scenes = state.movie.scenes || [];
       document.getElementById("badge-scenes").textContent = scenes.length;
@@ -1808,9 +2245,13 @@ Create 3 to 4 scenes.`;
 
       document.getElementById("scenes-editor").innerHTML = scenes.map((s, i) => `
         <div class="scene-edit-card">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <strong>Scene ${i + 1} (${s.duration}s)</strong>
-            <div style="display:flex; gap:6px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+            <strong>Scene ${i + 1} (${s.duration}s) ${sceneVoiceMap.has(i) ? '<span class="pill green">Custom Voice Clip</span>' : ""}</strong>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <label class="btn btn-sm btn-soft" style="cursor:pointer;">
+                + Voice Clip
+                <input type="file" accept="audio/*" style="display:none;" onchange="handleSceneVoiceUpload(event, ${i})" />
+              </label>
               <button class="btn btn-sm" onclick="jumpToScene(${i})">Preview</button>
               ${scenes.length > 1 ? `<button class="btn btn-sm" onclick="removeScene(${i})">&times;</button>` : ""}
             </div>
@@ -1854,6 +2295,7 @@ Create 3 to 4 scenes.`;
       document.getElementById("groq-key").value = state.groqKey;
       renderScenesTab();
       renderAssetsTab();
+      renderAudioTab();
       updateStatus();
     }
 
@@ -1863,8 +2305,78 @@ Create 3 to 4 scenes.`;
       saveState(); renderStageChrome();
       if (autoPlay) {
         playing = true; document.getElementById("btn-play").innerHTML = "&#9724; Pause";
-        startSynthScore();
+        startMovieAudio();
+      } else {
+        stopAudio();
       }
+    }
+
+    function selectMusicTrack(id) {
+      state.movie.music = id;
+      saveState(); renderAudioTab(); renderScenesTab();
+      if (playing) startMovieAudio();
+    }
+
+    function previewMusicTrack(id) { startMovieAudio(id); }
+    function stopAudioPreview() { stopAudio(); }
+
+    function handleMusicUpload(ev) {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      const id = `custom_music_${Date.now().toString().slice(-4)}`;
+      MUSIC_LIBRARY.unshift({ id, name: file.name.replace(/\.[^.]+$/, ""), artist: "Uploaded Audio", mood: "Custom Score", type: "stream", url });
+      selectMusicTrack(id);
+      previewMusicTrack(id);
+    }
+
+    function handleSceneVoiceUpload(ev, idx) {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      sceneVoiceMap.set(idx, URL.createObjectURL(file));
+      renderScenesTab();
+    }
+
+    function onMixerChange() {
+      state.volMusic = Number(document.getElementById("sl-vol-music").value);
+      state.volSfx = Number(document.getElementById("sl-vol-sfx").value);
+      state.autoDuck = document.getElementById("chk-duck").checked;
+      document.getElementById("val-vol-music").textContent = `${state.volMusic}%`;
+      document.getElementById("val-vol-sfx").textContent = `${state.volSfx}%`;
+      if (musicGain) musicGain.gain.value = state.volMusic / 100;
+      if (sfxGain) sfxGain.gain.value = state.volSfx / 100;
+      if (ambGain) ambGain.gain.value = (state.volSfx / 100) * 0.45;
+      saveState();
+    }
+
+    function onAmbienceChange() {
+      state.movie.ambience = document.getElementById("amb-select").value;
+      saveState(); renderScenesTab();
+      if (playing) startAmbienceBed();
+    }
+
+    function onMusicToggle() {
+      if (!playing) return;
+      if (document.getElementById("chk-music").checked) startMovieAudio();
+      else { clearInterval(synthTimer); try { if (musicAudioEl) musicAudioEl.pause(); } catch {} }
+    }
+
+    function onSfxToggle() {
+      if (!playing) return;
+      if (document.getElementById("chk-sfx").checked) startAmbienceBed();
+      else stopAmbienceBed();
+    }
+
+    function updateVoiceCast(actorId, key, val) {
+      const asset = ASSETS.find(a => a.id === actorId);
+      if (!state.voiceCast[actorId]) state.voiceCast[actorId] = { voiceName: "", pitch: asset?.voicePitch || 1.0, rate: 1.02 };
+      state.voiceCast[actorId][key] = val;
+      saveState(); renderAudioTab();
+    }
+
+    function auditionVoice(actorId) {
+      const asset = ASSETS.find(a => a.id === actorId);
+      speakLine(`Hello! I am ${asset?.name || "your 3D actor"}, ready on set in Cine3D Studio.`, actorId, -1);
     }
 
     async function handleGlbUpload(ev, kind) {
@@ -1916,7 +2428,7 @@ Create 3 to 4 scenes.`;
       playing = !playing;
       if (playing && movieTime >= totalDuration() - 0.1) { movieTime = 0; lastSceneIdx = -1; }
       document.getElementById("btn-play").innerHTML = playing ? "&#9724; Pause" : "&#9654; Play 3D Movie";
-      if (playing) startSynthScore(); else stopAudio();
+      if (playing) startMovieAudio(); else stopAudio();
     }
 
     function restartMovie() { movieTime = 0; lastSceneIdx = -1; }
@@ -1958,11 +2470,12 @@ Create 3 to 4 scenes.`;
 
     function switchTab(id) {
       state.activeTab = id; saveState();
-      ["stage", "assets", "scenes", "ai"].forEach(t => {
+      ["stage", "assets", "audio", "scenes", "ai"].forEach(t => {
         document.getElementById(`tab-${t}`).classList.toggle("active", t === id);
         document.getElementById(`panel-${t}`).classList.toggle("active", t === id);
       });
       if (id === "stage") setTimeout(resizeStage, 40);
+      if (id === "audio") renderAudioTab();
     }
 
     function selectEngine(eng) {
@@ -1996,6 +2509,9 @@ Create 3 to 4 scenes.`;
       switchTab, applyPreset, directMovieFromPrompt, togglePlay, restartMovie,
       jumpToScene, handleGlbUpload, handleSetUpload, castAsset, onEnvChange,
       onFxChange, onBloomToggle, onSpotsToggle, onPathsToggle, onCinemaToggle,
+      selectMusicTrack, previewMusicTrack, stopAudioPreview, handleMusicUpload,
+      handleSceneVoiceUpload, onMixerChange, onAmbienceChange, onMusicToggle,
+      onSfxToggle, updateVoiceCast, auditionVoice, playSfx,
       updateSceneField, addScene, removeScene, applyRawJson,
       downloadStoryboardJson, exportMp4Video, exportWebmVideo, exportSrtSubtitles,
       selectEngine, initWebLLM, savePrefs, toggleKey, resetApp
@@ -2004,8 +2520,12 @@ Create 3 to 4 scenes.`;
     document.getElementById("story-prompt").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); directMovieFromPrompt(); } });
 
     /* =========================================================================
-       BOOT CINE3D STUDIO v3
+       BOOT CINE3D STUDIO v4
        ========================================================================= */
+    if ("speechSynthesis" in window) {
+      loadSystemVoices();
+      window.speechSynthesis.onvoiceschanged = loadSystemVoices;
+    }
     selectEngine(state.engine);
     switchTab(state.activeTab || "stage");
     detectWebGPU();
