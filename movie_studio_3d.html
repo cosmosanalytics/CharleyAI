@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cine3D Studio — Pure-HTML 3D AI Movie Maker (Three.js + WebLLM / WebGPU &amp; Groq LPU)</title>
+  <title>Cine3D Studio v2 — Pure-HTML 3D AI Movie Maker (Three.js + WebLLM / WebGPU &amp; Groq LPU)</title>
   <script type="importmap">
     {
       "imports": {
@@ -29,6 +29,8 @@
       --green-soft: #e6f6f4;
       --amber: #b45309;
       --amber-soft: #fef3c7;
+      --cyan: #0369a1;
+      --cyan-soft: #e0f2fe;
       --red: #b91c1c;
       --grad: linear-gradient(135deg, #6d28d9, #2563eb);
       --radius: 14px;
@@ -57,7 +59,7 @@
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
     }
-    .top-inner { max-width: 1020px; margin: 0 auto; padding: 10px 16px 0; }
+    .top-inner { max-width: 1040px; margin: 0 auto; padding: 10px 16px 0; }
     .header-row {
       display: flex;
       align-items: center;
@@ -75,7 +77,7 @@
       display: grid;
       place-items: center;
       font-weight: 900;
-      font-size: 16px;
+      font-size: 15px;
       flex-shrink: 0;
       box-shadow: 0 3px 10px rgba(109, 40, 217, 0.25);
     }
@@ -118,11 +120,7 @@
     .dot.error { background: var(--red); }
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 
-    .tabs {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 4px;
-    }
+    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
     .tab {
       display: flex;
       align-items: center;
@@ -152,7 +150,7 @@
     .tab.active .tab-badge { background: var(--accent-soft); color: var(--accent); }
 
     /* MAIN */
-    .main { max-width: 1020px; margin: 0 auto; padding: 16px; }
+    .main { max-width: 1040px; margin: 0 auto; padding: 16px; }
     .panel { display: none; flex-direction: column; gap: 14px; }
     .panel.active { display: flex; }
 
@@ -175,7 +173,7 @@
     }
     .card-title { margin: 0; font-family: var(--font-serif); font-size: 16.5px; }
     .label {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.04em;
@@ -193,7 +191,7 @@
       color: var(--text);
       font-family: inherit;
     }
-    .textarea { resize: vertical; min-height: 150px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+    .textarea { resize: vertical; min-height: 160px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
     .input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--accent); }
 
     .btn {
@@ -254,6 +252,7 @@
     .pill.accent { background: var(--accent-soft); color: var(--accent-dark); }
     .pill.green { background: var(--green-soft); color: var(--green); }
     .pill.amber { background: var(--amber-soft); color: var(--amber); }
+    .pill.cyan { background: var(--cyan-soft); color: var(--cyan); }
 
     /* 3D STAGE VIEWPORT */
     .stage-wrap {
@@ -266,11 +265,7 @@
       border: 1px solid #1e293b;
       box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
     }
-    #stage-canvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
+    #stage-canvas { width: 100%; height: 100%; display: block; }
     .stage-hud {
       position: absolute;
       top: 10px;
@@ -281,9 +276,10 @@
       align-items: center;
       pointer-events: none;
       gap: 8px;
+      flex-wrap: wrap;
     }
     .hud-chip {
-      background: rgba(15, 23, 42, 0.78);
+      background: rgba(15, 23, 42, 0.8);
       backdrop-filter: blur(6px);
       color: #fff;
       padding: 5px 10px;
@@ -291,6 +287,33 @@
       font-size: 11.5px;
       font-weight: 700;
       border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    /* 3D TRACKED FLOATING SPEECH BUBBLE */
+    .speech-bubble {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      background: rgba(255, 255, 255, 0.95);
+      color: #111827;
+      padding: 5px 11px;
+      border-radius: 12px;
+      font-size: 11.5px;
+      font-weight: 800;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+      border: 1.5px solid var(--accent);
+      pointer-events: none;
+      white-space: nowrap;
+      display: none;
+      z-index: 6;
+    }
+    .speech-bubble::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -6px;
+      transform: translateX(-50%);
+      border-width: 6px 6px 0 6px;
+      border-style: solid;
+      border-color: var(--accent) transparent transparent transparent;
     }
     .subtitle-bar {
       position: absolute;
@@ -302,11 +325,11 @@
     }
     .subtitle-text {
       display: inline-block;
-      background: rgba(15, 23, 42, 0.84);
+      background: rgba(15, 23, 42, 0.86);
       color: #f8fafc;
       padding: 7px 14px;
       border-radius: 10px;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 600;
       max-width: 92%;
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
@@ -314,16 +337,27 @@
     .stage-loading {
       position: absolute;
       inset: 0;
-      background: rgba(15, 23, 42, 0.72);
+      background: rgba(15, 23, 42, 0.74);
       color: #fff;
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 13px;
       font-weight: 700;
-      gap: 8px;
+      z-index: 12;
     }
     .stage-loading.hidden { display: none; }
+
+    /* QUICK WORLD / FX BAR */
+    .stage-toolbar {
+      display: grid;
+      grid-template-columns: 1.1fr 1fr auto;
+      gap: 8px;
+      background: var(--subtle);
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      align-items: center;
+    }
 
     /* TIMELINE SCRUBBER */
     .scrubber-row {
@@ -334,33 +368,19 @@
       padding: 9px 12px;
       border-radius: var(--radius-sm);
     }
-    .scene-strip {
-      flex: 1;
-      display: flex;
-      gap: 4px;
-      height: 16px;
-    }
+    .scene-strip { flex: 1; display: flex; gap: 4px; height: 16px; }
     .scene-block {
       flex: 1;
       border-radius: 6px;
       background: #cbd5e1;
       cursor: pointer;
-      position: relative;
       overflow: hidden;
     }
     .scene-block.active { background: var(--accent-soft); outline: 2px solid var(--accent); }
-    .scene-block-fill {
-      height: 100%;
-      width: 0%;
-      background: var(--grad);
-    }
+    .scene-block-fill { height: 100%; width: 0%; background: var(--grad); }
 
-    /* ASSETS & SCENES CARDS */
-    .asset-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
-      gap: 10px;
-    }
+    /* ASSETS & SCENES */
+    .asset-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
     .asset-card {
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
@@ -380,11 +400,7 @@
       flex-direction: column;
       gap: 8px;
     }
-    .scene-edit-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-    }
+    .scene-edit-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
 
     /* ENGINE */
     .seg {
@@ -414,7 +430,7 @@
     .progress-bar { height: 100%; width: 0%; background: var(--grad); transition: width 0.2s; }
 
     @media (max-width: 720px) {
-      .scene-edit-grid { grid-template-columns: 1fr 1fr; }
+      .scene-edit-grid, .stage-toolbar { grid-template-columns: 1fr 1fr; }
       .tab { font-size: 11.5px; padding: 8px 4px; }
     }
   </style>
@@ -427,8 +443,8 @@
         <div class="brand">
           <div class="logo">3D</div>
           <div style="min-width:0;">
-            <h1>Cine3D Studio &mdash; Simple 3D AI Movie Maker</h1>
-            <small id="header-sub">Real Rigged .glb 3D Assets &bull; Three.js + WebLLM / WebGPU &amp; Groq LPU</small>
+            <h1>Cine3D Studio v2 &mdash; 3D AI Movie Maker</h1>
+            <small id="header-sub">7 Rigged .glb Actors &amp; Vehicles &bull; 5 Worlds &bull; Spotlights &amp; FX &bull; WebLLM / Groq</small>
           </div>
         </div>
         <button class="status-btn" onclick="switchTab('ai')" title="Configure WebLLM / WebGPU or Groq LPU">
@@ -442,7 +458,7 @@
           3D Stage
         </button>
         <button class="tab" id="tab-assets" onclick="switchTab('assets')">
-          3D Assets <span class="tab-badge" id="badge-assets">4</span>
+          3D Assets <span class="tab-badge" id="badge-assets">7</span>
         </button>
         <button class="tab" id="tab-scenes" onclick="switchTab('scenes')">
           Scenes <span class="tab-badge" id="badge-scenes">4</span>
@@ -460,18 +476,18 @@
       <div class="card">
         <div class="card-head">
           <h2 class="card-title">Direct a 3D Short Movie</h2>
-          <span class="pill accent" id="movie-title-pill">Sunset Robot Encounter</span>
+          <span class="pill accent" id="movie-title-pill">Cyberpunk Neon Convoy</span>
         </div>
 
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <input class="input" id="story-prompt" style="flex:1; min-width:220px;" placeholder="Describe a short 3D movie (e.g., A friendly robot greets an explorer in a glowing cyberpunk city and celebrates)..." />
+          <input class="input" id="story-prompt" style="flex:1; min-width:220px;" placeholder="Describe a 3D movie (e.g., A forest fox meets a friendly robot in Emerald Park while a parrot flies overhead)..." />
           <button class="btn btn-primary" id="btn-direct" onclick="directMovieFromPrompt()">&#10024; Direct 3D Movie</button>
         </div>
 
         <div class="preset-row" id="preset-row"></div>
       </div>
 
-      <!-- 3D VIEWPORT + CONTROLS -->
+      <!-- 3D VIEWPORT + WORLD/FX CONTROLS -->
       <div class="card">
         <div class="stage-wrap">
           <canvas id="stage-canvas"></canvas>
@@ -479,10 +495,38 @@
             <span class="hud-chip" id="hud-scene">Scene 1 / 4 &bull; Orbit Shot</span>
             <span class="hud-chip" id="hud-time">00:00 / 00:20</span>
           </div>
+          <div class="speech-bubble" id="speech-bubble">Unit-7 speaking...</div>
           <div class="subtitle-bar">
-            <span class="subtitle-text" id="subtitle-text">Loading rigged 3D .glb actors...</span>
+            <span class="subtitle-text" id="subtitle-text">Loading rigged 3D .glb actors &amp; vehicles...</span>
           </div>
-          <div class="stage-loading" id="stage-loading">Loading real rigged .glb 3D assets...</div>
+          <div class="stage-loading" id="stage-loading">Loading 7 real rigged .glb 3D assets...</div>
+        </div>
+
+        <!-- LIVE WORLD, FX & SPOTLIGHT CONTROLS -->
+        <div class="stage-toolbar">
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span class="label" style="white-space:nowrap;">3D World</span>
+            <select class="select" id="env-select" onchange="onEnvChange()" style="padding:6px 8px; font-size:12px;">
+              <option value="cyberpunk">Cyberpunk Neon Avenue</option>
+              <option value="park">Emerald Meadow Park</option>
+              <option value="sunset">Sunset Canyon Plaza</option>
+              <option value="moon">Lunar Starbase</option>
+              <option value="studio">Cinema Soundstage</option>
+            </select>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span class="label" style="white-space:nowrap;">Atmosphere FX</span>
+            <select class="select" id="fx-select" onchange="onFxChange()" style="padding:6px 8px; font-size:12px;">
+              <option value="auto">Auto (Match World)</option>
+              <option value="rain">Neon Rain</option>
+              <option value="fireflies">Golden Fireflies / Dust</option>
+              <option value="stars">Starfield Drift</option>
+              <option value="none">Clear (Off)</option>
+            </select>
+          </div>
+          <label class="pill accent" style="cursor:pointer; padding:6px 10px; justify-content:center;">
+            <input type="checkbox" id="chk-spots" checked onchange="onSpotsToggle()" style="margin-right:4px;" /> Stage Spotlights
+          </label>
         </div>
 
         <div class="scrubber-row">
@@ -495,7 +539,7 @@
           <button class="btn btn-primary" id="btn-play" onclick="togglePlay()">&#9654; Play 3D Movie</button>
           <button class="btn" onclick="restartMovie()">&#9198; Restart</button>
           <label class="pill" style="cursor:pointer; padding:6px 10px;">
-            <input type="checkbox" id="chk-tts" checked style="margin-right:4px;" /> Voice (TTS)
+            <input type="checkbox" id="chk-tts" checked style="margin-right:4px;" /> Character Voices (TTS)
           </label>
           <label class="pill" style="cursor:pointer; padding:6px 10px;">
             <input type="checkbox" id="chk-music" checked style="margin-right:4px;" /> Synth Score
@@ -505,28 +549,34 @@
       </div>
     </section>
 
-    <!-- TAB 2: 3D ASSETS LIBRARY + CUSTOM .GLB UPLOAD -->
+    <!-- TAB 2: 3D ASSETS LIBRARY (ACTORS, ANIMALS, VEHICLES + UPLOAD) -->
     <section class="panel" id="panel-assets">
       <div class="card">
         <div class="card-head">
-          <h2 class="card-title">Rigged 3D Assets (.glb / .gltf)</h2>
-          <label class="btn btn-primary btn-sm" style="cursor:pointer;">
-            + Upload Custom .glb / .gltf
-            <input type="file" id="glb-upload" accept=".glb,.gltf" style="display:none;" onchange="handleGlbUpload(event)" />
-          </label>
+          <h2 class="card-title">Rigged 3D Actors, Animals &amp; Vehicles (.glb)</h2>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <label class="btn btn-primary btn-sm" style="cursor:pointer;">
+              + Upload Actor .glb
+              <input type="file" accept=".glb,.gltf" style="display:none;" onchange="handleGlbUpload(event, 'actor')" />
+            </label>
+            <label class="btn btn-soft btn-sm" style="cursor:pointer;">
+              + Upload Prop / Vehicle .glb
+              <input type="file" accept=".glb,.gltf" style="display:none;" onchange="handleGlbUpload(event, 'prop')" />
+            </label>
+          </div>
         </div>
         <p style="margin:0; font-size:12.5px; color:var(--muted);">
-          Real rigged 3D characters with skeletal animations loaded directly in-browser via Three.js <code>GLTFLoader</code>. Upload any external <code>.glb</code> model (from Sketchfab, Mixamo, Quaternius, or Blender) to cast it into your movie immediately.
+          7 real rigged 3D assets loaded live from Three.js &amp; Khronos glTF Sample Assets—including humanoid actors, animated wildlife (Fox, Horse, Parrot), and a rolling 3D Utility Truck. Cast any asset as Lead, Co-Star, or Prop/Companion!
         </p>
         <div class="asset-grid" id="asset-grid"></div>
       </div>
     </section>
 
-    <!-- TAB 3: SCENES EDITOR & JSON -->
+    <!-- TAB 3: MULTI-ACTOR SCENES EDITOR & JSON -->
     <section class="panel" id="panel-scenes">
       <div class="card">
         <div class="card-head">
-          <h2 class="card-title">3D Storyboard Scenes</h2>
+          <h2 class="card-title">Multi-Actor 3D Storyboard Scenes</h2>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button class="btn btn-sm btn-soft" onclick="addScene()">+ Add Scene</button>
             <button class="btn btn-sm" onclick="downloadStoryboardJson()">Export .json</button>
@@ -537,7 +587,7 @@
 
       <div class="card">
         <div class="card-head">
-          <h2 class="card-title">Raw 3D Storyboard JSON (AI-Editable)</h2>
+          <h2 class="card-title">Raw 3D Storyboard JSON (v2 Multi-Actor + Prop Schema)</h2>
           <button class="btn btn-sm btn-primary" onclick="applyRawJson()">Apply JSON to 3D Stage</button>
         </div>
         <textarea class="textarea" id="raw-json"></textarea>
@@ -587,7 +637,7 @@
           <h2 class="card-title">AI Director Log</h2>
           <button class="btn btn-sm" onclick="resetApp()">Reset Defaults</button>
         </div>
-        <div id="ai-log" style="padding:11px 13px; border-radius:10px; background:var(--subtle); font-size:12.5px; color:var(--muted); white-space:pre-wrap;">Enter a story prompt on the 3D Stage tab and click "Direct 3D Movie". Works instantly via smart local scene direction, or load WebGPU / Groq LPU for custom AI-written 3D scripts, camera shots, and character choreography.</div>
+        <div id="ai-log" style="padding:11px 13px; border-radius:10px; background:var(--subtle); font-size:12.5px; color:var(--muted); white-space:pre-wrap;">Enter any story prompt on the 3D Stage tab and click "Direct 3D Movie". v2 directs 3 simultaneous 3D assets (Lead + Co-Star + Prop/Vehicle/Companion), 5 worlds, weather FX, spotlights, speaker bubbles, and 8 camera shots!</div>
       </div>
     </section>
   </main>
@@ -598,97 +648,73 @@
     import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
     /* =========================================================================
-       BUILT-IN RIGGED 3D ASSETS (CORS-VERIFIED OFFICIAL THREE.JS .GLB MODELS)
+       7 BUILT-IN RIGGED 3D ASSETS (.GLB ACTORS, WILDLIFE & ROLLING VEHICLE)
        ========================================================================= */
-    const BASE_GLB = "https://cdn.jsdelivr.net/gh/mrdoob/three.js@r170/examples/models/gltf/";
+    const THREE_GLB = "https://cdn.jsdelivr.net/gh/mrdoob/three.js@r170/examples/models/gltf/";
+    const KHRONOS_GLB = "https://cdn.jsdelivr.net/gh/KhronosGroup/glTF-Sample-Assets@main/Models/";
+
     const ASSETS = [
-      {
-        id: "robot",
-        name: "Expressive Robot",
-        role: "Sci-Fi Lead",
-        url: `${BASE_GLB}RobotExpressive/RobotExpressive.glb`,
-        targetHeight: 2.1,
-        defaultClips: ["Idle", "Walking", "Running", "Dance", "Wave", "Jump", "ThumbsUp"],
-        status: "loading",
-        clips: []
-      },
-      {
-        id: "xbot",
-        name: "Xbot Humanoid",
-        role: "Futuristic Companion",
-        url: `${BASE_GLB}Xbot.glb`,
-        targetHeight: 2.0,
-        defaultClips: ["idle", "walk", "run", "agree", "headShake"],
-        status: "loading",
-        clips: []
-      },
-      {
-        id: "soldier",
-        name: "Explorer Scout",
-        role: "Adventure Lead",
-        url: `${BASE_GLB}Soldier.glb`,
-        targetHeight: 2.0,
-        defaultClips: ["Idle", "Walk", "Run"],
-        status: "loading",
-        clips: []
-      },
-      {
-        id: "parrot",
-        name: "Sky Parrot",
-        role: "Flying Companion",
-        url: `${BASE_GLB}Parrot.glb`,
-        targetHeight: 0.9,
-        flyY: 3.1,
-        defaultClips: ["parrot_A_"],
-        status: "loading",
-        clips: []
-      }
+      { id: "robot", name: "Expressive Robot", kind: "actor", role: "Sci-Fi Lead", voicePitch: 1.18, url: `${THREE_GLB}RobotExpressive/RobotExpressive.glb`, targetHeight: 2.1, status: "loading", clips: [] },
+      { id: "xbot", name: "Xbot Humanoid", kind: "actor", role: "Android Co-Star", voicePitch: 0.92, url: `${THREE_GLB}Xbot.glb`, targetHeight: 2.0, status: "loading", clips: [] },
+      { id: "soldier", name: "Explorer Scout", kind: "actor", role: "Adventure Hero", voicePitch: 0.85, url: `${THREE_GLB}Soldier.glb`, targetHeight: 2.0, status: "loading", clips: [] },
+      { id: "fox", name: "Forest Fox", kind: "actor", role: "Animated Wildlife", voicePitch: 1.35, url: `${KHRONOS_GLB}Fox/glTF-Binary/Fox.glb`, targetHeight: 1.05, status: "loading", clips: [] },
+      { id: "horse", name: "Galloping Horse", kind: "prop", role: "Animated Steed", voicePitch: 0.8, url: `${THREE_GLB}Horse.glb`, targetHeight: 2.0, status: "loading", clips: [] },
+      { id: "parrot", name: "Sky Parrot", kind: "prop", role: "Flying Companion", voicePitch: 1.5, url: `${THREE_GLB}Parrot.glb`, targetHeight: 0.85, flyY: 3.3, status: "loading", clips: [] },
+      { id: "truck", name: "Utility Truck", kind: "prop", role: "Rolling 3D Vehicle", voicePitch: 0.75, url: `${KHRONOS_GLB}CesiumMilkTruck/glTF-Binary/CesiumMilkTruck.glb`, targetHeight: 2.2, isVehicle: true, status: "loading", clips: [] }
     ];
 
-    const ACTIONS = ["idle", "walk", "run", "wave", "dance", "jump", "thumbsup"];
-    const CAMERAS = ["establishing", "orbit", "dolly", "tracking", "closeup"];
-    const ENVIRONMENTS = ["park", "cyberpunk", "sunset", "moon"];
+    const ACTIONS = ["idle", "walk", "run", "wave", "dance", "jump", "thumbsup", "survey"];
+    const CAMERAS = ["establishing", "orbit", "dolly", "tracking", "closeup", "over-shoulder", "crane-up", "low-angle"];
 
     const PRESETS = [
       {
-        id: "sunset_meet",
-        title: "Sunset Robot Encounter",
-        env: "sunset",
-        scenes: [
-          { duration: 5, lead: "robot", co: "xbot", action: "walk", coAction: "idle", camera: "establishing", fromX: -4.5, toX: -1.1, dialogue: "Across the golden plaza, Unit-7 approaches a mysterious visitor." },
-          { duration: 5, lead: "robot", co: "xbot", action: "wave", coAction: "agree", camera: "dolly", fromX: -1.1, toX: -1.1, dialogue: "Greetings, traveler! Welcome to our newly awakened 3D world." },
-          { duration: 5, lead: "robot", co: "xbot", action: "dance", coAction: "walk", camera: "orbit", fromX: -1.1, toX: 0.2, dialogue: "With real rigged 3D assets, every camera orbit and shadow stays consistent." },
-          { duration: 5, lead: "robot", co: "xbot", action: "thumbsup", coAction: "idle", camera: "closeup", fromX: 0.2, toX: 0.2, dialogue: "First contact complete — ready for our next cinematic adventure!" }
-        ]
-      },
-      {
-        id: "cyber_chase",
-        title: "Cyberpunk Neon Sprint",
+        id: "cyber_convoy",
+        title: "Cyberpunk Neon Convoy",
         env: "cyberpunk",
+        fx: "rain",
+        spotlights: true,
         scenes: [
-          { duration: 5, lead: "soldier", co: "robot", action: "run", coAction: "run", camera: "tracking", fromX: -5.0, toX: 1.5, dialogue: "Neon towers hum overhead as the scout races through Sector Nine." },
-          { duration: 5, lead: "robot", co: "soldier", action: "jump", coAction: "walk", camera: "orbit", fromX: -2.0, toX: 0.5, dialogue: "Unit-7 leaps across the avenue to intercept the encrypted beacon!" },
-          { duration: 5, lead: "robot", co: "soldier", action: "thumbsup", coAction: "idle", camera: "dolly", fromX: 0.5, toX: 0.5, dialogue: "Mission secured. The neon skyline belongs to us tonight." }
+          { duration: 5, lead: "soldier", co: "robot", prop: "truck", speaker: "lead", action: "run", coAction: "wave", camera: "tracking", fromX: -4.8, toX: -0.6, dialogue: "Rain slices through the neon avenue as the armored convoy rolls past Sector Nine." },
+          { duration: 5, lead: "robot", co: "soldier", prop: "truck", speaker: "lead", action: "wave", coAction: "idle", camera: "over-shoulder", fromX: 0.9, toX: 0.9, dialogue: "Unit-7 here! I intercepted the supply truck—follow me to the plaza." },
+          { duration: 5, lead: "robot", co: "soldier", prop: "parrot", speaker: "co", action: "dance", coAction: "walk", camera: "orbit", fromX: 0.6, toX: 0.6, dialogue: "Even our recon parrot cleared the skyline. Spotlights locked, mission complete!" },
+          { duration: 5, lead: "robot", co: "soldier", prop: "truck", speaker: "lead", action: "thumbsup", coAction: "idle", camera: "crane-up", fromX: 0.6, toX: 0.6, dialogue: "Next stop: the lunar launchpad beyond the neon horizon." }
         ]
       },
       {
-        id: "park_party",
-        title: "Emerald Park Dance",
+        id: "emerald_wild",
+        title: "Emerald Meadow Encounter",
         env: "park",
+        fx: "fireflies",
+        spotlights: false,
         scenes: [
-          { duration: 5, lead: "robot", co: "parrot", action: "walk", coAction: "walk", camera: "establishing", fromX: -3.5, toX: 0.0, dialogue: "Morning sunlight filters through Emerald Park as our sky parrot circles above." },
-          { duration: 5, lead: "robot", co: "parrot", action: "dance", coAction: "walk", camera: "orbit", fromX: 0.0, toX: 0.0, dialogue: "Music fills the courtyard — time for a full-body 3D victory dance!" },
-          { duration: 5, lead: "robot", co: "parrot", action: "wave", coAction: "walk", camera: "closeup", fromX: 0.0, toX: 0.0, dialogue: "See you in the next scene!" }
+          { duration: 5, lead: "fox", co: "robot", prop: "parrot", speaker: "co", action: "walk", coAction: "wave", camera: "establishing", fromX: -4.2, toX: -1.0, dialogue: "Golden fireflies drift across Emerald Park as a curious fox approaches Unit-7." },
+          { duration: 5, lead: "fox", co: "robot", prop: "horse", speaker: "co", action: "survey", coAction: "dance", camera: "dolly", fromX: -1.0, toX: -0.5, dialogue: "Look behind us — a wild horse gallops right along the meadow trail!" },
+          { duration: 5, lead: "robot", co: "fox", prop: "parrot", speaker: "lead", action: "jump", coAction: "run", camera: "orbit", fromX: 0.8, toX: 0.8, dialogue: "Three rigged 3D creatures moving together in one sunlit world." },
+          { duration: 5, lead: "robot", co: "fox", prop: "parrot", speaker: "lead", action: "thumbsup", coAction: "survey", camera: "closeup", fromX: 0.8, toX: 0.8, dialogue: "Nature and robotics in perfect harmony." }
         ]
       },
       {
-        id: "lunar_base",
-        title: "Moonlight Outpost",
-        env: "moon",
+        id: "studio_show",
+        title: "Soundstage Spotlight Duel",
+        env: "studio",
+        fx: "none",
+        spotlights: true,
         scenes: [
-          { duration: 5, lead: "xbot", co: "robot", action: "walk", coAction: "wave", camera: "establishing", fromX: -4.2, toX: -0.9, dialogue: "On the quiet lunar ridge, two explorers inspect the starlight crystals." },
-          { duration: 5, lead: "robot", co: "xbot", action: "jump", coAction: "agree", camera: "orbit", fromX: -0.9, toX: 0.4, dialogue: "Low gravity makes every leap feel effortless beneath the cosmos." },
-          { duration: 5, lead: "robot", co: "xbot", action: "thumbsup", coAction: "idle", camera: "dolly", fromX: 0.4, toX: 0.4, dialogue: "Outpost Alpha is online and broadcasting to Earth." }
+          { duration: 5, lead: "robot", co: "xbot", prop: "none", speaker: "lead", action: "walk", coAction: "idle", camera: "low-angle", fromX: -3.8, toX: -0.9, dialogue: "Welcome to Cinema Soundstage One! Three-point theatrical spotlights are live." },
+          { duration: 5, lead: "xbot", co: "robot", prop: "none", speaker: "lead", action: "agree", coAction: "wave", camera: "over-shoulder", fromX: 1.5, toX: 1.2, dialogue: "Camera B rolling. Ready to test full-body skeletal choreography?" },
+          { duration: 5, lead: "robot", co: "xbot", prop: "parrot", speaker: "lead", action: "dance", coAction: "run", camera: "orbit", fromX: -0.4, toX: 0.0, dialogue: "Cue the synth score and orbit 360 degrees around the stage!" }
+        ]
+      },
+      {
+        id: "lunar_expedition",
+        title: "Lunar Starbase Landing",
+        env: "moon",
+        fx: "stars",
+        spotlights: true,
+        scenes: [
+          { duration: 5, lead: "xbot", co: "robot", prop: "truck", speaker: "lead", action: "walk", coAction: "wave", camera: "establishing", fromX: -4.0, toX: -0.8, dialogue: "Earth rises above the lunar rim as our rover glides past Starbase Alpha." },
+          { duration: 5, lead: "robot", co: "xbot", prop: "truck", speaker: "co", action: "jump", coAction: "agree", camera: "crane-up", fromX: 1.2, toX: 1.2, dialogue: "Crystal beacons online! Every prop, shadow, and camera cut is driven by JSON." },
+          { duration: 5, lead: "robot", co: "xbot", prop: "none", speaker: "lead", action: "thumbsup", coAction: "idle", camera: "closeup", fromX: 0.4, toX: 0.4, dialogue: "Telemetry locked. Ready to broadcast back to Earth!" }
         ]
       }
     ];
@@ -696,12 +722,12 @@
     /* =========================================================================
        STATE
        ========================================================================= */
-    const STORAGE_KEY = "cine3d_studio_v1";
+    const STORAGE_KEY = "cine3d_studio_v2";
 
     function defaultState() {
       return {
         activeTab: "stage",
-        presetId: "sunset_meet",
+        presetId: "cyber_convoy",
         movie: JSON.parse(JSON.stringify(PRESETS[0])),
         engine: "webllm",
         webllmModel: "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
@@ -733,7 +759,7 @@
     }
 
     /* =========================================================================
-       THREE.JS 3D ENGINE + GLTF ASSET MANAGER
+       THREE.JS 3D ENGINE (WORLDS, VOLUMETRIC SPOTLIGHTS, PARTICLES & GLTF)
        ========================================================================= */
     const canvas = document.getElementById("stage-canvas");
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
@@ -741,50 +767,76 @@
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.1;
+    renderer.toneMappingExposure = 1.15;
 
     const scene3d = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(45, 16 / 9, 0.1, 120);
-    camera.position.set(0, 3.6, 9.5);
+    const camera = new THREE.PerspectiveCamera(45, 16 / 9, 0.1, 140);
+    camera.position.set(0, 3.8, 10.0);
 
     const controls = new OrbitControls(camera, canvas);
     controls.enableDamping = true;
-    controls.target.set(0, 1.2, 0);
+    controls.target.set(0, 1.3, 0);
 
-    // Lighting rig
+    // Core Lighting Rig + Theatrical 3-Point Spotlights
     const hemiLight = new THREE.HemisphereLight(0xffeeb1, 0x263238, 1.35);
     scene3d.add(hemiLight);
 
-    const sunLight = new THREE.DirectionalLight(0xfff1d0, 2.2);
-    sunLight.position.set(8, 14, 10);
+    const sunLight = new THREE.DirectionalLight(0xfff1d0, 2.0);
+    sunLight.position.set(8, 15, 10);
     sunLight.castShadow = true;
     sunLight.shadow.mapSize.set(1024, 1024);
     sunLight.shadow.camera.near = 1;
-    sunLight.shadow.camera.far = 45;
-    sunLight.shadow.camera.left = -12;
-    sunLight.shadow.camera.right = 12;
-    sunLight.shadow.camera.top = 12;
-    sunLight.shadow.camera.bottom = -12;
+    sunLight.shadow.camera.far = 48;
+    sunLight.shadow.camera.left = -14;
+    sunLight.shadow.camera.right = 14;
+    sunLight.shadow.camera.top = 14;
+    sunLight.shadow.camera.bottom = -14;
     scene3d.add(sunLight);
 
-    const rimLight = new THREE.DirectionalLight(0x60a5fa, 1.1);
-    rimLight.position.set(-8, 6, -8);
+    const rimLight = new THREE.DirectionalLight(0x60a5fa, 1.15);
+    rimLight.position.set(-9, 7, -8);
     scene3d.add(rimLight);
 
-    // Environment group (rebuilt when env mood changes)
+    const spotGroup = new THREE.Group();
+    const spot1 = new THREE.SpotLight(0x38bdf8, 28, 30, Math.PI / 5, 0.55, 1.4);
+    spot1.position.set(-5.5, 8.5, 4.5);
+    const spot2 = new THREE.SpotLight(0xe879f9, 28, 30, Math.PI / 5, 0.55, 1.4);
+    spot2.position.set(5.5, 8.5, 4.5);
+    const coneMat1 = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.08, side: THREE.DoubleSide, depthWrite: false });
+    const coneMat2 = new THREE.MeshBasicMaterial({ color: 0xe879f9, transparent: true, opacity: 0.08, side: THREE.DoubleSide, depthWrite: false });
+    const cone1 = new THREE.Mesh(new THREE.ConeGeometry(3.2, 8.8, 24, 1, true), coneMat1);
+    cone1.position.set(-3.2, 4.4, 2.2); cone1.rotation.z = -0.35; cone1.rotation.x = -0.25;
+    const cone2 = new THREE.Mesh(new THREE.ConeGeometry(3.2, 8.8, 24, 1, true), coneMat2);
+    cone2.position.set(3.2, 4.4, 2.2); cone2.rotation.z = 0.35; cone2.rotation.x = -0.25;
+    spotGroup.add(spot1, spot2, cone1, cone2);
+    scene3d.add(spotGroup);
+
     const envGroup = new THREE.Group();
     scene3d.add(envGroup);
 
-    // Actors container
-    const actorMap = new Map(); // id -> { root, mixer, clips, flyY }
+    // Atmospheric Particles (Rain / Fireflies / Stars)
+    const PARTICLE_COUNT = 260;
+    const pGeo = new THREE.BufferGeometry();
+    const pPos = new Float32Array(PARTICLE_COUNT * 3);
+    for (let i = 0; i < PARTICLE_COUNT; i++) {
+      pPos[i * 3] = (Math.random() - 0.5) * 28;
+      pPos[i * 3 + 1] = Math.random() * 11 + 0.3;
+      pPos[i * 3 + 2] = (Math.random() - 0.5) * 22;
+    }
+    pGeo.setAttribute("position", new THREE.BufferAttribute(pPos, 3));
+    const pMat = new THREE.PointsMaterial({ color: 0x38bdf8, size: 0.14, transparent: true, opacity: 0.8 });
+    const particlePoints = new THREE.Points(pGeo, pMat);
+    scene3d.add(particlePoints);
+
+    // Actors & Props Map
+    const actorMap = new Map();
     const gltfLoader = new GLTFLoader();
 
     function buildFallbackActor(color = 0x6d28d9) {
       const g = new THREE.Group();
-      const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.35, metalness: 0.25 });
-      const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, 0.75, 6, 12), mat);
+      const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, 0.75, 6, 12), new THREE.MeshStandardMaterial({ color, roughness: 0.35 }));
       body.position.y = 1.05; body.castShadow = true;
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 16), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3 }));
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 16), new THREE.MeshStandardMaterial({ color: 0xf8fafc }));
       head.position.y = 1.82; head.castShadow = true;
       g.add(body, head);
       return g;
@@ -820,14 +872,18 @@
         const clips = gltf.animations || [];
         asset.clips = clips.map(c => c.name);
         asset.status = "ready";
-        actorMap.set(asset.id, { root: pivot, mixer, clips, activeAction: null, flyY: asset.flyY || 0 });
+        actorMap.set(asset.id, {
+          root: pivot, mixer, clips, activeAction: null,
+          flyY: asset.flyY || 0, isVehicle: Boolean(asset.isVehicle),
+          height: asset.targetHeight || 2.0
+        });
       } catch (err) {
-        const fallback = buildFallbackActor(asset.id === "robot" ? 0x6d28d9 : 0x0f766e);
+        const fallback = buildFallbackActor(asset.kind === "prop" ? 0x0f766e : 0x6d28d9);
         fallback.visible = false;
         scene3d.add(fallback);
         asset.status = "fallback";
-        asset.clips = ["Procedural Bob"];
-        actorMap.set(asset.id, { root: fallback, mixer: null, clips: [], activeAction: null, flyY: asset.flyY || 0 });
+        asset.clips = ["Procedural"];
+        actorMap.set(asset.id, { root: fallback, mixer: null, clips: [], activeAction: null, flyY: asset.flyY || 0, isVehicle: Boolean(asset.isVehicle), height: 2.0 });
       }
       renderAssetsTab();
     }
@@ -836,13 +892,14 @@
       if (!actorObj || !actorObj.mixer || !actorObj.clips.length) return;
       const wanted = String(actionName || "idle").toLowerCase();
       const aliases = {
-        walk: ["walk", "walking", "parrot"],
-        run: ["run", "running", "sprint"],
-        wave: ["wave", "agree", "thumbsup", "idle"],
-        dance: ["dance", "jump", "wave"],
+        walk: ["walk", "walking", "parrot", "horse", "wheels"],
+        run: ["run", "running", "gallop", "walk"],
+        wave: ["wave", "agree", "thumbsup", "survey", "idle"],
+        dance: ["dance", "jump", "wave", "run"],
         jump: ["jump", "run", "dance"],
-        thumbsup: ["thumbsup", "yes", "agree", "wave"],
-        idle: ["idle", "standing", "parrot"]
+        thumbsup: ["thumbsup", "yes", "agree", "wave", "survey"],
+        survey: ["survey", "idle", "standing", "walk"],
+        idle: ["idle", "standing", "survey", "parrot"]
       };
       const keys = aliases[wanted] || [wanted, "idle"];
       let clip = null;
@@ -855,76 +912,149 @@
       actorObj.activeClipName = clip.name;
       const next = actorObj.mixer.clipAction(clip);
       next.reset().fadeIn(0.25).play();
-      if (actorObj.activeAction && actorObj.activeAction !== next) {
-        actorObj.activeAction.fadeOut(0.25);
-      }
+      if (actorObj.activeAction && actorObj.activeAction !== next) actorObj.activeAction.fadeOut(0.25);
       actorObj.activeAction = next;
+    }
+
+    function effectiveFx() {
+      const f = state.movie.fx || "auto";
+      if (f !== "auto") return f;
+      const e = state.movie.env || "cyberpunk";
+      if (e === "cyberpunk") return "rain";
+      if (e === "park" || e === "sunset") return "fireflies";
+      if (e === "moon") return "stars";
+      return "none";
+    }
+
+    function updateParticles(dt) {
+      const mode = effectiveFx();
+      particlePoints.visible = mode !== "none";
+      if (mode === "none") return;
+
+      if (mode === "rain") { pMat.color.setHex(0x38bdf8); pMat.size = 0.13; pMat.opacity = 0.72; }
+      else if (mode === "fireflies") { pMat.color.setHex(0xfde047); pMat.size = 0.17; pMat.opacity = 0.85; }
+      else { pMat.color.setHex(0xe2e8f0); pMat.size = 0.15; pMat.opacity = 0.9; }
+
+      const arr = pGeo.attributes.position.array;
+      for (let i = 0; i < PARTICLE_COUNT; i++) {
+        if (mode === "rain") {
+          arr[i * 3 + 1] -= dt * 11.5;
+          if (arr[i * 3 + 1] < 0) arr[i * 3 + 1] = 11.5;
+        } else if (mode === "fireflies") {
+          arr[i * 3] += Math.sin(movieTime * 1.3 + i) * dt * 0.45;
+          arr[i * 3 + 1] += Math.cos(movieTime * 1.1 + i) * dt * 0.25;
+          if (arr[i * 3 + 1] < 0.4) arr[i * 3 + 1] = 5.5;
+        } else {
+          arr[i * 3] += dt * 0.22;
+          if (arr[i * 3] > 14) arr[i * 3] = -14;
+        }
+      }
+      pGeo.attributes.position.needsUpdate = true;
     }
 
     function buildEnvironment(envId) {
       while (envGroup.children.length) envGroup.remove(envGroup.children[0]);
 
       const themes = {
-        sunset: { sky: 0xfdba74, fog: 0xfed7aa, ground: 0x92400e, sun: 0xfff0c2, hemiSky: 0xffedd5, hemiGnd: 0x451a03, accent: 0xea580c },
-        cyberpunk: { sky: 0x0f172a, fog: 0x1e1b4b, ground: 0x1e293b, sun: 0xc084fc, hemiSky: 0x818cf8, hemiGnd: 0x0f172a, accent: 0x38bdf8 },
-        park: { sky: 0x93c5fd, fog: 0xdbeafe, ground: 0x15803d, sun: 0xfffbeb, hemiSky: 0xe0f2fe, hemiGnd: 0x14532d, accent: 0x22c55e },
-        moon: { sky: 0x090d1a, fog: 0x111827, ground: 0x374151, sun: 0xe2e8f0, hemiSky: 0x94a3b8, hemiGnd: 0x111827, accent: 0x60a5fa }
+        sunset: { sky: 0xfdba74, fog: 0xfed7aa, ground: 0x9a3412, sun: 0xfff0c2, hemiSky: 0xffedd5, hemiGnd: 0x451a03, spot1: 0xfb923c, spot2: 0xfde047 },
+        cyberpunk: { sky: 0x0b1120, fog: 0x1e1b4b, ground: 0x111827, sun: 0xc084fc, hemiSky: 0x818cf8, hemiGnd: 0x0f172a, spot1: 0x38bdf8, spot2: 0xe879f9 },
+        park: { sky: 0x93c5fd, fog: 0xdbeafe, ground: 0x15803d, sun: 0xfffbeb, hemiSky: 0xe0f2fe, hemiGnd: 0x14532d, spot1: 0xfef08a, spot2: 0x4ade80 },
+        moon: { sky: 0x070b14, fog: 0x0f172a, ground: 0x374151, sun: 0xe2e8f0, hemiSky: 0x94a3b8, hemiGnd: 0x111827, spot1: 0x60a5fa, spot2: 0xa78bfa },
+        studio: { sky: 0x18181b, fog: 0x27272a, ground: 0x27272a, sun: 0xffffff, hemiSky: 0xe4e4e7, hemiGnd: 0x18181b, spot1: 0x38bdf8, spot2: 0xf472b6 }
       };
-      const t = themes[envId] || themes.sunset;
+      const t = themes[envId] || themes.cyberpunk;
       scene3d.background = new THREE.Color(t.sky);
-      scene3d.fog = new THREE.FogExp2(t.fog, 0.022);
+      scene3d.fog = new THREE.FogExp2(t.fog, envId === "studio" ? 0.015 : 0.02);
       sunLight.color.setHex(t.sun);
       hemiLight.color.setHex(t.hemiSky);
       hemiLight.groundColor.setHex(t.hemiGnd);
+      spot1.color.setHex(t.spot1); coneMat1.color.setHex(t.spot1);
+      spot2.color.setHex(t.spot2); coneMat2.color.setHex(t.spot2);
+      spotGroup.visible = state.movie.spotlights !== false;
 
-      // Ground plane + plaza disc (distinct Y offsets prevent any Z-fighting)
+      // Ground plane cleanly offset below plaza (zero Z-fighting)
       const ground = new THREE.Mesh(
-        new THREE.CircleGeometry(42, 48),
-        new THREE.MeshStandardMaterial({ color: t.ground, roughness: 0.85 })
+        new THREE.CircleGeometry(46, 48),
+        new THREE.MeshStandardMaterial({ color: t.ground, roughness: envId === "cyberpunk" ? 0.35 : 0.85, metalness: envId === "cyberpunk" ? 0.3 : 0.05 })
       );
       ground.rotation.x = -Math.PI / 2;
-      ground.position.y = -0.08;
+      ground.position.y = -0.09;
       ground.receiveShadow = true;
       envGroup.add(ground);
 
-      const plaza = new THREE.Mesh(
-        new THREE.CylinderGeometry(7.2, 7.5, 0.08, 48),
-        new THREE.MeshStandardMaterial({ color: envId === "cyberpunk" ? 0x273449 : 0xe2e8f0, roughness: 0.75 })
-      );
-      plaza.position.y = -0.04;
-      plaza.receiveShadow = true;
-      envGroup.add(plaza);
+      // Center stage / road / landing pad
+      if (envId === "cyberpunk") {
+        const road = new THREE.Mesh(new THREE.BoxGeometry(32, 0.08, 6.2), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.25, metalness: 0.35 }));
+        road.position.set(0, -0.04, -1.5); road.receiveShadow = true;
+        envGroup.add(road);
+        for (let i = -12; i <= 12; i += 3.2) {
+          const dash = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.09, 0.18), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+          dash.position.set(i, -0.03, -2.5);
+          envGroup.add(dash);
+        }
+      } else {
+        const plaza = new THREE.Mesh(
+          new THREE.CylinderGeometry(7.6, 8.0, 0.08, 48),
+          new THREE.MeshStandardMaterial({ color: envId === "studio" ? 0x3f3f46 : (envId === "moon" ? 0x4b5563 : 0xe2e8f0), roughness: 0.7 })
+        );
+        plaza.position.y = -0.04; plaza.receiveShadow = true;
+        envGroup.add(plaza);
+      }
 
-      // Environment-specific 3D background props
+      // World-specific signature 3D props & skyline
+      if (envId === "moon") {
+        // Rising Blue Earth in the lunar sky!
+        const earth = new THREE.Mesh(new THREE.SphereGeometry(2.6, 28, 28), new THREE.MeshStandardMaterial({ color: 0x2563eb, emissive: 0x1d4ed8, emissiveIntensity: 0.35, roughness: 0.5 }));
+        earth.position.set(-8, 8.5, -18);
+        envGroup.add(earth);
+      } else if (envId === "sunset") {
+        const sunOrb = new THREE.Mesh(new THREE.SphereGeometry(2.4, 24, 24), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+        sunOrb.position.set(8, 7.5, -20);
+        envGroup.add(sunOrb);
+      } else if (envId === "studio") {
+        // Overhead truss bar
+        const truss = new THREE.Mesh(new THREE.BoxGeometry(14, 0.28, 0.28), new THREE.MeshStandardMaterial({ color: 0x71717a, metalness: 0.8, roughness: 0.2 }));
+        truss.position.set(0, 8.6, 4.5);
+        envGroup.add(truss);
+      }
+
       for (let i = 0; i < 12; i++) {
         const ang = (i / 12) * Math.PI * 2 + 0.25;
         const dist = 10.5 + (i % 3) * 3.2;
         const px = Math.cos(ang) * dist, pz = Math.sin(ang) * dist;
 
         if (envId === "park") {
-          const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.28, 1.8, 8), new THREE.MeshStandardMaterial({ color: 0x78350f }));
-          trunk.position.set(px, 0.9, pz); trunk.castShadow = true;
-          const crown = new THREE.Mesh(new THREE.ConeGeometry(1.3, 2.8, 8), new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.8 }));
-          crown.position.set(px, 2.8, pz); crown.castShadow = true;
-          envGroup.add(trunk, crown);
+          const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 2.0, 8), new THREE.MeshStandardMaterial({ color: 0x78350f }));
+          trunk.position.set(px, 1.0, pz); trunk.castShadow = true;
+          const crown1 = new THREE.Mesh(new THREE.ConeGeometry(1.4, 2.6, 8), new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.8 }));
+          crown1.position.set(px, 2.7, pz); crown1.castShadow = true;
+          const crown2 = new THREE.Mesh(new THREE.ConeGeometry(1.0, 2.0, 8), new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.8 }));
+          crown2.position.set(px, 4.0, pz); crown2.castShadow = true;
+          envGroup.add(trunk, crown1, crown2);
         } else if (envId === "cyberpunk") {
-          const h = 4 + (i % 4) * 2.5;
-          const tower = new THREE.Mesh(new THREE.BoxGeometry(2.0, h, 2.0), new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.6, roughness: 0.3 }));
+          const h = 5 + (i % 4) * 2.8;
+          const tower = new THREE.Mesh(new THREE.BoxGeometry(2.2, h, 2.2), new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.65, roughness: 0.28 }));
           tower.position.set(px, h / 2, pz); tower.castShadow = true;
-          const strip = new THREE.Mesh(new THREE.BoxGeometry(2.06, 0.22, 2.06), new THREE.MeshBasicMaterial({ color: i % 2 ? 0x38bdf8 : 0xe879f9 }));
-          strip.position.set(px, h - 0.6, pz);
-          envGroup.add(tower, strip);
+          const strip = new THREE.Mesh(new THREE.BoxGeometry(2.28, 0.24, 2.28), new THREE.MeshBasicMaterial({ color: i % 2 ? 0x38bdf8 : 0xe879f9 }));
+          strip.position.set(px, h - 0.7, pz);
+          const strip2 = new THREE.Mesh(new THREE.BoxGeometry(2.28, 0.14, 2.28), new THREE.MeshBasicMaterial({ color: i % 2 ? 0xe879f9 : 0x38bdf8 }));
+          strip2.position.set(px, h * 0.5, pz);
+          envGroup.add(tower, strip, strip2);
         } else if (envId === "moon") {
-          const h = 2.2 + (i % 3) * 1.4;
-          const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.85), new THREE.MeshStandardMaterial({ color: 0x60a5fa, emissive: 0x1d4ed8, emissiveIntensity: 0.5, roughness: 0.2 }));
+          const h = 2.4 + (i % 3) * 1.5;
+          const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.9), new THREE.MeshStandardMaterial({ color: 0x60a5fa, emissive: 0x1d4ed8, emissiveIntensity: 0.55, roughness: 0.2 }));
           crystal.scale.set(0.7, h * 0.7, 0.7);
           crystal.position.set(px, h * 0.5, pz); crystal.castShadow = true;
           envGroup.add(crystal);
-        } else {
-          const h = 2.5 + (i % 4) * 1.5;
-          const pillar = new THREE.Mesh(new THREE.BoxGeometry(1.5, h, 1.5), new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.85 }));
+        } else if (envId === "sunset") {
+          const h = 2.6 + (i % 4) * 1.6;
+          const pillar = new THREE.Mesh(new THREE.BoxGeometry(1.6, h, 1.6), new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.85 }));
           pillar.position.set(px, h / 2, pz); pillar.castShadow = true;
           envGroup.add(pillar);
+        } else if (envId === "studio" && i % 2 === 0) {
+          const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.35, 3.6, 8), new THREE.MeshStandardMaterial({ color: 0x52525b, metalness: 0.7 }));
+          stand.position.set(px * 0.85, 1.8, pz * 0.85);
+          envGroup.add(stand);
         }
       }
     }
@@ -940,11 +1070,9 @@
     window.addEventListener("resize", resizeStage);
 
     /* =========================================================================
-       PLAYBACK, CINEMATOGRAPHY, TTS & WEB AUDIO SCORE
+       PLAYBACK, MULTI-ACTOR CHOREOGRAPHY, 3D SPEECH BUBBLES & 8 CAMERAS
        ========================================================================= */
-    let playing = false;
-    let movieTime = 0;
-    let lastSceneIdx = -1;
+    let playing = false, movieTime = 0, lastSceneIdx = -1;
     let clock = new THREE.Clock();
     let audioCtx = null, scoreGain = null, scoreTimer = null, audioDest = null;
 
@@ -965,12 +1093,14 @@
       return null;
     }
 
-    function speakLine(text) {
+    function speakLine(text, speakerId) {
       if (!document.getElementById("chk-tts").checked || !("speechSynthesis" in window) || !text) return;
       try {
         window.speechSynthesis.cancel();
+        const asset = ASSETS.find(a => a.id === speakerId);
         const u = new SpeechSynthesisUtterance(text);
         u.rate = 1.03;
+        u.pitch = asset?.voicePitch || 1.0;
         window.speechSynthesis.speak(u);
       } catch {}
     }
@@ -987,21 +1117,26 @@
           scoreGain.connect(audioDest);
         }
         if (audioCtx.state === "suspended") audioCtx.resume();
-        const notes = [220, 261.63, 329.63, 392.0, 329.63, 293.66];
+        const scales = {
+          cyberpunk: [196, 233.08, 261.63, 293.66, 349.23, 293.66],
+          park: [261.63, 293.66, 329.63, 392.0, 440.0, 392.0],
+          moon: [174.61, 220.0, 261.63, 329.63, 261.63, 220.0]
+        };
+        const notes = scales[state.movie.env] || [220, 261.63, 329.63, 392.0, 329.63, 293.66];
         let step = 0;
         clearInterval(scoreTimer);
         scoreTimer = setInterval(() => {
           if (!playing || !document.getElementById("chk-music").checked) return;
           const osc = audioCtx.createOscillator();
           const g = audioCtx.createGain();
-          osc.type = "triangle";
+          osc.type = state.movie.env === "cyberpunk" ? "sawtooth" : "triangle";
           osc.frequency.value = notes[step++ % notes.length];
           g.gain.setValueAtTime(0.001, audioCtx.currentTime);
-          g.gain.exponentialRampToValueAtTime(0.18, audioCtx.currentTime + 0.12);
-          g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.9);
+          g.gain.exponentialRampToValueAtTime(0.14, audioCtx.currentTime + 0.12);
+          g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.85);
           osc.connect(g); g.connect(scoreGain);
-          osc.start(); osc.stop(audioCtx.currentTime + 0.95);
-        }, 850);
+          osc.start(); osc.stop(audioCtx.currentTime + 0.9);
+        }, 800);
       } catch {}
     }
 
@@ -1010,79 +1145,122 @@
       try { window.speechSynthesis?.cancel(); } catch {}
     }
 
+    function projectBubble(targetObj, speakerName) {
+      const el = document.getElementById("speech-bubble");
+      if (!targetObj || !speakerName) { el.style.display = "none"; return; }
+      const worldPos = new THREE.Vector3(targetObj.root.position.x, targetObj.root.position.y + (targetObj.height || 2.0) + 0.35, targetObj.root.position.z);
+      worldPos.project(camera);
+      if (worldPos.z > 1) { el.style.display = "none"; return; }
+      const x = (worldPos.x * 0.5 + 0.5) * 100;
+      const y = (-worldPos.y * 0.5 + 0.5) * 100;
+      if (x < 6 || x > 94 || y < 14 || y > 82) { el.style.display = "none"; return; }
+      el.style.display = "block";
+      el.style.left = `${x.toFixed(1)}%`;
+      el.style.top = `${y.toFixed(1)}%`;
+      el.textContent = `💬 ${speakerName}`;
+    }
+
     function applySceneFrame(info, dt) {
       if (!info) return;
       const { idx, scene, frac } = info;
       const lead = actorMap.get(scene.lead) || actorMap.values().next().value;
-      const co = actorMap.get(scene.co);
+      const co = scene.co && scene.co !== "none" ? actorMap.get(scene.co) : null;
+      const prop = scene.prop && scene.prop !== "none" ? actorMap.get(scene.prop) : null;
 
-      // Hide unused actors, show active ones
-      for (const [id, obj] of actorMap.entries()) {
-        obj.root.visible = (obj === lead || (co && obj === co && scene.co !== scene.lead));
+      for (const [, obj] of actorMap.entries()) {
+        obj.root.visible = (obj === lead || (co && obj === co && co !== lead) || (prop && obj === prop && prop !== lead && prop !== co));
       }
 
-      // Position & animate Lead actor
-      let focusX = 0, focusZ = 0;
+      // 1. Lead Actor
+      let focusX = 0, focusZ = 0.6;
       if (lead) {
-        const fromX = Number(scene.fromX ?? -2.5), toX = Number(scene.toX ?? 0.5);
+        const fromX = Number(scene.fromX ?? -2.8), toX = Number(scene.toX ?? 0.4);
         const curX = fromX + (toX - fromX) * frac;
-        lead.root.position.set(curX, lead.flyY || 0, 0.2);
+        lead.root.position.set(curX, lead.flyY || 0, 0.6);
         lead.root.rotation.y = Math.abs(toX - fromX) > 0.15 ? (toX > fromX ? Math.PI / 2 : -Math.PI / 2) : 0.35;
         playActorClip(lead, scene.action);
         if (lead.mixer) lead.mixer.update(dt);
-        focusX = curX; focusZ = 0.2;
+        focusX = curX;
       }
 
-      // Position & animate Co-actor
+      // 2. Co-Star
       if (co && co !== lead) {
-        if (co.flyY > 0) {
-          const ang = movieTime * 0.9;
-          co.root.position.set(Math.cos(ang) * 3.4, co.flyY + Math.sin(movieTime * 2) * 0.3, Math.sin(ang) * 2.2 - 1.2);
-          co.root.rotation.y = -ang;
-        } else {
-          co.root.position.set(1.8, 0, -0.4);
-          co.root.rotation.y = -0.6;
-        }
+        co.root.position.set(1.9, co.flyY || 0, 0.0);
+        co.root.rotation.y = -0.65;
         playActorClip(co, scene.coAction || "idle");
         if (co.mixer) co.mixer.update(dt);
       }
 
-      // Smooth 3D Cinematography Camera (when playing; when paused user can freely orbit!)
-      if (playing) {
-        const camMode = scene.camera || "orbit";
-        if (camMode === "orbit") {
-          const a = -0.5 + frac * 1.4;
-          camera.position.set(focusX + Math.sin(a) * 6.8, 2.7, Math.cos(a) * 6.8);
-        } else if (camMode === "dolly") {
-          camera.position.set(focusX + 0.6, 2.1 - frac * 0.35, 7.6 - frac * 3.4);
-        } else if (camMode === "tracking") {
-          camera.position.set(focusX - 1.5, 2.4, 6.2);
-        } else if (camMode === "closeup") {
-          camera.position.set(focusX + 0.3, 1.85, 3.6 - frac * 0.4);
+      // 3. Third 3D Asset (Vehicle / Flying Companion / Wildlife Prop)
+      if (prop && prop !== lead && prop !== co) {
+        if (prop.flyY > 0) {
+          const ang = movieTime * 0.95;
+          prop.root.position.set(Math.cos(ang) * 3.8, prop.flyY + Math.sin(movieTime * 2.2) * 0.3, Math.sin(ang) * 2.4 - 1.4);
+          prop.root.rotation.y = -ang;
+        } else if (prop.isVehicle || scene.prop === "horse") {
+          const vx = -9.5 + frac * 19.0;
+          prop.root.position.set(vx, 0, -2.6);
+          prop.root.rotation.y = Math.PI / 2;
         } else {
-          camera.position.set(0.4, 4.2 - frac * 0.5, 10.2 - frac * 1.2);
+          prop.root.position.set(-2.4, 0, -2.2);
+          prop.root.rotation.y = 0.4;
         }
-        controls.target.set(focusX, 1.35, focusZ);
+        playActorClip(prop, "walk");
+        if (prop.mixer) prop.mixer.update(dt);
+      }
+
+      // 8 Cinematography Camera Moves
+      if (playing) {
+        const cam = scene.camera || "orbit";
+        if (cam === "orbit") {
+          const a = -0.55 + frac * 1.5;
+          camera.position.set(focusX + Math.sin(a) * 7.2, 2.8, Math.cos(a) * 7.2);
+          controls.target.set(focusX, 1.35, focusZ);
+        } else if (cam === "dolly") {
+          camera.position.set(focusX + 0.5, 2.1 - frac * 0.35, 8.2 - frac * 3.8);
+          controls.target.set(focusX, 1.35, focusZ);
+        } else if (cam === "tracking") {
+          camera.position.set(focusX - 1.6, 2.4, 6.6);
+          controls.target.set(focusX + 0.6, 1.3, -0.4);
+        } else if (cam === "closeup") {
+          camera.position.set(focusX + 0.25, 1.85, 3.7 - frac * 0.35);
+          controls.target.set(focusX, 1.45, focusZ);
+        } else if (cam === "over-shoulder") {
+          camera.position.set(focusX - 1.8, 2.25, 3.2 - frac * 0.5);
+          controls.target.set(co ? co.root.position.x : focusX + 1.8, 1.45, 0.0);
+        } else if (cam === "crane-up") {
+          camera.position.set(0.3, 1.8 + frac * 4.8, 7.6 + frac * 2.2);
+          controls.target.set(focusX, 1.3, -0.5);
+        } else if (cam === "low-angle") {
+          camera.position.set(focusX + 1.4 - frac * 0.8, 0.85, 5.2);
+          controls.target.set(focusX, 1.6, focusZ);
+        } else {
+          camera.position.set(0.5, 4.4 - frac * 0.5, 10.6 - frac * 1.2);
+          controls.target.set(0.2, 1.25, -0.4);
+        }
       }
       controls.update();
 
-      // Update HUD + Subtitles + Scrubber
+      // Update 3D Screen-Projected Speaker Speech Bubble
+      const speakerObj = scene.speaker === "co" && co ? co : lead;
+      const speakerId = scene.speaker === "co" && co ? scene.co : scene.lead;
+      const speakerAsset = ASSETS.find(a => a.id === speakerId);
+      projectBubble(speakerObj, speakerAsset?.name || "Actor");
+
+      // HUD + Subtitles
       const tot = totalDuration();
       document.getElementById("hud-scene").textContent = `Scene ${idx + 1} / ${state.movie.scenes.length} • ${(scene.camera || "orbit").toUpperCase()} SHOT`;
       document.getElementById("hud-time").textContent = `${fmtSec(movieTime)} / ${fmtSec(tot)}`;
       document.getElementById("subtitle-text").textContent = scene.dialogue || "";
 
-      // Trigger voice narration on scene boundary
       if (playing && idx !== lastSceneIdx) {
         lastSceneIdx = idx;
-        speakLine(scene.dialogue);
+        speakLine(scene.dialogue, speakerId);
       }
 
-      // Update timeline strip fill
       document.querySelectorAll(".scene-block").forEach((el, i) => {
         el.classList.toggle("active", i === idx);
-        const fill = el.querySelector(".scene-block-fill");
-        fill.style.width = i < idx ? "100%" : (i === idx ? `${Math.round(frac * 100)}%` : "0%");
+        el.querySelector(".scene-block-fill").style.width = i < idx ? "100%" : (i === idx ? `${Math.round(frac * 100)}%` : "0%");
       });
     }
 
@@ -1098,14 +1276,12 @@
       if (playing) {
         movieTime += dt;
         if (movieTime >= tot) {
-          movieTime = tot;
-          playing = false;
-          stopAudio();
+          movieTime = tot; playing = false; stopAudio();
           document.getElementById("btn-play").innerHTML = "&#9654; Play 3D Movie";
         }
       }
-      const info = getSceneAt(movieTime);
-      applySceneFrame(info, playing ? dt : dt * 0.6);
+      updateParticles(dt);
+      applySceneFrame(getSceneAt(movieTime), playing ? dt : dt * 0.65);
       renderer.render(scene3d, camera);
     }
 
@@ -1118,10 +1294,8 @@
         alert("MediaRecorder / canvas.captureStream not supported in this browser.");
         return;
       }
-      btn.disabled = true;
-      btn.textContent = "Recording 3D Movie...";
-      restartMovie();
-      playing = true;
+      btn.disabled = true; btn.textContent = "Recording 3D Movie...";
+      restartMovie(); playing = true;
       document.getElementById("btn-play").innerHTML = "&#9724; Pause";
       startSynthScore();
 
@@ -1133,13 +1307,10 @@
       rec.onstop = () => {
         const blob = new Blob(chunks, { type: "video/webm" });
         const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `${(state.movie.title || "cine3d_movie").toLowerCase().replace(/[^a-z0-9]+/g, "_")}.webm`;
-        a.click();
-        URL.revokeObjectURL(url);
-        btn.disabled = false;
-        btn.innerHTML = "&#11015; Export .webm Video";
+        const a = document.createElement("a"); a.href = url;
+        a.download = `${(state.movie.title || "cine3d_v2").toLowerCase().replace(/[^a-z0-9]+/g, "_")}.webm`;
+        a.click(); URL.revokeObjectURL(url);
+        btn.disabled = false; btn.innerHTML = "&#11015; Export .webm Video";
       };
       rec.start();
       const waitEnd = setInterval(() => {
@@ -1148,36 +1319,35 @@
     }
 
     /* =========================================================================
-       AI DIRECTOR (INSTANT + WEBLLM / WEBGPU + GROQ LPU)
+       AI DIRECTOR v2 (INSTANT + WEBLLM / WEBGPU + GROQ LPU)
        ========================================================================= */
     function deterministicDirect(promptText) {
       const p = promptText.toLowerCase();
-      const env = /cyber|neon|city|future/.test(p) ? "cyberpunk" : (/moon|space|mars|star|planet/.test(p) ? "moon" : (/park|forest|tree|bird|nature/.test(p) ? "park" : "sunset"));
-      const lead = /soldier|scout|chase|hero/.test(p) ? "soldier" : (/human|xbot|astronaut/.test(p) ? "xbot" : "robot");
-      const co = /bird|parrot|fly/.test(p) ? "parrot" : (lead === "robot" ? "xbot" : "robot");
+      const env = /cyber|neon|city|future|rain/.test(p) ? "cyberpunk" : (/moon|space|mars|star|lunar/.test(p) ? "moon" : (/studio|stage|show|spotlight/.test(p) ? "studio" : (/park|forest|fox|horse|nature|meadow/.test(p) ? "park" : "sunset")));
+      const lead = /fox/.test(p) ? "fox" : (/soldier|scout|chase|hero/.test(p) ? "soldier" : (/xbot|human|android/.test(p) ? "xbot" : "robot"));
+      const co = lead === "robot" ? (/fox/.test(p) ? "fox" : "xbot") : "robot";
+      const prop = /truck|car|convoy|vehicle/.test(p) ? "truck" : (/horse|steed/.test(p) ? "horse" : (/bird|parrot|fly/.test(p) ? "parrot" : (env === "cyberpunk" ? "truck" : "parrot")));
       const shortTitle = promptText.split(/\s+/).slice(0, 5).join(" ") || "Custom 3D Short";
       return {
-        title: shortTitle,
-        env,
+        title: shortTitle, env, fx: "auto", spotlights: env === "cyberpunk" || env === "studio" || env === "moon",
         scenes: [
-          { duration: 5, lead, co, action: "walk", coAction: "idle", camera: "establishing", fromX: -4.2, toX: -1.0, dialogue: `Opening shot: ${promptText}` },
-          { duration: 5, lead, co, action: /chase|run|race/.test(p) ? "run" : "wave", coAction: "agree", camera: "dolly", fromX: -1.0, toX: 0.4, dialogue: "Our 3D actors step into position as the camera pushes closer." },
-          { duration: 5, lead, co, action: /dance|party|celebrate/.test(p) ? "dance" : "jump", coAction: "walk", camera: "orbit", fromX: 0.4, toX: 0.4, dialogue: "Full 360-degree 3D orbit captures the turning point of the story." },
-          { duration: 5, lead, co, action: "thumbsup", coAction: "idle", camera: "closeup", fromX: 0.4, toX: 0.4, dialogue: "Finale: directed and rendered in real-time 3D right inside your browser." }
+          { duration: 5, lead, co, prop, speaker: "lead", action: "walk", coAction: "wave", camera: "establishing", fromX: -4.2, toX: -0.9, dialogue: `Opening scene: ${promptText}` },
+          { duration: 5, lead, co, prop, speaker: "co", action: /chase|run|race/.test(p) ? "run" : "wave", coAction: "agree", camera: "over-shoulder", fromX: -0.9, toX: 0.2, dialogue: "Over-the-shoulder shot brings both 3D actors face to face." },
+          { duration: 5, lead, co, prop, speaker: "lead", action: /dance|party/.test(p) ? "dance" : "jump", coAction: "walk", camera: "orbit", fromX: 0.2, toX: 0.4, dialogue: "Dynamic 3D orbit captures the moving cast, props, and atmospheric lighting." },
+          { duration: 5, lead, co, prop, speaker: "lead", action: "thumbsup", coAction: "idle", camera: "crane-up", fromX: 0.4, toX: 0.4, dialogue: "Crane-up finale — directed in Cine3D Studio v2." }
         ]
       };
     }
 
     async function directMovieFromPrompt() {
       const prompt = (document.getElementById("story-prompt").value || "").trim();
-      if (!prompt) { alert("Enter a short story prompt (or pick a preset button below)."); return; }
+      if (!prompt) { alert("Enter a story prompt (or pick a preset button below)."); return; }
       const log = document.getElementById("ai-log");
 
-      // Instant baseline if no AI engine loaded yet
       if (!isAiReady()) {
         state.presetId = "custom";
         state.movie = deterministicDirect(prompt);
-        log.textContent = `Directed instant 4-scene 3D storyboard for: "${prompt}"\n(Tip: Load a local WebGPU model or enter a Groq API key in the AI Director tab for full LLM-authored dialogue & choreography.)`;
+        log.textContent = `Directed v2 multi-actor 3D storyboard for: "${prompt}"\n(Tip: Load WebGPU or enter a Groq API key in AI Director for full LLM-authored dialogue, speaker turns, and camera choreography.)`;
         applyMovieToStage(true);
         return;
       }
@@ -1185,13 +1355,12 @@
       if (busy) return;
       busy = true;
       const btn = document.getElementById("btn-direct");
-      btn.disabled = true;
-      btn.textContent = `Directing via ${state.engine === "groq" ? "Groq LPU" : "WebGPU"}...`;
-      log.textContent = "Generating 3D Storyboard JSON...";
+      btn.disabled = true; btn.textContent = `Directing via ${state.engine === "groq" ? "Groq LPU" : "WebGPU"}...`;
+      log.textContent = "Generating v2 Multi-Actor 3D Storyboard JSON...";
 
-      const assetIds = ASSETS.map(a => a.id).join(", ");
-      const sys = `You are a 3D Film Director. Output ONLY valid JSON (no markdown) matching this schema:
-{"title":"Short Title","env":"park|cyberpunk|sunset|moon","scenes":[{"duration":5,"lead":"${assetIds}","co":"${assetIds}","action":"walk|run|wave|dance|jump|thumbsup|idle","coAction":"idle|walk|agree|wave","camera":"establishing|orbit|dolly|tracking|closeup","fromX":-3.5,"toX":0.5,"dialogue":"1 short vivid sentence"}]}
+      const assetIds = ASSETS.map(a => a.id).join("|");
+      const sys = `You are a 3D Film Director. Output ONLY valid JSON matching this schema:
+{"title":"Short Title","env":"cyberpunk|park|sunset|moon|studio","fx":"auto|rain|fireflies|stars|none","spotlights":true,"scenes":[{"duration":5,"lead":"${assetIds}","co":"${assetIds}|none","prop":"${assetIds}|none","speaker":"lead|co","action":"walk|run|wave|dance|jump|thumbsup|survey|idle","coAction":"idle|walk|agree|wave|run","camera":"establishing|orbit|dolly|tracking|closeup|over-shoulder|crane-up|low-angle","fromX":-3.8,"toX":0.4,"dialogue":"1 short vivid spoken line"}]}
 Create 3 to 4 scenes.`;
 
       try {
@@ -1203,19 +1372,14 @@ Create 3 to 4 scenes.`;
         if (m) {
           const parsed = JSON.parse(m[0]);
           if (Array.isArray(parsed.scenes) && parsed.scenes.length) {
-            state.presetId = "custom";
-            state.movie = parsed;
-            applyMovieToStage(true);
+            state.presetId = "custom"; state.movie = parsed; applyMovieToStage(true);
           }
         }
       } catch (e) {
-        log.textContent = `AI Director fallback (${e?.message || e}) — applied instant 3D storyboard.`;
-        state.movie = deterministicDirect(prompt);
-        applyMovieToStage(true);
+        log.textContent = `AI fallback (${e?.message || e}) — applied instant v2 3D storyboard.`;
+        state.movie = deterministicDirect(prompt); applyMovieToStage(true);
       } finally {
-        busy = false;
-        btn.disabled = false;
-        btn.innerHTML = "&#10024; Direct 3D Movie";
+        busy = false; btn.disabled = false; btn.innerHTML = "&#10024; Direct 3D Movie";
       }
     }
 
@@ -1276,7 +1440,7 @@ Create 3 to 4 scenes.`;
         const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
           method: "POST",
           headers: { "Authorization": `Bearer ${state.groqKey.trim()}`, "Content-Type": "application/json" },
-          body: JSON.stringify({ model: state.groqModel, messages, temperature: 0.35, max_tokens: 800, stream: true })
+          body: JSON.stringify({ model: state.groqModel, messages, temperature: 0.35, max_tokens: 900, stream: true })
         });
         if (!res.ok) throw new Error(`Groq error (${res.status})`);
         const reader = res.body.getReader(), dec = new TextDecoder();
@@ -1294,7 +1458,7 @@ Create 3 to 4 scenes.`;
         }
         return full;
       } else {
-        const chunks = await mlcEngine.chat.completions.create({ messages, temperature: 0.35, max_tokens: 800, stream: true });
+        const chunks = await mlcEngine.chat.completions.create({ messages, temperature: 0.35, max_tokens: 900, stream: true });
         for await (const c of chunks) { const d = c.choices?.[0]?.delta?.content || ""; if (d) { full += d; onToken(full); } }
         return full;
       }
@@ -1311,9 +1475,15 @@ Create 3 to 4 scenes.`;
             <strong style="font-size:13.5px;">${esc(a.name)}</strong>
             <span class="pill ${a.status === "ready" ? "green" : (a.status === "loading" ? "amber" : "accent")}">${esc(a.status)}</span>
           </div>
-          <div style="font-size:11.5px; color:var(--muted);">ID: <code>${esc(a.id)}</code> &bull; ${esc(a.role)}</div>
-          <div style="font-size:11px; color:var(--muted);">Clips (${(a.clips || []).length}): ${esc((a.clips || []).slice(0, 6).join(", ") || "loading...")}</div>
-          <button class="btn btn-sm btn-soft" onclick="castLeadActor('${esc(a.id)}')">Cast as Lead Actor</button>
+          <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
+            <span class="pill ${a.kind === "prop" ? "cyan" : "accent"}">${a.kind === "prop" ? "3D Prop / Companion" : "3D Actor"}</span>
+            <span style="font-size:11px; color:var(--muted);"><code>${esc(a.id)}</code> &bull; ${esc(a.role)}</span>
+          </div>
+          <div style="font-size:11px; color:var(--muted);">Clips (${(a.clips || []).length}): ${esc((a.clips || []).slice(0, 5).join(", ") || "loading...")}</div>
+          <div style="display:flex; gap:5px; margin-top:auto;">
+            <button class="btn btn-sm btn-soft" style="flex:1;" onclick="castAsset('${esc(a.id)}','lead')">Cast Lead</button>
+            <button class="btn btn-sm" style="flex:1;" onclick="castAsset('${esc(a.id)}','prop')">Set as Prop</button>
+          </div>
         </div>
       `).join("");
     }
@@ -1321,6 +1491,10 @@ Create 3 to 4 scenes.`;
     function renderScenesTab() {
       const scenes = state.movie.scenes || [];
       document.getElementById("badge-scenes").textContent = scenes.length;
+      const assetOpts = (sel, allowNone = false) =>
+        (allowNone ? `<option value="none" ${sel === "none" ? "selected" : ""}>(None)</option>` : "") +
+        ASSETS.map(a => `<option value="${esc(a.id)}" ${a.id === sel ? "selected" : ""}>${esc(a.name)}</option>`).join("");
+
       document.getElementById("scenes-editor").innerHTML = scenes.map((s, i) => `
         <div class="scene-edit-card">
           <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -1331,30 +1505,18 @@ Create 3 to 4 scenes.`;
             </div>
           </div>
           <div class="scene-edit-grid">
-            <div>
-              <span class="label">Lead 3D Asset</span>
-              <select class="select" onchange="updateSceneField(${i},'lead',this.value)" style="margin-top:3px;">
-                ${ASSETS.map(a => `<option value="${esc(a.id)}" ${a.id === s.lead ? "selected" : ""}>${esc(a.name)}</option>`).join("")}
-              </select>
-            </div>
-            <div>
-              <span class="label">Animation</span>
-              <select class="select" onchange="updateSceneField(${i},'action',this.value)" style="margin-top:3px;">
-                ${ACTIONS.map(a => `<option value="${a}" ${a === s.action ? "selected" : ""}>${a}</option>`).join("")}
-              </select>
-            </div>
-            <div>
-              <span class="label">Camera Shot</span>
-              <select class="select" onchange="updateSceneField(${i},'camera',this.value)" style="margin-top:3px;">
-                ${CAMERAS.map(c => `<option value="${c}" ${c === s.camera ? "selected" : ""}>${c}</option>`).join("")}
-              </select>
-            </div>
-            <div>
-              <span class="label">Duration (sec)</span>
-              <input class="input" type="number" min="2" max="15" value="${s.duration}" onchange="updateSceneField(${i},'duration',Number(this.value))" style="margin-top:3px;" />
-            </div>
+            <div><span class="label">Lead Actor</span><select class="select" onchange="updateSceneField(${i},'lead',this.value)" style="margin-top:3px;">${assetOpts(s.lead)}</select></div>
+            <div><span class="label">Co-Star</span><select class="select" onchange="updateSceneField(${i},'co',this.value)" style="margin-top:3px;">${assetOpts(s.co || "none", true)}</select></div>
+            <div><span class="label">3D Prop / Vehicle</span><select class="select" onchange="updateSceneField(${i},'prop',this.value)" style="margin-top:3px;">${assetOpts(s.prop || "none", true)}</select></div>
+            <div><span class="label">Camera Shot</span><select class="select" onchange="updateSceneField(${i},'camera',this.value)" style="margin-top:3px;">${CAMERAS.map(c => `<option value="${c}" ${c === s.camera ? "selected" : ""}>${c}</option>`).join("")}</select></div>
           </div>
-          <input class="input" value="${esc(s.dialogue)}" onchange="updateSceneField(${i},'dialogue',this.value)" placeholder="Dialogue / narration..." />
+          <div class="scene-edit-grid">
+            <div><span class="label">Lead Animation</span><select class="select" onchange="updateSceneField(${i},'action',this.value)" style="margin-top:3px;">${ACTIONS.map(a => `<option value="${a}" ${a === s.action ? "selected" : ""}>${a}</option>`).join("")}</select></div>
+            <div><span class="label">Speaker Bubble</span><select class="select" onchange="updateSceneField(${i},'speaker',this.value)" style="margin-top:3px;"><option value="lead" ${s.speaker !== "co" ? "selected" : ""}>Lead Actor</option><option value="co" ${s.speaker === "co" ? "selected" : ""}>Co-Star</option></select></div>
+            <div><span class="label">Duration (sec)</span><input class="input" type="number" min="2" max="15" value="${s.duration}" onchange="updateSceneField(${i},'duration',Number(this.value))" style="margin-top:3px;" /></div>
+            <div><span class="label">End X Pos</span><input class="input" type="number" step="0.5" min="-5" max="5" value="${s.toX ?? 0.5}" onchange="updateSceneField(${i},'toX',Number(this.value))" style="margin-top:3px;" /></div>
+          </div>
+          <input class="input" value="${esc(s.dialogue)}" onchange="updateSceneField(${i},'dialogue',this.value)" placeholder="Spoken dialogue..." />
         </div>
       `).join("");
       document.getElementById("raw-json").value = JSON.stringify(state.movie, null, 2);
@@ -1362,6 +1524,10 @@ Create 3 to 4 scenes.`;
 
     function renderStageChrome() {
       document.getElementById("movie-title-pill").textContent = state.movie.title || "3D Short";
+      document.getElementById("env-select").value = state.movie.env || "cyberpunk";
+      document.getElementById("fx-select").value = state.movie.fx || "auto";
+      document.getElementById("chk-spots").checked = state.movie.spotlights !== false;
+
       document.getElementById("preset-row").innerHTML = PRESETS.map(p =>
         `<button class="preset-btn ${p.id === state.presetId ? "active" : ""}" onclick="applyPreset('${p.id}')">${esc(p.title)}</button>`
       ).join("");
@@ -1377,39 +1543,40 @@ Create 3 to 4 scenes.`;
     }
 
     function applyMovieToStage(autoPlay = false) {
-      buildEnvironment(state.movie.env || "sunset");
+      buildEnvironment(state.movie.env || "cyberpunk");
       movieTime = 0; lastSceneIdx = -1;
-      saveState();
-      renderStageChrome();
+      saveState(); renderStageChrome();
       if (autoPlay) {
-        playing = true;
-        document.getElementById("btn-play").innerHTML = "&#9724; Pause";
+        playing = true; document.getElementById("btn-play").innerHTML = "&#9724; Pause";
         startSynthScore();
       }
     }
 
-    async function handleGlbUpload(ev) {
+    async function handleGlbUpload(ev, kind) {
       const file = ev.target.files?.[0];
       if (!file) return;
       const url = URL.createObjectURL(file);
       const id = `custom_${Date.now().toString().slice(-4)}`;
-      const asset = { id, name: file.name.replace(/\.(glb|gltf)$/i, ""), role: "Uploaded 3D Asset", url, targetHeight: 2.0, status: "loading", clips: [] };
+      const asset = { id, name: file.name.replace(/\.(glb|gltf)$/i, ""), kind, role: kind === "prop" ? "Uploaded Prop" : "Uploaded Actor", voicePitch: 1.0, url, targetHeight: 2.0, status: "loading", clips: [] };
       ASSETS.unshift(asset);
       renderAssetsTab();
       await loadAsset(asset);
-      castLeadActor(id);
+      castAsset(id, kind === "prop" ? "prop" : "lead");
     }
 
-    function castLeadActor(assetId) {
-      state.movie.scenes.forEach(s => { s.lead = assetId; });
+    function castAsset(assetId, slot) {
+      state.movie.scenes.forEach(s => { s[slot] = assetId; });
       saveState(); renderStageChrome(); switchTab("stage");
     }
+
+    function onEnvChange() { state.movie.env = document.getElementById("env-select").value; buildEnvironment(state.movie.env); saveState(); renderScenesTab(); }
+    function onFxChange() { state.movie.fx = document.getElementById("fx-select").value; saveState(); renderScenesTab(); }
+    function onSpotsToggle() { state.movie.spotlights = document.getElementById("chk-spots").checked; spotGroup.visible = state.movie.spotlights; saveState(); }
 
     function applyPreset(id) {
       const p = PRESETS.find(x => x.id === id);
       if (!p) return;
-      state.presetId = id;
-      state.movie = JSON.parse(JSON.stringify(p));
+      state.presetId = id; state.movie = JSON.parse(JSON.stringify(p));
       applyMovieToStage(false);
     }
 
@@ -1436,29 +1603,24 @@ Create 3 to 4 scenes.`;
     }
 
     function addScene() {
-      state.movie.scenes.push({ duration: 5, lead: "robot", co: "xbot", action: "wave", coAction: "idle", camera: "orbit", fromX: -1.5, toX: 0.5, dialogue: "A brand-new 3D scene unfolds." });
+      state.movie.scenes.push({ duration: 5, lead: "robot", co: "fox", prop: "parrot", speaker: "lead", action: "wave", coAction: "survey", camera: "orbit", fromX: -1.5, toX: 0.4, dialogue: "A brand-new multi-actor 3D scene unfolds." });
       saveState(); renderStageChrome();
     }
 
-    function removeScene(idx) {
-      state.movie.scenes.splice(idx, 1);
-      saveState(); renderStageChrome();
-    }
+    function removeScene(idx) { state.movie.scenes.splice(idx, 1); saveState(); renderStageChrome(); }
 
     function applyRawJson() {
       try {
         const parsed = JSON.parse(document.getElementById("raw-json").value);
         if (!Array.isArray(parsed.scenes) || !parsed.scenes.length) throw new Error("scenes[] required");
-        state.movie = parsed;
-        applyMovieToStage(false);
-        switchTab("stage");
+        state.movie = parsed; applyMovieToStage(false); switchTab("stage");
       } catch (e) { alert("Invalid JSON: " + e.message); }
     }
 
     function downloadStoryboardJson() {
       const blob = new Blob([JSON.stringify(state.movie, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
-      const a = document.createElement("a"); a.href = url; a.download = "cine3d_storyboard.json"; a.click(); URL.revokeObjectURL(url);
+      const a = document.createElement("a"); a.href = url; a.download = "cine3d_v2_storyboard.json"; a.click(); URL.revokeObjectURL(url);
     }
 
     function switchTab(id) {
@@ -1499,25 +1661,25 @@ Create 3 to 4 scenes.`;
 
     Object.assign(window, {
       switchTab, applyPreset, directMovieFromPrompt, togglePlay, restartMovie,
-      jumpToScene, handleGlbUpload, castLeadActor, updateSceneField, addScene,
-      removeScene, applyRawJson, downloadStoryboardJson, exportWebmVideo,
-      selectEngine, initWebLLM, savePrefs, toggleKey, resetApp
+      jumpToScene, handleGlbUpload, castAsset, onEnvChange, onFxChange,
+      onSpotsToggle, updateSceneField, addScene, removeScene, applyRawJson,
+      downloadStoryboardJson, exportWebmVideo, selectEngine, initWebLLM,
+      savePrefs, toggleKey, resetApp
     });
 
     document.getElementById("story-prompt").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); directMovieFromPrompt(); } });
 
     /* =========================================================================
-       BOOT 3D STUDIO
+       BOOT CINE3D STUDIO v2
        ========================================================================= */
     selectEngine(state.engine);
     switchTab(state.activeTab || "stage");
     detectWebGPU();
-    buildEnvironment(state.movie.env || "sunset");
+    buildEnvironment(state.movie.env || "cyberpunk");
     renderStageChrome();
     resizeStage();
     animate();
 
-    // Load all 4 real rigged .glb 3D assets in parallel
     Promise.all(ASSETS.map(loadAsset)).then(() => {
       document.getElementById("stage-loading").classList.add("hidden");
       renderAssetsTab();
