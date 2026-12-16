@@ -3,7 +3,9 @@
 100% frontend, single-file HTML web apps powered by **WebLLM + WebGPU** (local in-browser GPU inference, zero API key required) or **Groq LPU** (ultra-fast cloud streaming).
 
 ## Live Apps (GitHub Pages)
-- **Portal (All 14 Apps):** https://cosmosanalytics.github.io/CharleyAI/
+- **Portal (All 15 Apps):** https://cosmosanalytics.github.io/CharleyAI/
+- **Cine3D Studio — Pure-HTML 3D AI Movie Maker:** https://cosmosanalytics.github.io/CharleyAI/movie_studio_3d.html
+  - Pure-HTML 4-tab 3D movie studio powered by Three.js + real rigged `.glb` 3D animated characters (`RobotExpressive`, `Xbot`, `Soldier`, `Parrot` + custom `.glb`/`.gltf` upload), 3D camera cinematography (`establishing`, `orbit`, `dolly`, `tracking`, `closeup`), WebLLM/WebGPU or Groq LPU AI Director, TTS narration + Web Audio synth score, and direct `.webm` video export.
 - **CivitasLab — Dual-World Wellness Simulator (With vs. Without Capitalization):** https://cosmosanalytics.github.io/CharleyAI/wellness_world_simulator.html
   - Pure-HTML 4-tab macroeconomic & collective wellness simulator comparing a capitalized market economy against a non-capitalized commons over 25 years, featuring live animated citizen ecosystems, 8 policy sliders, external shock tests (AI Automation, Climate Crisis, Pandemic, Clean Energy), 6-pillar radar & trajectory charts, an auto-wellness optimizer, experiment log, and WebLLM/WebGPU or Groq LPU AI policy synthesis.
 - **CleanStream AI — YouTube Ad & Sponsor Stripper:** https://cosmosanalytics.github.io/CharleyAI/youtube_ad_stripper.html

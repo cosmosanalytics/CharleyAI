@@ -1,0 +1,1527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cine3D Studio — Pure-HTML 3D AI Movie Maker (Three.js + WebLLM / WebGPU &amp; Groq LPU)</title>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg: #f5f6f8;
+      --surface: #ffffff;
+      --subtle: #eef0f4;
+      --border: #dce0e8;
+      --text: #121620;
+      --muted: #4d5668;
+      --faint: #848ea0;
+      --accent: #6d28d9;
+      --accent-dark: #5b21b6;
+      --accent-soft: #f3e8ff;
+      --accent-border: #d8b4fe;
+      --green: #0f766e;
+      --green-soft: #e6f6f4;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --red: #b91c1c;
+      --grad: linear-gradient(135deg, #6d28d9, #2563eb);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-serif: Georgia, "Times New Roman", serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    /* STICKY HEADER + 4 CLEAN TABS */
+    .top-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .top-inner { max-width: 1020px; margin: 0 auto; padding: 10px 16px 0; }
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--grad);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 16px;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(109, 40, 217, 0.25);
+    }
+    .brand h1 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 17px;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand small {
+      display: block;
+      font-size: 11.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); }
+    .dot.ready { background: var(--green); }
+    .dot.loading { background: var(--amber); animation: pulse 1.1s infinite; }
+    .dot.error { background: var(--red); }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+    .tab {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 9px 6px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      border-bottom: 2.5px solid transparent;
+      white-space: nowrap;
+    }
+    .tab:hover { color: var(--text); }
+    .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .tab-badge {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--subtle);
+      color: var(--muted);
+    }
+    .tab.active .tab-badge { background: var(--accent-soft); color: var(--accent); }
+
+    /* MAIN */
+    .main { max-width: 1020px; margin: 0 auto; padding: 16px; }
+    .panel { display: none; flex-direction: column; gap: 14px; }
+    .panel.active { display: flex; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 2px 10px rgba(18, 22, 32, 0.04);
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .card-title { margin: 0; font-family: var(--font-serif); font-size: 16.5px; }
+    .label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    /* INPUTS & BUTTONS */
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 13px;
+      color: var(--text);
+      font-family: inherit;
+    }
+    .textarea { resize: vertical; min-height: 150px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; }
+    .input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--accent); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+      transition: all 0.14s;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--grad);
+      color: #fff;
+      border: none;
+      box-shadow: 0 3px 10px rgba(109, 40, 217, 0.25);
+    }
+    .btn-primary:hover:not(:disabled) { color: #fff; filter: brightness(1.06); }
+    .btn-soft { background: var(--accent-soft); color: var(--accent-dark); border-color: var(--accent-border); }
+    .btn-green { background: var(--green-soft); color: var(--green); border-color: #99f6e4; }
+    .btn-sm { padding: 5px 9px; font-size: 11.5px; }
+
+    .preset-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .preset-btn {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .preset-btn:hover, .preset-btn.active { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent-dark); }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--subtle);
+      color: var(--muted);
+    }
+    .pill.accent { background: var(--accent-soft); color: var(--accent-dark); }
+    .pill.green { background: var(--green-soft); color: var(--green); }
+    .pill.amber { background: var(--amber-soft); color: var(--amber); }
+
+    /* 3D STAGE VIEWPORT */
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
+    }
+    #stage-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .stage-hud {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      gap: 8px;
+    }
+    .hud-chip {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(6px);
+      color: #fff;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .subtitle-bar {
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      bottom: 14px;
+      text-align: center;
+      pointer-events: none;
+    }
+    .subtitle-text {
+      display: inline-block;
+      background: rgba(15, 23, 42, 0.84);
+      color: #f8fafc;
+      padding: 7px 14px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      max-width: 92%;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    }
+    .stage-loading {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      gap: 8px;
+    }
+    .stage-loading.hidden { display: none; }
+
+    /* TIMELINE SCRUBBER */
+    .scrubber-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--subtle);
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+    }
+    .scene-strip {
+      flex: 1;
+      display: flex;
+      gap: 4px;
+      height: 16px;
+    }
+    .scene-block {
+      flex: 1;
+      border-radius: 6px;
+      background: #cbd5e1;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+    .scene-block.active { background: var(--accent-soft); outline: 2px solid var(--accent); }
+    .scene-block-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--grad);
+    }
+
+    /* ASSETS & SCENES CARDS */
+    .asset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+      gap: 10px;
+    }
+    .asset-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .scene-edit-card {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius-sm);
+      padding: 11px 13px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .scene-edit-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    /* ENGINE */
+    .seg {
+      display: inline-flex;
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .seg button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .seg button.active { background: #fff; color: var(--accent); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+
+    .progress-wrap { display: none; align-items: center; gap: 8px; font-size: 11.5px; color: var(--muted); }
+    .progress-wrap.visible { display: flex; }
+    .progress-track { flex: 1; height: 6px; background: var(--subtle); border-radius: 999px; overflow: hidden; }
+    .progress-bar { height: 100%; width: 0%; background: var(--grad); transition: width 0.2s; }
+
+    @media (max-width: 720px) {
+      .scene-edit-grid { grid-template-columns: 1fr 1fr; }
+      .tab { font-size: 11.5px; padding: 8px 4px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- STICKY HEADER + 4 TABS -->
+  <div class="top-wrap">
+    <div class="top-inner">
+      <div class="header-row">
+        <div class="brand">
+          <div class="logo">3D</div>
+          <div style="min-width:0;">
+            <h1>Cine3D Studio &mdash; Simple 3D AI Movie Maker</h1>
+            <small id="header-sub">Real Rigged .glb 3D Assets &bull; Three.js + WebLLM / WebGPU &amp; Groq LPU</small>
+          </div>
+        </div>
+        <button class="status-btn" onclick="switchTab('ai')" title="Configure WebLLM / WebGPU or Groq LPU">
+          <span class="dot" id="status-dot"></span>
+          <span id="status-text">Load GPU</span>
+        </button>
+      </div>
+
+      <nav class="tabs" role="tablist">
+        <button class="tab active" id="tab-stage" onclick="switchTab('stage')">
+          3D Stage
+        </button>
+        <button class="tab" id="tab-assets" onclick="switchTab('assets')">
+          3D Assets <span class="tab-badge" id="badge-assets">4</span>
+        </button>
+        <button class="tab" id="tab-scenes" onclick="switchTab('scenes')">
+          Scenes <span class="tab-badge" id="badge-scenes">4</span>
+        </button>
+        <button class="tab" id="tab-ai" onclick="switchTab('ai')">
+          AI Director
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <main class="main">
+    <!-- TAB 1: 3D STAGE & PLAYBACK -->
+    <section class="panel active" id="panel-stage">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Direct a 3D Short Movie</h2>
+          <span class="pill accent" id="movie-title-pill">Sunset Robot Encounter</span>
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input class="input" id="story-prompt" style="flex:1; min-width:220px;" placeholder="Describe a short 3D movie (e.g., A friendly robot greets an explorer in a glowing cyberpunk city and celebrates)..." />
+          <button class="btn btn-primary" id="btn-direct" onclick="directMovieFromPrompt()">&#10024; Direct 3D Movie</button>
+        </div>
+
+        <div class="preset-row" id="preset-row"></div>
+      </div>
+
+      <!-- 3D VIEWPORT + CONTROLS -->
+      <div class="card">
+        <div class="stage-wrap">
+          <canvas id="stage-canvas"></canvas>
+          <div class="stage-hud">
+            <span class="hud-chip" id="hud-scene">Scene 1 / 4 &bull; Orbit Shot</span>
+            <span class="hud-chip" id="hud-time">00:00 / 00:20</span>
+          </div>
+          <div class="subtitle-bar">
+            <span class="subtitle-text" id="subtitle-text">Loading rigged 3D .glb actors...</span>
+          </div>
+          <div class="stage-loading" id="stage-loading">Loading real rigged .glb 3D assets...</div>
+        </div>
+
+        <div class="scrubber-row">
+          <span class="label" style="white-space:nowrap;">Timeline</span>
+          <div class="scene-strip" id="scene-strip"></div>
+          <span style="font-size:11px; color:var(--muted); white-space:nowrap;">Drag 3D view when paused</span>
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <button class="btn btn-primary" id="btn-play" onclick="togglePlay()">&#9654; Play 3D Movie</button>
+          <button class="btn" onclick="restartMovie()">&#9198; Restart</button>
+          <label class="pill" style="cursor:pointer; padding:6px 10px;">
+            <input type="checkbox" id="chk-tts" checked style="margin-right:4px;" /> Voice (TTS)
+          </label>
+          <label class="pill" style="cursor:pointer; padding:6px 10px;">
+            <input type="checkbox" id="chk-music" checked style="margin-right:4px;" /> Synth Score
+          </label>
+          <button class="btn btn-green" id="btn-export" onclick="exportWebmVideo()" style="margin-left:auto;">&#11015; Export .webm Video</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: 3D ASSETS LIBRARY + CUSTOM .GLB UPLOAD -->
+    <section class="panel" id="panel-assets">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Rigged 3D Assets (.glb / .gltf)</h2>
+          <label class="btn btn-primary btn-sm" style="cursor:pointer;">
+            + Upload Custom .glb / .gltf
+            <input type="file" id="glb-upload" accept=".glb,.gltf" style="display:none;" onchange="handleGlbUpload(event)" />
+          </label>
+        </div>
+        <p style="margin:0; font-size:12.5px; color:var(--muted);">
+          Real rigged 3D characters with skeletal animations loaded directly in-browser via Three.js <code>GLTFLoader</code>. Upload any external <code>.glb</code> model (from Sketchfab, Mixamo, Quaternius, or Blender) to cast it into your movie immediately.
+        </p>
+        <div class="asset-grid" id="asset-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: SCENES EDITOR & JSON -->
+    <section class="panel" id="panel-scenes">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">3D Storyboard Scenes</h2>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn btn-sm btn-soft" onclick="addScene()">+ Add Scene</button>
+            <button class="btn btn-sm" onclick="downloadStoryboardJson()">Export .json</button>
+          </div>
+        </div>
+        <div id="scenes-editor" style="display:flex; flex-direction:column; gap:10px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Raw 3D Storyboard JSON (AI-Editable)</h2>
+          <button class="btn btn-sm btn-primary" onclick="applyRawJson()">Apply JSON to 3D Stage</button>
+        </div>
+        <textarea class="textarea" id="raw-json"></textarea>
+      </div>
+    </section>
+
+    <!-- TAB 4: AI DIRECTOR (WEBLLM / WEBGPU & GROQ LPU) -->
+    <section class="panel" id="panel-ai">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">AI 3D Director Engine</h2>
+          <div class="seg" role="tablist">
+            <button id="btn-eng-webllm" class="active" onclick="selectEngine('webllm')">WebLLM / WebGPU</button>
+            <button id="btn-eng-groq" onclick="selectEngine('groq')">Groq LPU</button>
+          </div>
+        </div>
+
+        <div id="cfg-webllm" style="display:flex; gap:8px; flex-wrap:wrap;">
+          <select class="select" id="webllm-model" style="flex:1; min-width:210px;" onchange="savePrefs()">
+            <option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">Qwen 2.5 1.5B Instruct (Fast, ~1.1 GB)</option>
+            <option value="Llama-3.2-1B-Instruct-q4f16_1-MLC">Llama 3.2 1B Instruct (Ultra-Light)</option>
+            <option value="Llama-3.2-3B-Instruct-q4f16_1-MLC">Llama 3.2 3B Instruct (Stronger)</option>
+            <option value="Phi-3.5-mini-instruct-q4f16_1-MLC">Phi-3.5 Mini Instruct</option>
+          </select>
+          <button class="btn btn-primary" id="btn-load-gpu" onclick="initWebLLM()">Load Model on GPU</button>
+        </div>
+
+        <div id="cfg-groq" style="display:none; gap:8px; flex-wrap:wrap;">
+          <select class="select" id="groq-model" style="width:auto; flex:1; min-width:170px;" onchange="savePrefs()">
+            <option value="llama-3.3-70b-versatile">llama-3.3-70b-versatile</option>
+            <option value="llama-3.1-8b-instant">llama-3.1-8b-instant</option>
+            <option value="meta-llama/llama-4-scout-17b-16e-instruct">llama-4-scout-17b-16e-instruct</option>
+            <option value="qwen/qwen3-32b">qwen/qwen3-32b</option>
+          </select>
+          <input class="input" id="groq-key" type="password" placeholder="gsk_... (saved in browser localStorage only)" style="flex:1; min-width:180px;" oninput="savePrefs()" />
+          <button class="btn btn-sm" id="btn-show-key" onclick="toggleKey()">Show</button>
+        </div>
+
+        <div class="progress-wrap" id="gpu-progress">
+          <div class="progress-track"><div class="progress-bar" id="gpu-bar"></div></div>
+          <span id="gpu-text">Loading...</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">AI Director Log</h2>
+          <button class="btn btn-sm" onclick="resetApp()">Reset Defaults</button>
+        </div>
+        <div id="ai-log" style="padding:11px 13px; border-radius:10px; background:var(--subtle); font-size:12.5px; color:var(--muted); white-space:pre-wrap;">Enter a story prompt on the 3D Stage tab and click "Direct 3D Movie". Works instantly via smart local scene direction, or load WebGPU / Groq LPU for custom AI-written 3D scripts, camera shots, and character choreography.</div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+    /* =========================================================================
+       BUILT-IN RIGGED 3D ASSETS (CORS-VERIFIED OFFICIAL THREE.JS .GLB MODELS)
+       ========================================================================= */
+    const BASE_GLB = "https://cdn.jsdelivr.net/gh/mrdoob/three.js@r170/examples/models/gltf/";
+    const ASSETS = [
+      {
+        id: "robot",
+        name: "Expressive Robot",
+        role: "Sci-Fi Lead",
+        url: `${BASE_GLB}RobotExpressive/RobotExpressive.glb`,
+        targetHeight: 2.1,
+        defaultClips: ["Idle", "Walking", "Running", "Dance", "Wave", "Jump", "ThumbsUp"],
+        status: "loading",
+        clips: []
+      },
+      {
+        id: "xbot",
+        name: "Xbot Humanoid",
+        role: "Futuristic Companion",
+        url: `${BASE_GLB}Xbot.glb`,
+        targetHeight: 2.0,
+        defaultClips: ["idle", "walk", "run", "agree", "headShake"],
+        status: "loading",
+        clips: []
+      },
+      {
+        id: "soldier",
+        name: "Explorer Scout",
+        role: "Adventure Lead",
+        url: `${BASE_GLB}Soldier.glb`,
+        targetHeight: 2.0,
+        defaultClips: ["Idle", "Walk", "Run"],
+        status: "loading",
+        clips: []
+      },
+      {
+        id: "parrot",
+        name: "Sky Parrot",
+        role: "Flying Companion",
+        url: `${BASE_GLB}Parrot.glb`,
+        targetHeight: 0.9,
+        flyY: 3.1,
+        defaultClips: ["parrot_A_"],
+        status: "loading",
+        clips: []
+      }
+    ];
+
+    const ACTIONS = ["idle", "walk", "run", "wave", "dance", "jump", "thumbsup"];
+    const CAMERAS = ["establishing", "orbit", "dolly", "tracking", "closeup"];
+    const ENVIRONMENTS = ["park", "cyberpunk", "sunset", "moon"];
+
+    const PRESETS = [
+      {
+        id: "sunset_meet",
+        title: "Sunset Robot Encounter",
+        env: "sunset",
+        scenes: [
+          { duration: 5, lead: "robot", co: "xbot", action: "walk", coAction: "idle", camera: "establishing", fromX: -4.5, toX: -1.1, dialogue: "Across the golden plaza, Unit-7 approaches a mysterious visitor." },
+          { duration: 5, lead: "robot", co: "xbot", action: "wave", coAction: "agree", camera: "dolly", fromX: -1.1, toX: -1.1, dialogue: "Greetings, traveler! Welcome to our newly awakened 3D world." },
+          { duration: 5, lead: "robot", co: "xbot", action: "dance", coAction: "walk", camera: "orbit", fromX: -1.1, toX: 0.2, dialogue: "With real rigged 3D assets, every camera orbit and shadow stays consistent." },
+          { duration: 5, lead: "robot", co: "xbot", action: "thumbsup", coAction: "idle", camera: "closeup", fromX: 0.2, toX: 0.2, dialogue: "First contact complete — ready for our next cinematic adventure!" }
+        ]
+      },
+      {
+        id: "cyber_chase",
+        title: "Cyberpunk Neon Sprint",
+        env: "cyberpunk",
+        scenes: [
+          { duration: 5, lead: "soldier", co: "robot", action: "run", coAction: "run", camera: "tracking", fromX: -5.0, toX: 1.5, dialogue: "Neon towers hum overhead as the scout races through Sector Nine." },
+          { duration: 5, lead: "robot", co: "soldier", action: "jump", coAction: "walk", camera: "orbit", fromX: -2.0, toX: 0.5, dialogue: "Unit-7 leaps across the avenue to intercept the encrypted beacon!" },
+          { duration: 5, lead: "robot", co: "soldier", action: "thumbsup", coAction: "idle", camera: "dolly", fromX: 0.5, toX: 0.5, dialogue: "Mission secured. The neon skyline belongs to us tonight." }
+        ]
+      },
+      {
+        id: "park_party",
+        title: "Emerald Park Dance",
+        env: "park",
+        scenes: [
+          { duration: 5, lead: "robot", co: "parrot", action: "walk", coAction: "walk", camera: "establishing", fromX: -3.5, toX: 0.0, dialogue: "Morning sunlight filters through Emerald Park as our sky parrot circles above." },
+          { duration: 5, lead: "robot", co: "parrot", action: "dance", coAction: "walk", camera: "orbit", fromX: 0.0, toX: 0.0, dialogue: "Music fills the courtyard — time for a full-body 3D victory dance!" },
+          { duration: 5, lead: "robot", co: "parrot", action: "wave", coAction: "walk", camera: "closeup", fromX: 0.0, toX: 0.0, dialogue: "See you in the next scene!" }
+        ]
+      },
+      {
+        id: "lunar_base",
+        title: "Moonlight Outpost",
+        env: "moon",
+        scenes: [
+          { duration: 5, lead: "xbot", co: "robot", action: "walk", coAction: "wave", camera: "establishing", fromX: -4.2, toX: -0.9, dialogue: "On the quiet lunar ridge, two explorers inspect the starlight crystals." },
+          { duration: 5, lead: "robot", co: "xbot", action: "jump", coAction: "agree", camera: "orbit", fromX: -0.9, toX: 0.4, dialogue: "Low gravity makes every leap feel effortless beneath the cosmos." },
+          { duration: 5, lead: "robot", co: "xbot", action: "thumbsup", coAction: "idle", camera: "dolly", fromX: 0.4, toX: 0.4, dialogue: "Outpost Alpha is online and broadcasting to Earth." }
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       STATE
+       ========================================================================= */
+    const STORAGE_KEY = "cine3d_studio_v1";
+
+    function defaultState() {
+      return {
+        activeTab: "stage",
+        presetId: "sunset_meet",
+        movie: JSON.parse(JSON.stringify(PRESETS[0])),
+        engine: "webllm",
+        webllmModel: "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+        groqModel: "llama-3.3-70b-versatile",
+        groqKey: ""
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const p = JSON.parse(raw);
+        return { ...defaultState(), ...p, movie: p.movie?.scenes?.length ? p.movie : defaultState().movie };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    let state = loadState();
+    let webllmLib = null, mlcEngine = null, webllmStatus = "idle", busy = false;
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    function esc(s) {
+      return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    /* =========================================================================
+       THREE.JS 3D ENGINE + GLTF ASSET MANAGER
+       ========================================================================= */
+    const canvas = document.getElementById("stage-canvas");
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.1;
+
+    const scene3d = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(45, 16 / 9, 0.1, 120);
+    camera.position.set(0, 3.6, 9.5);
+
+    const controls = new OrbitControls(camera, canvas);
+    controls.enableDamping = true;
+    controls.target.set(0, 1.2, 0);
+
+    // Lighting rig
+    const hemiLight = new THREE.HemisphereLight(0xffeeb1, 0x263238, 1.35);
+    scene3d.add(hemiLight);
+
+    const sunLight = new THREE.DirectionalLight(0xfff1d0, 2.2);
+    sunLight.position.set(8, 14, 10);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.set(1024, 1024);
+    sunLight.shadow.camera.near = 1;
+    sunLight.shadow.camera.far = 45;
+    sunLight.shadow.camera.left = -12;
+    sunLight.shadow.camera.right = 12;
+    sunLight.shadow.camera.top = 12;
+    sunLight.shadow.camera.bottom = -12;
+    scene3d.add(sunLight);
+
+    const rimLight = new THREE.DirectionalLight(0x60a5fa, 1.1);
+    rimLight.position.set(-8, 6, -8);
+    scene3d.add(rimLight);
+
+    // Environment group (rebuilt when env mood changes)
+    const envGroup = new THREE.Group();
+    scene3d.add(envGroup);
+
+    // Actors container
+    const actorMap = new Map(); // id -> { root, mixer, clips, flyY }
+    const gltfLoader = new GLTFLoader();
+
+    function buildFallbackActor(color = 0x6d28d9) {
+      const g = new THREE.Group();
+      const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.35, metalness: 0.25 });
+      const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, 0.75, 6, 12), mat);
+      body.position.y = 1.05; body.castShadow = true;
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 16), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3 }));
+      head.position.y = 1.82; head.castShadow = true;
+      g.add(body, head);
+      return g;
+    }
+
+    function normalizeModel(root, targetHeight = 2.0) {
+      root.traverse(obj => {
+        if (obj.isMesh) { obj.castShadow = true; obj.receiveShadow = true; }
+      });
+      const box = new THREE.Box3().setFromObject(root);
+      const size = new THREE.Vector3();
+      box.getSize(size);
+      const scale = targetHeight / Math.max(0.01, size.y);
+      root.scale.setScalar(scale);
+      const box2 = new THREE.Box3().setFromObject(root);
+      const center = new THREE.Vector3();
+      box2.getCenter(center);
+      root.position.x -= center.x;
+      root.position.z -= center.z;
+      root.position.y -= box2.min.y;
+      const pivot = new THREE.Group();
+      pivot.add(root);
+      return pivot;
+    }
+
+    async function loadAsset(asset) {
+      try {
+        const gltf = await gltfLoader.loadAsync(asset.url);
+        const pivot = normalizeModel(gltf.scene, asset.targetHeight || 2.0);
+        pivot.visible = false;
+        scene3d.add(pivot);
+        const mixer = new THREE.AnimationMixer(gltf.scene);
+        const clips = gltf.animations || [];
+        asset.clips = clips.map(c => c.name);
+        asset.status = "ready";
+        actorMap.set(asset.id, { root: pivot, mixer, clips, activeAction: null, flyY: asset.flyY || 0 });
+      } catch (err) {
+        const fallback = buildFallbackActor(asset.id === "robot" ? 0x6d28d9 : 0x0f766e);
+        fallback.visible = false;
+        scene3d.add(fallback);
+        asset.status = "fallback";
+        asset.clips = ["Procedural Bob"];
+        actorMap.set(asset.id, { root: fallback, mixer: null, clips: [], activeAction: null, flyY: asset.flyY || 0 });
+      }
+      renderAssetsTab();
+    }
+
+    function playActorClip(actorObj, actionName) {
+      if (!actorObj || !actorObj.mixer || !actorObj.clips.length) return;
+      const wanted = String(actionName || "idle").toLowerCase();
+      const aliases = {
+        walk: ["walk", "walking", "parrot"],
+        run: ["run", "running", "sprint"],
+        wave: ["wave", "agree", "thumbsup", "idle"],
+        dance: ["dance", "jump", "wave"],
+        jump: ["jump", "run", "dance"],
+        thumbsup: ["thumbsup", "yes", "agree", "wave"],
+        idle: ["idle", "standing", "parrot"]
+      };
+      const keys = aliases[wanted] || [wanted, "idle"];
+      let clip = null;
+      for (const k of keys) {
+        clip = actorObj.clips.find(c => c.name.toLowerCase().includes(k));
+        if (clip) break;
+      }
+      if (!clip) clip = actorObj.clips[0];
+      if (actorObj.activeClipName === clip.name) return;
+      actorObj.activeClipName = clip.name;
+      const next = actorObj.mixer.clipAction(clip);
+      next.reset().fadeIn(0.25).play();
+      if (actorObj.activeAction && actorObj.activeAction !== next) {
+        actorObj.activeAction.fadeOut(0.25);
+      }
+      actorObj.activeAction = next;
+    }
+
+    function buildEnvironment(envId) {
+      while (envGroup.children.length) envGroup.remove(envGroup.children[0]);
+
+      const themes = {
+        sunset: { sky: 0xfdba74, fog: 0xfed7aa, ground: 0x92400e, sun: 0xfff0c2, hemiSky: 0xffedd5, hemiGnd: 0x451a03, accent: 0xea580c },
+        cyberpunk: { sky: 0x0f172a, fog: 0x1e1b4b, ground: 0x1e293b, sun: 0xc084fc, hemiSky: 0x818cf8, hemiGnd: 0x0f172a, accent: 0x38bdf8 },
+        park: { sky: 0x93c5fd, fog: 0xdbeafe, ground: 0x15803d, sun: 0xfffbeb, hemiSky: 0xe0f2fe, hemiGnd: 0x14532d, accent: 0x22c55e },
+        moon: { sky: 0x090d1a, fog: 0x111827, ground: 0x374151, sun: 0xe2e8f0, hemiSky: 0x94a3b8, hemiGnd: 0x111827, accent: 0x60a5fa }
+      };
+      const t = themes[envId] || themes.sunset;
+      scene3d.background = new THREE.Color(t.sky);
+      scene3d.fog = new THREE.FogExp2(t.fog, 0.022);
+      sunLight.color.setHex(t.sun);
+      hemiLight.color.setHex(t.hemiSky);
+      hemiLight.groundColor.setHex(t.hemiGnd);
+
+      // Ground plane + plaza disc (distinct Y offsets prevent any Z-fighting)
+      const ground = new THREE.Mesh(
+        new THREE.CircleGeometry(42, 48),
+        new THREE.MeshStandardMaterial({ color: t.ground, roughness: 0.85 })
+      );
+      ground.rotation.x = -Math.PI / 2;
+      ground.position.y = -0.08;
+      ground.receiveShadow = true;
+      envGroup.add(ground);
+
+      const plaza = new THREE.Mesh(
+        new THREE.CylinderGeometry(7.2, 7.5, 0.08, 48),
+        new THREE.MeshStandardMaterial({ color: envId === "cyberpunk" ? 0x273449 : 0xe2e8f0, roughness: 0.75 })
+      );
+      plaza.position.y = -0.04;
+      plaza.receiveShadow = true;
+      envGroup.add(plaza);
+
+      // Environment-specific 3D background props
+      for (let i = 0; i < 12; i++) {
+        const ang = (i / 12) * Math.PI * 2 + 0.25;
+        const dist = 10.5 + (i % 3) * 3.2;
+        const px = Math.cos(ang) * dist, pz = Math.sin(ang) * dist;
+
+        if (envId === "park") {
+          const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.28, 1.8, 8), new THREE.MeshStandardMaterial({ color: 0x78350f }));
+          trunk.position.set(px, 0.9, pz); trunk.castShadow = true;
+          const crown = new THREE.Mesh(new THREE.ConeGeometry(1.3, 2.8, 8), new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.8 }));
+          crown.position.set(px, 2.8, pz); crown.castShadow = true;
+          envGroup.add(trunk, crown);
+        } else if (envId === "cyberpunk") {
+          const h = 4 + (i % 4) * 2.5;
+          const tower = new THREE.Mesh(new THREE.BoxGeometry(2.0, h, 2.0), new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.6, roughness: 0.3 }));
+          tower.position.set(px, h / 2, pz); tower.castShadow = true;
+          const strip = new THREE.Mesh(new THREE.BoxGeometry(2.06, 0.22, 2.06), new THREE.MeshBasicMaterial({ color: i % 2 ? 0x38bdf8 : 0xe879f9 }));
+          strip.position.set(px, h - 0.6, pz);
+          envGroup.add(tower, strip);
+        } else if (envId === "moon") {
+          const h = 2.2 + (i % 3) * 1.4;
+          const crystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.85), new THREE.MeshStandardMaterial({ color: 0x60a5fa, emissive: 0x1d4ed8, emissiveIntensity: 0.5, roughness: 0.2 }));
+          crystal.scale.set(0.7, h * 0.7, 0.7);
+          crystal.position.set(px, h * 0.5, pz); crystal.castShadow = true;
+          envGroup.add(crystal);
+        } else {
+          const h = 2.5 + (i % 4) * 1.5;
+          const pillar = new THREE.Mesh(new THREE.BoxGeometry(1.5, h, 1.5), new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.85 }));
+          pillar.position.set(px, h / 2, pz); pillar.castShadow = true;
+          envGroup.add(pillar);
+        }
+      }
+    }
+
+    function resizeStage() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const w = Math.max(320, Math.round(rect.width));
+      const h = Math.max(180, Math.round(rect.height));
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
+    window.addEventListener("resize", resizeStage);
+
+    /* =========================================================================
+       PLAYBACK, CINEMATOGRAPHY, TTS & WEB AUDIO SCORE
+       ========================================================================= */
+    let playing = false;
+    let movieTime = 0;
+    let lastSceneIdx = -1;
+    let clock = new THREE.Clock();
+    let audioCtx = null, scoreGain = null, scoreTimer = null, audioDest = null;
+
+    function totalDuration() {
+      return (state.movie.scenes || []).reduce((acc, s) => acc + Math.max(2, Number(s.duration) || 5), 0);
+    }
+
+    function getSceneAt(t) {
+      let acc = 0;
+      const scenes = state.movie.scenes || [];
+      for (let i = 0; i < scenes.length; i++) {
+        const d = Math.max(2, Number(scenes[i].duration) || 5);
+        if (t < acc + d || i === scenes.length - 1) {
+          return { idx: i, scene: scenes[i], localT: Math.max(0, t - acc), dur: d, frac: Math.max(0, Math.min(1, (t - acc) / d)) };
+        }
+        acc += d;
+      }
+      return null;
+    }
+
+    function speakLine(text) {
+      if (!document.getElementById("chk-tts").checked || !("speechSynthesis" in window) || !text) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.rate = 1.03;
+        window.speechSynthesis.speak(u);
+      } catch {}
+    }
+
+    function startSynthScore() {
+      if (!document.getElementById("chk-music").checked) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          audioDest = audioCtx.createMediaStreamDestination();
+          scoreGain = audioCtx.createGain();
+          scoreGain.gain.value = 0.07;
+          scoreGain.connect(audioCtx.destination);
+          scoreGain.connect(audioDest);
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const notes = [220, 261.63, 329.63, 392.0, 329.63, 293.66];
+        let step = 0;
+        clearInterval(scoreTimer);
+        scoreTimer = setInterval(() => {
+          if (!playing || !document.getElementById("chk-music").checked) return;
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.value = notes[step++ % notes.length];
+          g.gain.setValueAtTime(0.001, audioCtx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.18, audioCtx.currentTime + 0.12);
+          g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.9);
+          osc.connect(g); g.connect(scoreGain);
+          osc.start(); osc.stop(audioCtx.currentTime + 0.95);
+        }, 850);
+      } catch {}
+    }
+
+    function stopAudio() {
+      clearInterval(scoreTimer);
+      try { window.speechSynthesis?.cancel(); } catch {}
+    }
+
+    function applySceneFrame(info, dt) {
+      if (!info) return;
+      const { idx, scene, frac } = info;
+      const lead = actorMap.get(scene.lead) || actorMap.values().next().value;
+      const co = actorMap.get(scene.co);
+
+      // Hide unused actors, show active ones
+      for (const [id, obj] of actorMap.entries()) {
+        obj.root.visible = (obj === lead || (co && obj === co && scene.co !== scene.lead));
+      }
+
+      // Position & animate Lead actor
+      let focusX = 0, focusZ = 0;
+      if (lead) {
+        const fromX = Number(scene.fromX ?? -2.5), toX = Number(scene.toX ?? 0.5);
+        const curX = fromX + (toX - fromX) * frac;
+        lead.root.position.set(curX, lead.flyY || 0, 0.2);
+        lead.root.rotation.y = Math.abs(toX - fromX) > 0.15 ? (toX > fromX ? Math.PI / 2 : -Math.PI / 2) : 0.35;
+        playActorClip(lead, scene.action);
+        if (lead.mixer) lead.mixer.update(dt);
+        focusX = curX; focusZ = 0.2;
+      }
+
+      // Position & animate Co-actor
+      if (co && co !== lead) {
+        if (co.flyY > 0) {
+          const ang = movieTime * 0.9;
+          co.root.position.set(Math.cos(ang) * 3.4, co.flyY + Math.sin(movieTime * 2) * 0.3, Math.sin(ang) * 2.2 - 1.2);
+          co.root.rotation.y = -ang;
+        } else {
+          co.root.position.set(1.8, 0, -0.4);
+          co.root.rotation.y = -0.6;
+        }
+        playActorClip(co, scene.coAction || "idle");
+        if (co.mixer) co.mixer.update(dt);
+      }
+
+      // Smooth 3D Cinematography Camera (when playing; when paused user can freely orbit!)
+      if (playing) {
+        const camMode = scene.camera || "orbit";
+        if (camMode === "orbit") {
+          const a = -0.5 + frac * 1.4;
+          camera.position.set(focusX + Math.sin(a) * 6.8, 2.7, Math.cos(a) * 6.8);
+        } else if (camMode === "dolly") {
+          camera.position.set(focusX + 0.6, 2.1 - frac * 0.35, 7.6 - frac * 3.4);
+        } else if (camMode === "tracking") {
+          camera.position.set(focusX - 1.5, 2.4, 6.2);
+        } else if (camMode === "closeup") {
+          camera.position.set(focusX + 0.3, 1.85, 3.6 - frac * 0.4);
+        } else {
+          camera.position.set(0.4, 4.2 - frac * 0.5, 10.2 - frac * 1.2);
+        }
+        controls.target.set(focusX, 1.35, focusZ);
+      }
+      controls.update();
+
+      // Update HUD + Subtitles + Scrubber
+      const tot = totalDuration();
+      document.getElementById("hud-scene").textContent = `Scene ${idx + 1} / ${state.movie.scenes.length} • ${(scene.camera || "orbit").toUpperCase()} SHOT`;
+      document.getElementById("hud-time").textContent = `${fmtSec(movieTime)} / ${fmtSec(tot)}`;
+      document.getElementById("subtitle-text").textContent = scene.dialogue || "";
+
+      // Trigger voice narration on scene boundary
+      if (playing && idx !== lastSceneIdx) {
+        lastSceneIdx = idx;
+        speakLine(scene.dialogue);
+      }
+
+      // Update timeline strip fill
+      document.querySelectorAll(".scene-block").forEach((el, i) => {
+        el.classList.toggle("active", i === idx);
+        const fill = el.querySelector(".scene-block-fill");
+        fill.style.width = i < idx ? "100%" : (i === idx ? `${Math.round(frac * 100)}%` : "0%");
+      });
+    }
+
+    function fmtSec(s) {
+      const m = Math.floor(s / 60), r = Math.floor(s % 60);
+      return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, clock.getDelta());
+      const tot = totalDuration();
+      if (playing) {
+        movieTime += dt;
+        if (movieTime >= tot) {
+          movieTime = tot;
+          playing = false;
+          stopAudio();
+          document.getElementById("btn-play").innerHTML = "&#9654; Play 3D Movie";
+        }
+      }
+      const info = getSceneAt(movieTime);
+      applySceneFrame(info, playing ? dt : dt * 0.6);
+      renderer.render(scene3d, camera);
+    }
+
+    /* =========================================================================
+       EXPORT .WEBM VIDEO DIRECTLY FROM 3D CANVAS + SYNTH AUDIO
+       ========================================================================= */
+    async function exportWebmVideo() {
+      const btn = document.getElementById("btn-export");
+      if (typeof MediaRecorder === "undefined" || !canvas.captureStream) {
+        alert("MediaRecorder / canvas.captureStream not supported in this browser.");
+        return;
+      }
+      btn.disabled = true;
+      btn.textContent = "Recording 3D Movie...";
+      restartMovie();
+      playing = true;
+      document.getElementById("btn-play").innerHTML = "&#9724; Pause";
+      startSynthScore();
+
+      const stream = canvas.captureStream(30);
+      if (audioDest) audioDest.stream.getAudioTracks().forEach(t => stream.addTrack(t));
+      const chunks = [];
+      const rec = new MediaRecorder(stream, { mimeType: MediaRecorder.isTypeSupported("video/webm;codecs=vp9") ? "video/webm;codecs=vp9" : "video/webm" });
+      rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
+      rec.onstop = () => {
+        const blob = new Blob(chunks, { type: "video/webm" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `${(state.movie.title || "cine3d_movie").toLowerCase().replace(/[^a-z0-9]+/g, "_")}.webm`;
+        a.click();
+        URL.revokeObjectURL(url);
+        btn.disabled = false;
+        btn.innerHTML = "&#11015; Export .webm Video";
+      };
+      rec.start();
+      const waitEnd = setInterval(() => {
+        if (!playing) { clearInterval(waitEnd); if (rec.state === "recording") rec.stop(); }
+      }, 200);
+    }
+
+    /* =========================================================================
+       AI DIRECTOR (INSTANT + WEBLLM / WEBGPU + GROQ LPU)
+       ========================================================================= */
+    function deterministicDirect(promptText) {
+      const p = promptText.toLowerCase();
+      const env = /cyber|neon|city|future/.test(p) ? "cyberpunk" : (/moon|space|mars|star|planet/.test(p) ? "moon" : (/park|forest|tree|bird|nature/.test(p) ? "park" : "sunset"));
+      const lead = /soldier|scout|chase|hero/.test(p) ? "soldier" : (/human|xbot|astronaut/.test(p) ? "xbot" : "robot");
+      const co = /bird|parrot|fly/.test(p) ? "parrot" : (lead === "robot" ? "xbot" : "robot");
+      const shortTitle = promptText.split(/\s+/).slice(0, 5).join(" ") || "Custom 3D Short";
+      return {
+        title: shortTitle,
+        env,
+        scenes: [
+          { duration: 5, lead, co, action: "walk", coAction: "idle", camera: "establishing", fromX: -4.2, toX: -1.0, dialogue: `Opening shot: ${promptText}` },
+          { duration: 5, lead, co, action: /chase|run|race/.test(p) ? "run" : "wave", coAction: "agree", camera: "dolly", fromX: -1.0, toX: 0.4, dialogue: "Our 3D actors step into position as the camera pushes closer." },
+          { duration: 5, lead, co, action: /dance|party|celebrate/.test(p) ? "dance" : "jump", coAction: "walk", camera: "orbit", fromX: 0.4, toX: 0.4, dialogue: "Full 360-degree 3D orbit captures the turning point of the story." },
+          { duration: 5, lead, co, action: "thumbsup", coAction: "idle", camera: "closeup", fromX: 0.4, toX: 0.4, dialogue: "Finale: directed and rendered in real-time 3D right inside your browser." }
+        ]
+      };
+    }
+
+    async function directMovieFromPrompt() {
+      const prompt = (document.getElementById("story-prompt").value || "").trim();
+      if (!prompt) { alert("Enter a short story prompt (or pick a preset button below)."); return; }
+      const log = document.getElementById("ai-log");
+
+      // Instant baseline if no AI engine loaded yet
+      if (!isAiReady()) {
+        state.presetId = "custom";
+        state.movie = deterministicDirect(prompt);
+        log.textContent = `Directed instant 4-scene 3D storyboard for: "${prompt}"\n(Tip: Load a local WebGPU model or enter a Groq API key in the AI Director tab for full LLM-authored dialogue & choreography.)`;
+        applyMovieToStage(true);
+        return;
+      }
+
+      if (busy) return;
+      busy = true;
+      const btn = document.getElementById("btn-direct");
+      btn.disabled = true;
+      btn.textContent = `Directing via ${state.engine === "groq" ? "Groq LPU" : "WebGPU"}...`;
+      log.textContent = "Generating 3D Storyboard JSON...";
+
+      const assetIds = ASSETS.map(a => a.id).join(", ");
+      const sys = `You are a 3D Film Director. Output ONLY valid JSON (no markdown) matching this schema:
+{"title":"Short Title","env":"park|cyberpunk|sunset|moon","scenes":[{"duration":5,"lead":"${assetIds}","co":"${assetIds}","action":"walk|run|wave|dance|jump|thumbsup|idle","coAction":"idle|walk|agree|wave","camera":"establishing|orbit|dolly|tracking|closeup","fromX":-3.5,"toX":0.5,"dialogue":"1 short vivid sentence"}]}
+Create 3 to 4 scenes.`;
+
+      try {
+        const raw = await callLLM([
+          { role: "system", content: sys },
+          { role: "user", content: `Direct a 3D movie for: ${prompt}` }
+        ], (partial) => { log.textContent = partial; });
+        const m = raw.match(/\{[\s\S]*\}/);
+        if (m) {
+          const parsed = JSON.parse(m[0]);
+          if (Array.isArray(parsed.scenes) && parsed.scenes.length) {
+            state.presetId = "custom";
+            state.movie = parsed;
+            applyMovieToStage(true);
+          }
+        }
+      } catch (e) {
+        log.textContent = `AI Director fallback (${e?.message || e}) — applied instant 3D storyboard.`;
+        state.movie = deterministicDirect(prompt);
+        applyMovieToStage(true);
+      } finally {
+        busy = false;
+        btn.disabled = false;
+        btn.innerHTML = "&#10024; Direct 3D Movie";
+      }
+    }
+
+    async function detectWebGPU() {
+      if (!("gpu" in navigator)) webllmStatus = "unsupported";
+      else { try { if (!(await navigator.gpu.requestAdapter())) webllmStatus = "unsupported"; } catch {} }
+      updateStatus();
+    }
+
+    function updateStatus() {
+      const dot = document.getElementById("status-dot"), txt = document.getElementById("status-text");
+      if (state.engine === "groq") {
+        const ok = Boolean(state.groqKey?.trim());
+        dot.className = ok ? "dot ready" : "dot";
+        txt.textContent = ok ? "Groq Ready" : "Groq Key";
+      } else {
+        if (webllmStatus === "ready") { dot.className = "dot ready"; txt.textContent = "GPU Ready"; }
+        else if (webllmStatus === "loading") { dot.className = "dot loading"; txt.textContent = "Loading GPU"; }
+        else if (webllmStatus === "unsupported" || webllmStatus === "error") { dot.className = "dot error"; txt.textContent = "Use Groq"; }
+        else { dot.className = "dot"; txt.textContent = "Load GPU"; }
+      }
+    }
+
+    async function initWebLLM() {
+      if (webllmStatus === "loading") return;
+      if (!("gpu" in navigator)) { alert("WebGPU unavailable. Switch to Groq LPU or open in Chrome/Edge."); return; }
+      let desired = document.getElementById("webllm-model").value;
+      state.webllmModel = desired; saveState();
+      const wrap = document.getElementById("gpu-progress"), bar = document.getElementById("gpu-bar"), txt = document.getElementById("gpu-text"), btn = document.getElementById("btn-load-gpu");
+      wrap.classList.add("visible"); bar.style.width = "6%"; txt.textContent = "Loading WebLLM...";
+      webllmStatus = "loading"; btn.disabled = true; btn.textContent = "Loading...";
+      updateStatus();
+      try {
+        if (!webllmLib) webllmLib = await import("https://esm.run/@mlc-ai/web-llm");
+        const list = webllmLib.prebuiltAppConfig?.model_list || [];
+        if (list.length && !list.some(m => m.model_id === desired)) {
+          desired = list.find(m => /Qwen2\.5-1\.5B|Llama-3\.2-1B/i.test(m.model_id))?.model_id || desired;
+        }
+        if (mlcEngine) { try { await mlcEngine.unload(); } catch {} mlcEngine = null; }
+        mlcEngine = await webllmLib.CreateMLCEngine(desired, {
+          initProgressCallback: (r) => { const pct = Math.round((r.progress || 0) * 100); bar.style.width = `${Math.max(6, pct)}%`; txt.textContent = r.text || `${pct}%`; }
+        });
+        webllmStatus = "ready"; bar.style.width = "100%"; txt.textContent = "Ready on WebGPU";
+        setTimeout(() => wrap.classList.remove("visible"), 2000);
+      } catch (err) {
+        webllmStatus = "error"; txt.textContent = err?.message || String(err);
+      } finally {
+        btn.disabled = false; btn.textContent = webllmStatus === "ready" ? "Switch Model" : "Load Model on GPU";
+        updateStatus();
+      }
+    }
+
+    function isAiReady() { return state.engine === "groq" ? Boolean(state.groqKey?.trim()) : (webllmStatus === "ready" && Boolean(mlcEngine)); }
+
+    async function callLLM(messages, onToken) {
+      let full = "";
+      if (state.engine === "groq") {
+        const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: { "Authorization": `Bearer ${state.groqKey.trim()}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ model: state.groqModel, messages, temperature: 0.35, max_tokens: 800, stream: true })
+        });
+        if (!res.ok) throw new Error(`Groq error (${res.status})`);
+        const reader = res.body.getReader(), dec = new TextDecoder();
+        let buf = "";
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += dec.decode(value, { stream: true });
+          const lines = buf.split("\n"); buf = lines.pop() || "";
+          for (const l of lines) {
+            const t = l.trim(); if (!t.startsWith("data:")) continue;
+            const p = t.slice(5).trim(); if (p === "[DONE]") break;
+            try { const d = JSON.parse(p).choices?.[0]?.delta?.content || ""; if (d) { full += d; onToken(full); } } catch {}
+          }
+        }
+        return full;
+      } else {
+        const chunks = await mlcEngine.chat.completions.create({ messages, temperature: 0.35, max_tokens: 800, stream: true });
+        for await (const c of chunks) { const d = c.choices?.[0]?.delta?.content || ""; if (d) { full += d; onToken(full); } }
+        return full;
+      }
+    }
+
+    /* =========================================================================
+       UI RENDERING & HANDLERS
+       ========================================================================= */
+    function renderAssetsTab() {
+      document.getElementById("badge-assets").textContent = ASSETS.length;
+      document.getElementById("asset-grid").innerHTML = ASSETS.map(a => `
+        <div class="asset-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+            <strong style="font-size:13.5px;">${esc(a.name)}</strong>
+            <span class="pill ${a.status === "ready" ? "green" : (a.status === "loading" ? "amber" : "accent")}">${esc(a.status)}</span>
+          </div>
+          <div style="font-size:11.5px; color:var(--muted);">ID: <code>${esc(a.id)}</code> &bull; ${esc(a.role)}</div>
+          <div style="font-size:11px; color:var(--muted);">Clips (${(a.clips || []).length}): ${esc((a.clips || []).slice(0, 6).join(", ") || "loading...")}</div>
+          <button class="btn btn-sm btn-soft" onclick="castLeadActor('${esc(a.id)}')">Cast as Lead Actor</button>
+        </div>
+      `).join("");
+    }
+
+    function renderScenesTab() {
+      const scenes = state.movie.scenes || [];
+      document.getElementById("badge-scenes").textContent = scenes.length;
+      document.getElementById("scenes-editor").innerHTML = scenes.map((s, i) => `
+        <div class="scene-edit-card">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <strong>Scene ${i + 1} (${s.duration}s)</strong>
+            <div style="display:flex; gap:6px;">
+              <button class="btn btn-sm" onclick="jumpToScene(${i})">Preview</button>
+              ${scenes.length > 1 ? `<button class="btn btn-sm" onclick="removeScene(${i})">&times;</button>` : ""}
+            </div>
+          </div>
+          <div class="scene-edit-grid">
+            <div>
+              <span class="label">Lead 3D Asset</span>
+              <select class="select" onchange="updateSceneField(${i},'lead',this.value)" style="margin-top:3px;">
+                ${ASSETS.map(a => `<option value="${esc(a.id)}" ${a.id === s.lead ? "selected" : ""}>${esc(a.name)}</option>`).join("")}
+              </select>
+            </div>
+            <div>
+              <span class="label">Animation</span>
+              <select class="select" onchange="updateSceneField(${i},'action',this.value)" style="margin-top:3px;">
+                ${ACTIONS.map(a => `<option value="${a}" ${a === s.action ? "selected" : ""}>${a}</option>`).join("")}
+              </select>
+            </div>
+            <div>
+              <span class="label">Camera Shot</span>
+              <select class="select" onchange="updateSceneField(${i},'camera',this.value)" style="margin-top:3px;">
+                ${CAMERAS.map(c => `<option value="${c}" ${c === s.camera ? "selected" : ""}>${c}</option>`).join("")}
+              </select>
+            </div>
+            <div>
+              <span class="label">Duration (sec)</span>
+              <input class="input" type="number" min="2" max="15" value="${s.duration}" onchange="updateSceneField(${i},'duration',Number(this.value))" style="margin-top:3px;" />
+            </div>
+          </div>
+          <input class="input" value="${esc(s.dialogue)}" onchange="updateSceneField(${i},'dialogue',this.value)" placeholder="Dialogue / narration..." />
+        </div>
+      `).join("");
+      document.getElementById("raw-json").value = JSON.stringify(state.movie, null, 2);
+    }
+
+    function renderStageChrome() {
+      document.getElementById("movie-title-pill").textContent = state.movie.title || "3D Short";
+      document.getElementById("preset-row").innerHTML = PRESETS.map(p =>
+        `<button class="preset-btn ${p.id === state.presetId ? "active" : ""}" onclick="applyPreset('${p.id}')">${esc(p.title)}</button>`
+      ).join("");
+      document.getElementById("scene-strip").innerHTML = (state.movie.scenes || []).map((s, i) =>
+        `<div class="scene-block" onclick="jumpToScene(${i})" title="Scene ${i + 1}: ${esc(s.action)}"><div class="scene-block-fill"></div></div>`
+      ).join("");
+      document.getElementById("webllm-model").value = state.webllmModel;
+      document.getElementById("groq-model").value = state.groqModel;
+      document.getElementById("groq-key").value = state.groqKey;
+      renderScenesTab();
+      renderAssetsTab();
+      updateStatus();
+    }
+
+    function applyMovieToStage(autoPlay = false) {
+      buildEnvironment(state.movie.env || "sunset");
+      movieTime = 0; lastSceneIdx = -1;
+      saveState();
+      renderStageChrome();
+      if (autoPlay) {
+        playing = true;
+        document.getElementById("btn-play").innerHTML = "&#9724; Pause";
+        startSynthScore();
+      }
+    }
+
+    async function handleGlbUpload(ev) {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      const id = `custom_${Date.now().toString().slice(-4)}`;
+      const asset = { id, name: file.name.replace(/\.(glb|gltf)$/i, ""), role: "Uploaded 3D Asset", url, targetHeight: 2.0, status: "loading", clips: [] };
+      ASSETS.unshift(asset);
+      renderAssetsTab();
+      await loadAsset(asset);
+      castLeadActor(id);
+    }
+
+    function castLeadActor(assetId) {
+      state.movie.scenes.forEach(s => { s.lead = assetId; });
+      saveState(); renderStageChrome(); switchTab("stage");
+    }
+
+    function applyPreset(id) {
+      const p = PRESETS.find(x => x.id === id);
+      if (!p) return;
+      state.presetId = id;
+      state.movie = JSON.parse(JSON.stringify(p));
+      applyMovieToStage(false);
+    }
+
+    function togglePlay() {
+      playing = !playing;
+      if (playing && movieTime >= totalDuration() - 0.1) { movieTime = 0; lastSceneIdx = -1; }
+      document.getElementById("btn-play").innerHTML = playing ? "&#9724; Pause" : "&#9654; Play 3D Movie";
+      if (playing) startSynthScore(); else stopAudio();
+    }
+
+    function restartMovie() { movieTime = 0; lastSceneIdx = -1; }
+
+    function jumpToScene(idx) {
+      let acc = 0;
+      for (let i = 0; i < idx; i++) acc += Math.max(2, Number(state.movie.scenes[i]?.duration) || 5);
+      movieTime = acc + 0.05; lastSceneIdx = -1;
+      switchTab("stage");
+    }
+
+    function updateSceneField(idx, key, val) {
+      if (!state.movie.scenes[idx]) return;
+      state.movie.scenes[idx][key] = val;
+      saveState(); renderStageChrome();
+    }
+
+    function addScene() {
+      state.movie.scenes.push({ duration: 5, lead: "robot", co: "xbot", action: "wave", coAction: "idle", camera: "orbit", fromX: -1.5, toX: 0.5, dialogue: "A brand-new 3D scene unfolds." });
+      saveState(); renderStageChrome();
+    }
+
+    function removeScene(idx) {
+      state.movie.scenes.splice(idx, 1);
+      saveState(); renderStageChrome();
+    }
+
+    function applyRawJson() {
+      try {
+        const parsed = JSON.parse(document.getElementById("raw-json").value);
+        if (!Array.isArray(parsed.scenes) || !parsed.scenes.length) throw new Error("scenes[] required");
+        state.movie = parsed;
+        applyMovieToStage(false);
+        switchTab("stage");
+      } catch (e) { alert("Invalid JSON: " + e.message); }
+    }
+
+    function downloadStoryboardJson() {
+      const blob = new Blob([JSON.stringify(state.movie, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = "cine3d_storyboard.json"; a.click(); URL.revokeObjectURL(url);
+    }
+
+    function switchTab(id) {
+      state.activeTab = id; saveState();
+      ["stage", "assets", "scenes", "ai"].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle("active", t === id);
+        document.getElementById(`panel-${t}`).classList.toggle("active", t === id);
+      });
+      if (id === "stage") setTimeout(resizeStage, 40);
+    }
+
+    function selectEngine(eng) {
+      state.engine = eng; saveState();
+      document.getElementById("btn-eng-webllm").classList.toggle("active", eng === "webllm");
+      document.getElementById("btn-eng-groq").classList.toggle("active", eng === "groq");
+      document.getElementById("cfg-webllm").style.display = eng === "webllm" ? "flex" : "none";
+      document.getElementById("cfg-groq").style.display = eng === "groq" ? "flex" : "none";
+      updateStatus();
+    }
+
+    function savePrefs() {
+      state.webllmModel = document.getElementById("webllm-model").value;
+      state.groqModel = document.getElementById("groq-model").value;
+      state.groqKey = document.getElementById("groq-key").value;
+      saveState(); updateStatus();
+    }
+
+    function toggleKey() {
+      const inp = document.getElementById("groq-key"), btn = document.getElementById("btn-show-key");
+      const hide = inp.type === "text"; inp.type = hide ? "password" : "text"; btn.textContent = hide ? "Show" : "Hide";
+    }
+
+    function resetApp() {
+      const k = state.groqKey, e = state.engine;
+      state = defaultState(); state.groqKey = k; state.engine = e;
+      saveState(); selectEngine(state.engine); applyMovieToStage(false); switchTab("stage");
+    }
+
+    Object.assign(window, {
+      switchTab, applyPreset, directMovieFromPrompt, togglePlay, restartMovie,
+      jumpToScene, handleGlbUpload, castLeadActor, updateSceneField, addScene,
+      removeScene, applyRawJson, downloadStoryboardJson, exportWebmVideo,
+      selectEngine, initWebLLM, savePrefs, toggleKey, resetApp
+    });
+
+    document.getElementById("story-prompt").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); directMovieFromPrompt(); } });
+
+    /* =========================================================================
+       BOOT 3D STUDIO
+       ========================================================================= */
+    selectEngine(state.engine);
+    switchTab(state.activeTab || "stage");
+    detectWebGPU();
+    buildEnvironment(state.movie.env || "sunset");
+    renderStageChrome();
+    resizeStage();
+    animate();
+
+    // Load all 4 real rigged .glb 3D assets in parallel
+    Promise.all(ASSETS.map(loadAsset)).then(() => {
+      document.getElementById("stage-loading").classList.add("hidden");
+      renderAssetsTab();
+    });
+  </script>
+</body>
+</html>
