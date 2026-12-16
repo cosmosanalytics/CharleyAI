@@ -478,8 +478,34 @@
       background: #fff;
     }
 
+    .act-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+    .act-card {
+      text-align: left;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      border-radius: 10px;
+      padding: 8px 10px;
+      cursor: pointer;
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: all 0.14s;
+    }
+    .act-card:hover { border-color: var(--accent-border); }
+    .act-card.active { border-color: var(--accent); background: var(--accent-soft); }
+    .act-card.done { border-color: #99f6e4; background: var(--green-soft); }
+    .act-card-head { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--accent); }
+    .act-card.done .act-card-head { color: var(--green); }
+    .act-card-char { font-size: 12px; font-weight: 800; color: var(--text); }
+    .act-card-line { font-size: 11px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
     @media (max-width: 720px) {
-      .scene-edit-grid { grid-template-columns: 1fr 1fr; }
+      .scene-edit-grid, .act-strip { grid-template-columns: 1fr 1fr; }
       .voice-row { grid-template-columns: 1fr 1fr; }
       .tab { font-size: 10.8px; padding: 8px 2px; gap: 3px; }
       .tab-badge { display: none; }
@@ -529,19 +555,20 @@
     <section class="panel active" id="panel-stage">
       <div class="card">
         <div class="card-head">
-          <h2 class="card-title">Direct a Cinematic 3D Movie</h2>
-          <span class="pill accent" id="movie-title-pill">Cyberpunk Neon Convoy</span>
+          <h2 class="card-title" id="movie-title-heading">The Midnight Delivery</h2>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <span class="pill accent">1 Story &bull; 4 Acts &bull; 1 Character / Act</span>
+            <button class="btn btn-sm" onclick="resetStoryOnly()" title="Restore default 4-act story">Reset Story</button>
+          </div>
         </div>
+
+        <div style="font-size:12.8px; color:var(--muted);" id="movie-logline">Loading story...</div>
+
+        <div class="act-strip" id="story-beats-row"></div>
 
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <input class="input" id="story-prompt" style="flex:1; min-width:220px;" placeholder="Describe a 3D movie (e.g., A robot and a fox explore Littlest Tokyo along a curving street at twilight)..." />
-          <button class="btn btn-primary" id="btn-direct" onclick="directMovieFromPrompt()">&#10024; Direct 3D Movie</button>
-        </div>
-
-        <div class="preset-row" id="preset-row"></div>
-        <div id="storyline-banner" style="background:var(--subtle); border-left:3.5px solid var(--accent); border-radius:9px; padding:9px 12px; display:flex; flex-direction:column; gap:6px;">
-          <div style="font-size:12.5px; color:var(--text);"><strong>Storyline:</strong> <span id="movie-logline">Loading story...</span></div>
-          <div style="display:flex; gap:5px; flex-wrap:wrap;" id="story-beats-row"></div>
+          <input class="input" id="story-prompt" style="flex:1; min-width:220px;" placeholder="Or write your own 1-story, 4-act movie idea (e.g., A lost fox searches Little Tokyo for home before nightfall)..." />
+          <button class="btn btn-primary" id="btn-direct" onclick="directMovieFromPrompt()">&#10024; Direct 4-Act Story</button>
         </div>
       </div>
 
@@ -889,91 +916,34 @@
       }
     ];
 
-    const PRESETS = [
-      {
-        id: "cyber_convoy",
-        title: "The Midnight Delivery",
-        logline: "During a citywide blackout in Sector Nine, Scout Kael and Unit-7 take turns across four solo acts to restore the power grid before midnight.",
-        env: "cyberpunk",
-        fx: "rain",
-        music: "bad_cat",
-        ambience: "rain",
-        bloom: true,
-        spotlights: true,
-        cinema: false,
-        scenes: [
-          { beat: "Act I: Setup", duration: 5, lead: "soldier", action: "run", camera: "tracking", path: "s-curve", fromX: -4.8, toX: -0.4, dialogue: "The power grid just went dark across Sector Nine — I have to sprint the backup core to the substation before midnight!" },
-          { beat: "Act II: Conflict", duration: 5, lead: "robot", action: "wave", camera: "dolly", path: "arc-front", fromX: -2.2, toX: 0.4, dialogue: "Unit-7 receiving your signal, Kael! The main bridge locks in sixty seconds — rerouting power through the neon avenue now!" },
-          { beat: "Act III: Climax", duration: 5, lead: "soldier", action: "run", camera: "orbit", path: "circle", fromX: 0.0, toX: 0.2, dialogue: "Almost there! Pushing through the storm with ten seconds left on the clock — dropping the core into the relay!" },
-          { beat: "Act IV: Resolution", duration: 5, lead: "robot", action: "thumbsup", camera: "crane-up", path: "straight", fromX: 0.0, toX: 0.0, dialogue: "Power restored! The entire skyline is glowing again — Sector Nine is safe tonight." }
-        ]
-      },
-      {
-        id: "tokyo_festival",
-        title: "The Lost Fox of Little Tokyo",
-        logline: "Separated from its hillside shrine at dusk, a lone fox navigates Little Tokyo while a kind robot lights the way home.",
-        env: "tokyo",
-        fx: "fireflies",
-        music: "rollin5",
-        ambience: "park",
-        bloom: true,
-        spotlights: false,
-        cinema: true,
-        scenes: [
-          { beat: "Act I: Setup", duration: 5, lead: "fox", action: "walk", camera: "establishing", path: "arc-front", fromX: -4.2, toX: -0.6, dialogue: "The evening lanterns are turning on, and I wandered too far from the cedar shrine..." },
-          { beat: "Act II: Conflict", duration: 5, lead: "fox", action: "survey", camera: "dolly", path: "straight", fromX: -0.6, toX: -0.2, dialogue: "Every street looks the same in the twilight mist — which way leads back up the hill?" },
-          { beat: "Act III: Climax", duration: 5, lead: "robot", action: "wave", camera: "orbit", path: "s-curve", fromX: -2.4, toX: 0.8, dialogue: "Over here, little traveler! Follow the glowing fireflies past the tram stop toward the red gate!" },
-          { beat: "Act IV: Resolution", duration: 5, lead: "fox", action: "run", camera: "crane-up", path: "arc-back", fromX: -1.6, toX: 1.6, dialogue: "I see the shrine lantern! Thank you, kind friend — I'm finally home!" }
-        ]
-      },
-      {
-        id: "emerald_wild",
-        title: "The Meadow Race",
-        logline: "A solo sprint across sunlit Emerald Meadow tests Rusty the Fox's courage from starting line to triumphant finish.",
-        env: "park",
-        fx: "fireflies",
-        music: "trio_strings",
-        ambience: "park",
-        bloom: false,
-        spotlights: false,
-        cinema: false,
-        scenes: [
-          { beat: "Act I: Setup", duration: 5, lead: "fox", action: "walk", camera: "establishing", path: "arc-front", fromX: -4.2, toX: -0.8, dialogue: "Morning dew on the grass and a clear breeze — today I finally beat the meadow trail record." },
-          { beat: "Act II: Twist", duration: 5, lead: "horse", action: "run", camera: "tracking", path: "straight", fromX: -5.2, toX: 3.0, dialogue: "Thunder echoes down the valley as the swift wild stallion sets a blistering pace ahead!" },
-          { beat: "Act III: Climax", duration: 5, lead: "fox", action: "run", camera: "orbit", path: "s-curve", fromX: -3.6, toX: 1.4, dialogue: "Fast paws through the bend — one final burst past the pine grove to beat the clock!" },
-          { beat: "Act IV: Resolution", duration: 5, lead: "robot", action: "thumbsup", camera: "closeup", path: "straight", fromX: 0.0, toX: 0.0, dialogue: "New meadow record confirmed! What an incredible run from start to finish." }
-        ]
-      },
-      {
-        id: "studio_show",
-        title: "Curtain Call",
-        logline: "Minutes before opening night, nervous understudy Nova conquers stage fright under the spotlights to earn a standing ovation.",
-        env: "studio",
-        fx: "none",
-        music: "rollin5",
-        ambience: "none",
-        bloom: true,
-        spotlights: true,
-        cinema: true,
-        scenes: [
-          { beat: "Act I: Setup", duration: 5, lead: "xbot", action: "idle", camera: "low-angle", path: "straight", fromX: 0.0, toX: 0.0, dialogue: "The house lights are dimming and the theater is packed... what if I freeze on the opening step?" },
-          { beat: "Act II: Encouragement", duration: 5, lead: "robot", action: "wave", camera: "dolly", path: "arc-back", fromX: -2.8, toX: 0.0, dialogue: "From the wings: Breathe, Nova! Every standing ovation starts with one brave step into the light." },
-          { beat: "Act III: Climax", duration: 5, lead: "xbot", action: "run", camera: "orbit", path: "circle", fromX: 0.0, toX: 0.0, dialogue: "The jazz band just hit my cue — no more holding back, this stage is mine!" },
-          { beat: "Act IV: Resolution", duration: 5, lead: "robot", action: "dance", camera: "crane-up", path: "straight", fromX: 0.0, toX: 0.0, dialogue: "Listen to that crowd roar — an unforgettable opening night!" }
-        ]
-      }
-    ];
+    const DEFAULT_STORY = {
+      id: "midnight_delivery",
+      title: "The Midnight Delivery",
+      logline: "During a citywide blackout in Sector Nine, four consecutive solo acts race against midnight to deliver the last power core and bring the neon skyline back to life.",
+      env: "cyberpunk",
+      fx: "rain",
+      music: "bad_cat",
+      ambience: "rain",
+      bloom: true,
+      spotlights: true,
+      cinema: false,
+      scenes: [
+        { beat: "Act I: Setup", duration: 5, lead: "soldier", action: "run", camera: "tracking", path: "s-curve", fromX: -4.8, toX: -0.4, dialogue: "The power grid just went dark across Sector Nine — I have to sprint the backup core to the substation before midnight!" },
+        { beat: "Act II: Conflict", duration: 5, lead: "robot", action: "wave", camera: "dolly", path: "arc-front", fromX: -2.2, toX: 0.4, dialogue: "Unit-7 receiving your distress ping, Kael! The main bridge seals in sixty seconds — rerouting emergency power along the neon avenue now!" },
+        { beat: "Act III: Climax", duration: 5, lead: "soldier", action: "run", camera: "orbit", path: "circle", fromX: 0.0, toX: 0.2, dialogue: "Ten seconds left! Pushing through the storm with everything I've got — locking the backup core into the junction relay!" },
+        { beat: "Act IV: Resolution", duration: 5, lead: "robot", action: "thumbsup", camera: "crane-up", path: "straight", fromX: 0.0, toX: 0.0, dialogue: "Relay online! The whole skyline is glowing again — Sector Nine is safe tonight." }
+      ]
+    };
 
     /* =========================================================================
        STATE
        ========================================================================= */
-    const STORAGE_KEY = "cine3d_studio_v4c";
+    const STORAGE_KEY = "cine3d_studio_v4d";
 
     function defaultState() {
       return {
         activeTab: "stage",
-        presetId: "cyber_convoy",
-        movie: JSON.parse(JSON.stringify(PRESETS[0])),
+        movie: JSON.parse(JSON.stringify(DEFAULT_STORY)),
         showPaths: false,
         volMusic: 45,
         volSfx: 40,
@@ -1812,8 +1782,9 @@
       document.getElementById("hud-time").textContent = `${fmtSec(t)} / ${fmtSec(tot)}`;
       document.getElementById("subtitle-text").textContent = scene.dialogue || "";
 
-      document.querySelectorAll(".beat-pill").forEach((el, i) => {
-        el.className = `pill beat-pill ${i === idx ? "accent" : (i < idx ? "green" : "")}`;
+      document.querySelectorAll(".act-card").forEach((el, i) => {
+        el.classList.toggle("active", i === idx);
+        el.classList.toggle("done", i < idx);
       });
 
       if (playing && !exporting && idx !== lastSceneIdx) {
@@ -2262,11 +2233,18 @@ Always write 4 acts with a clear beginning, conflict, climax, and resolution.`;
     }
 
     function renderStageChrome() {
-      document.getElementById("movie-title-pill").textContent = state.movie.title || "3D Short";
-      document.getElementById("movie-logline").textContent = state.movie.logline || "A 4-act 3D animated short directed in Cine3D Studio.";
-      document.getElementById("story-beats-row").innerHTML = (state.movie.scenes || []).map((s, i) =>
-        `<button class="pill beat-pill ${i === 0 ? "accent" : ""}" style="border:none; cursor:pointer; font-family:inherit;" onclick="jumpToScene(${i})">${esc(s.beat || `Scene ${i + 1}`)}</button>`
-      ).join("");
+      document.getElementById("movie-title-heading").textContent = state.movie.title || "4-Act 3D Story";
+      document.getElementById("movie-logline").textContent = state.movie.logline || "One continuous 4-act 3D story with one solo character per act.";
+      document.getElementById("story-beats-row").innerHTML = (state.movie.scenes || []).map((s, i) => {
+        const charName = ASSETS.find(a => a.id === s.lead)?.name || s.lead;
+        return `
+          <button class="act-card ${i === 0 ? "active" : ""}" onclick="jumpToScene(${i})">
+            <span class="act-card-head">${esc(s.beat || `Act ${i + 1}`)}</span>
+            <span class="act-card-char">${esc(charName)}</span>
+            <span class="act-card-line">${esc(s.dialogue || "")}</span>
+          </button>
+        `;
+      }).join("");
       document.getElementById("env-select").value = state.movie.env || "cyberpunk";
       document.getElementById("fx-select").value = state.movie.fx || "auto";
       document.getElementById("chk-bloom").checked = state.movie.bloom !== false;
@@ -2275,11 +2253,8 @@ Always write 4 acts with a clear beginning, conflict, climax, and resolution.`;
       document.getElementById("chk-cinema").checked = Boolean(state.movie.cinema);
       document.getElementById("stage-wrap").classList.toggle("cinema", Boolean(state.movie.cinema));
 
-      document.getElementById("preset-row").innerHTML = PRESETS.map(p =>
-        `<button class="preset-btn ${p.id === state.presetId ? "active" : ""}" onclick="applyPreset('${p.id}')">${esc(p.title)}</button>`
-      ).join("");
       document.getElementById("scene-strip").innerHTML = (state.movie.scenes || []).map((s, i) =>
-        `<div class="scene-block" onclick="jumpToScene(${i})" title="Scene ${i + 1}: ${esc(s.action)}"><div class="scene-block-fill"></div></div>`
+        `<div class="scene-block" onclick="jumpToScene(${i})" title="${esc(s.beat || `Act ${i + 1}`)}"><div class="scene-block-fill"></div></div>`
       ).join("");
       document.getElementById("webllm-model").value = state.webllmModel;
       document.getElementById("groq-model").value = state.groqModel;
@@ -2408,10 +2383,8 @@ Always write 4 acts with a clear beginning, conflict, climax, and resolution.`;
     function onPathsToggle() { state.showPaths = document.getElementById("chk-paths").checked; lastPathKey = ""; saveState(); }
     function onCinemaToggle() { state.movie.cinema = document.getElementById("chk-cinema").checked; document.getElementById("stage-wrap").classList.toggle("cinema", state.movie.cinema); saveState(); }
 
-    function applyPreset(id) {
-      const p = PRESETS.find(x => x.id === id);
-      if (!p) return;
-      state.presetId = id; state.movie = JSON.parse(JSON.stringify(p));
+    function resetStoryOnly() {
+      state.movie = JSON.parse(JSON.stringify(DEFAULT_STORY));
       applyMovieToStage(false);
     }
 
@@ -2497,7 +2470,7 @@ Always write 4 acts with a clear beginning, conflict, climax, and resolution.`;
     }
 
     Object.assign(window, {
-      switchTab, applyPreset, directMovieFromPrompt, togglePlay, restartMovie,
+      switchTab, resetStoryOnly, directMovieFromPrompt, togglePlay, restartMovie,
       jumpToScene, handleGlbUpload, handleSetUpload, castAsset, onEnvChange,
       onFxChange, onBloomToggle, onSpotsToggle, onPathsToggle, onCinemaToggle,
       selectMusicTrack, previewMusicTrack, stopAudioPreview, handleMusicUpload,
