@@ -908,14 +908,14 @@
     const PATH_MODES = ["straight"];
 
     const STORY_BACKDROPS = [
-      { id: "starlight_sky",    label: "✨ Silver Light Rising in Dark Sky" },
-      { id: "fading_signal",    label: "⚡ Fading Relay Tower & Storm" },
-      { id: "channel_ignition", label: "🔥 Energy Core Channel Ignition" },
-      { id: "sky_answered",     label: "🌅 Golden Horizon & Answering Voices" },
-      { id: "ocean_storm",      label: "🌊 Moonlit Ocean & Lighthouse" },
-      { id: "forest_magic",     label: "🌲 Enchanted Moonlit Forest" },
-      { id: "space_cosmos",     label: "🪐 Deep Space Nebula & Planet" },
-      { id: "city_neon",        label: "🌆 Rainy Neon City Skyline" }
+      { id: "lighthouse_1_sail",    label: "⛵ 1. Calm Bay — Boat Sails Out" },
+      { id: "lighthouse_2_storm",   label: "⛈️ 2. Storm Hits — Lighthouse Dark" },
+      { id: "lighthouse_3_relight", label: "🔦 3. Lighthouse Beam Turns Back On" },
+      { id: "lighthouse_4_home",    label: "🏠 4. Dawn Clears — Boat Safe Home" },
+      { id: "starlight_sky",        label: "✨ Silver Light Rising in Dark Sky" },
+      { id: "forest_magic",         label: "🌲 Enchanted Moonlit Forest" },
+      { id: "space_cosmos",         label: "🪐 Deep Space Nebula & Planet" },
+      { id: "city_neon",            label: "🌆 Rainy Neon City Skyline" }
     ];
 
     const EMOTIONS = {
@@ -1027,51 +1027,51 @@
     ];
 
     const DEFAULT_STORY = {
-      id: "four_real_humans",
-      title: "The Starlight Signal — Narrated Visual Story",
-      logline: "Realistic 3D human narrators with hair, facial emotions & accurate lip-sync, set against live animated story backdrops illustrating every Act they tell.",
+      id: "lighthouse_rescue",
+      title: "The Lighthouse Rescue — One Simple 4-Act Story",
+      logline: "One clear, continuous story across all 4 Acts: a little sailboat leaves harbor at sunset (Act 1), gets trapped when a storm knocks out the lighthouse lamp (Act 2), is saved when the beam is switched back on (Act 3), and sails home safe at dawn (Act 4).",
       env: "story",
       fx: "none",
-      music: "bad_cat",
+      music: "js_song",
       ambience: "none",
       bloom: false,
       spotlights: true,
       cinema: false,
       scenes: [
         {
-          beat: "Act I: Setup", duration: 7.2, lead: "elena", emotion: "wonder", backdrop: "starlight_sky", camera: "closeup", path: "straight",
-          dialogue: "Wait... look up at that silver light rising in the dark! I have never seen anything so breathtaking in my entire life!",
+          beat: "Act 1: Boat Sails Out", duration: 7.5, lead: "elena", emotion: "calm", backdrop: "lighthouse_1_sail", camera: "closeup", path: "straight",
+          dialogue: "What a peaceful evening! Our little sailboat just left the harbor, and the old lighthouse on the cliff is shining warmly over the calm water.",
           actions: [
-            { name: "Notice the Light", clip: "gaze_up", duration: 2.2, speed: 1.0, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: -10, glow: "none" },
-            { name: "Gasp in Wonder",   clip: "gasp",    duration: 2.6, speed: 1.1, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 6,   glow: "none" },
-            { name: "Soft Awe",         clip: "subtle",  duration: 2.4, speed: 0.9, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 0,   glow: "none" }
+            { name: "Watch Sunset",  clip: "subtle", duration: 2.4, speed: 0.95, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: -8, glow: "none" },
+            { name: "Warm Smile",    clip: "smile",  duration: 2.7, speed: 1.0,  fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 6,  glow: "none" },
+            { name: "Gentle Nod",    clip: "nod",    duration: 2.4, speed: 0.9,  fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 0,  glow: "none" }
           ]
         },
         {
-          beat: "Act II: Conflict", duration: 7.2, lead: "claire", emotion: "urgent", backdrop: "fading_signal", camera: "dolly", path: "straight",
-          dialogue: "Listen to me—there is no time left! The signal is fading fast and we only get one chance to answer it!",
+          beat: "Act 2: Storm & Light Out", duration: 7.5, lead: "claire", emotion: "urgent", backdrop: "lighthouse_2_storm", camera: "dolly", path: "straight",
+          dialogue: "Oh no—a sudden storm just hit the bay! The lighthouse lamp went completely dark, and now the little sailboat is lost near the rocks!",
           actions: [
-            { name: "Lock Eyes",        clip: "build",     duration: 2.2, speed: 1.1, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 0,   glow: "none" },
-            { name: "Scan Left & Right",clip: "gaze_scan", duration: 2.6, speed: 1.2, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: -12, glow: "none" },
-            { name: "Urgent Plea",      clip: "nod",       duration: 2.4, speed: 1.1, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 8,   glow: "none" }
+            { name: "Spot the Storm", clip: "gasp",      duration: 2.3, speed: 1.1, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: -6,  glow: "none" },
+            { name: "Search the Sea", clip: "gaze_scan", duration: 2.7, speed: 1.2, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: -10, glow: "none" },
+            { name: "Urgent Warning", clip: "nod",       duration: 2.5, speed: 1.1, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 6,   glow: "none" }
           ]
         },
         {
-          beat: "Act III: Climax", duration: 7.2, lead: "jordan", emotion: "angry", backdrop: "channel_ignition", camera: "low-angle", path: "straight",
-          dialogue: "Enough hesitation! I am not backing down—open the channel right now and give it everything we have!",
+          beat: "Act 3: Light Turns On", duration: 7.5, lead: "jordan", emotion: "fierce", backdrop: "lighthouse_3_relight", camera: "low-angle", path: "straight",
+          dialogue: "Hang on, boat! I am turning the backup generator on right now—firing that golden lighthouse beam straight through the storm so you can see the way home!",
           actions: [
-            { name: "Hard Glare",     clip: "build", duration: 2.2, speed: 1.0, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: -8, glow: "none" },
-            { name: "Defiant Shake",  clip: "shake", duration: 2.4, speed: 1.2, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 10, glow: "none" },
-            { name: "Fierce Command", clip: "peak",  duration: 2.6, speed: 1.1, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 0,  glow: "none" }
+            { name: "Determined Glare", clip: "build", duration: 2.3, speed: 1.0, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: -6, glow: "none" },
+            { name: "Power Switch On",  clip: "peak",  duration: 2.8, speed: 1.1, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 8,  glow: "none" },
+            { name: "Hold the Beam",    clip: "nod",   duration: 2.4, speed: 1.0, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 0,  glow: "none" }
           ]
         },
         {
-          beat: "Act IV: Resolution", duration: 7.4, lead: "maya", emotion: "joy", backdrop: "sky_answered", camera: "orbit", path: "straight",
-          dialogue: "We did it! Look—the whole sky just lit up! Every single voice out there is finally answering back!",
+          beat: "Act 4: Safe at Harbor", duration: 7.5, lead: "maya", emotion: "joy", backdrop: "lighthouse_4_home", camera: "orbit", path: "straight",
+          dialogue: "We did it! The storm passed, the sun is rising, and the little sailboat followed the light all the way back to the harbor. Everyone is safe at home!",
           actions: [
-            { name: "Eyes Light Up", clip: "build", duration: 2.0, speed: 1.0, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: -8, glow: "none" },
-            { name: "Beaming Smile", clip: "smile", duration: 3.2, speed: 1.15, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 10, glow: "none" },
-            { name: "Warm Nod",      clip: "nod",   duration: 2.2, speed: 1.0, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 0,  glow: "none" }
+            { name: "Watch Boat Arrive", clip: "build", duration: 2.2, speed: 1.0,  fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: -6, glow: "none" },
+            { name: "Big Joyful Smile",  clip: "smile", duration: 3.1, speed: 1.15, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 10, glow: "none" },
+            { name: "Happy Relief Nod",  clip: "nod",   duration: 2.2, speed: 1.0,  fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 0,  glow: "none" }
           ]
         }
       ]
@@ -1080,7 +1080,7 @@
     /* =========================================================================
        STATE
        ========================================================================= */
-    const STORAGE_KEY = "cine3d_studio_v12";
+    const STORAGE_KEY = "cine3d_studio_v13";
 
     function defaultState() {
       return {
@@ -1551,15 +1551,215 @@
 
     function inferStoryBackdrop(text, actIdx = 0) {
       const p = String(text || "").toLowerCase();
-      if (/ocean|sea|wave|lighthouse|ship|island|sail/.test(p)) return "ocean_storm";
       if (/forest|tree|wood|meadow|fox|magic|firefl/.test(p)) return "forest_magic";
       if (/space|planet|moon|orbit|nebula|galaxy|astronaut|mars/.test(p)) return "space_cosmos";
-      if (/city|cyber|neon|street|tower|tokyo|rain/.test(p)) return "city_neon";
-      if (/fading|relay|storm|time|panic|hurry|signal.*fad|collapse/.test(p)) return "fading_signal";
-      if (/channel|power|fire|ignite|surge|enough|battle|fight|fury|angry/.test(p)) return "channel_ignition";
-      if (/answer|sky.*lit|horizon|did it|celebrat|victory|dawn|sunrise|smile/.test(p)) return "sky_answered";
-      if (/silver|light|star|rising|night|dark|sky|wonder/.test(p)) return "starlight_sky";
-      return ["starlight_sky", "fading_signal", "channel_ignition", "sky_answered"][actIdx % 4];
+      if (/city|cyber|neon|street|tokyo/.test(p)) return "city_neon";
+      if (/silver|starlight|constellation/.test(p)) return "starlight_sky";
+      return ["lighthouse_1_sail", "lighthouse_2_storm", "lighthouse_3_relight", "lighthouse_4_home"][actIdx % 4];
+    }
+
+    function drawSailboat(ctx, x, y, tiltRad, scale = 1.0, litWarm = false) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(tiltRad);
+      ctx.scale(scale, scale);
+      // Wooden boat hull
+      ctx.fillStyle = litWarm ? "#9a3412" : "#5c2d16";
+      ctx.beginPath();
+      ctx.moveTo(-42, 0); ctx.lineTo(44, 0); ctx.lineTo(30, 18); ctx.lineTo(-30, 18);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle = litWarm ? "#fef08a" : "#cbd5e1";
+      ctx.fillRect(-34, 4, 68, 3);
+      // Mast
+      ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -72); ctx.stroke();
+      // Main white sail + jib sail
+      ctx.fillStyle = litWarm ? "#fffbeb" : "#e2e8f0";
+      ctx.beginPath(); ctx.moveTo(3, -68); ctx.lineTo(42, -6); ctx.lineTo(3, -6); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = litWarm ? "#fef3c7" : "#cbd5e1";
+      ctx.beginPath(); ctx.moveTo(-3, -58); ctx.lineTo(-30, -8); ctx.lineTo(-3, -8); ctx.closePath(); ctx.fill();
+      // Warm little cabin lantern on the boat
+      ctx.fillStyle = "#fde047";
+      ctx.beginPath(); ctx.arc(-10, -4, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    function drawLighthouseStory(ctx, W, H, stage, t, frac) {
+      // Shared world coordinates so EVERY Act shows the EXACT SAME Bay, Cliff, Lighthouse & Sailboat!
+      const lx = W * 0.80, cliffTopY = H * 0.56, towerBaseY = cliffTopY + 6, towerH = 175, lampY = towerBaseY - towerH - 12;
+
+      // 1. SKY (transitions clearly: 1=Golden Sunset -> 2=Dark Storm -> 3=Storm + Rescue Beam -> 4=Clearing Starry Dawn!)
+      const sky = ctx.createLinearGradient(0, 0, 0, H * 0.72);
+      if (stage === 1) {
+        sky.addColorStop(0, "#1e3a8a"); sky.addColorStop(0.55, "#c2410c"); sky.addColorStop(1, "#fdba74");
+      } else if (stage === 2) {
+        sky.addColorStop(0, "#090d16"); sky.addColorStop(0.55, "#1e293b"); sky.addColorStop(1, "#334155");
+      } else if (stage === 3) {
+        sky.addColorStop(0, "#0b1120"); sky.addColorStop(0.55, "#1e293b"); sky.addColorStop(1, "#3b2f2f");
+      } else {
+        sky.addColorStop(0, "#0f172a"); sky.addColorStop(0.45, "#1d4ed8"); sky.addColorStop(0.82, "#f59e0b"); sky.addColorStop(1, "#fef08a");
+      }
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, W, H);
+
+      // Sun / Stars depending on stage
+      if (stage === 1) {
+        const sunG = ctx.createRadialGradient(W * 0.56, H * 0.54, 10, W * 0.56, H * 0.54, 95);
+        sunG.addColorStop(0, "#fffbeb"); sunG.addColorStop(0.4, "rgba(253,224,71,0.75)"); sunG.addColorStop(1, "rgba(251,146,60,0)");
+        ctx.fillStyle = sunG; ctx.beginPath(); ctx.arc(W * 0.56, H * 0.54, 95, 0, Math.PI * 2); ctx.fill();
+      } else if (stage === 4) {
+        // Twinkling morning stars + rising golden sun
+        for (let i = 0; i < 36; i++) {
+          const a = 0.35 + 0.65 * Math.abs(Math.sin(t * 1.6 + i));
+          ctx.fillStyle = `rgba(254,249,195,${a.toFixed(2)})`;
+          ctx.beginPath(); ctx.arc(W * 0.35 + ((i * 83) % (W * 0.62)), 30 + ((i * 37) % 150), 1.8, 0, Math.PI * 2); ctx.fill();
+        }
+        const sunG = ctx.createRadialGradient(W * 0.58, H * 0.58, 12, W * 0.58, H * 0.58, 115);
+        sunG.addColorStop(0, "#ffffff"); sunG.addColorStop(0.35, "rgba(254,240,138,0.85)"); sunG.addColorStop(1, "rgba(250,204,21,0)");
+        ctx.fillStyle = sunG; ctx.beginPath(); ctx.arc(W * 0.58, H * 0.58, 115, 0, Math.PI * 2); ctx.fill();
+      } else if (stage === 2) {
+        // Storm clouds + occasional lightning
+        ctx.fillStyle = "rgba(15,23,42,0.72)";
+        for (let c = 0; c < 5; c++) {
+          ctx.beginPath(); ctx.ellipse(W * 0.42 + c * 115 + Math.sin(t + c) * 14, 82 + (c % 2) * 32, 95, 32, 0, 0, Math.PI * 2); ctx.fill();
+        }
+        if (Math.sin(t * 4.2) > 0.88) {
+          ctx.strokeStyle = "rgba(224,242,254,0.9)"; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(W * 0.54, 55); ctx.lineTo(W * 0.51, 145); ctx.lineTo(W * 0.55, 195); ctx.lineTo(W * 0.49, 285); ctx.stroke();
+        }
+      }
+
+      // 2. LIGHTHOUSE RESCUE BEAM (Stage 1 = gentle warm beacon, Stage 2 = DARK/OFF!, Stage 3 = BLAZING RESCUE BEAM ON BOAT!, Stage 4 = warm steady welcome glow!)
+      const boatX = stage === 1 ? (W * 0.54 + frac * 70)
+                  : stage === 2 ? (W * 0.58 + Math.sin(t * 2.2) * 10)
+                  : stage === 3 ? (W * 0.55 + frac * 60)
+                  : (W * 0.58 + frac * 70); // gliding right up to the harbor pier!
+      const waveAmp = (stage === 2 || stage === 3) ? 16 : 4;
+      const boatY = H * 0.72 + Math.sin(t * (stage === 2 ? 4.2 : 2.0)) * (waveAmp * 0.45);
+
+      if (stage === 1 || stage === 4) {
+        const bg = ctx.createLinearGradient(lx, lampY, lx - 380, lampY + 35);
+        bg.addColorStop(0, "rgba(254,240,138,0.52)"); bg.addColorStop(1, "rgba(254,240,138,0)");
+        ctx.fillStyle = bg;
+        ctx.beginPath(); ctx.moveTo(lx, lampY); ctx.lineTo(lx - 380, lampY - 45); ctx.lineTo(lx - 380, lampY + 95); ctx.closePath(); ctx.fill();
+      } else if (stage === 3) {
+        // Beam ignites bright and aims directly at the sailboat!
+        const beamPower = Math.min(1, 0.72 + frac * 0.28);
+        const dx = boatX - lx, dy = (boatY - 25) - lampY;
+        const ang = Math.atan2(dy, dx);
+        ctx.save(); ctx.translate(lx, lampY); ctx.rotate(ang);
+        const bg = ctx.createLinearGradient(0, 0, 520, 0);
+        bg.addColorStop(0, `rgba(255,251,235,${(0.92 * beamPower).toFixed(2)})`);
+        bg.addColorStop(0.55, `rgba(253,224,71,${(0.52 * beamPower).toFixed(2)})`);
+        bg.addColorStop(1, "rgba(250,204,21,0)");
+        ctx.fillStyle = bg;
+        ctx.beginPath(); ctx.moveTo(0, -10); ctx.lineTo(520, -105); ctx.lineTo(520, 105); ctx.lineTo(0, 10); ctx.closePath(); ctx.fill();
+        ctx.restore();
+      }
+
+      // 3. SEA (calm blue in 1 & 4, dark stormy high waves in 2 & 3)
+      const seaTop = H * 0.66;
+      const seaG = ctx.createLinearGradient(0, seaTop, 0, H);
+      if (stage === 1 || stage === 4) {
+        seaG.addColorStop(0, "#0369a1"); seaG.addColorStop(1, "#0c2d48");
+      } else {
+        seaG.addColorStop(0, "#0f172a"); seaG.addColorStop(1, "#020617");
+      }
+      ctx.fillStyle = seaG; ctx.fillRect(0, seaTop, W, H - seaTop);
+
+      // Back wave layer
+      ctx.fillStyle = (stage === 2 || stage === 3) ? "rgba(30,41,59,0.75)" : "rgba(56,189,248,0.22)";
+      ctx.beginPath(); ctx.moveTo(0, H);
+      for (let x = 0; x <= W; x += 20) {
+        ctx.lineTo(x, seaTop + 12 + Math.sin(x * 0.022 + t * (stage === 2 ? 4.4 : 1.6)) * waveAmp);
+      }
+      ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+
+      // Danger rocks visible on left-center during storm (Stage 2 & 3)
+      if (stage === 2 || stage === 3) {
+        ctx.fillStyle = "#1e293b";
+        ctx.beginPath();
+        ctx.moveTo(W * 0.36, H * 0.78); ctx.lineTo(W * 0.39, H * 0.65); ctx.lineTo(W * 0.42, H * 0.71);
+        ctx.lineTo(W * 0.45, H * 0.68); ctx.lineTo(W * 0.48, H * 0.79); ctx.closePath(); ctx.fill();
+      }
+
+      // 4. SAME CLIFF + RED-AND-WHITE STRIPED LIGHTHOUSE (always on right!)
+      ctx.fillStyle = stage === 2 ? "#0f172a" : "#1e293b";
+      ctx.beginPath();
+      ctx.moveTo(W * 0.68, H); ctx.lineTo(W * 0.71, cliffTopY + 30); ctx.lineTo(W * 0.76, cliffTopY);
+      ctx.lineTo(W, cliffTopY - 8); ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+
+      // Harbor wooden pier at foot of cliff (especially warm in Stage 1 & 4)
+      ctx.fillStyle = "#78350f";
+      ctx.fillRect(W * 0.63, H * 0.71, 88, 9);
+      ctx.fillRect(W * 0.64, H * 0.71, 6, 36);
+      ctx.fillRect(W * 0.69, H * 0.71, 6, 36);
+      if (stage === 1 || stage === 4) {
+        ctx.fillStyle = "#fde047"; ctx.beginPath(); ctx.arc(W * 0.64, H * 0.69, 5, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Lighthouse red-and-white striped tower
+      const stripes = 5;
+      for (let s = 0; s < stripes; s++) {
+        const y0 = towerBaseY - (s / stripes) * towerH;
+        const y1 = towerBaseY - ((s + 1) / stripes) * towerH;
+        const w0 = 32 - (s / stripes) * 11;
+        const w1 = 32 - ((s + 1) / stripes) * 11;
+        ctx.fillStyle = s % 2 === 0 ? (stage === 2 ? "#cbd5e1" : "#f8fafc") : (stage === 2 ? "#991b1b" : "#dc2626");
+        ctx.beginPath();
+        ctx.moveTo(lx - w0, y0); ctx.lineTo(lx + w0, y0); ctx.lineTo(lx + w1, y1); ctx.lineTo(lx - w1, y1);
+        ctx.closePath(); ctx.fill();
+      }
+      // Gallery deck + Lantern glass room + Roof cap
+      ctx.fillStyle = "#0f172a"; ctx.fillRect(lx - 26, towerBaseY - towerH - 4, 52, 7);
+      const lampOn = stage !== 2;
+      ctx.fillStyle = lampOn ? "#fef08a" : "#1e293b";
+      ctx.fillRect(lx - 15, lampY - 12, 30, 26);
+      if (lampOn) {
+        const glowR = stage === 3 ? 68 : 38;
+        const lg = ctx.createRadialGradient(lx, lampY, 4, lx, lampY, glowR);
+        lg.addColorStop(0, "#ffffff"); lg.addColorStop(0.35, "rgba(254,240,138,0.85)"); lg.addColorStop(1, "rgba(250,204,21,0)");
+        ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(lx, lampY, glowR, 0, Math.PI * 2); ctx.fill();
+      } else {
+        // Clear visual cue that the lighthouse lamp went dark in Act 2
+        ctx.strokeStyle = "rgba(248,113,113,0.9)"; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(lx - 11, lampY - 8); ctx.lineTo(lx + 11, lampY + 10); ctx.moveTo(lx + 11, lampY - 8); ctx.lineTo(lx - 11, lampY + 10); ctx.stroke();
+      }
+      ctx.fillStyle = "#dc2626";
+      ctx.beginPath(); ctx.moveTo(lx - 20, lampY - 12); ctx.lineTo(lx, lampY - 34); ctx.lineTo(lx + 20, lampY - 12); ctx.closePath(); ctx.fill();
+
+      // 5. THE SAME LITTLE SAILBOAT ON THE WATER!
+      const boatTilt = stage === 2 ? Math.sin(t * 4.5) * 0.24 : (stage === 3 ? Math.sin(t * 3.2) * 0.14 : Math.sin(t * 1.8) * 0.04);
+      drawSailboat(ctx, boatX, boatY, boatTilt, 0.92, stage === 1 || stage === 3 || stage === 4);
+
+      // Front wave crest
+      ctx.fillStyle = (stage === 2 || stage === 3) ? "rgba(15,23,42,0.82)" : "rgba(14,116,144,0.48)";
+      ctx.beginPath(); ctx.moveTo(0, H);
+      for (let x = 0; x <= W; x += 20) {
+        ctx.lineTo(x, seaTop + 42 + Math.sin(x * 0.025 - t * (stage === 2 ? 5.2 : 2.1)) * waveAmp);
+      }
+      ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+
+      // Slanted rain in Storm Acts (Stage 2 & 3)
+      if (stage === 2 || stage === 3) {
+        ctx.strokeStyle = "rgba(186,230,253,0.34)"; ctx.lineWidth = 1.5;
+        for (let r = 0; r < 55; r++) {
+          const rx = W * 0.25 + ((r * 89 + t * 90) % (W * 0.78));
+          const ry = (r * 57 + t * 440) % H;
+          ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 7, ry + 20); ctx.stroke();
+        }
+      }
+
+      // 6. CRYSTAL-CLEAR STORY PROGRESS SIGNPOST IN TOP-RIGHT (shows connection across all 4 Acts!)
+      const pillLabels = ["1. Boat Sails Out", "2. Storm & Light Out", "3. Beam Turns On", "4. Safe at Harbor"];
+      const px = W - 245, py = 54;
+      ctx.fillStyle = "rgba(15, 23, 42, 0.72)";
+      ctx.strokeStyle = stage === 2 ? "rgba(249,115,22,0.7)" : (stage === 3 ? "rgba(250,204,21,0.85)" : "rgba(148,163,184,0.45)");
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.roundRect(px, py, 222, 30, 15); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = stage === 2 ? "#fdba74" : (stage === 3 ? "#fef08a" : "#f8fafc");
+      ctx.font = "700 12px Inter, sans-serif";
+      ctx.fillText(`STORY ${pillLabels[stage - 1]}`, px + 14, py + 19);
     }
 
     function drawStoryBackdrop(ctx, W, H, backdropId, emo, t, frac, customImg) {
@@ -1574,10 +1774,18 @@
         const dy = (H - dh) / 2;
         ctx.drawImage(customImg, dx, dy, dw, dh);
       } else {
-        const fx = W * 0.66; // Right-of-center focal area so left-third narrator never blocks the story visual!
-        const id = backdropId || "starlight_sky";
+        const fx = W * 0.66;
+        const id = backdropId || "lighthouse_1_sail";
 
-        if (id === "starlight_sky") {
+        if (id === "lighthouse_1_sail") {
+          drawLighthouseStory(ctx, W, H, 1, t, frac);
+        } else if (id === "lighthouse_2_storm") {
+          drawLighthouseStory(ctx, W, H, 2, t, frac);
+        } else if (id === "lighthouse_3_relight") {
+          drawLighthouseStory(ctx, W, H, 3, t, frac);
+        } else if (id === "lighthouse_4_home") {
+          drawLighthouseStory(ctx, W, H, 4, t, frac);
+        } else if (id === "starlight_sky") {
           // ACT I: Silver light rising in the dark over drifting clouds & city horizon
           const g = ctx.createLinearGradient(0, 0, 0, H);
           g.addColorStop(0, "#050918");
@@ -3173,46 +3381,47 @@
       const e3 = /calm|peace/.test(p) ? "calm" : (/sad|grief/.test(p) ? "sad" : "angry");
       const e4 = /sad|tragic/.test(p) ? "sad" : (/calm|relief/.test(p) ? "calm" : "joy");
       const bgBase = inferStoryBackdrop(promptText, 0);
-      const shortTitle = promptText.split(/\s+/).slice(0, 6).join(" ") || "Four Human Faces";
+      const isLH = bgBase.startsWith("lighthouse_");
+      const shortTitle = promptText.split(/\s+/).slice(0, 6).join(" ") || "One Simple 4-Act Story";
       return {
         title: shortTitle,
-        logline: `Narrated 4-act visual story with realistic 3D humans & animated story backdrops: "${promptText}".`,
-        env: "story", fx: "none", music: "bad_cat", ambience: "none", bloom: false, spotlights: true, cinema: false,
+        logline: `One clear, connected 4-Act story: "${promptText}".`,
+        env: "story", fx: "none", music: "js_song", ambience: "none", bloom: false, spotlights: true, cinema: false,
         scenes: [
           {
-            beat: "Act I: Setup", duration: 7.2, lead: castPool[0], emotion: e1, backdrop: bgBase, camera: "closeup",
-            dialogue: `Wait... did you hear that? ${promptText}—look closely, everything is changing right in front of our eyes!`,
+            beat: "Act 1: Beginning", duration: 7.5, lead: castPool[0], emotion: e1, backdrop: isLH ? "lighthouse_1_sail" : bgBase, camera: "closeup",
+            dialogue: `Our story begins peacefully: ${promptText}. Everything looks calm and full of promise.`,
             actions: [
-              { name: "Notice Signal", clip: "gaze_up", duration: 2.2, speed: 1.0, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: -10, glow: "none" },
-              { name: "Gasp in Awe",   clip: "gasp",    duration: 2.6, speed: 1.1, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 6,   glow: "none" },
-              { name: "Quiet Wonder",  clip: "subtle",  duration: 2.4, speed: 0.9, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 0,   glow: "none" }
+              { name: "Watch Scene", clip: "subtle", duration: 2.5, speed: 0.95, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: -8, glow: "none" },
+              { name: "Warm Smile",  clip: "smile",  duration: 2.5, speed: 1.0,  fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 6,  glow: "none" },
+              { name: "Gentle Nod",  clip: "nod",    duration: 2.5, speed: 0.9,  fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 0,  glow: "none" }
             ]
           },
           {
-            beat: "Act II: Conflict", duration: 7.2, lead: castPool[1], emotion: e2, backdrop: bgBase === "starlight_sky" ? "fading_signal" : bgBase, camera: "dolly",
-            dialogue: `Listen to me—we do not have a second to waste! If we hesitate now, we lose our only chance!`,
+            beat: "Act 2: Problem", duration: 7.5, lead: castPool[1], emotion: e2, backdrop: isLH ? "lighthouse_2_storm" : bgBase, camera: "dolly",
+            dialogue: `Suddenly, trouble hits! Things just went wrong and we need help right away before it is too late!`,
             actions: [
-              { name: "Lock Eyes",        clip: "build",     duration: 2.2, speed: 1.1, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 0,   glow: "none" },
-              { name: "Scan Left & Right",clip: "gaze_scan", duration: 2.6, speed: 1.2, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: -14, glow: "none" },
-              { name: "Urgent Plea",      clip: "nod",       duration: 2.4, speed: 1.1, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 8,   glow: "none" }
+              { name: "React to Problem", clip: "gasp",      duration: 2.3, speed: 1.1, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: -6,  glow: "none" },
+              { name: "Look Around",      clip: "gaze_scan", duration: 2.7, speed: 1.2, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: -10, glow: "none" },
+              { name: "Urgent Call",      clip: "nod",       duration: 2.5, speed: 1.1, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 6,   glow: "none" }
             ]
           },
           {
-            beat: "Act III: Climax", duration: 7.2, lead: castPool[2], emotion: e3, backdrop: "channel_ignition", camera: "low-angle",
-            dialogue: `Enough! I am not backing down—stand with me right now and give this everything we have!`,
+            beat: "Act 3: Action", duration: 7.5, lead: castPool[2], emotion: e3, backdrop: isLH ? "lighthouse_3_relight" : bgBase, camera: "low-angle",
+            dialogue: `Hold on—I am stepping in right now to fix what went wrong and guide everyone safely through!`,
             actions: [
-              { name: "Hard Glare",     clip: "build", duration: 2.2, speed: 1.0, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: -8, glow: "none" },
-              { name: "Defiant Shake",  clip: "shake", duration: 2.4, speed: 1.2, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 10, glow: "none" },
-              { name: "Fierce Command", clip: "peak",  duration: 2.6, speed: 1.1, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 0,  glow: "none" }
+              { name: "Focus In",   clip: "build", duration: 2.3, speed: 1.0, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: -6, glow: "none" },
+              { name: "Take Action",clip: "peak",  duration: 2.8, speed: 1.1, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 8,  glow: "none" },
+              { name: "Steady Nod", clip: "nod",   duration: 2.4, speed: 1.0, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 0,  glow: "none" }
             ]
           },
           {
-            beat: "Act IV: Resolution", duration: 7.4, lead: castPool[3], emotion: e4, backdrop: "sky_answered", camera: "orbit",
-            dialogue: `We actually did it! Take a deep breath and smile—every bit of heart we gave just paid off!`,
+            beat: "Act 4: Happy Ending", duration: 7.5, lead: castPool[3], emotion: e4, backdrop: isLH ? "lighthouse_4_home" : bgBase, camera: "orbit",
+            dialogue: `It worked! The danger passed, everything turned out okay, and everyone made it home safe and sound!`,
             actions: [
-              { name: "Eyes Light Up", clip: "build", duration: 2.0, speed: 1.0, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: -8, glow: "none" },
-              { name: "Beaming Smile", clip: "smile", duration: 3.2, speed: 1.15, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 12, glow: "none" },
-              { name: "Warm Nod",      clip: "nod",   duration: 2.2, speed: 1.0, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 0,  glow: "none" }
+              { name: "Watch Ending", clip: "build", duration: 2.2, speed: 1.0,  fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: -6, glow: "none" },
+              { name: "Big Smile",    clip: "smile", duration: 3.1, speed: 1.15, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 10, glow: "none" },
+              { name: "Warm Nod",     clip: "nod",   duration: 2.2, speed: 1.0,  fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 0,  glow: "none" }
             ]
           }
         ]
