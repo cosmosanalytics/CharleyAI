@@ -1,0 +1,2523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230f766e'/><text x='16' y='22' text-anchor='middle' font-family='sans-serif' font-weight='900' font-size='14' fill='white'>MD</text></svg>" />
+  <title>MusicDuo 3D — World Music Explained &amp; Played Live by 2 3D Hosts (WebLLM / Groq)</title>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg: #f3f7f6;
+      --surface: #ffffff;
+      --subtle: #ebf3f1;
+      --border: #d2e2df;
+      --text: #102022;
+      --muted: #476064;
+      --faint: #7d969a;
+      --accent: #0f766e;
+      --accent-dark: #115e59;
+      --accent-soft: #e6f7f5;
+      --accent-border: #99f6e4;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --rose: #be123c;
+      --rose-soft: #fff1f2;
+      --grad: linear-gradient(135deg, #0f766e, #0284c7);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-serif: Georgia, "Times New Roman", serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    /* HEADER & 4 CLEAN TABS */
+    .top-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .top-inner { max-width: 1040px; margin: 0 auto; padding: 10px 16px 0; }
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--grad);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 13px;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(15, 118, 110, 0.25);
+    }
+    .brand h1 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 17px;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand small {
+      display: block;
+      font-size: 11.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); }
+    .dot.ready { background: #10b981; }
+    .dot.loading { background: var(--amber); animation: pulse 1.1s infinite; }
+    .dot.error { background: var(--rose); }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+    .tab {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 6px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      border-bottom: 2.5px solid transparent;
+      white-space: nowrap;
+    }
+    .tab:hover { color: var(--text); }
+    .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .tab-badge {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--subtle);
+      color: var(--muted);
+    }
+    .tab.active .tab-badge { background: var(--accent-soft); color: var(--accent); }
+
+    /* MAIN */
+    .main { max-width: 1040px; margin: 0 auto; padding: 16px; }
+    .panel { display: none; flex-direction: column; gap: 14px; }
+    .panel.active { display: flex; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 2px 10px rgba(16, 32, 34, 0.04);
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .card-title { margin: 0; font-family: var(--font-serif); font-size: 16.5px; }
+    .label {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    /* INPUTS & BUTTONS */
+    .input, .select {
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 13px;
+      color: var(--text);
+      font-family: inherit;
+    }
+    .input:focus, .select:focus { outline: none; border-color: var(--accent); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+      transition: all 0.14s;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--grad);
+      color: #fff;
+      border: none;
+      box-shadow: 0 3px 10px rgba(15, 118, 110, 0.24);
+    }
+    .btn-primary:hover:not(:disabled) { color: #fff; filter: brightness(1.06); }
+    .btn-soft { background: var(--accent-soft); color: var(--accent-dark); border-color: var(--accent-border); }
+    .btn-amber { background: var(--amber-soft); color: var(--amber); border-color: #fde68a; }
+    .btn-sm { padding: 5px 10px; font-size: 11.5px; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--subtle);
+      color: var(--muted);
+    }
+    .pill.accent { background: var(--accent-soft); color: var(--accent-dark); }
+    .pill.amber { background: var(--amber-soft); color: var(--amber); }
+
+    .preset-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .region-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.14s;
+    }
+    .region-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .region-btn.active {
+      background: var(--grad);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(15, 118, 110, 0.24);
+    }
+
+    .selector-bar {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr auto;
+      gap: 8px;
+      align-items: end;
+      background: var(--subtle);
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+    }
+
+    /* 3D DUAL-HOST STAGE (STRICTLY NO BACKDROP) */
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #0a1216;
+      border: 1px solid #1e3238;
+      box-shadow: 0 8px 24px rgba(10, 18, 22, 0.18);
+    }
+    #stage-canvas { width: 100%; height: 100%; display: block; }
+    .stage-hud {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      gap: 8px;
+      flex-wrap: wrap;
+      z-index: 6;
+    }
+    .hud-chip {
+      background: rgba(10, 18, 22, 0.84);
+      backdrop-filter: blur(6px);
+      color: #fff;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #2dd4bf;
+      animation: pulse 1.2s infinite;
+    }
+    .hud-chip.music-playing {
+      background: rgba(15, 118, 110, 0.92);
+      border-color: #99f6e4;
+    }
+
+    .anchor-tags {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 72px;
+      display: flex;
+      justify-content: space-between;
+      pointer-events: none;
+      z-index: 6;
+    }
+    .anchor-pill {
+      background: rgba(10, 18, 22, 0.78);
+      color: #cbd5e1;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1.5px solid rgba(45, 212, 191, 0.25);
+      transition: all 0.2s;
+    }
+    .anchor-pill.speaking {
+      background: rgba(15, 118, 110, 0.92);
+      color: #fff;
+      border-color: #99f6e4;
+      box-shadow: 0 0 14px rgba(45, 212, 191, 0.45);
+    }
+
+    .subtitle-bar {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 12px;
+      text-align: center;
+      pointer-events: none;
+      z-index: 7;
+    }
+    .subtitle-text {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      background: rgba(10, 18, 22, 0.90);
+      color: #f8fafc;
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      max-width: 96%;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      text-align: left;
+    }
+    .emo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .spoken-word {
+      color: #fef08a;
+      background: rgba(254, 240, 138, 0.18);
+      border-radius: 4px;
+      padding: 0 3px;
+    }
+    .voice-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+    .voice-bars span {
+      width: 3px;
+      height: 4px;
+      border-radius: 2px;
+      background: #2dd4bf;
+      transition: height 0.08s ease;
+    }
+    .voice-bars.speaking span:nth-child(1) { animation: vbar 0.42s ease-in-out infinite alternate; }
+    .voice-bars.speaking span:nth-child(2) { animation: vbar 0.34s 0.1s ease-in-out infinite alternate; }
+    .voice-bars.speaking span:nth-child(3) { animation: vbar 0.48s 0.05s ease-in-out infinite alternate; }
+    .voice-bars.speaking span:nth-child(4) { animation: vbar 0.38s 0.15s ease-in-out infinite alternate; }
+    @keyframes vbar { from { height: 4px; } to { height: 14px; } }
+
+    .stage-loading {
+      position: absolute;
+      inset: 0;
+      background: rgba(10, 18, 22, 0.85);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 12;
+    }
+    .stage-loading.hidden { display: none; }
+
+    /* LIVE INTERACTIVE MUSIC SAMPLE DECK */
+    .sample-deck {
+      background: linear-gradient(180deg, #f0fdfa, #ffffff);
+      border: 1.5px solid var(--accent-border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .sample-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .viz-canvas {
+      width: 100%;
+      height: 46px;
+      border-radius: 8px;
+      background: #0d1b20;
+      display: block;
+    }
+    .scale-pad {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .note-key {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.1s;
+    }
+    .note-key:hover { border-color: var(--accent); color: var(--accent); }
+    .note-key.lit {
+      background: var(--grad);
+      border-color: transparent;
+      color: #fff;
+      transform: translateY(-2px);
+      box-shadow: 0 3px 8px rgba(15, 118, 110, 0.35);
+    }
+
+    /* DIALOGUE RUNDOWN STRIP */
+    .turn-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 7px;
+    }
+    .turn-card {
+      text-align: left;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      border-radius: 10px;
+      padding: 8px 10px;
+      cursor: pointer;
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: all 0.14s;
+    }
+    .turn-card:hover { border-color: var(--accent-border); }
+    .turn-card.active { border-color: var(--accent); background: var(--accent-soft); }
+    .turn-card.done { border-color: #99f6e4; background: #f0fdfa; }
+    .turn-card.sample-turn { border-style: dashed; border-color: #0284c7; }
+    .turn-head { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 800; color: var(--accent); text-transform: uppercase; }
+    .turn-topic { font-size: 11.5px; font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .turn-line { font-size: 11px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+    /* TIMELINE & TOOLBAR */
+    .stage-toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: var(--subtle);
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      align-items: center;
+      justify-content: space-between;
+    }
+    .scrubber-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--subtle);
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+    }
+    .scene-strip { flex: 1; display: flex; gap: 4px; height: 14px; }
+    .scene-block {
+      flex: 1;
+      border-radius: 6px;
+      background: #cbe0dd;
+      cursor: pointer;
+      overflow: hidden;
+    }
+    .scene-block.active { background: var(--accent-soft); outline: 2px solid var(--accent); }
+    .scene-block-fill { height: 100%; width: 0%; background: var(--grad); }
+
+    /* TRADITION CARDS */
+    .music-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(275px, 1fr)); gap: 10px; }
+    .music-card {
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      transition: border-color 0.14s;
+    }
+    .music-card.selected { border-color: var(--accent); background: var(--accent-soft); }
+    .music-card h3 { margin: 0; font-family: var(--font-serif); font-size: 14.5px; line-height: 1.25; }
+    .music-meta { font-size: 11.5px; font-weight: 700; color: var(--accent-dark); }
+    .music-card p { margin: 0; font-size: 12px; color: var(--muted); }
+    .tag-row { display: flex; gap: 4px; flex-wrap: wrap; }
+
+    .anchor-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .seg {
+      display: inline-flex;
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .seg button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .seg button.active { background: #fff; color: var(--accent); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+
+    .progress-wrap { display: none; align-items: center; gap: 8px; font-size: 11.5px; color: var(--muted); }
+    .progress-wrap.visible { display: flex; }
+    .progress-track { flex: 1; height: 6px; background: var(--subtle); border-radius: 999px; overflow: hidden; }
+    .progress-bar { height: 100%; width: 0%; background: var(--grad); transition: width 0.2s; }
+
+    @media (max-width: 720px) {
+      .selector-bar { grid-template-columns: 1fr; }
+      .anchor-grid { grid-template-columns: 1fr; }
+      .turn-strip { grid-template-columns: 1fr 1fr; }
+      .tab { font-size: 11px; padding: 8px 2px; gap: 3px; }
+      .tab-badge { display: none; }
+      .subtitle-text { font-size: 12px; padding: 6px 10px; }
+      .anchor-tags { bottom: 64px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-wrap">
+    <div class="top-inner">
+      <div class="header-row">
+        <div class="brand">
+          <div class="logo">MD</div>
+          <div style="min-width:0;">
+            <h1>MusicDuo 3D &mdash; World Music Explained &amp; Played Live</h1>
+            <small>2 Realistic 3D Hosts Side-by-Side (No Backdrop) &bull; Interactive World Scales &amp; Rhythm Synth &bull; WebLLM / Groq</small>
+          </div>
+        </div>
+        <button class="status-btn" onclick="switchTab('ai')" title="Configure WebLLM / WebGPU or Groq LPU">
+          <span class="dot" id="status-dot"></span>
+          <span id="status-text">Load GPU</span>
+        </button>
+      </div>
+
+      <nav class="tabs" role="tablist">
+        <button class="tab active" id="tab-stage" onclick="switchTab('stage')">Live Music Show</button>
+        <button class="tab" id="tab-explore" onclick="switchTab('explore')">World Traditions <span class="tab-badge" id="badge-styles">14</span></button>
+        <button class="tab" id="tab-hosts" onclick="switchTab('hosts')">2 Hosts &amp; Script</button>
+        <button class="tab" id="tab-ai" onclick="switchTab('ai')">AI Writer</button>
+      </nav>
+    </div>
+  </div>
+
+  <main class="main">
+    <!-- TAB 1: LIVE 2-HOST MUSIC SHOW + LIVE SAMPLE SYNTH -->
+    <section class="panel active" id="panel-stage">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title" id="show-title">Japanese Koto &amp; Hirajoshi &mdash; Sound, Scale &amp; Rhythm</h2>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <span class="pill accent" id="active-style-pill">Japan &bull; 92 BPM &bull; 4/4</span>
+            <button class="btn btn-sm btn-primary" id="btn-ai-script" onclick="generateMusicScript()">&#10024; Rewrite with AI</button>
+          </div>
+        </div>
+
+        <div class="preset-row" id="region-row" aria-label="World Region"></div>
+
+        <div class="selector-bar">
+          <div>
+            <span class="label">Select World Music Tradition</span>
+            <select class="select" id="style-select" onchange="onSelectStyleDropdown()" style="margin-top:4px;"></select>
+          </div>
+          <div>
+            <span class="label">Explanation Focus</span>
+            <select class="select" id="lens-select" onchange="onSelectLens()" style="margin-top:4px;">
+              <option value="sound">&#127925; Sound, Scale &amp; Rhythm Breakdown</option>
+              <option value="roots">&#127757; Cultural Roots &amp; Ceremony</option>
+              <option value="instruments">&#129345; Instruments &amp; Layer Demo</option>
+              <option value="fusion">&#10024; Global Influence &amp; Modern Fusion</option>
+            </select>
+          </div>
+          <button class="btn btn-soft" onclick="switchTab('explore')">&#127926; Browse All 14+</button>
+        </div>
+
+        <!-- 3D DUAL-HOST VIEWPORT (STRICTLY NO BACKDROP) -->
+        <div class="stage-wrap" id="stage-wrap">
+          <canvas id="stage-canvas"></canvas>
+          <div class="stage-hud">
+            <span class="hud-chip" id="hud-scene"><span class="live-dot"></span> WORLD MUSIC SHOW</span>
+            <span class="hud-chip" id="hud-time">00:00 / 00:00</span>
+          </div>
+          <div class="anchor-tags">
+            <span class="anchor-pill" id="tag-left">Elena &bull; Music Host</span>
+            <span class="anchor-pill" id="tag-right">Jordan &bull; Ethnomusicologist</span>
+          </div>
+          <div class="subtitle-bar">
+            <span class="subtitle-text" id="subtitle-text">
+              <span class="emo-badge" id="sub-emo-badge" style="background:rgba(45,212,191,0.24); color:#99f6e4;">Elena</span>
+              <span id="sub-line-text">Loading the two 3D music hosts and live world-music synthesizer...</span>
+              <span class="voice-bars" id="sub-voice-bars"><span></span><span></span><span></span><span></span></span>
+            </span>
+          </div>
+          <div class="stage-loading" id="stage-loading">Loading Elena &amp; Jordan (3D realistic faces + Oculus lip-sync)...</div>
+        </div>
+
+        <!-- LIVE INTERACTIVE WORLD MUSIC SAMPLE PLAYER -->
+        <div class="sample-deck">
+          <div class="sample-top">
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <button class="btn btn-primary btn-sm" id="btn-sample" onclick="toggleMusicSample()">&#127925; Play Live Sample</button>
+              <strong id="sample-meta-label" style="font-size:12.5px;">Hirajoshi Pentatonic &bull; Koto + Taiko</strong>
+              <span class="pill amber" id="sample-beat-pill">Ready</span>
+            </div>
+            <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:11.5px; font-weight:700; color:var(--muted);">
+              <label style="cursor:pointer;"><input type="checkbox" id="lyr-melody" checked /> Melody</label>
+              <label style="cursor:pointer;"><input type="checkbox" id="lyr-drone" checked /> Drone/Chords</label>
+              <label style="cursor:pointer;"><input type="checkbox" id="lyr-rhythm" checked /> Rhythm</label>
+            </div>
+          </div>
+          <canvas class="viz-canvas" id="viz-canvas" width="900" height="46"></canvas>
+          <div class="scale-pad" id="scale-pad"></div>
+        </div>
+
+        <div class="stage-toolbar">
+          <div style="display:flex; gap:7px; flex-wrap:wrap; align-items:center;">
+            <button class="btn btn-primary" id="btn-play" onclick="togglePlay()">&#9654; Play Guided Show</button>
+            <button class="btn" onclick="restartBroadcast()">&#9198; Restart</button>
+            <label class="pill" style="cursor:pointer; padding:5px 9px;">
+              <input type="checkbox" id="chk-tts" checked style="margin-right:4px;" /> Dual Voices
+            </label>
+            <label class="pill" style="cursor:pointer; padding:5px 9px;">
+              <input type="checkbox" id="chk-auto-sample" checked style="margin-right:4px;" /> Auto-Play Samples in Show
+            </label>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <span class="label">Plain Canvas</span>
+            <select class="select" id="bg-select" onchange="onBgChange()" style="width:auto; padding:5px 8px; font-size:11.5px;">
+              <option value="dark">None (Clean Dark)</option>
+              <option value="black">None (Pure Black)</option>
+              <option value="white">None (Clean White)</option>
+              <option value="chroma">None (Green Screen)</option>
+            </select>
+            <button class="btn btn-soft btn-sm" id="btn-export-mp4" onclick="exportMp4Video()">&#11015; .mp4</button>
+            <button class="btn btn-sm" onclick="exportSrtSubtitles()">.srt</button>
+          </div>
+        </div>
+
+        <div class="progress-wrap" id="export-progress">
+          <div class="progress-track"><div class="progress-bar" id="export-bar"></div></div>
+          <span id="export-text">Encoding MP4...</span>
+        </div>
+
+        <div class="scrubber-row">
+          <span class="label" style="white-space:nowrap;">Show Flow</span>
+          <div class="scene-strip" id="scene-strip"></div>
+          <span style="font-size:11px; color:var(--muted); white-space:nowrap;">Click any segment below</span>
+        </div>
+
+        <div class="turn-strip" id="turn-strip"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: WORLD MUSIC TRADITIONS CATALOG & CUSTOM STYLE CREATOR -->
+    <section class="panel" id="panel-explore">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Create Any Custom World Music Style or Fusion</h2>
+          <span class="pill accent">Instant Synth + AI Script</span>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input class="input" id="custom-music-query" placeholder="Type any world style or fusion (e.g., Argentine Tango, Korean Pansori, Ghanaian Highlife, Scottish Reel)..." style="flex:1; min-width:220px;" onkeydown="if(event.key==='Enter') createCustomStyle()" />
+          <button class="btn btn-primary" onclick="createCustomStyle()">&#127925; Create &amp; Explore Together</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">14 Playable World Music Traditions by Region</h2>
+          <span class="pill">Click Preview to hear live sample</span>
+        </div>
+        <div class="preset-row" id="explore-region-row"></div>
+        <div class="music-grid" id="catalog-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: 2 HOSTS, VOICES & SCRIPT EDITOR -->
+    <section class="panel" id="panel-hosts">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Co-Host Cast &amp; Dual Voices (From Previous App)</h2>
+          <span class="pill accent" id="voices-count-pill">Detecting system voices...</span>
+        </div>
+        <div class="anchor-grid" id="anchor-config-grid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Edit Two-Host Script</h2>
+          <button class="btn btn-sm btn-soft" onclick="addTurn()">+ Add Turn</button>
+        </div>
+        <div id="script-editor" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: AI WRITER (WEBLLM / WEBGPU & GROQ LPU) -->
+    <section class="panel" id="panel-ai">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">AI World Music Script Writer (WebLLM / WebGPU or Groq LPU)</h2>
+          <div class="seg" role="tablist">
+            <button id="btn-eng-webllm" class="active" onclick="selectEngine('webllm')">WebLLM / WebGPU</button>
+            <button id="btn-eng-groq" onclick="selectEngine('groq')">Groq LPU</button>
+          </div>
+        </div>
+
+        <div id="cfg-webllm" style="display:flex; gap:8px; flex-wrap:wrap;">
+          <select class="select" id="webllm-model" style="flex:1; min-width:210px;" onchange="savePrefs()">
+            <option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">Qwen 2.5 1.5B Instruct (Fast, ~1.1 GB)</option>
+            <option value="Llama-3.2-1B-Instruct-q4f16_1-MLC">Llama 3.2 1B Instruct (Ultra-Light)</option>
+            <option value="Llama-3.2-3B-Instruct-q4f16_1-MLC">Llama 3.2 3B Instruct (Stronger)</option>
+            <option value="Phi-3.5-mini-instruct-q4f16_1-MLC">Phi-3.5 Mini Instruct</option>
+          </select>
+          <button class="btn btn-primary" id="btn-load-gpu" onclick="initWebLLM()">Load Model on GPU</button>
+        </div>
+
+        <div id="cfg-groq" style="display:none; gap:8px; flex-wrap:wrap;">
+          <select class="select" id="groq-model" style="width:auto; flex:1; min-width:170px;" onchange="savePrefs()">
+            <option value="llama-3.3-70b-versatile">llama-3.3-70b-versatile</option>
+            <option value="llama-3.1-8b-instant">llama-3.1-8b-instant</option>
+            <option value="meta-llama/llama-4-scout-17b-16e-instruct">llama-4-scout-17b-16e-instruct</option>
+            <option value="qwen/qwen3-32b">qwen/qwen3-32b</option>
+          </select>
+          <input class="input" id="groq-key" type="password" placeholder="gsk_... (stored in browser localStorage only)" style="flex:1; min-width:180px;" oninput="savePrefs()" />
+          <button class="btn btn-sm" id="btn-show-key" onclick="toggleKey()">Show</button>
+        </div>
+
+        <div class="progress-wrap" id="gpu-progress">
+          <div class="progress-track"><div class="progress-bar" id="gpu-bar"></div></div>
+          <span id="gpu-text">Loading...</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">AI Music Writer Log</h2>
+          <button class="btn btn-sm" onclick="generateMusicScript()">&#10024; Run AI Script Writer Now</button>
+        </div>
+        <div id="ai-log" style="padding:11px 13px; border-radius:10px; background:var(--subtle); font-size:12.5px; color:var(--muted); white-space:pre-wrap;">Ready! Pick any world music tradition across 7 regions—or type any custom style—and Elena &amp; Jordan will explain the scale, instruments, and rhythm while demonstrating live playable Web Audio samples!</div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+    import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
+    import { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
+    import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+    import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+    /* =========================================================================
+       2 REALISTIC 3D CHARACTERS FROM PREVIOUS APP (HAIR + OCULUS 15 VISEMES)
+       ========================================================================= */
+    const TH_AVATARS = "https://cdn.jsdelivr.net/gh/met4citizen/TalkingHead@main/avatars/";
+    const RPM_GIRL = "https://cdn.jsdelivr.net/gh/wass08/r3f-virtual-girlfriend-frontend@main/public/models/64f1a714fe61576b46f27ca2.glb";
+
+    const CHARACTER_CATALOG = [
+      { id: "elena",  name: "Elena",  gender: "female", role: "Music Host",        voicePitch: 1.12, url: `${TH_AVATARS}brunette.glb`,  targetHeight: 1.72, yOffset: -0.02 },
+      { id: "jordan", name: "Jordan", gender: "male",   role: "Ethnomusicologist", voicePitch: 0.80, url: `${TH_AVATARS}avatarsdk.glb`, targetHeight: 1.72, yOffset: -0.03 },
+      { id: "maya",   name: "Maya",   gender: "female", role: "Composer & Host",   voicePitch: 1.18, url: RPM_GIRL,                     targetHeight: 1.72, yOffset: -0.02 },
+      { id: "claire", name: "Claire", gender: "female", role: "Sound Historian",   voicePitch: 1.06, url: `${TH_AVATARS}avaturn.glb`,   targetHeight: 1.72, yOffset: -0.03 }
+    ];
+
+    const EMOTIONS = {
+      warm:       { id: "warm",       label: "Engaged",    icon: "🎵", color: "#2dd4bf", bg: "rgba(45,212,191,0.22)", text: "#99f6e4", rim: 0x14b8a6, pitchDelta:  0.04, rateMult: 1.00, tiltX: -0.02, sway: 0.024, blend: { mouthSmile_L: 0.50, mouthSmile_R: 0.50, cheekSquint_L: 0.30, cheekSquint_R: 0.30 } },
+      curious:    { id: "curious",    label: "Curious",    icon: "🎧", color: "#38bdf8", bg: "rgba(56,189,248,0.22)", text: "#7dd3fc", rim: 0x0ea5e9, pitchDelta:  0.06, rateMult: 1.02, tiltX: -0.04, sway: 0.026, blend: { browInnerUp: 0.52, browOuterUp_L: 0.42, browOuterUp_R: 0.42, eyeWide_L: 0.32, eyeWide_R: 0.32 } },
+      analytical: { id: "analytical", label: "Theory",     icon: "🎼", color: "#a78bfa", bg: "rgba(167,139,250,0.22)",text: "#ddd6fe", rim: 0x8b5cf6, pitchDelta: -0.04, rateMult: 0.96, tiltX:  0.02, sway: 0.018, blend: { browDown_L: 0.24, browOuterUp_R: 0.34, eyeSquint_L: 0.18, eyeSquint_R: 0.14 } },
+      joyful:     { id: "joyful",     label: "Grooving",   icon: "✨", color: "#facc15", bg: "rgba(250,204,21,0.22)", text: "#fef08a", rim: 0xeab308, pitchDelta:  0.08, rateMult: 1.05, tiltX: -0.03, sway: 0.034, blend: { mouthSmile_L: 0.68, mouthSmile_R: 0.68, cheekSquint_L: 0.44, cheekSquint_R: 0.44 } },
+      soulful:    { id: "soulful",    label: "Soulful",    icon: "🌙", color: "#f472b6", bg: "rgba(244,114,182,0.22)",text: "#fbcfe8", rim: 0xec4899, pitchDelta: -0.05, rateMult: 0.94, tiltX:  0.04, sway: 0.020, blend: { browInnerUp: 0.38, eyeSquint_L: 0.26, eyeSquint_R: 0.26 } }
+    };
+    const EMOTION_LIST = Object.values(EMOTIONS);
+    function getEmotion(id) { return EMOTIONS[id] || EMOTIONS.warm; }
+
+    /* =========================================================================
+       14 PLAYABLE WORLD MUSIC TRADITIONS (AUTHENTIC SCALES, METERS & SYNTHS)
+       ========================================================================= */
+    const MUSIC_REGIONS = [
+      { id: "all",           label: "All Regions",       icon: "🌍" },
+      { id: "east_asia",     label: "East Asia",         icon: "🌏" },
+      { id: "south_asia",    label: "South & SE Asia",   icon: "🌺" },
+      { id: "mena",          label: "Middle East",       icon: "🕌" },
+      { id: "africa",        label: "Africa",            icon: "🌍" },
+      { id: "europe",        label: "Europe",            icon: "🇪🇺" },
+      { id: "latam",         label: "Latin America",     icon: "🌎" },
+      { id: "north_america", label: "North America",     icon: "🇺🇸" }
+    ];
+
+    const LENS_META = {
+      sound:       { label: "Sound, Scale & Rhythm Breakdown" },
+      roots:       { label: "Cultural Roots & Ceremony" },
+      instruments: { label: "Instruments & Layer Demo" },
+      fusion:      { label: "Global Influence & Modern Fusion" }
+    };
+
+    const NOTE_NAMES = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"];
+
+    const WORLD_MUSIC_CATALOG = [
+      {
+        id: "japan_koto", region: "east_asia", country: "Japan",
+        title: "Japanese Koto & Hirajoshi", scaleName: "Hirajoshi Pentatonic", meter: "4/4", bpm: 92,
+        instruments: "13-String Koto, Shakuhachi, Taiko",
+        timbre: "koto", perc: "taiko", rootMidi: 62, // D4
+        scale: [0, 2, 3, 7, 8, 12],
+        pattern: [0, 2, 3, -1, 4, 3, 2, 0, 5, 4, 3, 2, 3, -1, 0, -1],
+        rhythm:  [2, 0, 0, 0, 1, 0, 0, 1, 2, 0, 0, 1, 0, 0, 1, 0],
+        summary: "Built on the serene five-note Hirajoshi tuning, crisp silk-string plucks alternate with deliberate silence (ma) and resonant taiko accents.",
+        rootsNote: "Flourished in Edo-period Kyoto and Tokyo court and chamber music, valuing spacious timing as much as the notes themselves.",
+        fusionNote: "Its dramatic half-step tensions inspired modern Japanese film scores, ambient electronics, and progressive rock."
+      },
+      {
+        id: "china_jiangnan", region: "east_asia", country: "China",
+        title: "Chinese Jiangnan Silk & Bamboo", scaleName: "Major Pentatonic (Gong)", meter: "4/4", bpm: 104,
+        instruments: "Guzheng Zither, Erhu, Bamboo Dizi",
+        timbre: "koto", perc: "wood", rootMidi: 60, // C4
+        scale: [0, 2, 4, 7, 9, 12],
+        pattern: [0, 1, 2, 3, 4, 3, 2, 1, 3, 4, 5, 4, 3, 2, 1, 0],
+        rhythm:  [2, 0, 1, 0, 1, 0, 1, 0, 2, 0, 1, 0, 1, 1, 0, 0],
+        summary: "Flowing major pentatonic melodies cascade across plucked zithers and expressive bowed strings in interlocking heterophonic grace.",
+        rootsNote: "Named for silk strings and bamboo flutes played in teahouses around Shanghai and the lower Yangtze River delta.",
+        fusionNote: "Pentatonic ornamentation now bridges traditional Chinese conservatory ensembles with orchestral cinema and lo-fi beats."
+      },
+      {
+        id: "india_raga", region: "south_asia", country: "India",
+        title: "Hindustani Raga Bhairav", scaleName: "Raga Bhairav (Double Harmonic)", meter: "16-beat Tintal", bpm: 108,
+        instruments: "Sitar, Tanpura Drone, Tabla",
+        timbre: "sitar", perc: "tabla", rootMidi: 60, // C4
+        scale: [0, 1, 4, 5, 7, 8, 11, 12],
+        pattern: [0, 1, 2, 3, 4, 5, 4, 2, 3, 4, 5, 6, 7, 5, 4, 1],
+        rhythm:  [2, 0, 1, 0, 2, 0, 1, 0, 0, 0, 1, 0, 2, 0, 1, 1],
+        summary: "A majestic morning raga weaving flat-second and flat-sixth slides above a shimmering tanpura drone and cyclical tabla beats.",
+        rootsNote: "Rooted in North Indian classical court and devotional traditions where specific ragas correspond to times of day and moods.",
+        fusionNote: "Raga phrasing and sitar resonance left a lasting mark on 1960s jazz, psychedelia, and contemporary global fusion."
+      },
+      {
+        id: "indonesia_gamelan", region: "south_asia", country: "Indonesia",
+        title: "Javanese & Balinese Gamelan", scaleName: "Pelog Scale (5-Tone)", meter: "4/4 Colotomic", bpm: 112,
+        instruments: "Bronze Saron, Gender Metallophones, Gong",
+        timbre: "gamelan", perc: "gong", rootMidi: 62, // D4
+        scale: [0, 1, 3, 7, 8, 12],
+        pattern: [0, 2, 3, 2, 4, 3, 2, 1, 3, 4, 5, 4, 3, 2, 1, 0],
+        rhythm:  [2, 0, 0, 1, 0, 0, 1, 0, 2, 0, 1, 0, 0, 1, 0, 1],
+        summary: "Shimmering bronze metallophones play interlocking kotekan patterns punctuated by deep suspended gongs in luminous non-Western tuning.",
+        rootsNote: "Central to Indonesian temple ceremonies, shadow-puppet theater (wayang kulit), and communal village celebrations.",
+        fusionNote: "When Claude Debussy heard Javanese gamelan in Paris in 1889, its layered bell colors reshaped Western Impressionist harmony."
+      },
+      {
+        id: "arabic_maqam", region: "mena", country: "Egypt / Levant",
+        title: "Arabic Maqam Hijaz", scaleName: "Maqam Hijaz (Augmented 2nd)", meter: "4/4 Maqsum", bpm: 110,
+        instruments: "Oud Lute, Qanun, Darbuka Goblet Drum",
+        timbre: "oud", perc: "darbuka", rootMidi: 62, // D4
+        scale: [0, 1, 4, 5, 7, 8, 10, 12],
+        pattern: [0, 1, 2, 3, 4, 3, 2, 1, 2, 4, 5, 4, 3, 2, 1, 0],
+        rhythm:  [2, 0, 1, 0, 0, 1, 2, 0, 1, 0, 0, 1, 2, 0, 1, 1],
+        summary: "Defined by the dramatic three-semitone leap between the second and third degrees, propelled by crisp Dum-Tak-Tak-Dum-Tak Maqsum percussion.",
+        rootsNote: "A cornerstone of Middle Eastern classical tarab concerts, prized for expressive solo improvisation called taqsim.",
+        fusionNote: "Maqam Hijaz flavors Mediterranean jazz, Andalusian flamenco, electronic dance tracks, and modern Arabic pop."
+      },
+      {
+        id: "turkish_aksak", region: "mena", country: "Turkey",
+        title: "Turkish Aksak 9/8 Rhythm", scaleName: "Hicaz / Karcigar", meter: "9/8 (2+2+2+3)", bpm: 124,
+        instruments: "Ney Reed Flute, Baglama Saz, Bendir",
+        timbre: "wind", perc: "darbuka", rootMidi: 64, // E4
+        scale: [0, 1, 4, 5, 7, 8, 10, 12],
+        pattern: [0, 2, 3, 4, 3, 2, 4, 5, 4, 3, 2, 1, 2, 4, 3, 1, 0, -1],
+        rhythm:  [2, 0, 1, 0, 2, 0, 1, 0, 1, 2, 0, 1, 0, 2, 0, 1, 1, 0],
+        summary: "Known as the 'limping' groove, 9/8 groups beats into 2+2+2+3—creating a buoyant, asymmetrical bounce paired with breathy ney melodies.",
+        rootsNote: "Celebrated across Anatolian folk dances (Karsilama) and Istanbul cafe ensembles from Thrace to the Aegean coast.",
+        fusionNote: "Its infectious odd-meter phrasing influenced Anatolian psychedelic rock and global percussion ensembles."
+      },
+      {
+        id: "west_africa_kora", region: "africa", country: "Mali / Senegal",
+        title: "West African Kora & Djembe", scaleName: "Major Hexatonic (Silaba)", meter: "12/8 Polyrhythm", bpm: 118,
+        instruments: "21-String Kora Harp, Djembe, Talking Drum",
+        timbre: "kora", perc: "djembe", rootMidi: 60, // C4
+        scale: [0, 2, 4, 5, 7, 9, 12],
+        pattern: [0, 2, 4, 6, 4, 2, 1, 4, 5, 4, 2, 0],
+        rhythm:  [2, 0, 1, 2, 0, 1, 0, 2, 1, 0, 1, 1],
+        summary: "Cascading 21-string kora harp arpeggios weave bright cyclic patterns over interlocking 12/8 djembe bass and slap rhythms.",
+        rootsNote: "Carried by West African jeli (griot) musicians across Mali, Guinea, and Senegal as living musical storytellers.",
+        fusionNote: "West African polyrhythms and pentatonic phrasing are foundational ancestors of blues, jazz, Afrobeat, and pop."
+      },
+      {
+        id: "ethiopia_tizita", region: "africa", country: "Ethiopia",
+        title: "Ethiopian Tizita (Nostalgia)", scaleName: "Tizita Minor Pentatonic", meter: "6/8 Sway", bpm: 94,
+        instruments: "Krar Lyre, Masinko Fiddle, Kebero Drum",
+        timbre: "oud", perc: "djembe", rootMidi: 60, // C4
+        scale: [0, 2, 3, 7, 8, 12],
+        pattern: [0, 2, 3, 4, 3, 2, 0, -1, 5, 4, 3, 2],
+        rhythm:  [2, 0, 0, 1, 0, 1, 2, 0, 1, 1, 0, 0],
+        summary: "One of Ethiopia's four signature kiñit scales, evoking wistful longing through wide leaps and hypnotic swinging 6/8 grooves.",
+        rootsNote: "Performed by wandering Azmari singer-poets and became the soul of Addis Ababa's golden-era Ethio-jazz movement.",
+        fusionNote: "Blended with brass and electric organ by legends like Mulatu Astatke, Tizita remains a beloved pillar of world jazz."
+      },
+      {
+        id: "spain_flamenco", region: "europe", country: "Spain",
+        title: "Andalusian Flamenco Compás", scaleName: "Phrygian Dominant", meter: "12-Beat Compás", bpm: 128,
+        instruments: "Flamenco Guitar, Palmas Handclaps, Cajón",
+        timbre: "guitar", perc: "palmas", rootMidi: 64, // E4
+        scale: [0, 1, 4, 5, 7, 8, 10, 12],
+        pattern: [4, 3, 2, 1, 0, 1, 2, 4, 5, 4, 3, 1],
+        rhythm:  [2, 0, 1, 2, 0, 1, 2, 1, 2, 0, 2, 1],
+        summary: "Fiery rapid-fire guitar runs descend the classic Andalusian cadence (Am–G–F–E) over crisp accented palmas handclaps.",
+        rootsNote: "Born in southern Spain's Andalusia from Romani, Moorish, Sephardic, and local folk roots uniting song, guitar, and dance.",
+        fusionNote: "Flamenco's fiery rasgueado strumming and Phrygian tension transformed acoustic jazz, Latin pop, and film music."
+      },
+      {
+        id: "ireland_celtic", region: "europe", country: "Ireland",
+        title: "Irish Traditional Dorian Reel", scaleName: "D Dorian Mode", meter: "4/4 Reel", bpm: 132,
+        instruments: "Tin Whistle, Uilleann Drone, Bodhrán Drum",
+        timbre: "wind", perc: "bodhran", rootMidi: 62, // D4
+        scale: [0, 2, 3, 5, 7, 9, 10, 12],
+        pattern: [0, 1, 2, 3, 4, 5, 4, 3, 4, 6, 7, 5, 4, 3, 2, 0],
+        rhythm:  [2, 0, 1, 1, 2, 0, 1, 0, 2, 0, 1, 1, 2, 1, 0, 1],
+        summary: "Spirited eighth-note whistle melodies dance around the Dorian raised sixth over a steady drone and bouncing goatskin bodhrán.",
+        rootsNote: "Thrives in informal Irish pub sessions (seisiúns), handed down by ear for joyful community dancing.",
+        fusionNote: "Celtic reels directly shaped Appalachian fiddle tunes, country, bluegrass, and contemporary folk-rock worldwide."
+      },
+      {
+        id: "balkan_78", region: "europe", country: "Bulgaria / Balkans",
+        title: "Balkan 7/8 Rachenitsa", scaleName: "Harmonic Minor", meter: "7/8 (2+2+3)", bpm: 136,
+        instruments: "Clarinet / Kaval, Tambura, Tapan Drum",
+        timbre: "wind", perc: "darbuka", rootMidi: 62, // D4
+        scale: [0, 2, 3, 5, 7, 8, 11, 12],
+        pattern: [0, 2, 3, 4, 5, 6, 7, 6, 5, 4, 3, 2, 4, 1],
+        rhythm:  [2, 0, 1, 0, 2, 0, 1, 2, 0, 1, 0, 2, 1, 1],
+        summary: "An exhilarating 7/8 'short-short-long' groove (2+2+3) paired with darting chromatic ornaments and celebratory brass-band energy.",
+        rootsNote: "A staple of Bulgarian and Balkan village weddings, where dancers lean effortlessly into the elongated final beat.",
+        fusionNote: "Balkan odd meters captivated twentieth-century composers like Bartók and modern Balkan-brass and electronic DJs."
+      },
+      {
+        id: "cuba_son", region: "latam", country: "Cuba",
+        title: "Cuban Son & 3-2 Clave", scaleName: "Major / Mixolydian Montuno", meter: "4/4 (3-2 Clave)", bpm: 116,
+        instruments: "Tres Guitar, Claves, Conga & Bass Tumbao",
+        timbre: "guitar", perc: "clave", rootMidi: 60, // C4
+        scale: [0, 2, 4, 5, 7, 9, 10, 12],
+        pattern: [0, 2, 4, -1, 5, 4, 2, -1, 4, 5, 7, 5, 4, 2, 1, 0],
+        rhythm:  [2, 0, 0, 2, 0, 0, 2, 0, 0, 0, 2, 0, 2, 0, 1, 0],
+        summary: "Anchored by the unmistakable five-hit 3-2 Clave timeline, syncopated montuno arpeggios anticipate the downbeat with irresistible swing.",
+        rootsNote: "Fused Spanish guitar harmony with West and Central African percussion traditions in eastern Cuba's Oriente province.",
+        fusionNote: "Son Cubano became the direct blueprint for salsa, mambo, cha-cha-chá, and Latin jazz across the Americas."
+      },
+      {
+        id: "andes_huayno", region: "latam", country: "Peru / Bolivia",
+        title: "Andean Huayno Panpipes", scaleName: "Minor Pentatonic", meter: "2/4 Syncopated", bpm: 114,
+        instruments: "Siku Panpipes, Charango Lute, Bombo Drum",
+        timbre: "wind", perc: "taiko", rootMidi: 64, // E4
+        scale: [0, 3, 5, 7, 10, 12],
+        pattern: [0, 1, 2, 3, 4, 3, 2, 1, 3, 4, 5, 4, 3, 1, 0, -1],
+        rhythm:  [2, 0, 1, 1, 2, 0, 1, 0, 2, 0, 1, 1, 2, 0, 1, 0],
+        summary: "Airy high-altitude siku panpipes trade melody notes in interlocking pairs over bright charango strums and heartbeat bombo drums.",
+        rootsNote: "Rooted in Quechua and Aymara highlands of Peru, Bolivia, and Ecuador, celebrating harvests, landscapes, and mountain towns.",
+        fusionNote: "Andean ensembles brought the unmistakable sound of siku panpipes and charango onto international folk and cinema stages."
+      },
+      {
+        id: "us_blues", region: "north_america", country: "United States",
+        title: "Delta & Chicago Blues", scaleName: "Minor Blues Scale (Flat-5)", meter: "4/4 Shuffle", bpm: 98,
+        instruments: "Acoustic Slide Guitar, Harmonica, Shuffle Beat",
+        timbre: "guitar", perc: "bodhran", rootMidi: 64, // E4
+        scale: [0, 3, 5, 6, 7, 10, 12],
+        pattern: [0, 1, 2, 3, 4, 3, 2, 1, 4, 5, 6, 5, 4, 2, 1, 0],
+        rhythm:  [2, 0, 1, 0, 1, 0, 1, 1, 2, 0, 1, 0, 1, 1, 0, 1],
+        summary: "Expressive 'blue notes'—especially the gritty flattened fifth—bend over a rolling shuffle pulse in call-and-response phrasing.",
+        rootsNote: "Born in the African American communities of the Mississippi Delta and electrified along Chicago's South Side.",
+        fusionNote: "Blues harmony and phrasing became the bedrock of jazz, rock and roll, R&B, soul, and modern hip-hop."
+      }
+    ];
+
+    /* =========================================================================
+       STATE
+       ========================================================================= */
+    const STORAGE_KEY = "musicduo_3d_v1";
+
+    function defaultState() {
+      return {
+        activeTab: "stage",
+        bgMode: "dark",
+        region: "all",
+        lens: "sound",
+        selectedStyleId: "japan_koto",
+        customStyles: [],
+        leftAnchorId: "elena",
+        rightAnchorId: "jordan",
+        voiceCast: {},
+        engine: "webllm",
+        webllmModel: "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+        groqModel: "llama-3.3-70b-versatile",
+        groqKey: "",
+        showTitle: "Japanese Koto & Hirajoshi — Sound, Scale & Rhythm Breakdown",
+        turns: []
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        return { ...defaultState(), ...JSON.parse(raw) };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    let state = loadState();
+    let webllmLib = null, mlcEngine = null, webllmStatus = "idle", busy = false;
+
+    function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} }
+    function esc(s) { return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+    function allStyles() { return [...(state.customStyles || []), ...WORLD_MUSIC_CATALOG]; }
+    function getActiveStyle() { return allStyles().find(s => s.id === state.selectedStyleId) || WORLD_MUSIC_CATALOG[0]; }
+    function getRegionMeta(id) { return MUSIC_REGIONS.find(r => r.id === id) || MUSIC_REGIONS[0]; }
+    function midiToFreq(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+    function midiToName(m) { return NOTE_NAMES[((m % 12) + 12) % 12] + (Math.floor(m / 12) - 1); }
+
+    /* =========================================================================
+       LIVE WEB AUDIO WORLD MUSIC SAMPLE SYNTHESIZER + REAL-TIME VISUALIZER
+       ========================================================================= */
+    let audioCtx = null, masterGain = null, analyser = null;
+    let musicPlaying = false, musicTimer = null, musicStep = 0, litScaleIdx = -1, lastMusicPulsePerf = 0;
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return null;
+        audioCtx = new AC();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = 0.55;
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 128;
+        masterGain.connect(analyser);
+        analyser.connect(audioCtx.destination);
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playWorldNote(freq, timbre = "koto", dur = 0.45, vol = 0.32) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const g = ctx.createGain();
+      g.connect(masterGain);
+
+      if (timbre === "gamelan") {
+        // Metallic inharmonic bronze partials
+        [1, 2.76, 5.4].forEach((ratio, idx) => {
+          const osc = ctx.createOscillator();
+          const pg = ctx.createGain();
+          osc.type = idx === 0 ? "sine" : "triangle";
+          osc.frequency.setValueAtTime(freq * ratio, now);
+          pg.gain.setValueAtTime((idx === 0 ? 0.85 : 0.22 / idx) * vol, now);
+          pg.gain.exponentialRampToValueAtTime(0.0008, now + dur * (idx === 0 ? 2.1 : 0.9));
+          osc.connect(pg); pg.connect(masterGain);
+          osc.start(now); osc.stop(now + dur * 2.2);
+        });
+        return;
+      }
+
+      if (timbre === "wind") {
+        // Breathy flute / ney / panpipe with gentle vibrato
+        const osc = ctx.createOscillator();
+        const lfo = ctx.createOscillator();
+        const lfoGain = ctx.createGain();
+        const filt = ctx.createBiquadFilter();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, now);
+        lfo.frequency.setValueAtTime(5.2, now);
+        lfoGain.gain.setValueAtTime(freq * 0.012, now);
+        lfo.connect(lfoGain); lfoGain.connect(osc.frequency);
+        filt.type = "lowpass"; filt.frequency.setValueAtTime(Math.min(2800, freq * 3.2), now);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(vol * 0.85, now + 0.05);
+        g.gain.exponentialRampToValueAtTime(0.001, now + dur * 1.25);
+        osc.connect(filt); filt.connect(g);
+        osc.start(now); lfo.start(now);
+        osc.stop(now + dur * 1.3); lfo.stop(now + dur * 1.3);
+        return;
+      }
+
+      // Plucked string family: koto, sitar, oud, kora, guitar
+      const osc = ctx.createOscillator();
+      const osc2 = ctx.createOscillator();
+      const filt = ctx.createBiquadFilter();
+      osc.type = (timbre === "sitar" || timbre === "oud") ? "sawtooth" : "triangle";
+      osc2.type = timbre === "kora" ? "sine" : "sawtooth";
+      osc.frequency.setValueAtTime(freq, now);
+      osc2.frequency.setValueAtTime(freq * (timbre === "sitar" ? 2.003 : 1.002), now);
+      if (timbre === "sitar") {
+        // Subtle pitch glide ornament (meend)
+        osc.frequency.setValueAtTime(freq * 0.96, now);
+        osc.frequency.exponentialRampToValueAtTime(freq, now + 0.055);
+      }
+      filt.type = timbre === "sitar" ? "bandpass" : "lowpass";
+      filt.frequency.setValueAtTime(timbre === "kora" ? 3200 : (timbre === "oud" ? 1900 : 2600), now);
+      filt.frequency.exponentialRampToValueAtTime(Math.max(350, freq * 1.4), now + dur * 0.9);
+      if (timbre === "sitar") filt.Q.value = 2.6;
+
+      g.gain.setValueAtTime(0.001, now);
+      g.gain.linearRampToValueAtTime(vol, now + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0008, now + dur * (timbre === "koto" || timbre === "kora" ? 1.5 : 1.15));
+
+      const g2 = ctx.createGain();
+      g2.gain.value = timbre === "sitar" ? 0.42 : 0.25;
+      osc.connect(filt); osc2.connect(g2); g2.connect(filt); filt.connect(g);
+      osc.start(now); osc2.start(now);
+      osc.stop(now + dur * 1.6); osc2.stop(now + dur * 1.6);
+    }
+
+    function playDronePulse(rootMidi, timbre) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const baseFreq = midiToFreq(rootMidi - 12);
+      [baseFreq, baseFreq * 1.5].forEach((f, idx) => {
+        const osc = ctx.createOscillator();
+        const filt = ctx.createBiquadFilter();
+        const g = ctx.createGain();
+        osc.type = timbre === "sitar" ? "sawtooth" : "triangle";
+        osc.frequency.setValueAtTime(f, now);
+        filt.type = "lowpass"; filt.frequency.setValueAtTime(650, now);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(idx === 0 ? 0.13 : 0.07, now + 0.08);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 1.4);
+        osc.connect(filt); filt.connect(g); g.connect(masterGain);
+        osc.start(now); osc.stop(now + 1.45);
+      });
+    }
+
+    function playPercHit(kind, accent) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const isLow = accent === 2;
+
+      if (kind === "clave" || kind === "palmas" || kind === "wood") {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = "triangle";
+        const f = kind === "clave" ? (isLow ? 2250 : 1850) : (isLow ? 1350 : 1050);
+        osc.frequency.setValueAtTime(f, now);
+        osc.frequency.exponentialRampToValueAtTime(f * 0.65, now + 0.045);
+        g.gain.setValueAtTime(isLow ? 0.28 : 0.18, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+        osc.connect(g); g.connect(masterGain);
+        osc.start(now); osc.stop(now + 0.06);
+        return;
+      }
+
+      if (kind === "gong" && isLow) {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(110, now);
+        osc.frequency.exponentialRampToValueAtTime(98, now + 0.9);
+        g.gain.setValueAtTime(0.30, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 1.1);
+        osc.connect(g); g.connect(masterGain);
+        osc.start(now); osc.stop(now + 1.15);
+        return;
+      }
+
+      // Membranophones: tabla, darbuka, djembe, taiko, bodhran
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = "sine";
+      const startF = isLow ? (kind === "taiko" ? 130 : 175) : (kind === "tabla" ? 390 : 320);
+      const endF = isLow ? 58 : (kind === "tabla" ? 260 : 170);
+      osc.frequency.setValueAtTime(startF, now);
+      osc.frequency.exponentialRampToValueAtTime(endF, now + (isLow ? 0.16 : 0.07));
+      g.gain.setValueAtTime(isLow ? 0.34 : 0.20, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + (isLow ? 0.24 : 0.10));
+      osc.connect(g); g.connect(masterGain);
+      osc.start(now); osc.stop(now + 0.26);
+    }
+
+    function startMusicSample(styleOverride = null) {
+      stopMusicSample();
+      const st = styleOverride || getActiveStyle();
+      ensureAudio();
+      musicPlaying = true;
+      musicStep = 0;
+      const stepMs = Math.round((60000 / Math.max(60, st.bpm || 105)) / 2);
+
+      const tick = () => {
+        if (!musicPlaying) return;
+        const cur = styleOverride || getActiveStyle();
+        const pat = cur.pattern || [0, 1, 2, 3, 4, 3, 2, 1];
+        const rhy = cur.rhythm || [2, 0, 1, 0];
+        const sc = cur.scale || [0, 2, 4, 7, 9, 12];
+        const idx = musicStep % pat.length;
+        const noteIdx = pat[idx];
+        const rHit = rhy[musicStep % rhy.length];
+
+        if (document.getElementById("lyr-melody")?.checked && noteIdx >= 0) {
+          const deg = noteIdx % sc.length;
+          const oct = Math.floor(noteIdx / sc.length) * 12;
+          playWorldNote(midiToFreq((cur.rootMidi || 60) + sc[deg] + oct), cur.timbre || "koto", (stepMs / 1000) * 1.45, 0.30);
+          highlightScaleKey(deg);
+        }
+        if (document.getElementById("lyr-drone")?.checked && musicStep % 8 === 0) {
+          playDronePulse(cur.rootMidi || 60, cur.timbre || "koto");
+        }
+        if (document.getElementById("lyr-rhythm")?.checked && rHit > 0) {
+          playPercHit(cur.perc || "tabla", rHit);
+        }
+
+        lastMusicPulsePerf = performance.now();
+        const beatPill = document.getElementById("sample-beat-pill");
+        if (beatPill) beatPill.textContent = `Playing • Step ${(idx + 1)}/${pat.length} (${cur.bpm} BPM)`;
+        musicStep++;
+      };
+
+      tick();
+      musicTimer = setInterval(tick, stepMs);
+      const btn = document.getElementById("btn-sample");
+      if (btn) btn.innerHTML = "&#9724; Stop Sample";
+    }
+
+    function stopMusicSample() {
+      musicPlaying = false;
+      if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
+      highlightScaleKey(-1);
+      const btn = document.getElementById("btn-sample");
+      if (btn) btn.innerHTML = "&#127925; Play Live Sample";
+      const beatPill = document.getElementById("sample-beat-pill");
+      if (beatPill) beatPill.textContent = "Ready";
+    }
+
+    function toggleMusicSample() {
+      if (musicPlaying) stopMusicSample();
+      else startMusicSample();
+    }
+
+    function playSingleScaleKey(degIdx) {
+      const st = getActiveStyle();
+      const sc = st.scale || [0, 2, 4, 7, 9, 12];
+      const semi = sc[degIdx % sc.length];
+      playWorldNote(midiToFreq((st.rootMidi || 60) + semi), st.timbre || "koto", 0.65, 0.38);
+      highlightScaleKey(degIdx);
+      setTimeout(() => { if (!musicPlaying) highlightScaleKey(-1); }, 280);
+    }
+
+    function highlightScaleKey(degIdx) {
+      litScaleIdx = degIdx;
+      document.querySelectorAll("#scale-pad .note-key").forEach((el, i) => {
+        el.classList.toggle("lit", i === degIdx);
+      });
+    }
+
+    function drawAudioViz(animT) {
+      const vc = document.getElementById("viz-canvas");
+      if (!vc) return;
+      const ctx2 = vc.getContext("2d");
+      const W = vc.width, H = vc.height;
+      ctx2.fillStyle = "#0d1b20";
+      ctx2.fillRect(0, 0, W, H);
+      const bars = 48;
+      const bw = W / bars;
+      let freqData = null;
+      if (analyser && musicPlaying) {
+        freqData = new Uint8Array(analyser.frequencyBinCount);
+        analyser.getByteFrequencyData(freqData);
+      }
+      for (let i = 0; i < bars; i++) {
+        let h = 4;
+        if (freqData) {
+          const v = freqData[Math.min(freqData.length - 1, Math.floor(i * 0.9))] / 255;
+          h = Math.max(4, v * (H - 8));
+        } else if (musicPlaying) {
+          h = Math.max(5, (0.3 + 0.5 * Math.abs(Math.sin(animT * 6 + i * 0.45))) * (H - 10));
+        } else {
+          h = 4 + Math.abs(Math.sin(animT * 1.4 + i * 0.25)) * 4;
+        }
+        const grad = ctx2.createLinearGradient(0, H - h, 0, H);
+        grad.addColorStop(0, musicPlaying ? "#2dd4bf" : "#334155");
+        grad.addColorStop(1, musicPlaying ? "#0284c7" : "#1e293b");
+        ctx2.fillStyle = grad;
+        ctx2.fillRect(i * bw + 2, H - h - 2, bw - 4, h);
+      }
+    }
+
+    /* =========================================================================
+       THREE.JS DUAL-HOST ENGINE (STRICTLY NO BACKDROP — 2 REALISTIC HUMANS)
+       ========================================================================= */
+    const canvas = document.getElementById("stage-canvas");
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.1;
+
+    const scene3d = new THREE.Scene();
+    const pmremGen = new THREE.PMREMGenerator(renderer);
+    scene3d.environment = pmremGen.fromScene(new RoomEnvironment(), 0.04).texture;
+
+    const camera = new THREE.PerspectiveCamera(26, 16 / 9, 0.05, 60);
+    camera.position.set(0, 1.01, 1.16);
+
+    const controls = new OrbitControls(camera, canvas);
+    controls.enableDamping = true;
+    controls.target.set(0, 1.0, 0);
+
+    const hemiLight = new THREE.HemisphereLight(0xe6fffb, 0x162428, 1.45);
+    scene3d.add(hemiLight);
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.0);
+    keyLight.position.set(1.5, 4.5, 6.0);
+    scene3d.add(keyLight);
+    const frontFillLight = new THREE.DirectionalLight(0xf8fafc, 1.25);
+    frontFillLight.position.set(0, 2.5, 7.0);
+    scene3d.add(frontFillLight);
+    const leftRimLight = new THREE.DirectionalLight(0x14b8a6, 1.6);
+    leftRimLight.position.set(-4.5, 3.0, -3.5);
+    scene3d.add(leftRimLight);
+    const rightRimLight = new THREE.DirectionalLight(0x0284c7, 1.6);
+    rightRimLight.position.set(4.5, 3.0, -3.5);
+    scene3d.add(rightRimLight);
+
+    const dracoLoader = new DRACOLoader();
+    dracoLoader.setDecoderPath("https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/");
+    const ktx2Loader = new KTX2Loader()
+      .setTranscoderPath("https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/basis/")
+      .detectSupport(renderer);
+    const gltfLoader = new GLTFLoader();
+    gltfLoader.setDRACOLoader(dracoLoader);
+    gltfLoader.setKTX2Loader(ktx2Loader);
+    gltfLoader.setMeshoptDecoder(MeshoptDecoder);
+
+    function applyPlainBg(mode) {
+      const map = { dark: 0x0a1216, black: 0x000000, white: 0xf1f5f4, chroma: 0x00b140 };
+      scene3d.background = new THREE.Color(map[mode] ?? 0x0a1216);
+      scene3d.fog = null;
+      frontFillLight.intensity = mode === "white" ? 0.95 : 1.28;
+    }
+
+    function normalizeMorphKey(k) { return String(k || "").replace(/_L$/i, "Left").replace(/_R$/i, "Right").toLowerCase(); }
+    const loadedAnchorModels = new Map();
+
+    function buildNormalizedHuman(gltfScene, meta, slot) {
+      const morphEntries = [];
+      let headBone = null, neckBone = null, leftEyeNode = null, rightEyeNode = null, headMesh = null;
+      const armBones = [];
+
+      gltfScene.traverse(obj => {
+        const low = (obj.name || "").toLowerCase();
+        if (obj.isMesh) {
+          obj.frustumCulled = false;
+          if (!headMesh && /head|face/.test(low) && !/hair|eye|teeth|lash/.test(low)) headMesh = obj;
+          if (obj.morphTargetDictionary && obj.morphTargetInfluences) {
+            const lookup = new Map();
+            for (const [k, idx] of Object.entries(obj.morphTargetDictionary)) {
+              lookup.set(k.toLowerCase(), idx);
+              lookup.set(normalizeMorphKey(k), idx);
+            }
+            morphEntries.push({ mesh: obj, lookup });
+          }
+        }
+        if ((obj.isBone || obj.type === "Bone" || obj.type === "Object3D") && !obj.isMesh) {
+          if (!headBone && (low === "head" || low === "mixamorighead" || low.endsWith(":head"))) headBone = obj;
+          if (!neckBone && (low === "neck" || low === "neck1" || low === "mixamorigneck" || low.endsWith(":neck"))) neckBone = obj;
+          if (!leftEyeNode && (low === "lefteye" || low === "eyeleft" || low === "eye_l")) leftEyeNode = obj;
+          if (!rightEyeNode && (low === "righteye" || low === "eyeright" || low === "eye_r")) rightEyeNode = obj;
+          if (low === "leftarm" || low === "rightarm" || low === "mixamorigleftarm" || low === "mixamorigrightarm") armBones.push({ obj, side: low.includes("left") ? "L" : "R" });
+        }
+      });
+
+      // Rig-agnostic world-space arm relaxation
+      gltfScene.updateMatrixWorld(true);
+      armBones.forEach(({ obj, side }) => {
+        const child = obj.children.find(c => c.isBone || /forearm|elbow/i.test(c.name || "")) || obj.children[0];
+        if (!child || !obj.parent) return;
+        const p0 = new THREE.Vector3(), p1 = new THREE.Vector3();
+        obj.getWorldPosition(p0); child.getWorldPosition(p1);
+        const curDir = p1.sub(p0);
+        if (curDir.lengthSq() < 1e-6) return;
+        curDir.normalize();
+        if (curDir.y > -0.72) {
+          const wantDir = new THREE.Vector3(side === "L" ? 0.20 : -0.20, -0.97, 0.04).normalize();
+          const worldDelta = new THREE.Quaternion().setFromUnitVectors(curDir, wantDir);
+          const parentWorldQ = new THREE.Quaternion(), curWorldQ = new THREE.Quaternion();
+          obj.parent.getWorldQuaternion(parentWorldQ); obj.getWorldQuaternion(curWorldQ);
+          obj.quaternion.copy(parentWorldQ.invert().multiply(worldDelta.multiply(curWorldQ)));
+        }
+      });
+
+      gltfScene.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(gltfScene);
+      const size = new THREE.Vector3(); box.getSize(size);
+      gltfScene.scale.setScalar((meta.targetHeight || 1.72) / Math.max(0.01, size.y));
+      gltfScene.updateMatrixWorld(true);
+
+      const faceCenter = new THREE.Vector3();
+      if (leftEyeNode && rightEyeNode) {
+        const pL = new THREE.Vector3(), pR = new THREE.Vector3();
+        leftEyeNode.getWorldPosition(pL); rightEyeNode.getWorldPosition(pR);
+        faceCenter.copy(pL).add(pR).multiplyScalar(0.5); faceCenter.y -= 0.015;
+      } else if (headBone) { headBone.getWorldPosition(faceCenter); faceCenter.y += 0.05; }
+      else if (headMesh) { new THREE.Box3().setFromObject(headMesh).getCenter(faceCenter); }
+      else { const b2 = new THREE.Box3().setFromObject(gltfScene); b2.getCenter(faceCenter); faceCenter.y = b2.max.y - 0.14; }
+
+      gltfScene.position.sub(faceCenter);
+      const pivot = new THREE.Group();
+      const xPos = slot === "left" ? -0.25 : 0.25;
+      pivot.position.set(xPos, 1.0 + (meta.yOffset || 0), 0);
+      pivot.rotation.y = slot === "left" ? 0.18 : -0.18;
+      pivot.add(gltfScene);
+
+      return {
+        id: meta.id, name: meta.name, slot, root: pivot, morphEntries, headBone, neckBone,
+        baseHeadQuat: headBone ? headBone.quaternion.clone() : null,
+        baseNeckQuat: neckBone ? neckBone.quaternion.clone() : null,
+        baseX: xPos, baseY: 1.0 + (meta.yOffset || 0)
+      };
+    }
+
+    async function loadAnchorSlot(slot, charId) {
+      const meta = CHARACTER_CATALOG.find(c => c.id === charId) || CHARACTER_CATALOG[slot === "left" ? 0 : 1];
+      const existing = loadedAnchorModels.get(slot);
+      if (existing && existing.id === meta.id) return existing;
+      if (existing) { scene3d.remove(existing.root); loadedAnchorModels.delete(slot); }
+      const gltf = await gltfLoader.loadAsync(meta.url);
+      const rig = buildNormalizedHuman(gltf.scene, meta, slot);
+      scene3d.add(rig.root); loadedAnchorModels.set(slot, rig);
+      updateAnchorTags();
+      return rig;
+    }
+
+    async function loadBothAnchors() {
+      const loadEl = document.getElementById("stage-loading");
+      const lMeta = CHARACTER_CATALOG.find(c => c.id === state.leftAnchorId) || CHARACTER_CATALOG[0];
+      const rMeta = CHARACTER_CATALOG.find(c => c.id === state.rightAnchorId) || CHARACTER_CATALOG[1];
+      loadEl.textContent = `Loading ${lMeta.name} & ${rMeta.name} (realistic 3D faces + Oculus lip-sync)...`;
+      loadEl.classList.remove("hidden");
+      try { await Promise.all([loadAnchorSlot("left", lMeta.id), loadAnchorSlot("right", rMeta.id)]); }
+      finally { loadEl.classList.add("hidden"); }
+      renderHostsTab();
+      renderOneFrame(movieTime, 0.016);
+    }
+
+    function updateAnchorTags() {
+      const lMeta = CHARACTER_CATALOG.find(c => c.id === state.leftAnchorId) || CHARACTER_CATALOG[0];
+      const rMeta = CHARACTER_CATALOG.find(c => c.id === state.rightAnchorId) || CHARACTER_CATALOG[1];
+      document.getElementById("tag-left").textContent = `${lMeta.name} • ${lMeta.role}`;
+      document.getElementById("tag-right").textContent = `${rMeta.name} • ${rMeta.role}`;
+    }
+
+    function resizeStage() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const w = Math.max(320, Math.round(rect.width)), h = Math.max(180, Math.round(rect.height));
+      renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+    }
+    window.addEventListener("resize", resizeStage);
+
+    /* =========================================================================
+       PHONEME-ACCURATE OCULUS VISEME LIP-SYNC + DUAL VOICES + ZERO CUTOFF
+       ========================================================================= */
+    const VOWEL_VISEMES = new Set(["viseme_aa", "viseme_e", "viseme_i", "viseme_o", "viseme_u"]);
+    let playing = false, exporting = false, movieTime = 0, lastTurnIdx = -1;
+    let visualClock = 0, speechHoldStartPerf = 0, postSpeechResumePerf = 0, speechDoneTurnIdx = -1;
+    let clock = new THREE.Clock();
+    let systemVoices = [], avatarSpeaking = false;
+
+    function wordToVisemes(rawWord) {
+      const w = String(rawWord || "").toLowerCase().replace(/[^a-z']/g, "");
+      if (!w) return [];
+      const out = []; let i = 0;
+      while (i < w.length) {
+        const two = w.slice(i, i + 2), ch = w[i];
+        let v = null, step = 1;
+        if (two === "th") { v = "viseme_th"; step = 2; }
+        else if (two === "ch" || two === "sh" || two === "zh") { v = "viseme_ch"; step = 2; }
+        else if (two === "ph") { v = "viseme_ff"; step = 2; }
+        else if (two === "ng") { v = "viseme_nn"; step = 2; }
+        else if (two === "qu" || two === "oo" || two === "ou" || two === "ew") { v = "viseme_u"; step = 2; }
+        else if (two === "ow" || two === "oa" || two === "oi") { v = "viseme_o"; step = 2; }
+        else if (two === "ee" || two === "ea" || two === "ie") { v = "viseme_i"; step = 2; }
+        else if (two === "ai" || two === "ay" || two === "ey") { v = "viseme_e"; step = 2; }
+        else if (two === "aw" || two === "au" || two === "ar") { v = "viseme_aa"; step = 2; }
+        else if (two === "er" || two === "ir" || two === "ur" || two === "or") { v = "viseme_rr"; step = 2; }
+        else if (ch === "'" || (ch === "e" && i === w.length - 1 && w.length > 2)) { step = 1; }
+        else if ("pbm".includes(ch)) v = "viseme_pp";
+        else if ("fv".includes(ch)) v = "viseme_ff";
+        else if ("tdl".includes(ch)) v = "viseme_dd";
+        else if ("kgcq".includes(ch)) v = "viseme_kk";
+        else if (ch === "j") v = "viseme_ch";
+        else if ("szx".includes(ch)) v = "viseme_ss";
+        else if (ch === "n") v = "viseme_nn";
+        else if (ch === "r") v = "viseme_rr";
+        else if (ch === "w" || ch === "u") v = "viseme_u";
+        else if (ch === "o") v = "viseme_o";
+        else if (ch === "i" || ch === "y") v = "viseme_i";
+        else if (ch === "e") v = "viseme_e";
+        else if (ch === "a" || ch === "h") v = "viseme_aa";
+        if (v && out[out.length - 1] !== v) out.push(v);
+        i += step;
+      }
+      return out.length ? out : ["viseme_aa"];
+    }
+
+    const timelineCache = new Map();
+    function buildVisemeTimeline(text, speechRate = 1.0) {
+      const rate = Math.max(0.65, Math.min(1.55, Number(speechRate) || 1.0));
+      const key = `${rate.toFixed(2)}|${text}`;
+      if (timelineCache.has(key)) return timelineCache.get(key);
+      const words = [], regex = /[A-Za-z0-9']+|[.!?]+|[,;:\u2014-]+/g;
+      let m, cursor = 0; const basePhoneSec = 0.068 / rate;
+      while ((m = regex.exec(text || "")) !== null) {
+        const tok = m[0];
+        if (/^[.!?]+$/.test(tok)) { cursor += (tok.length >= 2 ? 0.34 : 0.24) / rate; continue; }
+        if (/^[,;:\u2014-]+$/.test(tok)) { cursor += 0.16 / rate; continue; }
+        const ph = wordToVisemes(tok), startSec = cursor, segments = []; let rel = 0;
+        const weights = ph.map(v => VOWEL_VISEMES.has(v) ? 1.45 : (v === "viseme_pp" || v === "viseme_ff" ? 0.85 : 0.72));
+        const totalW = weights.reduce((a, b) => a + b, 0);
+        const wordDur = Math.max(0.14 / rate, totalW * basePhoneSec);
+        ph.forEach((v, idx) => {
+          const segDur = (weights[idx] / totalW) * wordDur;
+          const peak = VOWEL_VISEMES.has(v) ? 0.84 : (v === "viseme_pp" || v === "viseme_ff" || v === "viseme_ss" ? 0.76 : 0.62);
+          segments.push({ v, rel0: rel / wordDur, rel1: (rel + segDur) / wordDur, peak });
+          rel += segDur;
+        });
+        words.push({ text: tok, startChar: m.index, endChar: m.index + tok.length, startSec, endSec: startSec + wordDur, durSec: wordDur, segments });
+        cursor += wordDur + 0.042 / rate;
+      }
+      const res = { text: text || "", rate, words, totalSec: cursor };
+      if (timelineCache.size > 50) timelineCache.clear();
+      timelineCache.set(key, res);
+      return res;
+    }
+
+    let ttsSync = { active: false, slot: "left", text: "", rate: 1.0, startPerf: 0, timeline: null, hasBoundary: false, activeWord: null, wordStartPerf: 0, wordDurSec: 0.3, lastBoundaryPerf: 0, lastWordIdx: -1 };
+    function resetTtsSync() { ttsSync.active = false; ttsSync.hasBoundary = false; ttsSync.activeWord = null; ttsSync.lastWordIdx = -1; speechHoldStartPerf = 0; }
+    function stopSpeech() { avatarSpeaking = false; resetTtsSync(); try { window.speechSynthesis?.cancel(); } catch {} }
+
+    function evalWordVisemes(word, normFrac) {
+      if (!word || !word.segments.length || normFrac < 0 || normFrac > 1.04) return { viseme: "viseme_sil", weight: 0, nextViseme: null, nextWeight: 0, openAmt: 0 };
+      const f = Math.max(0, Math.min(0.999, normFrac)), segs = word.segments;
+      let idx = segs.findIndex(s => f >= s.rel0 && f <= s.rel1); if (idx < 0) idx = segs.length - 1;
+      const seg = segs[idx], segF = Math.max(0, Math.min(1, (f - seg.rel0) / Math.max(0.01, seg.rel1 - seg.rel0)));
+      const weight = seg.peak * (0.28 + 0.72 * Math.sin(segF * Math.PI));
+      let nextViseme = null, nextWeight = 0;
+      if (idx + 1 < segs.length && segF > 0.7) { nextViseme = segs[idx + 1].v; nextWeight = segs[idx + 1].peak * ((segF - 0.7) / 0.3) * 0.45; }
+      const openAmt = (seg.v === "viseme_pp" || seg.v === "viseme_sil") ? 0.12 : (VOWEL_VISEMES.has(seg.v) ? weight : weight * 0.55);
+      return { viseme: seg.v, weight, nextViseme, nextWeight, openAmt };
+    }
+
+    function sampleLipSync(slot, dialogueText, effRate, localT) {
+      if (ttsSync.active && ttsSync.slot === slot && ttsSync.timeline && ttsSync.text === (dialogueText || "")) {
+        const nowPerf = performance.now();
+        if (ttsSync.hasBoundary && ttsSync.activeWord) {
+          const wElapsed = (nowPerf - ttsSync.wordStartPerf) / 1000, dur = Math.max(0.11, ttsSync.wordDurSec);
+          if (wElapsed <= dur * 1.15) return { speaking: true, ...evalWordVisemes(ttsSync.activeWord, wElapsed / dur), activeWord: ttsSync.activeWord };
+          return { speaking: true, viseme: "viseme_sil", weight: 0, nextViseme: null, nextWeight: 0, openAmt: 0, activeWord: ttsSync.activeWord };
+        }
+        const elapsed = (nowPerf - ttsSync.startPerf) / 1000, tl = ttsSync.timeline;
+        if (elapsed > tl.totalSec + 0.15) return { speaking: false, viseme: "viseme_sil", weight: 0, nextViseme: null, nextWeight: 0, openAmt: 0, activeWord: null };
+        const word = tl.words.find(w => elapsed >= w.startSec && elapsed <= w.endSec);
+        if (!word) return { speaking: true, viseme: "viseme_sil", weight: 0, nextViseme: null, nextWeight: 0, openAmt: 0, activeWord: null };
+        return { speaking: true, ...evalWordVisemes(word, (elapsed - word.startSec) / Math.max(0.08, word.durSec)), activeWord: word };
+      }
+      if (exporting && dialogueText) {
+        const tl = buildVisemeTimeline(dialogueText, effRate), elapsed = localT - 0.16;
+        if (elapsed < 0 || elapsed > tl.totalSec) return { speaking: false, viseme: "viseme_sil", weight: 0, nextViseme: null, nextWeight: 0, openAmt: 0, activeWord: null };
+        const word = tl.words.find(w => elapsed >= w.startSec && elapsed <= w.endSec);
+        if (!word) return { speaking: true, viseme: "viseme_sil", weight: 0, nextViseme: null, nextWeight: 0, openAmt: 0, activeWord: null };
+        return { speaking: true, ...evalWordVisemes(word, (elapsed - word.startSec) / Math.max(0.08, word.durSec)), activeWord: word };
+      }
+      return { speaking: false, viseme: "viseme_sil", weight: 0, nextViseme: null, nextWeight: 0, openAmt: 0, activeWord: null };
+    }
+
+    function loadSystemVoices() {
+      if (!("speechSynthesis" in window)) return;
+      const raw = window.speechSynthesis.getVoices() || [];
+      if (!raw.length) return;
+      systemVoices = [...raw].sort((a, b) => {
+        const score = (v) => (/^en/i.test(v.lang) ? 8 : 0) + (v.localService ? 6 : 0) + (/microsoft.*natural/i.test(v.name) ? 5 : 0) + (/zira|david|mark|aria|guy|jenny|samantha|alex|daniel/i.test(v.name) ? 2 : 0) - (/google/i.test(v.name) && !v.localService ? 4 : 0);
+        return score(b) - score(a);
+      });
+      const pick = (gender, fb) => {
+        const fem = systemVoices.find(v => /^en/i.test(v.lang) && /zira|aria|jenny|samantha|victoria|karen|hazel|susan|female/i.test(v.name));
+        const mal = systemVoices.find(v => /^en/i.test(v.lang) && /david|mark|guy|alex|daniel|george|james|male/i.test(v.name));
+        return (gender === "female" && fem) ? fem.name : ((gender === "male" && mal) ? mal.name : (systemVoices[fb % systemVoices.length]?.name || ""));
+      };
+      const lMeta = CHARACTER_CATALOG.find(c => c.id === state.leftAnchorId) || CHARACTER_CATALOG[0];
+      const rMeta = CHARACTER_CATALOG.find(c => c.id === state.rightAnchorId) || CHARACTER_CATALOG[1];
+      if (!state.voiceCast.left) state.voiceCast.left = { voiceName: pick(lMeta.gender, 0), pitch: lMeta.voicePitch, rate: 1.00 };
+      if (!state.voiceCast.right) state.voiceCast.right = { voiceName: pick(rMeta.gender, 1), pitch: rMeta.voicePitch, rate: 0.98 };
+      renderHostsTab();
+    }
+
+    function speakTurn(text, slot, turnIdx, emotionId = "warm") {
+      if (exporting || !document.getElementById("chk-tts").checked || !text || !("speechSynthesis" in window)) return;
+      const emo = getEmotion(emotionId);
+      resetTtsSync();
+      try {
+        window.speechSynthesis.cancel();
+        const cast = state.voiceCast[slot] || {};
+        const charId = slot === "left" ? state.leftAnchorId : state.rightAnchorId;
+        const meta = CHARACTER_CATALOG.find(c => c.id === charId);
+        const u = new SpeechSynthesisUtterance(text);
+        const matched = systemVoices.find(v => v.name === cast.voiceName);
+        if (matched) u.voice = matched;
+        const effRate = Math.max(0.7, Math.min(1.45, Number(cast.rate ?? 1.0) * (emo.rateMult || 1.0)));
+        u.pitch = Math.max(0.55, Math.min(1.75, Number(cast.pitch ?? meta?.voicePitch ?? 1.0) + (emo.pitchDelta || 0)));
+        u.rate = effRate;
+        const tl = buildVisemeTimeline(text, effRate);
+        ttsSync.slot = slot; ttsSync.text = text; ttsSync.rate = effRate; ttsSync.timeline = tl;
+
+        u.onstart = () => {
+          avatarSpeaking = true; ttsSync.active = true; ttsSync.startPerf = performance.now();
+          ttsSync.hasBoundary = false; ttsSync.activeWord = tl.words[0] || null;
+          ttsSync.wordStartPerf = ttsSync.startPerf; ttsSync.wordDurSec = tl.words[0]?.durSec || 0.28;
+        };
+        u.onboundary = (ev) => {
+          if (ev.name && ev.name !== "word") return;
+          const nowP = performance.now(), ci = Number(ev.charIndex ?? 0);
+          let wIdx = tl.words.findIndex(w => ci >= w.startChar - 1 && ci < w.endChar);
+          if (wIdx < 0) wIdx = tl.words.findIndex(w => w.startChar >= ci);
+          if (wIdx >= 0) {
+            const w = tl.words[wIdx]; let paceScale = 1.0;
+            if (ttsSync.lastWordIdx >= 0 && wIdx > ttsSync.lastWordIdx && ttsSync.lastBoundaryPerf > 0) {
+              const prevW = tl.words[ttsSync.lastWordIdx];
+              paceScale = Math.max(0.65, Math.min(1.45, ((nowP - ttsSync.lastBoundaryPerf) / 1000) / Math.max(0.08, w.startSec - prevW.startSec)));
+            }
+            ttsSync.hasBoundary = true; ttsSync.activeWord = w; ttsSync.wordStartPerf = nowP;
+            ttsSync.wordDurSec = Math.max(0.11, w.durSec * paceScale);
+            ttsSync.lastBoundaryPerf = nowP; ttsSync.lastWordIdx = wIdx;
+          }
+        };
+        u.onend = () => { avatarSpeaking = false; resetTtsSync(); speechDoneTurnIdx = turnIdx; postSpeechResumePerf = performance.now() + 420; };
+        u.onerror = () => { avatarSpeaking = false; resetTtsSync(); };
+        window.speechSynthesis.speak(u);
+      } catch {}
+    }
+
+    function isVoiceStillActive() {
+      if (!document.getElementById("chk-tts")?.checked) return false;
+      if (avatarSpeaking || ttsSync.active) return true;
+      try { if ("speechSynthesis" in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) return true; } catch {}
+      return false;
+    }
+
+    function getTurnDuration(turn) {
+      if (turn?.playSample && !turn?.dialogue) return 6.0;
+      const txt = String(turn?.dialogue || "").trim();
+      if (!txt) return 4.0;
+      const emo = getEmotion(turn.emotion || "warm");
+      const cast = state.voiceCast[turn.speaker === "right" ? "right" : "left"] || {};
+      const effRate = Math.max(0.7, Math.min(1.45, Number(cast.rate ?? 1.0) * (emo.rateMult || 1.0)));
+      const tlSec = buildVisemeTimeline(txt, effRate).totalSec;
+      const words = txt.split(/\s+/).filter(Boolean).length;
+      const punct = (txt.match(/[.!?,;:\u2014-]+/g) || []).length * 0.22;
+      const base = Math.max(4.5, Math.ceil((Math.max(tlSec, (words / (2.3 * effRate)) + punct) + 1.35) * 2) / 2);
+      return turn?.playSample ? Math.max(base, 6.5) : base;
+    }
+
+    function totalDuration() { return (state.turns || []).reduce((acc, t) => acc + getTurnDuration(t), 0); }
+
+    function getTurnAt(t) {
+      let acc = 0; const list = state.turns || [];
+      for (let i = 0; i < list.length; i++) {
+        const d = getTurnDuration(list[i]);
+        if (t < acc + d || i === list.length - 1) {
+          const localT = Math.max(0, t - acc);
+          return { idx: i, turn: list[i], startSec: acc, localT, dur: d, frac: Math.max(0, Math.min(1, localT / d)) };
+        }
+        acc += d;
+      }
+      return null;
+    }
+
+    /* =========================================================================
+       DUAL-HOST PERFORMANCE (SPEAKER + ATTENTIVE LISTENER + RHYTHMIC GROOVE!)
+       ========================================================================= */
+    const _euler = new THREE.Euler(0, 0, 0, "YXZ");
+    const _headQ = new THREE.Quaternion();
+    const _neckQ = new THREE.Quaternion();
+
+    function driveAnchorRig(rig, isSpeaker, emo, lipSync, animT, dt, frac, isGrooving) {
+      if (!rig) return;
+      const slotSign = rig.slot === "left" ? 1 : -1;
+      const st = getActiveStyle();
+      const beatFreq = ((st.bpm || 105) / 60) * Math.PI;
+      const grooveNod = isGrooving ? Math.sin(animT * beatFreq + (rig.slot === "right" ? 0.35 : 0)) * 0.085 : 0;
+      const grooveSway = isGrooving ? Math.cos(animT * beatFreq * 0.5) * 0.05 : 0;
+
+      const breathY = Math.sin(animT * 1.75 + (rig.slot === "right" ? 1.4 : 0)) * 0.003 + (isGrooving ? Math.abs(grooveNod) * 0.03 : 0);
+      rig.root.position.set(rig.baseX, rig.baseY + breathY, 0);
+
+      let headYaw = 0, headPitch = 0, headRoll = 0;
+      if (isGrooving && !lipSync.speaking) {
+        headYaw = 0.06 * slotSign + grooveSway;
+        headPitch = 0.01 + grooveNod;
+        headRoll = grooveSway * 0.6;
+      } else if (isSpeaker) {
+        const handoffGlance = frac > 0.82 ? ((frac - 0.82) / 0.18) * 0.20 * slotSign : 0;
+        headYaw = -0.10 * slotSign + handoffGlance + Math.sin(animT * 1.9) * emo.sway;
+        headPitch = emo.tiltX + (lipSync.speaking ? Math.sin(animT * 5.2) * 0.025 : Math.sin(animT * 1.3) * 0.01) + grooveNod * 0.45;
+        headRoll = Math.cos(animT * 1.5) * 0.02;
+      } else {
+        headYaw = 0.24 * slotSign + Math.sin(animT * 0.9) * 0.025;
+        const listenNod = Math.sin(animT * 2.6) > 0.72 ? Math.sin(animT * 7.5) * 0.055 : 0;
+        headPitch = 0.02 + listenNod + grooveNod * 0.65;
+        headRoll = -0.025 * slotSign;
+      }
+
+      if (rig.headBone && rig.baseHeadQuat) {
+        _euler.set(headPitch * 0.7, headYaw * 0.7, headRoll * 0.7, "YXZ");
+        _headQ.setFromEuler(_euler);
+        rig.headBone.quaternion.copy(rig.baseHeadQuat).multiply(_headQ);
+        if (rig.neckBone && rig.baseNeckQuat) {
+          _euler.set(headPitch * 0.3, headYaw * 0.3, headRoll * 0.3, "YXZ");
+          _neckQ.setFromEuler(_euler);
+          rig.neckBone.quaternion.copy(rig.baseNeckQuat).multiply(_neckQ);
+        }
+      }
+
+      const target = {};
+      const mouthConflict = new Set(["jawopen", "mouthopen", "mouthclose", "mouthfunnel", "mouthpucker", "mouthpressleft", "mouthpressright", "mouthfrownleft", "mouthfrownright"]);
+      const mouthRelief = (isSpeaker && lipSync.speaking) ? (1 - Math.min(0.85, lipSync.openAmt * 0.85)) : 1.0;
+
+      if (isSpeaker) {
+        for (const [k, v] of Object.entries(emo.blend || {})) {
+          const nk = normalizeMorphKey(k);
+          target[nk] = v * (mouthConflict.has(nk) ? mouthRelief : 1.0);
+        }
+        if (lipSync.speaking && lipSync.viseme && lipSync.viseme !== "viseme_sil") {
+          target[lipSync.viseme] = Math.min(0.92, lipSync.weight);
+          if (lipSync.nextViseme && lipSync.nextViseme !== lipSync.viseme && lipSync.nextWeight > 0.02) {
+            target[lipSync.nextViseme] = Math.max(target[lipSync.nextViseme] || 0, lipSync.nextWeight);
+          }
+        }
+      } else {
+        target.mouthsmileleft = isGrooving ? 0.52 : 0.25;
+        target.mouthsmileright = target.mouthsmileleft;
+        target.browinnerup = isGrooving ? 0.18 : 0.08;
+        if (!isGrooving) {
+          if (rig.slot === "left") { target.eyelookinleft = 0.26; target.eyelookoutright = 0.26; }
+          else { target.eyelookoutleft = 0.26; target.eyelookinright = 0.26; }
+        }
+      }
+
+      const blinkCycle = (animT + (rig.slot === "right" ? 1.65 : 0)) % 3.6;
+      if (blinkCycle > 3.42) {
+        const b = Math.sin(((blinkCycle - 3.42) / 0.18) * Math.PI);
+        target.eyeblinkleft = Math.max(target.eyeblinkleft || 0, b * 0.94);
+        target.eyeblinkright = Math.max(target.eyeblinkright || 0, b * 0.94);
+      }
+
+      const emoAlpha = Math.min(1, Math.max(0.16, dt * 10)), visAlpha = Math.min(1, Math.max(0.42, dt * 28));
+      for (const { mesh, lookup } of rig.morphEntries) {
+        const inf = mesh.morphTargetInfluences, seen = new Set();
+        for (const [normKey, mIdx] of lookup.entries()) {
+          if (seen.has(mIdx)) continue; seen.add(mIdx);
+          const want = target[normKey] || 0;
+          const a = normKey.startsWith("viseme_") ? visAlpha : emoAlpha;
+          inf[mIdx] = inf[mIdx] + (want - inf[mIdx]) * a;
+        }
+      }
+    }
+
+    function renderOneFrame(t, dt) {
+      const info = getTurnAt(t);
+      const animT = exporting ? t : visualClock;
+      const leftRig = loadedAnchorModels.get("left");
+      const rightRig = loadedAnchorModels.get("right");
+      const isGrooving = musicPlaying;
+
+      if (info) {
+        const { idx, turn, localT, frac } = info;
+        const spkSlot = turn.speaker === "right" ? "right" : "left";
+        const emo = getEmotion(turn.emotion || "warm");
+        const cast = state.voiceCast[spkSlot] || {};
+        const effRate = Math.max(0.7, Math.min(1.45, Number(cast.rate ?? 1.0) * (emo.rateMult || 1.0)));
+        const lipSync = sampleLipSync(spkSlot, turn.dialogue || "", effRate, localT);
+        const isTalkingNow = lipSync.speaking && lipSync.openAmt > 0.05;
+
+        leftRimLight.color.setHex(isGrooving ? 0x2dd4bf : (spkSlot === "left" ? emo.rim : 0x334155));
+        leftRimLight.intensity = (isGrooving || spkSlot === "left") ? 2.2 : 0.85;
+        rightRimLight.color.setHex(isGrooving ? 0x0ea5e9 : (spkSlot === "right" ? emo.rim : 0x334155));
+        rightRimLight.intensity = (isGrooving || spkSlot === "right") ? 2.2 : 0.85;
+
+        driveAnchorRig(leftRig,  spkSlot === "left",  emo, spkSlot === "left"  ? lipSync : { speaking: false, openAmt: 0 }, animT, dt, frac, isGrooving);
+        driveAnchorRig(rightRig, spkSlot === "right", emo, spkSlot === "right" ? lipSync : { speaking: false, openAmt: 0 }, animT, dt, frac, isGrooving);
+
+        const lName = leftRig?.name || "Elena", rName = rightRig?.name || "Jordan";
+        const spkName = spkSlot === "left" ? lName : rName;
+        document.getElementById("tag-left").classList.toggle("speaking", isGrooving || spkSlot === "left");
+        document.getElementById("tag-right").classList.toggle("speaking", isGrooving || spkSlot === "right");
+
+        const st = getActiveStyle();
+        const hudEl = document.getElementById("hud-scene");
+        hudEl.classList.toggle("music-playing", isGrooving);
+        hudEl.innerHTML = `<span class="live-dot"></span> ${isGrooving ? "🎵 LIVE SAMPLE • " : ""}${esc(st.title.toUpperCase())} &bull; ${idx + 1}/${state.turns.length}`;
+        document.getElementById("hud-time").textContent = `${fmtSec(t)} / ${fmtSec(totalDuration())}`;
+
+        const badge = document.getElementById("sub-emo-badge");
+        badge.textContent = `${emo.icon} ${spkName}`;
+        badge.style.background = emo.bg; badge.style.color = emo.text;
+
+        const rawLine = turn.dialogue || "";
+        const subEl = document.getElementById("sub-line-text");
+        if (lipSync.speaking && lipSync.activeWord) {
+          const w = lipSync.activeWord;
+          subEl.innerHTML = `${esc(rawLine.slice(0, w.startChar))}<span class="spoken-word">${esc(rawLine.slice(w.startChar, w.endChar))}</span>${esc(rawLine.slice(w.endChar))}`;
+        } else {
+          subEl.textContent = rawLine;
+        }
+        const barsEl = document.getElementById("sub-voice-bars");
+        barsEl.classList.toggle("speaking", isTalkingNow || isGrooving);
+        barsEl.querySelectorAll("span").forEach(sp => { sp.style.background = emo.color; });
+
+        document.querySelectorAll(".turn-card").forEach((el, i) => {
+          el.classList.toggle("active", i === idx);
+          el.classList.toggle("done", i < idx);
+        });
+        document.querySelectorAll(".scene-block").forEach((el, i) => {
+          el.classList.toggle("active", i === idx);
+          el.querySelector(".scene-block-fill").style.width = i < idx ? "100%" : (i === idx ? `${Math.round(frac * 100)}%` : "0%");
+        });
+
+        if (playing && !exporting && idx !== lastTurnIdx) {
+          lastTurnIdx = idx;
+          if (turn.playSample && document.getElementById("chk-auto-sample")?.checked) {
+            startMusicSample();
+          } else {
+            stopMusicSample();
+          }
+          if (turn.dialogue) speakTurn(turn.dialogue, spkSlot, idx, turn.emotion || "warm");
+        }
+      }
+      drawAudioViz(animT);
+      controls.update();
+      renderer.render(scene3d, camera);
+    }
+
+    function fmtSec(s) { const m = Math.floor(s / 60), r = Math.floor(s % 60); return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`; }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if (exporting) return;
+      const dt = Math.min(0.05, clock.getDelta());
+      visualClock += dt;
+      const tot = totalDuration();
+      if (playing && tot > 0) {
+        const cur = getTurnAt(movieTime);
+        const turnEnd = cur ? (cur.startSec + cur.dur) : tot;
+        const holdPoint = Math.max(0, turnEnd - 0.16);
+        const stillTalking = isVoiceStillActive() || performance.now() < postSpeechResumePerf;
+        if (cur && movieTime + dt >= holdPoint && stillTalking) {
+          if (!speechHoldStartPerf) speechHoldStartPerf = performance.now();
+          if (performance.now() - speechHoldStartPerf < 14000) movieTime = Math.min(movieTime, holdPoint);
+          else { speechHoldStartPerf = 0; movieTime += dt; }
+        } else {
+          speechHoldStartPerf = 0;
+          const fastTail = cur && !cur.turn?.playSample && speechDoneTurnIdx === cur.idx && !stillTalking && cur.frac > 0.5 && movieTime < holdPoint;
+          movieTime += fastTail ? Math.min(holdPoint - movieTime + dt, dt * 2.5) : dt;
+        }
+        if (movieTime >= tot) {
+          movieTime = tot; playing = false; stopSpeech(); stopMusicSample();
+          document.getElementById("btn-play").innerHTML = "&#9654; Play Guided Show";
+        }
+      }
+      renderOneFrame(movieTime, playing ? dt : dt * 0.65);
+    }
+
+    /* =========================================================================
+       TWO-HOST WORLD MUSIC SCRIPT BUILDER (WITH LIVE SAMPLE CUES + AI WRITER)
+       ========================================================================= */
+    function buildDeterministicMusicScript(st, lensId) {
+      const lName = (CHARACTER_CATALOG.find(c => c.id === state.leftAnchorId) || CHARACTER_CATALOG[0]).name;
+      const rName = (CHARACTER_CATALOG.find(c => c.id === state.rightAnchorId) || CHARACTER_CATALOG[1]).name;
+      const noteList = (st.scale || [0, 2, 4, 7, 9]).slice(0, 6).map(semi => midiToName((st.rootMidi || 60) + semi)).join(", ");
+
+      if (lensId === "roots") {
+        return [
+          { speaker: "left",  emotion: "warm",       topic: "Welcome",          playSample: false, dialogue: `Welcome! I'm ${lName}, here with ${rName}, traveling musically to ${st.country} to explore ${st.title}.` },
+          { speaker: "right", emotion: "soulful",    topic: "Cultural Origins", playSample: false, dialogue: `Thanks, ${lName}. ${st.rootsNote} Every phrase carries deep community memory.` },
+          { speaker: "left",  emotion: "joyful",     topic: "🎵 Live Sample",   playSample: true,  dialogue: `Let's listen to a live sample in ${st.scaleName} at ${st.bpm} beats per minute—feel the groove of ${st.meter}!` },
+          { speaker: "right", emotion: "analytical", topic: "Signature Sound",  playSample: false, dialogue: `${st.summary} Notice how ${st.instruments} work together as a conversation.` },
+          { speaker: "left",  emotion: "curious",    topic: "Global Echoes",    playSample: false, dialogue: `And its story didn't stop at home—${st.fusionNote}` },
+          { speaker: "right", emotion: "warm",       topic: "Explore More",     playSample: false, dialogue: `Tap the scale notes below to jam in ${st.scaleName}, or pick another region for our next listening session!` }
+        ];
+      }
+      if (lensId === "instruments") {
+        return [
+          { speaker: "left",  emotion: "warm",       topic: "Instrument Tour",  playSample: false, dialogue: `Hello! I'm ${lName} with ${rName}. Today we're breaking down the instruments inside ${st.title} from ${st.country}.` },
+          { speaker: "right", emotion: "analytical", topic: "Core Ensemble",    playSample: false, dialogue: `The classic lineup features ${st.instruments}. Each layer has a distinct job—melody, resonant drone, and rhythmic cycle.` },
+          { speaker: "left",  emotion: "joyful",     topic: "🎵 Full Ensemble", playSample: true,  dialogue: `Listen as all three layers interlock right now! Try toggling Melody, Drone, or Rhythm in the player below.` },
+          { speaker: "right", emotion: "curious",    topic: "Scale Colors",     playSample: false, dialogue: `The melody draws from ${st.scaleName}—notes like ${noteList}—which instantly gives ${st.country}'s music its unmistakable color.` },
+          { speaker: "left",  emotion: "analytical", topic: "Pulse & Meter",    playSample: false, dialogue: `Meanwhile the percussion locks into ${st.meter} at ${st.bpm} BPM, keeping dancers and soloists grounded together.` },
+          { speaker: "right", emotion: "warm",       topic: "Hands-On Pad",     playSample: false, dialogue: `Go ahead and click the interactive scale keys below to play your own phrases in ${st.scaleName}!` }
+        ];
+      }
+      if (lensId === "fusion") {
+        return [
+          { speaker: "left",  emotion: "joyful",     topic: "Global Fusion",    playSample: false, dialogue: `Hey everyone! I'm ${lName} alongside ${rName}, tracing how ${st.title} from ${st.country} inspired musicians worldwide.` },
+          { speaker: "right", emotion: "analytical", topic: "Why It Travels",   playSample: false, dialogue: `${st.fusionNote} Artists love borrowing its bold interval colors and ${st.meter} pulse.` },
+          { speaker: "left",  emotion: "joyful",     topic: "🎵 Hear the Hook", playSample: true,  dialogue: `Hear that signature hook live right now—${st.scaleName} moving over ${st.meter} rhythm!` },
+          { speaker: "right", emotion: "soulful",    topic: "Respecting Roots", playSample: false, dialogue: `Great fusion always honors where the music began. ${st.rootsNote}` },
+          { speaker: "left",  emotion: "curious",    topic: "Mixing Elements",  playSample: false, dialogue: `Imagine pairing ${st.instruments} with modern synthesizers or jazz drums—the emotional core stays vivid.` },
+          { speaker: "right", emotion: "warm",       topic: "Try Your Own",     playSample: false, dialogue: `Want to test another world tradition or type a custom fusion? Open World Traditions and let's hear it!` }
+        ];
+      }
+      // Default: Sound, Scale & Rhythm Breakdown
+      return [
+        { speaker: "left",  emotion: "warm",       topic: "Intro",            playSample: false, dialogue: `Welcome! I'm ${lName}, joined by ${rName}. Today we're listening to ${st.title} from ${st.country}.` },
+        { speaker: "right", emotion: "analytical", topic: "The Scale",        playSample: false, dialogue: `The secret to this sound is ${st.scaleName}, built on notes ${noteList}. ${st.summary}` },
+        { speaker: "left",  emotion: "joyful",     topic: "🎵 Live Sample",   playSample: true,  dialogue: `Let's hear ${st.title} come alive right now—listen for the ${st.meter} pulse and ${st.scaleName} melody!` },
+        { speaker: "right", emotion: "curious",    topic: "Instruments",      playSample: false, dialogue: `Traditional ensembles bring this to life using ${st.instruments}, balancing crisp melody with rhythmic drive.` },
+        { speaker: "left",  emotion: "soulful",    topic: "Cultural Story",   playSample: false, dialogue: `${st.rootsNote} ${st.fusionNote}` },
+        { speaker: "right", emotion: "warm",       topic: "Play Along",       playSample: false, dialogue: `Hit Play Live Sample or tap any scale note below to explore ${st.title} yourself—thanks for listening with us!` }
+      ];
+    }
+
+    async function generateMusicScript() {
+      const st = getActiveStyle();
+      const lens = LENS_META[state.lens] || LENS_META.sound;
+      const log = document.getElementById("ai-log");
+      const lName = (CHARACTER_CATALOG.find(c => c.id === state.leftAnchorId) || CHARACTER_CATALOG[0]).name;
+      const rName = (CHARACTER_CATALOG.find(c => c.id === state.rightAnchorId) || CHARACTER_CATALOG[1]).name;
+
+      state.showTitle = `${st.title} — ${lens.label}`;
+
+      if (!isAiReady()) {
+        state.turns = buildDeterministicMusicScript(st, state.lens);
+        log.textContent = `Built 2-host music episode (${state.turns.length} turns with live audio sample cue) for "${st.title}" (${st.country}).\n(Tip: Load WebGPU or add a Groq API key in AI Writer for custom AI commentary!)`;
+        movieTime = 0; lastTurnIdx = -1;
+        saveState(); renderAllUI(); switchTab("stage");
+        return;
+      }
+
+      if (busy) return;
+      busy = true;
+      const btn = document.getElementById("btn-ai-script");
+      btn.disabled = true; btn.textContent = `Writing via ${state.engine === "groq" ? "Groq LPU" : "WebGPU"}...`;
+      log.textContent = `Writing 2-host music explanation for "${st.title}" via ${state.engine === "groq" ? "Groq LPU" : "WebGPU"}...`;
+
+      const sys = `You are a vibrant ethnomusicology podcast producer. Write a lively 6-turn dialogue between two co-hosts: "left" (${lName}) and "right" (${rName}), alternating turns to explain the selected world music tradition clearly and enthusiastically.
+Rules:
+- Focus on: ${lens.label}.
+- On turn 3 (index 2), set "playSample": true and have the host invite the listener to hear the live audio demonstration! Set "playSample": false on all other turns.
+- Keep each turn 1–2 crisp spoken sentences (16–26 words) so 3D lip-sync flows smoothly.
+- Output ONLY valid JSON matching this schema:
+{"title":"Short Episode Title","turns":[{"speaker":"left|right","emotion":"warm|curious|analytical|joyful|soulful","topic":"2-4 word label","playSample":false,"dialogue":"spoken line"}]}`;
+
+      const userPrompt = `Tradition: ${st.title} (${st.country})
+Scale: ${st.scaleName}
+Meter & Tempo: ${st.meter}, ${st.bpm} BPM
+Instruments: ${st.instruments}
+Overview: ${st.summary}
+Roots: ${st.rootsNote}`;
+
+      try {
+        const raw = await callLLM([
+          { role: "system", content: sys },
+          { role: "user", content: userPrompt }
+        ], (partial) => { log.textContent = partial; });
+        const m = raw.match(/\{[\s\S]*\}/);
+        if (m) {
+          const parsed = JSON.parse(m[0]);
+          if (Array.isArray(parsed.turns) && parsed.turns.length) {
+            state.showTitle = parsed.title || `${st.title} — ${lens.label}`;
+            state.turns = parsed.turns.map((t, i) => ({
+              speaker: t.speaker === "right" ? "right" : (t.speaker === "left" ? "left" : (i % 2 ? "right" : "left")),
+              emotion: EMOTIONS[t.emotion] ? t.emotion : "warm",
+              topic: t.topic || (t.playSample ? "🎵 Live Sample" : `Point ${i + 1}`),
+              playSample: Boolean(t.playSample || i === 2),
+              dialogue: t.dialogue || ""
+            }));
+            movieTime = 0; lastTurnIdx = -1;
+            saveState(); renderAllUI(); switchTab("stage");
+          }
+        }
+      } catch (e) {
+        log.textContent = `AI fallback (${e?.message || e}) — built instant 2-host episode for ${st.title}.`;
+        state.turns = buildDeterministicMusicScript(st, state.lens);
+        movieTime = 0; lastTurnIdx = -1;
+        saveState(); renderAllUI(); switchTab("stage");
+      } finally {
+        busy = false; btn.disabled = false; btn.innerHTML = "&#10024; Rewrite with AI";
+      }
+    }
+
+    /* =========================================================================
+       CUSTOM WORLD STYLE / FUSION CREATOR (SMART SCALE & TIMBRE MATCHING!)
+       ========================================================================= */
+    function createCustomStyle() {
+      const q = document.getElementById("custom-music-query").value.trim();
+      if (!q) return;
+      const low = q.toLowerCase();
+      let scaleName = "Modal Pentatonic", scale = [0, 2, 4, 7, 9, 12], timbre = "koto", perc = "djembe", bpm = 110, meter = "4/4";
+      if (/tango|flamenco|klezmer|arabic|persian|egypt|turkish|balkan/.test(low)) {
+        scaleName = "Harmonic / Hijaz Mode"; scale = [0, 1, 4, 5, 7, 8, 11, 12]; timbre = "oud"; perc = "darbuka"; bpm = 118;
+      } else if (/celtic|scottish|irish|nordic|folk|reel|bagpipe/.test(low)) {
+        scaleName = "Dorian Folk Mode"; scale = [0, 2, 3, 5, 7, 9, 10, 12]; timbre = "wind"; perc = "bodhran"; bpm = 128;
+      } else if (/africa|ghana|highlife|afrobeat|senegal|mali|zulu|samba|bossa|reggae|salsa/.test(low)) {
+        scaleName = "Syncopated Major / Mixolydian"; scale = [0, 2, 4, 5, 7, 9, 10, 12]; timbre = "guitar"; perc = "clave"; bpm = 116; meter = "4/4 Syncopated";
+      } else if (/india|raga|sitar|carnatic|bollywood/.test(low)) {
+        scaleName = "Raga Modal Scale"; scale = [0, 1, 4, 5, 7, 8, 11, 12]; timbre = "sitar"; perc = "tabla"; bpm = 104;
+      } else if (/gamelan|bali|java|thai|bell|gong/.test(low)) {
+        scaleName = "Pelog Bell Scale"; scale = [0, 1, 3, 7, 8, 12]; timbre = "gamelan"; perc = "gong"; bpm = 112;
+      } else if (/korea|japan|china|pansori|guzheng|erhu|koto/.test(low)) {
+        scaleName = "East Asian Pentatonic"; scale = [0, 2, 3, 7, 8, 12]; timbre = "koto"; perc = "taiko"; bpm = 96;
+      } else if (/blues|jazz|gospel|soul|country|bluegrass/.test(low)) {
+        scaleName = "Blues Scale"; scale = [0, 3, 5, 6, 7, 10, 12]; timbre = "guitar"; perc = "bodhran"; bpm = 102;
+      }
+
+      const item = {
+        id: `custom_${Date.now()}`,
+        region: "all", country: "User Selection",
+        title: q, scaleName, meter, bpm,
+        instruments: "Regional Lead, Resonant Drone & Percussion",
+        timbre, perc, rootMidi: 62, scale,
+        pattern: [0, 1, 2, 3, 4, 3, 2, 1, 3, 4, 5, 4, 3, 2, 1, 0],
+        rhythm:  [2, 0, 1, 0, 2, 0, 1, 1, 2, 0, 1, 0, 1, 1, 0, 1],
+        summary: `A custom listening profile for ${q}, highlighting its ${scaleName} intervals and buoyant ${meter} pulse at ${bpm} BPM.`,
+        rootsNote: `${q} draws on distinctive regional phrasing, vocal or instrumental ornamentation, and communal rhythm.`,
+        fusionNote: `Musicians today frequently combine ${q} with global jazz, acoustic ensembles, and electronic production.`
+      };
+      state.customStyles = [item, ...(state.customStyles || [])].slice(0, 6);
+      selectStyle(item.id, true);
+    }
+
+    /* =========================================================================
+       WEBLLM / WEBGPU & GROQ LPU ENGINE
+       ========================================================================= */
+    async function detectWebGPU() {
+      if (!("gpu" in navigator)) webllmStatus = "unsupported";
+      else { try { if (!(await navigator.gpu.requestAdapter())) webllmStatus = "unsupported"; } catch {} }
+      updateStatus();
+    }
+
+    function updateStatus() {
+      const dot = document.getElementById("status-dot"), txt = document.getElementById("status-text");
+      if (state.engine === "groq") {
+        const ok = Boolean(state.groqKey?.trim());
+        dot.className = ok ? "dot ready" : "dot"; txt.textContent = ok ? "Groq Ready" : "Groq Key";
+      } else {
+        if (webllmStatus === "ready") { dot.className = "dot ready"; txt.textContent = "GPU Ready"; }
+        else if (webllmStatus === "loading") { dot.className = "dot loading"; txt.textContent = "Loading GPU"; }
+        else if (webllmStatus === "unsupported" || webllmStatus === "error") { dot.className = "dot error"; txt.textContent = "Use Groq"; }
+        else { dot.className = "dot"; txt.textContent = "Load GPU"; }
+      }
+    }
+
+    async function initWebLLM() {
+      if (webllmStatus === "loading") return;
+      if (!("gpu" in navigator)) { alert("WebGPU unavailable. Switch to Groq LPU or open in Chrome/Edge."); return; }
+      let desired = document.getElementById("webllm-model").value;
+      state.webllmModel = desired; saveState();
+      const wrap = document.getElementById("gpu-progress"), bar = document.getElementById("gpu-bar"), txt = document.getElementById("gpu-text"), btn = document.getElementById("btn-load-gpu");
+      wrap.classList.add("visible"); bar.style.width = "6%"; txt.textContent = "Loading WebLLM...";
+      webllmStatus = "loading"; btn.disabled = true; btn.textContent = "Loading...";
+      updateStatus();
+      try {
+        if (!webllmLib) webllmLib = await import("https://esm.run/@mlc-ai/web-llm");
+        const list = webllmLib.prebuiltAppConfig?.model_list || [];
+        if (list.length && !list.some(m => m.model_id === desired)) {
+          desired = list.find(m => /Qwen2\.5-1\.5B|Llama-3\.2-1B/i.test(m.model_id))?.model_id || desired;
+        }
+        if (mlcEngine) { try { await mlcEngine.unload(); } catch {} mlcEngine = null; }
+        mlcEngine = await webllmLib.CreateMLCEngine(desired, {
+          initProgressCallback: (r) => { const pct = Math.round((r.progress || 0) * 100); bar.style.width = `${Math.max(6, pct)}%`; txt.textContent = r.text || `${pct}%`; }
+        });
+        webllmStatus = "ready"; bar.style.width = "100%"; txt.textContent = "Ready on WebGPU";
+        setTimeout(() => wrap.classList.remove("visible"), 2000);
+      } catch (err) {
+        webllmStatus = "error"; txt.textContent = err?.message || String(err);
+      } finally {
+        btn.disabled = false; btn.textContent = webllmStatus === "ready" ? "Switch Model" : "Load Model on GPU";
+        updateStatus();
+      }
+    }
+
+    function isAiReady() { return state.engine === "groq" ? Boolean(state.groqKey?.trim()) : (webllmStatus === "ready" && Boolean(mlcEngine)); }
+
+    async function callLLM(messages, onToken) {
+      let full = "";
+      if (state.engine === "groq") {
+        const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: { "Authorization": `Bearer ${state.groqKey.trim()}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ model: state.groqModel, messages, temperature: 0.4, max_tokens: 950, stream: true })
+        });
+        if (!res.ok) throw new Error(`Groq error (${res.status})`);
+        const reader = res.body.getReader(), dec = new TextDecoder(); let buf = "";
+        while (true) {
+          const { value, done } = await reader.read(); if (done) break;
+          buf += dec.decode(value, { stream: true });
+          const lines = buf.split("\n"); buf = lines.pop() || "";
+          for (const l of lines) {
+            const t = l.trim(); if (!t.startsWith("data:")) continue;
+            const p = t.slice(5).trim(); if (p === "[DONE]") break;
+            try { const d = JSON.parse(p).choices?.[0]?.delta?.content || ""; if (d) { full += d; onToken(full); } } catch {}
+          }
+        }
+        return full;
+      } else {
+        const chunks = await mlcEngine.chat.completions.create({ messages, temperature: 0.4, max_tokens: 950, stream: true });
+        for await (const c of chunks) { const d = c.choices?.[0]?.delta?.content || ""; if (d) { full += d; onToken(full); } }
+        return full;
+      }
+    }
+
+    /* =========================================================================
+       WEBCODECS .MP4 & .SRT EXPORT
+       ========================================================================= */
+    async function exportMp4Video() {
+      if (exporting) return;
+      if (typeof VideoEncoder === "undefined" || typeof VideoFrame === "undefined") { alert("WebCodecs VideoEncoder unavailable."); return; }
+      const btn = document.getElementById("btn-export-mp4");
+      const wrap = document.getElementById("export-progress"), bar = document.getElementById("export-bar"), txt = document.getElementById("export-text");
+      exporting = true; playing = false; stopSpeech(); stopMusicSample();
+      btn.disabled = true; wrap.classList.add("visible"); bar.style.width = "4%"; txt.textContent = "Loading mp4-muxer...";
+      try {
+        const { Muxer, ArrayBufferTarget } = await import("https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.mjs");
+        const fps = 30, W = 960, H = 540, prevW = canvas.width, prevH = canvas.height;
+        renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix();
+        const comp = document.createElement("canvas"); comp.width = W; comp.height = H;
+        const c2 = comp.getContext("2d");
+        const target = new ArrayBufferTarget();
+        const muxer = new Muxer({ target, video: { codec: "avc", width: W, height: H }, fastStart: "in-memory" });
+        const encoder = new VideoEncoder({ output: (c, m) => muxer.addVideoChunk(c, m), error: (e) => { throw e; } });
+        encoder.configure({ codec: "avc1.42001f", width: W, height: H, bitrate: 3_000_000, framerate: fps });
+
+        const tot = Math.max(2, totalDuration()), totalFrames = Math.round(tot * fps);
+        for (let f = 0; f < totalFrames; f++) {
+          const t = f / fps; renderOneFrame(t, 1 / fps); c2.drawImage(canvas, 0, 0, W, H);
+          const info = getTurnAt(t);
+          if (info?.turn?.dialogue) {
+            const spk = info.turn.speaker === "right" ? (loadedAnchorModels.get("right")?.name || "Jordan") : (loadedAnchorModels.get("left")?.name || "Elena");
+            const sub = `[${spk}] ${info.turn.dialogue}`;
+            c2.font = "600 17px Inter, sans-serif";
+            const tw = Math.min(W - 50, c2.measureText(sub).width + 30);
+            c2.fillStyle = "rgba(10, 18, 22, 0.88)"; c2.fillRect((W - tw) / 2, H - 54, tw, 36);
+            c2.fillStyle = "#f8fafc"; c2.textAlign = "center"; c2.fillText(sub, W / 2, H - 30, W - 70);
+          }
+          const frame = new VideoFrame(comp, { timestamp: Math.round((f * 1_000_000) / fps) });
+          encoder.encode(frame, { keyFrame: f % 60 === 0 }); frame.close();
+          if (f % 15 === 0) { const pct = Math.round(((f + 1) / totalFrames) * 100); bar.style.width = `${pct}%`; txt.textContent = `Encoding MP4: ${pct}%`; await new Promise(r => setTimeout(r, 0)); }
+        }
+        await encoder.flush(); muxer.finalize();
+        const url = URL.createObjectURL(new Blob([target.buffer], { type: "video/mp4" }));
+        const a = document.createElement("a"); a.href = url; a.download = `musicduo_3d_${getActiveStyle().id}.mp4`; a.click(); URL.revokeObjectURL(url);
+        txt.textContent = "MP4 exported!"; setTimeout(() => wrap.classList.remove("visible"), 1800);
+        renderer.setSize(prevW, prevH, false); resizeStage();
+      } catch (err) { txt.textContent = `Export error: ${err?.message || err}`; }
+      finally { exporting = false; btn.disabled = false; }
+    }
+
+    function fmtSrt(sec) { const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = Math.floor(sec % 60), ms = Math.round((sec % 1) * 1000); return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")},${String(ms).padStart(3, "0")}`; }
+
+    function exportSrtSubtitles() {
+      let cur = 0;
+      const lName = (CHARACTER_CATALOG.find(c => c.id === state.leftAnchorId) || CHARACTER_CATALOG[0]).name;
+      const rName = (CHARACTER_CATALOG.find(c => c.id === state.rightAnchorId) || CHARACTER_CATALOG[1]).name;
+      const blocks = (state.turns || []).map((t, i) => {
+        const d = getTurnDuration(t), st = fmtSrt(cur), en = fmtSrt(cur + d); cur += d;
+        return `${i + 1}\n${st} --> ${en}\n[${t.speaker === "right" ? rName : lName}] ${t.dialogue}\n`;
+      });
+      const url = URL.createObjectURL(new Blob([blocks.join("\n")], { type: "text/plain;charset=utf-8" }));
+      const a = document.createElement("a"); a.href = url; a.download = `musicduo_3d_${getActiveStyle().id}.srt`; a.click(); URL.revokeObjectURL(url);
+    }
+
+    /* =========================================================================
+       UI RENDERING & USER SELECTION HANDLERS
+       ========================================================================= */
+    function renderRegionButtons() {
+      const html = `<span class="label" style="margin-right:2px;">Region</span>` + MUSIC_REGIONS.map(r =>
+        `<button class="region-btn ${r.id === state.region ? "active" : ""}" data-region="${r.id}" onclick="selectRegion('${r.id}')">${r.icon} ${esc(r.label)}</button>`
+      ).join("");
+      document.getElementById("region-row").innerHTML = html;
+      document.getElementById("explore-region-row").innerHTML = html;
+    }
+
+    function renderScalePad() {
+      const st = getActiveStyle();
+      const sc = st.scale || [0, 2, 4, 7, 9, 12];
+      document.getElementById("sample-meta-label").textContent = `${st.scaleName} • ${st.instruments}`;
+      document.getElementById("scale-pad").innerHTML =
+        `<span class="label" style="margin-right:3px;">Tap Scale Notes</span>` +
+        sc.map((semi, i) => `<button class="note-key ${i === litScaleIdx ? "lit" : ""}" onclick="playSingleScaleKey(${i})">${esc(midiToName((st.rootMidi || 60) + semi))}</button>`).join("");
+    }
+
+    function renderAllUI() {
+      const st = getActiveStyle();
+      const reg = getRegionMeta(st.region);
+      const lens = LENS_META[state.lens] || LENS_META.sound;
+
+      document.getElementById("show-title").textContent = state.showTitle || `${st.title} — ${lens.label}`;
+      document.getElementById("active-style-pill").textContent = `${reg.icon} ${st.country} • ${st.bpm} BPM • ${st.meter}`;
+      document.getElementById("bg-select").value = state.bgMode || "dark";
+      document.getElementById("lens-select").value = state.lens || "sound";
+      renderRegionButtons();
+      renderScalePad();
+
+      const pool = state.region === "all" ? allStyles() : allStyles().filter(s => s.region === state.region || s.id === state.selectedStyleId);
+      document.getElementById("style-select").innerHTML = pool.map(s =>
+        `<option value="${esc(s.id)}" ${s.id === state.selectedStyleId ? "selected" : ""}>${esc(s.title)} — ${esc(s.country)} (${esc(s.scaleName)})</option>`
+      ).join("");
+
+      const lName = (CHARACTER_CATALOG.find(c => c.id === state.leftAnchorId) || CHARACTER_CATALOG[0]).name;
+      const rName = (CHARACTER_CATALOG.find(c => c.id === state.rightAnchorId) || CHARACTER_CATALOG[1]).name;
+
+      document.getElementById("scene-strip").innerHTML = (state.turns || []).map((t, i) =>
+        `<div class="scene-block" onclick="jumpToTurn(${i})" title="${esc(t.topic || `Turn ${i + 1}`)}"><div class="scene-block-fill"></div></div>`
+      ).join("");
+
+      document.getElementById("turn-strip").innerHTML = (state.turns || []).map((t, i) => {
+        const emo = getEmotion(t.emotion || "warm");
+        const spk = t.speaker === "right" ? rName : lName;
+        return `
+          <button class="turn-card ${i === 0 ? "active" : ""} ${t.playSample ? "sample-turn" : ""}" onclick="jumpToTurn(${i})">
+            <div class="turn-head">
+              <span>${esc(spk)}</span>
+              <span class="emo-badge" style="background:${emo.bg}; color:${emo.color}; font-size:9.5px; padding:1px 6px;">${emo.icon} ${emo.label}</span>
+            </div>
+            <span class="turn-topic">${esc(t.topic || `Point ${i + 1}`)}</span>
+            <span class="turn-line">&ldquo;${esc(t.dialogue)}&rdquo;</span>
+          </button>
+        `;
+      }).join("");
+
+      renderExploreTab();
+      renderHostsTab();
+      document.getElementById("webllm-model").value = state.webllmModel;
+      document.getElementById("groq-model").value = state.groqModel;
+      document.getElementById("groq-key").value = state.groqKey;
+      updateAnchorTags();
+      updateStatus();
+    }
+
+    function renderExploreTab() {
+      const list = state.region === "all" ? allStyles() : allStyles().filter(s => s.region === state.region || s.region === "all");
+      document.getElementById("badge-styles").textContent = allStyles().length;
+      document.getElementById("catalog-grid").innerHTML = list.map(s => {
+        const reg = getRegionMeta(s.region);
+        const sel = s.id === state.selectedStyleId;
+        return `
+          <div class="music-card ${sel ? "selected" : ""}">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+              <span class="pill accent">${reg.icon} ${esc(s.country)}</span>
+              <span class="pill">${esc(s.meter)} &bull; ${s.bpm} BPM</span>
+            </div>
+            <h3>${esc(s.title)}</h3>
+            <div class="music-meta">${esc(s.scaleName)} &bull; ${esc(s.instruments)}</div>
+            <p>${esc(s.summary)}</p>
+            <div style="display:flex; gap:6px; margin-top:auto;">
+              <button class="btn btn-sm btn-amber" onclick="previewStyleSample('${esc(s.id)}')">&#127925; Preview</button>
+              <button class="btn btn-sm ${sel ? "btn-primary" : "btn-soft"}" style="flex:1;" onclick="selectStyle('${esc(s.id)}', true)">
+                ${sel ? "&#10003; Active Show" : "&#127908; Explain &amp; Play"}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderHostsTab() {
+      document.getElementById("voices-count-pill").textContent = systemVoices.length ? `${systemVoices.length} OS / Neural Voices Ready` : "Browser Speech Ready";
+      const voiceOpts = (sel) => systemVoices.length
+        ? systemVoices.slice(0, 35).map(v => `<option value="${esc(v.name)}" ${v.name === sel ? "selected" : ""}>${esc(v.name)} (${esc(v.lang)})</option>`).join("")
+        : `<option value="">Default Browser Voice</option>`;
+      const charOpts = (sel) => CHARACTER_CATALOG.map(c => `<option value="${c.id}" ${c.id === sel ? "selected" : ""}>${esc(c.name)} (${esc(c.role)})</option>`).join("");
+
+      const slots = [
+        { slot: "left",  title: "Left Co-Host",  charId: state.leftAnchorId },
+        { slot: "right", title: "Right Co-Host", charId: state.rightAnchorId }
+      ];
+      document.getElementById("anchor-config-grid").innerHTML = slots.map(({ slot, title, charId }) => {
+        const meta = CHARACTER_CATALOG.find(c => c.id === charId) || CHARACTER_CATALOG[0];
+        const cast = state.voiceCast[slot] || { voiceName: "", pitch: meta.voicePitch, rate: 1.0 };
+        return `
+          <div style="border:1px solid var(--border); border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:8px;">
+            <strong>${title}</strong>
+            <div><span class="label">3D Character</span><select class="select" onchange="changeAnchorChar('${slot}', this.value)" style="margin-top:3px;">${charOpts(charId)}</select></div>
+            <div><span class="label">Voice</span><select class="select" onchange="updateVoice('${slot}','voiceName',this.value)" style="margin-top:3px;">${voiceOpts(cast.voiceName)}</select></div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <div><span class="label">Pitch ${Number(cast.pitch).toFixed(2)}</span><input type="range" min="0.6" max="1.6" step="0.05" value="${cast.pitch}" oninput="updateVoice('${slot}','pitch',Number(this.value))" style="width:100%;" /></div>
+              <div><span class="label">Speed ${Number(cast.rate).toFixed(2)}</span><input type="range" min="0.75" max="1.35" step="0.05" value="${cast.rate}" oninput="updateVoice('${slot}','rate',Number(this.value))" style="width:100%;" /></div>
+            </div>
+            <button class="btn btn-sm btn-soft" onclick="auditionAnchor('${slot}')">&#128266; Test ${esc(meta.name)}&rsquo;s Voice</button>
+          </div>
+        `;
+      }).join("");
+
+      const lName = (CHARACTER_CATALOG.find(c => c.id === state.leftAnchorId) || CHARACTER_CATALOG[0]).name;
+      const rName = (CHARACTER_CATALOG.find(c => c.id === state.rightAnchorId) || CHARACTER_CATALOG[1]).name;
+      document.getElementById("script-editor").innerHTML = (state.turns || []).map((t, i) => `
+        <div style="border:1px solid var(--border); border-radius:10px; padding:10px; display:grid; grid-template-columns:120px 125px 1fr auto; gap:8px; align-items:center;">
+          <select class="select" onchange="updateTurn(${i},'speaker',this.value)">
+            <option value="left" ${t.speaker !== "right" ? "selected" : ""}>Left: ${esc(lName)}</option>
+            <option value="right" ${t.speaker === "right" ? "selected" : ""}>Right: ${esc(rName)}</option>
+          </select>
+          <select class="select" onchange="updateTurn(${i},'emotion',this.value)">
+            ${EMOTION_LIST.map(e => `<option value="${e.id}" ${e.id === t.emotion ? "selected" : ""}>${e.icon} ${e.label}</option>`).join("")}
+          </select>
+          <input class="input" value="${esc(t.dialogue)}" onchange="updateTurn(${i},'dialogue',this.value)" />
+          <div style="display:flex; gap:4px; align-items:center;">
+            <label title="Play live music sample during this turn" style="font-size:11px; font-weight:700; cursor:pointer;"><input type="checkbox" ${t.playSample ? "checked" : ""} onchange="updateTurn(${i},'playSample',this.checked)" /> &#127925;</label>
+            <button class="btn btn-sm btn-soft" onclick="jumpToTurn(${i}, true)">&#128266;</button>
+            ${state.turns.length > 1 ? `<button class="btn btn-sm" onclick="removeTurn(${i})">&times;</button>` : ""}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function previewStyleSample(id) {
+      const st = allStyles().find(s => s.id === id);
+      if (!st) return;
+      state.selectedStyleId = st.id;
+      renderAllUI();
+      startMusicSample(st);
+    }
+
+    function selectRegion(regionId) {
+      state.region = regionId;
+      const matches = regionId === "all" ? allStyles() : allStyles().filter(s => s.region === regionId);
+      if (matches.length && !matches.some(s => s.id === state.selectedStyleId)) {
+        state.selectedStyleId = matches[0].id;
+        rebuildActiveShow(false);
+      } else {
+        saveState(); renderAllUI();
+      }
+    }
+
+    function selectStyle(styleId, goToStage = false) {
+      state.selectedStyleId = styleId;
+      rebuildActiveShow(goToStage);
+    }
+
+    function onSelectStyleDropdown() {
+      state.selectedStyleId = document.getElementById("style-select").value;
+      rebuildActiveShow(false);
+    }
+
+    function onSelectLens() {
+      state.lens = document.getElementById("lens-select").value;
+      rebuildActiveShow(false);
+    }
+
+    function rebuildActiveShow(goToStage = false) {
+      const st = getActiveStyle();
+      const lens = LENS_META[state.lens] || LENS_META.sound;
+      playing = false; stopSpeech(); stopMusicSample();
+      document.getElementById("btn-play").innerHTML = "&#9654; Play Guided Show";
+      state.showTitle = `${st.title} — ${lens.label}`;
+      state.turns = buildDeterministicMusicScript(st, state.lens);
+      movieTime = 0; lastTurnIdx = -1;
+      saveState(); renderAllUI();
+      if (goToStage) switchTab("stage");
+    }
+
+    async function changeAnchorChar(slot, charId) {
+      if (slot === "left") state.leftAnchorId = charId; else state.rightAnchorId = charId;
+      saveState(); await loadBothAnchors(); renderAllUI();
+    }
+    function updateVoice(slot, key, val) {
+      if (!state.voiceCast[slot]) state.voiceCast[slot] = { voiceName: "", pitch: 1.0, rate: 1.0 };
+      state.voiceCast[slot][key] = val; saveState(); renderHostsTab();
+    }
+    function auditionAnchor(slot) {
+      const charId = slot === "left" ? state.leftAnchorId : state.rightAnchorId;
+      const meta = CHARACTER_CATALOG.find(c => c.id === charId);
+      speakTurn(`Hello, I am ${meta?.name || "your host"}, ready to explore and play ${getActiveStyle().title}!`, slot, -1, "joyful");
+    }
+
+    function updateTurn(idx, key, val) { if (!state.turns[idx]) return; state.turns[idx][key] = val; saveState(); renderAllUI(); }
+    function addTurn() {
+      const nextSpk = state.turns.length % 2 === 0 ? "left" : "right";
+      state.turns.push({ speaker: nextSpk, emotion: "warm", topic: "Musical Note", playSample: false, dialogue: `Listen to how the scale and rhythm in ${getActiveStyle().title} tell their own story.` });
+      saveState(); renderAllUI();
+    }
+    function removeTurn(idx) { if (state.turns.length <= 1) return; state.turns.splice(idx, 1); saveState(); renderAllUI(); }
+
+    function togglePlay() {
+      playing = !playing;
+      if (playing && movieTime >= totalDuration() - 0.1) { movieTime = 0; lastTurnIdx = -1; }
+      document.getElementById("btn-play").innerHTML = playing ? "&#9724; Pause" : "&#9654; Play Guided Show";
+      if (!playing) { stopSpeech(); stopMusicSample(); }
+    }
+
+    function restartBroadcast() { movieTime = 0; lastTurnIdx = -1; speechDoneTurnIdx = -1; stopSpeech(); stopMusicSample(); renderOneFrame(0, 0.016); }
+
+    function jumpToTurn(idx, speakNow = true) {
+      let acc = 0; for (let i = 0; i < idx; i++) acc += getTurnDuration(state.turns[i]);
+      movieTime = acc + 0.04; lastTurnIdx = -1; speechDoneTurnIdx = -1;
+      switchTab("stage");
+      renderOneFrame(movieTime, 0.016);
+      const t = state.turns[idx];
+      if (t?.playSample && document.getElementById("chk-auto-sample")?.checked) startMusicSample();
+      else stopMusicSample();
+      if (speakNow && !playing && t) speakTurn(t.dialogue, t.speaker === "right" ? "right" : "left", idx, t.emotion || "warm");
+    }
+
+    function onBgChange() { state.bgMode = document.getElementById("bg-select").value; applyPlainBg(state.bgMode); saveState(); }
+
+    function switchTab(id) {
+      state.activeTab = id; saveState();
+      ["stage", "explore", "hosts", "ai"].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle("active", t === id);
+        document.getElementById(`panel-${t}`).classList.toggle("active", t === id);
+      });
+      if (id === "stage") setTimeout(resizeStage, 40);
+    }
+
+    function selectEngine(eng) {
+      state.engine = eng; saveState();
+      document.getElementById("btn-eng-webllm").classList.toggle("active", eng === "webllm");
+      document.getElementById("btn-eng-groq").classList.toggle("active", eng === "groq");
+      document.getElementById("cfg-webllm").style.display = eng === "webllm" ? "flex" : "none";
+      document.getElementById("cfg-groq").style.display = eng === "groq" ? "flex" : "none";
+      updateStatus();
+    }
+
+    function savePrefs() {
+      state.webllmModel = document.getElementById("webllm-model").value;
+      state.groqModel = document.getElementById("groq-model").value;
+      state.groqKey = document.getElementById("groq-key").value;
+      saveState(); updateStatus();
+    }
+
+    function toggleKey() {
+      const inp = document.getElementById("groq-key"), btn = document.getElementById("btn-show-key");
+      const hide = inp.type === "text"; inp.type = hide ? "password" : "text"; btn.textContent = hide ? "Show" : "Hide";
+    }
+
+    Object.assign(window, {
+      switchTab, selectRegion, selectStyle, onSelectStyleDropdown, onSelectLens,
+      toggleMusicSample, playSingleScaleKey, previewStyleSample, createCustomStyle,
+      generateMusicScript, togglePlay, restartBroadcast, jumpToTurn, onBgChange,
+      changeAnchorChar, updateVoice, auditionAnchor, updateTurn, addTurn, removeTurn,
+      selectEngine, initWebLLM, savePrefs, toggleKey, exportMp4Video, exportSrtSubtitles
+    });
+
+    /* =========================================================================
+       BOOT MUSICDUO 3D
+       ========================================================================= */
+    if ("speechSynthesis" in window) {
+      loadSystemVoices();
+      window.speechSynthesis.onvoiceschanged = loadSystemVoices;
+    }
+    if (!state.turns?.length) {
+      state.turns = buildDeterministicMusicScript(getActiveStyle(), state.lens);
+    }
+    applyPlainBg(state.bgMode || "dark");
+    selectEngine(state.engine);
+    switchTab(state.activeTab || "stage");
+    renderAllUI();
+    detectWebGPU();
+    resizeStage();
+    animate();
+    loadBothAnchors();
+  </script>
+</body>
+</html>
