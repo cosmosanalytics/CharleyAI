@@ -621,12 +621,14 @@
     <section class="panel active" id="panel-stage">
       <div class="card">
         <div class="card-head">
-          <h2 class="card-title" id="movie-title-heading">The Midnight Delivery</h2>
+          <h2 class="card-title" id="movie-title-heading">The Lighthouse Rescue</h2>
           <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-            <span class="pill accent">Human Narrators &bull; Animated Story Backdrops &bull; 4 Acts</span>
-            <button class="btn btn-sm" onclick="resetStoryOnly()" title="Restore default 4-act narrated story">Reset Acts</button>
+            <span class="pill accent">Choose a Story &bull; 4 Connected Acts</span>
+            <button class="btn btn-sm" onclick="resetStoryOnly()" title="Reset current story">Reset Story</button>
           </div>
         </div>
+
+        <div class="preset-row" id="story-preset-row" aria-label="Choose a 4-Act story"></div>
 
         <div style="font-size:12.8px; color:var(--muted);" id="movie-logline">Loading story...</div>
 
@@ -908,14 +910,22 @@
     const PATH_MODES = ["straight"];
 
     const STORY_BACKDROPS = [
-      { id: "lighthouse_1_sail",    label: "⛵ 1. Calm Bay — Boat Sails Out" },
-      { id: "lighthouse_2_storm",   label: "⛈️ 2. Storm Hits — Lighthouse Dark" },
-      { id: "lighthouse_3_relight", label: "🔦 3. Lighthouse Beam Turns Back On" },
-      { id: "lighthouse_4_home",    label: "🏠 4. Dawn Clears — Boat Safe Home" },
-      { id: "starlight_sky",        label: "✨ Silver Light Rising in Dark Sky" },
-      { id: "forest_magic",         label: "🌲 Enchanted Moonlit Forest" },
-      { id: "space_cosmos",         label: "🪐 Deep Space Nebula & Planet" },
-      { id: "city_neon",            label: "🌆 Rainy Neon City Skyline" }
+      { id: "lighthouse_1_sail",    label: "⛵ Lighthouse 1 — Boat Sails Out" },
+      { id: "lighthouse_2_storm",   label: "⛈️ Lighthouse 2 — Storm & Light Out" },
+      { id: "lighthouse_3_relight", label: "🔦 Lighthouse 3 — Beam Turns On" },
+      { id: "lighthouse_4_home",    label: "🏠 Lighthouse 4 — Safe at Harbor" },
+      { id: "campfire_1_warm",      label: "🔥 Campfire 1 — Warm Forest Fire" },
+      { id: "campfire_2_rain",      label: "🌧️ Campfire 2 — Rain Puts Fire Out" },
+      { id: "campfire_3_spark",     label: "✨ Campfire 3 — Relighting the Flame" },
+      { id: "campfire_4_stars",     label: "🌌 Campfire 4 — Cozy Under Stars" },
+      { id: "mars_1_explore",       label: "🚀 Mars 1 — Rover Explores Crater" },
+      { id: "mars_2_dust",          label: "🌪️ Mars 2 — Dust Storm & Low Power" },
+      { id: "mars_3_boost",         label: "📡 Mars 3 — Clear Dust & Send Signal" },
+      { id: "mars_4_contact",       label: "🌍 Mars 4 — Earth Answers Back" },
+      { id: "balloon_1_launch",     label: "🎈 Balloon 1 — Festival Launch" },
+      { id: "balloon_2_wind",       label: "💨 Balloon 2 — Wind Near Clocktower" },
+      { id: "balloon_3_climb",      label: "🔥 Balloon 3 — Full Burner Climb" },
+      { id: "balloon_4_fireworks",  label: "🎆 Balloon 4 — Floating Over Fireworks" }
     ];
 
     const EMOTIONS = {
@@ -1026,61 +1036,194 @@
       }
     ];
 
-    const DEFAULT_STORY = {
-      id: "lighthouse_rescue",
-      title: "The Lighthouse Rescue — One Simple 4-Act Story",
-      logline: "One clear, continuous story across all 4 Acts: a little sailboat leaves harbor at sunset (Act 1), gets trapped when a storm knocks out the lighthouse lamp (Act 2), is saved when the beam is switched back on (Act 3), and sails home safe at dawn (Act 4).",
-      env: "story",
-      fx: "none",
-      music: "js_song",
-      ambience: "none",
-      bloom: false,
-      spotlights: true,
-      cinema: false,
-      scenes: [
-        {
-          beat: "Act 1: Boat Sails Out", duration: 7.5, lead: "elena", emotion: "calm", backdrop: "lighthouse_1_sail", camera: "closeup", path: "straight",
-          dialogue: "What a peaceful evening! Our little sailboat just left the harbor, and the old lighthouse on the cliff is shining warmly over the calm water.",
-          actions: [
-            { name: "Watch Sunset",  clip: "subtle", duration: 2.4, speed: 0.95, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: -8, glow: "none" },
-            { name: "Warm Smile",    clip: "smile",  duration: 2.7, speed: 1.0,  fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 6,  glow: "none" },
-            { name: "Gentle Nod",    clip: "nod",    duration: 2.4, speed: 0.9,  fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 0,  glow: "none" }
-          ]
-        },
-        {
-          beat: "Act 2: Storm & Light Out", duration: 7.5, lead: "claire", emotion: "urgent", backdrop: "lighthouse_2_storm", camera: "dolly", path: "straight",
-          dialogue: "Oh no—a sudden storm just hit the bay! The lighthouse lamp went completely dark, and now the little sailboat is lost near the rocks!",
-          actions: [
-            { name: "Spot the Storm", clip: "gasp",      duration: 2.3, speed: 1.1, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: -6,  glow: "none" },
-            { name: "Search the Sea", clip: "gaze_scan", duration: 2.7, speed: 1.2, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: -10, glow: "none" },
-            { name: "Urgent Warning", clip: "nod",       duration: 2.5, speed: 1.1, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 6,   glow: "none" }
-          ]
-        },
-        {
-          beat: "Act 3: Light Turns On", duration: 7.5, lead: "jordan", emotion: "fierce", backdrop: "lighthouse_3_relight", camera: "low-angle", path: "straight",
-          dialogue: "Hang on, boat! I am turning the backup generator on right now—firing that golden lighthouse beam straight through the storm so you can see the way home!",
-          actions: [
-            { name: "Determined Glare", clip: "build", duration: 2.3, speed: 1.0, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: -6, glow: "none" },
-            { name: "Power Switch On",  clip: "peak",  duration: 2.8, speed: 1.1, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 8,  glow: "none" },
-            { name: "Hold the Beam",    clip: "nod",   duration: 2.4, speed: 1.0, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 0,  glow: "none" }
-          ]
-        },
-        {
-          beat: "Act 4: Safe at Harbor", duration: 7.5, lead: "maya", emotion: "joy", backdrop: "lighthouse_4_home", camera: "orbit", path: "straight",
-          dialogue: "We did it! The storm passed, the sun is rising, and the little sailboat followed the light all the way back to the harbor. Everyone is safe at home!",
-          actions: [
-            { name: "Watch Boat Arrive", clip: "build", duration: 2.2, speed: 1.0,  fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: -6, glow: "none" },
-            { name: "Big Joyful Smile",  clip: "smile", duration: 3.1, speed: 1.15, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 10, glow: "none" },
-            { name: "Happy Relief Nod",  clip: "nod",   duration: 2.2, speed: 1.0,  fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 0,  glow: "none" }
-          ]
-        }
-      ]
-    };
+    const STORY_PRESETS = [
+      {
+        id: "lighthouse_rescue",
+        shortLabel: "⛵ The Lighthouse Rescue",
+        title: "The Lighthouse Rescue — One Simple 4-Act Story",
+        logline: "One clear, continuous story across all 4 Acts: a little sailboat leaves harbor at sunset (Act 1), gets trapped when a storm knocks out the lighthouse lamp (Act 2), is saved when the beam is switched back on (Act 3), and sails home safe at dawn (Act 4).",
+        env: "story", fx: "none", music: "js_song", ambience: "none", bloom: false, spotlights: true, cinema: false,
+        scenes: [
+          {
+            beat: "Act 1: Boat Sails Out", duration: 7.5, lead: "elena", emotion: "calm", backdrop: "lighthouse_1_sail", camera: "closeup", path: "straight",
+            dialogue: "What a peaceful evening! Our little sailboat just left the harbor, and the old lighthouse on the cliff is shining warmly over the calm water.",
+            actions: [
+              { name: "Watch Sunset", clip: "subtle", duration: 2.4, speed: 0.95, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: -8, glow: "none" },
+              { name: "Warm Smile",   clip: "smile",  duration: 2.7, speed: 1.0,  fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 6,  glow: "none" },
+              { name: "Gentle Nod",   clip: "nod",    duration: 2.4, speed: 0.9,  fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 0,  glow: "none" }
+            ]
+          },
+          {
+            beat: "Act 2: Storm & Light Out", duration: 7.5, lead: "claire", emotion: "urgent", backdrop: "lighthouse_2_storm", camera: "dolly", path: "straight",
+            dialogue: "Oh no—a sudden storm just hit the bay! The lighthouse lamp went completely dark, and now the little sailboat is lost near the rocks!",
+            actions: [
+              { name: "Spot the Storm", clip: "gasp",      duration: 2.3, speed: 1.1, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: -6,  glow: "none" },
+              { name: "Search the Sea", clip: "gaze_scan", duration: 2.7, speed: 1.2, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: -10, glow: "none" },
+              { name: "Urgent Warning", clip: "nod",       duration: 2.5, speed: 1.1, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 6,   glow: "none" }
+            ]
+          },
+          {
+            beat: "Act 3: Light Turns On", duration: 7.5, lead: "jordan", emotion: "fierce", backdrop: "lighthouse_3_relight", camera: "low-angle", path: "straight",
+            dialogue: "Hang on, boat! I am turning the backup generator on right now—firing that golden lighthouse beam straight through the storm so you can see the way home!",
+            actions: [
+              { name: "Determined Glare", clip: "build", duration: 2.3, speed: 1.0, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: -6, glow: "none" },
+              { name: "Power Switch On",  clip: "peak",  duration: 2.8, speed: 1.1, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 8,  glow: "none" },
+              { name: "Hold the Beam",    clip: "nod",   duration: 2.4, speed: 1.0, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 0,  glow: "none" }
+            ]
+          },
+          {
+            beat: "Act 4: Safe at Harbor", duration: 7.5, lead: "maya", emotion: "joy", backdrop: "lighthouse_4_home", camera: "orbit", path: "straight",
+            dialogue: "We did it! The storm passed, the sun is rising, and the little sailboat followed the light all the way back to the harbor. Everyone is safe at home!",
+            actions: [
+              { name: "Watch Boat Arrive", clip: "build", duration: 2.2, speed: 1.0,  fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: -6, glow: "none" },
+              { name: "Big Joyful Smile",  clip: "smile", duration: 3.1, speed: 1.15, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 10, glow: "none" },
+              { name: "Happy Relief Nod",  clip: "nod",   duration: 2.2, speed: 1.0,  fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 0,  glow: "none" }
+            ]
+          }
+        ]
+      },
+      {
+        id: "lost_campfire",
+        shortLabel: "🔥 The Lost Campfire",
+        title: "The Lost Campfire — Forest Night Story",
+        logline: "In a quiet pine clearing, a warm campfire welcomes the evening (Act 1), a cold downpour puts the fire out (Act 2), sparks bring the flame roaring back (Act 3), and the sky opens to cozy starlight (Act 4).",
+        env: "story", fx: "none", music: "trio_strings", ambience: "none", bloom: false, spotlights: true, cinema: false,
+        scenes: [
+          {
+            beat: "Act 1: Warm Campfire", duration: 7.5, lead: "elena", emotion: "wonder", backdrop: "campfire_1_warm", camera: "closeup", path: "straight",
+            dialogue: "Look how cozy our forest camp is tonight! The campfire is crackling beside the tent, and golden fireflies are dancing between the pine trees.",
+            actions: [
+              { name: "Admire Forest", clip: "gaze_up", duration: 2.4, speed: 0.95, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: -8, glow: "none" },
+              { name: "Warm Smile",    clip: "smile",   duration: 2.7, speed: 1.0,  fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 6,  glow: "none" },
+              { name: "Cozy Nod",      clip: "subtle",  duration: 2.4, speed: 0.9,  fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 0,  glow: "none" }
+            ]
+          },
+          {
+            beat: "Act 2: Rain Puts Fire Out", duration: 7.5, lead: "claire", emotion: "sad", backdrop: "campfire_2_rain", camera: "dolly", path: "straight",
+            dialogue: "Oh no... freezing rain just poured down on our camp. Our campfire turned into cold smoke, and the forest is getting so dark and chilly.",
+            actions: [
+              { name: "Watch Rain Fall", clip: "frown",  duration: 2.4, speed: 0.9, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: -6, glow: "none" },
+              { name: "Sigh in Cold",    clip: "subtle", duration: 2.7, speed: 0.85, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 5,  glow: "none" },
+              { name: "Look at Smoke",   clip: "nod",    duration: 2.4, speed: 0.9, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 0,  glow: "none" }
+            ]
+          },
+          {
+            beat: "Act 3: Sparking the Flame", duration: 7.5, lead: "jordan", emotion: "fierce", backdrop: "campfire_3_spark", camera: "low-angle", path: "straight",
+            dialogue: "Do not worry—I kept dry pine wood inside the tent! Watch this: one strong strike of flint and our campfire is roaring back to life!",
+            actions: [
+              { name: "Focus on Wood", clip: "build", duration: 2.3, speed: 1.0, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: -6, glow: "none" },
+              { name: "Strike Sparks", clip: "peak",  duration: 2.8, speed: 1.15, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 8,  glow: "none" },
+              { name: "Proud Nod",     clip: "nod",   duration: 2.4, speed: 1.0, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 0,  glow: "none" }
+            ]
+          },
+          {
+            beat: "Act 4: Cozy Under Stars", duration: 7.5, lead: "maya", emotion: "joy", backdrop: "campfire_4_stars", camera: "orbit", path: "straight",
+            dialogue: "The rain stopped and the whole starry sky opened up! Our bright fire is keeping everyone warm—what an unforgettable night in the woods!",
+            actions: [
+              { name: "Look at Stars", clip: "gaze_up", duration: 2.3, speed: 1.0,  fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: -6, glow: "none" },
+              { name: "Happy Smile",   clip: "smile",   duration: 3.0, speed: 1.15, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 10, glow: "none" },
+              { name: "Warm Nod",      clip: "nod",     duration: 2.2, speed: 1.0,  fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 0,  glow: "none" }
+            ]
+          }
+        ]
+      },
+      {
+        id: "mars_rover",
+        shortLabel: "🚀 Mars Rover Rescue",
+        title: "Mars Rover Rescue — Red Planet Mission",
+        logline: "A little rover explores a Martian crater (Act 1), a fierce dust storm buries its solar panels and drains its battery (Act 2), engineers trigger a motor shake to clear the dust and boost the antenna (Act 3), and Earth answers back (Act 4).",
+        env: "story", fx: "none", music: "utopia", ambience: "none", bloom: false, spotlights: true, cinema: false,
+        scenes: [
+          {
+            beat: "Act 1: Rover Explores Mars", duration: 7.5, lead: "elena", emotion: "wonder", backdrop: "mars_1_explore", camera: "closeup", path: "straight",
+            dialogue: "Look at our little rover rolling across the red crater on Mars! Its solar panels are shining at full power while Earth glows far up in the sky.",
+            actions: [
+              { name: "Watch Crater",  clip: "subtle",  duration: 2.4, speed: 0.95, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: -8, glow: "none" },
+              { name: "Gaze at Earth", clip: "gaze_up", duration: 2.7, speed: 1.0,  fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 6,  glow: "none" },
+              { name: "Proud Smile",   clip: "smile",   duration: 2.4, speed: 0.95, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 0,  glow: "none" }
+            ]
+          },
+          {
+            beat: "Act 2: Dust Storm & Low Power", duration: 7.5, lead: "claire", emotion: "urgent", backdrop: "mars_2_dust", camera: "dolly", path: "straight",
+            dialogue: "Alert! A huge Martian dust storm just buried the rover's solar panels! Its battery dropped into the red zone—if it shuts down, we lose it forever!",
+            actions: [
+              { name: "See Dust Storm", clip: "gasp",      duration: 2.3, speed: 1.15, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: -6,  glow: "none" },
+              { name: "Check Gauges",   clip: "gaze_scan", duration: 2.7, speed: 1.2,  fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: -10, glow: "none" },
+              { name: "Urgent Call",    clip: "nod",       duration: 2.5, speed: 1.1,  fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 6,   glow: "none" }
+            ]
+          },
+          {
+            beat: "Act 3: Clear Dust & Boost", duration: 7.5, lead: "jordan", emotion: "angry", backdrop: "mars_3_boost", camera: "low-angle", path: "straight",
+            dialogue: "We are not losing this rover today! Firing the panel-shake motors right now—blow that dust off and aim the radio dish straight back at Earth!",
+            actions: [
+              { name: "Lock Command",  clip: "build", duration: 2.3, speed: 1.05, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: -6, glow: "none" },
+              { name: "Defiant Shake", clip: "shake", duration: 2.6, speed: 1.2,  fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 8,  glow: "none" },
+              { name: "Send Beam",     clip: "peak",  duration: 2.6, speed: 1.1,  fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 0,  glow: "none" }
+            ]
+          },
+          {
+            beat: "Act 4: Earth Answers Back", duration: 7.5, lead: "maya", emotion: "joy", backdrop: "mars_4_contact", camera: "orbit", path: "straight",
+            dialogue: "It worked! The dust cleared, the rover's battery is back to one hundred percent green, and Earth just beamed a golden welcome signal all the way to Mars!",
+            actions: [
+              { name: "See Signal",   clip: "build", duration: 2.2, speed: 1.0,  fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: -6, glow: "none" },
+              { name: "Beaming Joy",  clip: "smile", duration: 3.1, speed: 1.15, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 10, glow: "none" },
+              { name: "Victory Nod",  clip: "nod",   duration: 2.2, speed: 1.0,  fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 0,  glow: "none" }
+            ]
+          }
+        ]
+      },
+      {
+        id: "city_balloon",
+        shortLabel: "🎈 The Runaway Balloon",
+        title: "The Runaway Balloon — Evening City Festival",
+        logline: "A bright red hot-air balloon launches peacefully over the city park (Act 1), strong winds push it toward the tall clocktower spire (Act 2), the pilot blasts the burner to climb safely over (Act 3), and it floats happily above evening fireworks (Act 4).",
+        env: "story", fx: "none", music: "rollin5", ambience: "none", bloom: false, spotlights: true, cinema: false,
+        scenes: [
+          {
+            beat: "Act 1: Festival Launch", duration: 7.5, lead: "elena", emotion: "joy", backdrop: "balloon_1_launch", camera: "closeup", path: "straight",
+            dialogue: "Look up over the city park! Our bright red hot-air balloon just lifted off into the pastel evening sky, floating right past the glowing clocktower!",
+            actions: [
+              { name: "Watch Launch", clip: "gaze_up", duration: 2.4, speed: 1.0, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: -8, glow: "none" },
+              { name: "Cheerful Smile", clip: "smile", duration: 2.7, speed: 1.05, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 6,  glow: "none" },
+              { name: "Happy Nod",    clip: "nod",     duration: 2.4, speed: 0.95, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 0,  glow: "none" }
+            ]
+          },
+          {
+            beat: "Act 2: Wind Near Tower", duration: 7.5, lead: "claire", emotion: "urgent", backdrop: "balloon_2_wind", camera: "dolly", path: "straight",
+            dialogue: "Watch out! A strong evening wind gust just caught the red balloon—it is drifting straight toward the pointed clocktower spire!",
+            actions: [
+              { name: "Gasp at Wind", clip: "gasp",      duration: 2.3, speed: 1.15, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: -6,  glow: "none" },
+              { name: "Track Balloon",clip: "gaze_scan", duration: 2.7, speed: 1.2,  fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: -10, glow: "none" },
+              { name: "Shout Warning",clip: "nod",       duration: 2.5, speed: 1.1,  fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 6,   glow: "none" }
+            ]
+          },
+          {
+            beat: "Act 3: Full Burner Climb", duration: 7.5, lead: "jordan", emotion: "fierce", backdrop: "balloon_3_climb", camera: "low-angle", path: "straight",
+            dialogue: "Pull the burner cord all the way! Blast the flame to full heat—lift that red balloon straight up and clear the clocktower roof!",
+            actions: [
+              { name: "Eyes on Spire", clip: "build", duration: 2.3, speed: 1.05, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: -6, glow: "none" },
+              { name: "Full Burner!",  clip: "peak",  duration: 2.8, speed: 1.15, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 8,  glow: "none" },
+              { name: "Clear the Top", clip: "nod",   duration: 2.4, speed: 1.0,  fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 0,  glow: "none" }
+            ]
+          },
+          {
+            beat: "Act 4: Floating Over Fireworks", duration: 7.5, lead: "maya", emotion: "joy", backdrop: "balloon_4_fireworks", camera: "orbit", path: "straight",
+            dialogue: "They cleared the tower! Now the red balloon is gliding peacefully high above the city while festival fireworks light up the night sky!",
+            actions: [
+              { name: "Watch Fireworks", clip: "gaze_up", duration: 2.3, speed: 1.0,  fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: -6, glow: "none" },
+              { name: "Radiant Smile",   clip: "smile",   duration: 3.0, speed: 1.15, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 10, glow: "none" },
+              { name: "Celebration Nod", clip: "nod",     duration: 2.2, speed: 1.0,  fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 0,  glow: "none" }
+            ]
+          }
+        ]
+      }
+    ];
+    const DEFAULT_STORY = STORY_PRESETS[0];
 
     /* =========================================================================
        STATE
        ========================================================================= */
-    const STORAGE_KEY = "cine3d_studio_v13";
+    const STORAGE_KEY = "cine3d_studio_v14";
 
     function defaultState() {
       return {
@@ -1551,10 +1694,9 @@
 
     function inferStoryBackdrop(text, actIdx = 0) {
       const p = String(text || "").toLowerCase();
-      if (/forest|tree|wood|meadow|fox|magic|firefl/.test(p)) return "forest_magic";
-      if (/space|planet|moon|orbit|nebula|galaxy|astronaut|mars/.test(p)) return "space_cosmos";
-      if (/city|cyber|neon|street|tokyo/.test(p)) return "city_neon";
-      if (/silver|starlight|constellation/.test(p)) return "starlight_sky";
+      if (/camp|fire|forest|tent|wood|pine|hiking/.test(p)) return ["campfire_1_warm", "campfire_2_rain", "campfire_3_spark", "campfire_4_stars"][actIdx % 4];
+      if (/mars|rover|space|planet|astronaut|moon|rocket|crater/.test(p)) return ["mars_1_explore", "mars_2_dust", "mars_3_boost", "mars_4_contact"][actIdx % 4];
+      if (/balloon|city|festival|clocktower|firework|park|skyline/.test(p)) return ["balloon_1_launch", "balloon_2_wind", "balloon_3_climb", "balloon_4_fireworks"][actIdx % 4];
       return ["lighthouse_1_sail", "lighthouse_2_storm", "lighthouse_3_relight", "lighthouse_4_home"][actIdx % 4];
     }
 
@@ -1762,6 +1904,298 @@
       ctx.fillText(`STORY ${pillLabels[stage - 1]}`, px + 14, py + 19);
     }
 
+    function drawStoryPill(ctx, W, label, accent = "rgba(148,163,184,0.45)", textColor = "#f8fafc") {
+      const px = W - 262, py = 54;
+      ctx.fillStyle = "rgba(15, 23, 42, 0.74)";
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.roundRect(px, py, 240, 30, 15); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = textColor;
+      ctx.font = "700 12px Inter, sans-serif";
+      ctx.fillText(`STORY ${label}`, px + 14, py + 19);
+    }
+
+    function drawCampfireStory(ctx, W, H, stage, t, frac) {
+      // Shared Pine Clearing, Cozy A-Frame Tent (right) & Stone Firepit (right-center) across all 4 Acts!
+      const sky = ctx.createLinearGradient(0, 0, 0, H * 0.75);
+      if (stage === 1) { sky.addColorStop(0, "#0b1930"); sky.addColorStop(0.6, "#1e3a5f"); sky.addColorStop(1, "#3b2f4a"); }
+      else if (stage === 2) { sky.addColorStop(0, "#060b14"); sky.addColorStop(0.6, "#172536"); sky.addColorStop(1, "#1e293b"); }
+      else if (stage === 3) { sky.addColorStop(0, "#0b1220"); sky.addColorStop(0.6, "#2b1b18"); sky.addColorStop(1, "#451a03"); }
+      else { sky.addColorStop(0, "#070e26"); sky.addColorStop(0.55, "#1e1b4b"); sky.addColorStop(1, "#312e81"); }
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+
+      // Stars & Moon in Stage 1 & Stage 4
+      if (stage === 1 || stage === 4) {
+        const starN = stage === 4 ? 70 : 28;
+        for (let i = 0; i < starN; i++) {
+          const a = 0.35 + 0.65 * Math.abs(Math.sin(t * 1.5 + i));
+          ctx.fillStyle = `rgba(254,249,195,${a.toFixed(2)})`;
+          ctx.beginPath(); ctx.arc(W * 0.3 + ((i * 89) % (W * 0.68)), 25 + ((i * 41) % 210), i % 4 === 0 ? 2.2 : 1.3, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = "#fef9c3";
+        ctx.beginPath(); ctx.arc(W * 0.84, 118, stage === 4 ? 30 : 22, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Layered pine tree silhouettes
+      ctx.fillStyle = stage === 2 ? "#061114" : "#082022";
+      for (let p = 0; p < 14; p++) {
+        const px = W * 0.22 + p * 56;
+        const ph = 155 + (p % 3) * 48;
+        ctx.beginPath(); ctx.moveTo(px, H * 0.78); ctx.lineTo(px + 34, H * 0.78 - ph); ctx.lineTo(px + 68, H * 0.78); ctx.closePath(); ctx.fill();
+      }
+      // Forest meadow ground
+      ctx.fillStyle = stage === 2 ? "#0c1b1d" : "#112a22";
+      ctx.fillRect(0, H * 0.72, W, H * 0.28);
+
+      // Same Cozy Yellow-Orange A-Frame Tent on the right!
+      const tx = W * 0.82, ty = H * 0.76;
+      const fireOn = stage !== 2;
+      ctx.fillStyle = fireOn ? "#d97706" : "#475569";
+      ctx.beginPath(); ctx.moveTo(tx - 65, ty); ctx.lineTo(tx, ty - 95); ctx.lineTo(tx + 65, ty); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = fireOn ? "#78350f" : "#1e293b";
+      ctx.beginPath(); ctx.moveTo(tx - 24, ty); ctx.lineTo(tx, ty - 58); ctx.lineTo(tx + 24, ty); ctx.closePath(); ctx.fill();
+      if (fireOn) {
+        ctx.fillStyle = "rgba(254,240,138,0.65)";
+        ctx.beginPath(); ctx.arc(tx, ty - 26, 8, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Same Stone Firepit & Wood Logs at right-center!
+      const fx = W * 0.62, fy = H * 0.78;
+      // Warm ground glow when fire is lit
+      if (fireOn) {
+        const gR = stage === 3 ? (115 + frac * 75) : (stage === 4 ? 175 : 140);
+        const fg = ctx.createRadialGradient(fx, fy - 24, 10, fx, fy - 24, gR);
+        fg.addColorStop(0, "rgba(254,240,138,0.65)"); fg.addColorStop(0.45, "rgba(249,115,22,0.28)"); fg.addColorStop(1, "rgba(249,115,22,0)");
+        ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(fx, fy - 24, gR, 0, Math.PI * 2); ctx.fill();
+      }
+      // Crossed logs + stones
+      ctx.strokeStyle = "#451a03"; ctx.lineWidth = 9;
+      ctx.beginPath(); ctx.moveTo(fx - 34, fy + 2); ctx.lineTo(fx + 34, fy - 12); ctx.moveTo(fx - 34, fy - 12); ctx.lineTo(fx + 34, fy + 2); ctx.stroke();
+      ctx.fillStyle = "#64748b";
+      for (let s = -3; s <= 3; s++) {
+        ctx.beginPath(); ctx.ellipse(fx + s * 13, fy + 8, 9, 5, 0, 0, Math.PI * 2); ctx.fill();
+      }
+
+      if (stage === 2) {
+        // Dead fire -> cold gray smoke wisps + heavy rain!
+        for (let sm = 0; sm < 5; sm++) {
+          const sy = fy - 18 - ((t * 36 + sm * 24) % 110);
+          const sx = fx + Math.sin(t * 2 + sm) * 14;
+          ctx.fillStyle = `rgba(148,163,184,${Math.max(0, 0.45 - (fy - sy) / 240).toFixed(2)})`;
+          ctx.beginPath(); ctx.arc(sx, sy, 12 + sm * 4, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.strokeStyle = "rgba(186,230,253,0.42)"; ctx.lineWidth = 1.6;
+        for (let r = 0; r < 60; r++) {
+          const rx = W * 0.25 + ((r * 83 + t * 60) % (W * 0.78));
+          const ry = (r * 53 + t * 460) % H;
+          ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 6, ry + 20); ctx.stroke();
+        }
+      } else {
+        // Animated flickering campfire flames!
+        const flameScale = stage === 3 ? (0.45 + frac * 0.75) : (stage === 4 ? 1.1 : 0.9);
+        const flick = Math.sin(t * 14) * 7;
+        ctx.fillStyle = "#f97316";
+        ctx.beginPath();
+        ctx.moveTo(fx - 34 * flameScale, fy - 4);
+        ctx.quadraticCurveTo(fx - 26 * flameScale, fy - 62 * flameScale, fx + flick * 0.6, fy - (96 * flameScale + flick));
+        ctx.quadraticCurveTo(fx + 26 * flameScale, fy - 62 * flameScale, fx + 34 * flameScale, fy - 4);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#fef08a";
+        ctx.beginPath();
+        ctx.moveTo(fx - 18 * flameScale, fy - 4);
+        ctx.quadraticCurveTo(fx - 12 * flameScale, fy - 38 * flameScale, fx - flick * 0.4, fy - (62 * flameScale));
+        ctx.quadraticCurveTo(fx + 12 * flameScale, fy - 38 * flameScale, fx + 18 * flameScale, fy - 4);
+        ctx.closePath(); ctx.fill();
+        // Rising embers / golden fireflies
+        for (let e = 0; e < 24; e++) {
+          const ex = fx + Math.sin(t * 1.9 + e * 2.1) * (stage === 1 || stage === 4 ? 180 : 55);
+          const ey = fy - 20 - ((t * (38 + (e % 4) * 14) + e * 31) % 240);
+          ctx.fillStyle = "rgba(254,240,138,0.85)";
+          ctx.beginPath(); ctx.arc(ex, ey, 2.5, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      const labels = ["1. Warm Campfire", "2. Rain Puts Fire Out", "3. Sparking Flame", "4. Cozy Under Stars"];
+      drawStoryPill(ctx, W, labels[stage - 1], stage === 2 ? "rgba(96,165,250,0.75)" : "rgba(251,146,60,0.8)", stage === 2 ? "#93c5fd" : "#fef08a");
+    }
+
+    function drawMarsRoverStory(ctx, W, H, stage, t, frac) {
+      // Shared Red Planet Horizon, Earth-dot in Sky, and 6-Wheeled Mars Rover across all 4 Acts!
+      const sky = ctx.createLinearGradient(0, 0, 0, H * 0.72);
+      if (stage === 1) { sky.addColorStop(0, "#1c0d14"); sky.addColorStop(0.55, "#7c2d12"); sky.addColorStop(1, "#ea580c"); }
+      else if (stage === 2) { sky.addColorStop(0, "#431407"); sky.addColorStop(0.55, "#9a3412"); sky.addColorStop(1, "#c2410c"); }
+      else if (stage === 3) { sky.addColorStop(0, "#1e1b4b"); sky.addColorStop(0.55, "#7c2d12"); sky.addColorStop(1, "#b45309"); }
+      else { sky.addColorStop(0, "#0b1120"); sky.addColorStop(0.55, "#3b1d52"); sky.addColorStop(1, "#c2410c"); }
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+
+      // Stars & Earth dot in upper right sky (dimmed during dust storm)
+      const earthX = W * 0.85, earthY = 128;
+      if (stage !== 2) {
+        for (let i = 0; i < 45; i++) {
+          ctx.fillStyle = `rgba(248,250,252,${(0.3 + 0.7 * Math.abs(Math.sin(t + i))).toFixed(2)})`;
+          ctx.fillRect(W * 0.32 + ((i * 97) % (W * 0.66)), 22 + ((i * 43) % 190), 2, 2);
+        }
+        ctx.fillStyle = "#38bdf8"; ctx.beginPath(); ctx.arc(earthX, earthY, 14, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#4ade80"; ctx.beginPath(); ctx.arc(earthX - 3, earthY - 2, 5, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Red Martian ridge + crater ground
+      ctx.fillStyle = "#7c2d12";
+      ctx.beginPath(); ctx.moveTo(0, H * 0.68); ctx.quadraticCurveTo(W * 0.55, H * 0.56, W * 0.78, H * 0.64); ctx.lineTo(W, H * 0.60); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#9a3412"; ctx.fillRect(0, H * 0.72, W, H * 0.28);
+
+      // Same 6-Wheeled Mars Rover at right-center!
+      const rx = stage === 1 ? (W * 0.56 + frac * 75) : (W * 0.65 + (stage === 3 ? Math.sin(t * 28) * 4 : 0));
+      const ry = H * 0.74;
+      // Wheels
+      ctx.fillStyle = "#1e293b";
+      [-34, 0, 34].forEach(wx => { ctx.beginPath(); ctx.arc(rx + wx, ry + 14, 11, 0, Math.PI * 2); ctx.fill(); });
+      // Rover chassis
+      ctx.fillStyle = "#e2e8f0"; ctx.fillRect(rx - 44, ry - 18, 88, 26);
+      // Solar panels (clean blue in 1,3,4; dusty brown-gray in Stage 2!)
+      ctx.fillStyle = stage === 2 ? "#78350f" : "#1d4ed8";
+      ctx.fillRect(rx - 82, ry - 12, 36, 12);
+      ctx.fillRect(rx + 46, ry - 12, 36, 12);
+      // Camera mast & Radio dish
+      ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(rx - 18, ry - 18); ctx.lineTo(rx - 18, ry - 56); ctx.moveTo(rx + 22, ry - 18); ctx.lineTo(rx + 28, ry - 48); ctx.stroke();
+      ctx.fillStyle = "#f8fafc"; ctx.fillRect(rx - 30, ry - 66, 24, 14);
+      ctx.fillStyle = stage === 2 ? "#ef4444" : "#22c55e";
+      ctx.beginPath(); ctx.arc(rx - 18, ry - 59, 4, 0, Math.PI * 2); ctx.fill();
+      // Dish arc
+      ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(rx + 30, ry - 52, 16, 0.6, 2.5); ctx.stroke();
+
+      // Stage 3: Cyan beam shooting UP to Earth! Stage 4: Golden answer waves beaming DOWN from Earth!
+      if (stage === 3) {
+        ctx.strokeStyle = "rgba(56,189,248,0.85)"; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(rx + 34, ry - 56); ctx.lineTo(earthX, earthY); ctx.stroke();
+        for (let k = 0; k < 4; k++) {
+          const p = ((t * 0.9 + k * 0.25) % 1);
+          const bx = rx + 34 + (earthX - (rx + 34)) * p;
+          const by = ry - 56 + (earthY - (ry - 56)) * p;
+          ctx.strokeStyle = "rgba(125,211,252,0.9)"; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.arc(bx, by, 10 + p * 18, 0, Math.PI * 2); ctx.stroke();
+        }
+      } else if (stage === 4) {
+        for (let k = 0; k < 4; k++) {
+          const p = ((t * 0.75 + k * 0.25) % 1);
+          const bx = earthX + (rx + 34 - earthX) * p;
+          const by = earthY + (ry - 56 - earthY) * p;
+          ctx.strokeStyle = `rgba(254,240,138,${(1 - p * 0.5).toFixed(2)})`; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.arc(bx, by, 14 + p * 22, 0, Math.PI * 2); ctx.stroke();
+        }
+      }
+
+      // Stage 2: Swirling Martian Dust Storm!
+      if (stage === 2) {
+        ctx.fillStyle = "rgba(194,65,12,0.34)";
+        for (let d = 0; d < 12; d++) {
+          const dx = ((d * 110 + t * 240) % (W + 180)) - 90;
+          ctx.beginPath(); ctx.ellipse(dx, 140 + (d % 5) * 80, 120, 22, -0.1, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      // Clear Battery Status Pill on Rover HUD
+      const batPct = stage === 1 ? 92 : (stage === 2 ? Math.max(8, Math.round(22 - frac * 12)) : (stage === 3 ? Math.round(35 + frac * 55) : 100));
+      const batCol = stage === 2 ? "#ef4444" : (stage === 3 ? "#facc15" : "#22c55e");
+      ctx.fillStyle = "rgba(15,23,42,0.75)"; ctx.fillRect(rx - 48, ry + 34, 96, 20);
+      ctx.fillStyle = batCol; ctx.fillRect(rx - 45, ry + 37, (90 * batPct) / 100, 14);
+      ctx.fillStyle = "#fff"; ctx.font = "800 10px Inter, sans-serif";
+      ctx.fillText(`POWER ${batPct}%`, rx - 30, ry + 48);
+
+      const labels = ["1. Rover Explores", "2. Dust & Low Power", "3. Clear & Signal", "4. Earth Answers"];
+      drawStoryPill(ctx, W, labels[stage - 1], batCol, stage === 2 ? "#fca5a5" : "#fef08a");
+    }
+
+    function drawBalloonStory(ctx, W, H, stage, t, frac) {
+      // Shared City Park Skyline, Tall Clocktower Spire (right), and Bright Red Hot-Air Balloon across all 4 Acts!
+      const sky = ctx.createLinearGradient(0, 0, 0, H);
+      if (stage === 1) { sky.addColorStop(0, "#1d4ed8"); sky.addColorStop(0.55, "#c084fc"); sky.addColorStop(1, "#fbcfe8"); }
+      else if (stage === 2) { sky.addColorStop(0, "#0f172a"); sky.addColorStop(0.55, "#334155"); sky.addColorStop(1, "#475569"); }
+      else if (stage === 3) { sky.addColorStop(0, "#1e1b4b"); sky.addColorStop(0.55, "#4c1d95"); sky.addColorStop(1, "#9a3412"); }
+      else { sky.addColorStop(0, "#05091a"); sky.addColorStop(0.6, "#172554"); sky.addColorStop(1, "#1e3a8a"); }
+      ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+
+      // Stage 4: Celebratory golden & cyan fireworks blooming in night sky!
+      if (stage === 4) {
+        const bursts = [[W * 0.56, 130, "#fde047"], [W * 0.84, 150, "#38bdf8"], [W * 0.72, 105, "#f472b6"]];
+        bursts.forEach(([fx2, fy2, col], bi) => {
+          const r = 12 + ((t * 48 + bi * 28) % 62);
+          const a = Math.max(0, 1 - r / 68);
+          ctx.strokeStyle = col; ctx.globalAlpha = a; ctx.lineWidth = 2.2;
+          for (let ray = 0; ray < 12; ray++) {
+            const ang = (ray / 12) * Math.PI * 2;
+            ctx.beginPath();
+            ctx.moveTo(fx2 + Math.cos(ang) * (r * 0.35), fy2 + Math.sin(ang) * (r * 0.35));
+            ctx.lineTo(fx2 + Math.cos(ang) * r, fy2 + Math.sin(ang) * r);
+            ctx.stroke();
+          }
+          ctx.globalAlpha = 1;
+        });
+      }
+
+      // Same City Skyline + Tall Clocktower Spire on the right (x = W * 0.79)!
+      ctx.fillStyle = "#0b1120";
+      [0.34, 0.42, 0.50, 0.58, 0.66, 0.86, 0.93].forEach((xf, bi) => {
+        const bh = 85 + (bi % 3) * 35;
+        ctx.fillRect(W * xf, H - bh, 64, bh);
+        ctx.fillStyle = "rgba(254,240,138,0.45)";
+        for (let wy = H - bh + 12; wy < H - 16; wy += 18) ctx.fillRect(W * xf + 12, wy, 10, 8), ctx.fillRect(W * xf + 34, wy, 10, 8);
+        ctx.fillStyle = "#0b1120";
+      });
+      const cx = W * 0.79, cTop = H - 255;
+      ctx.fillStyle = "#1e293b"; ctx.fillRect(cx - 26, cTop, 52, 255);
+      // Pointed Clocktower Spire
+      ctx.beginPath(); ctx.moveTo(cx - 28, cTop); ctx.lineTo(cx, cTop - 68); ctx.lineTo(cx + 28, cTop); ctx.closePath(); ctx.fill();
+      // Glowing Clock Face
+      ctx.fillStyle = "#fef08a"; ctx.beginPath(); ctx.arc(cx, cTop + 34, 15, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(cx, cTop + 34); ctx.lineTo(cx, cTop + 23); ctx.moveTo(cx, cTop + 34); ctx.lineTo(cx + 8, cTop + 34); ctx.stroke();
+
+      // Stage 2: Strong sweeping wind streaks pushing toward clocktower!
+      if (stage === 2) {
+        ctx.strokeStyle = "rgba(226,232,240,0.45)"; ctx.lineWidth = 2;
+        for (let w = 0; w < 14; w++) {
+          const wx = W * 0.3 + ((w * 90 + t * 280) % (W * 0.72));
+          const wy = 90 + (w % 6) * 48;
+          ctx.beginPath(); ctx.moveTo(wx, wy); ctx.lineTo(wx + 55, wy + 4); ctx.stroke();
+        }
+      }
+
+      // Same Bright Red Hot-Air Balloon moving through its 4-Act journey!
+      const bx = stage === 1 ? (W * 0.56 + frac * 30)
+               : stage === 2 ? (W * 0.62 + frac * 65) // drifting dangerously close to clocktower!
+               : stage === 3 ? (W * 0.69 + frac * 45) // climbing steeply UP & OVER spire!
+               : (W * 0.66 + Math.sin(t * 0.9) * 18); // floating peacefully high!
+      const by = stage === 1 ? (H * 0.56 - frac * 55)
+               : stage === 2 ? (H * 0.48 + Math.sin(t * 5) * 6)
+               : stage === 3 ? (H * 0.44 - frac * 115)
+               : (H * 0.34 + Math.sin(t * 1.4) * 8);
+
+      // Balloon Envelope (red & cream stripes)
+      ctx.save(); ctx.translate(bx, by);
+      ctx.rotate(stage === 2 ? 0.16 : Math.sin(t * 1.5) * 0.04);
+      ctx.fillStyle = "#dc2626";
+      ctx.beginPath(); ctx.arc(0, 0, 44, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#fef2f2";
+      ctx.beginPath(); ctx.ellipse(0, 0, 18, 43, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#b91c1c";
+      ctx.beginPath(); ctx.moveTo(-24, 34); ctx.lineTo(24, 34); ctx.lineTo(14, 52); ctx.lineTo(-14, 52); ctx.closePath(); ctx.fill();
+      // Burner Flame (HUGE roaring flame in Stage 3!)
+      const flameH = stage === 3 ? 24 + Math.sin(t * 18) * 5 : (stage === 2 ? 6 : 12);
+      ctx.fillStyle = "#fde047";
+      ctx.beginPath(); ctx.arc(0, 56, flameH * 0.65, 0, Math.PI * 2); ctx.fill();
+      // Wicker basket
+      ctx.strokeStyle = "#cbd5e1"; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(-11, 52); ctx.lineTo(-10, 72); ctx.moveTo(11, 52); ctx.lineTo(10, 72); ctx.stroke();
+      ctx.fillStyle = "#92400e"; ctx.fillRect(-13, 72, 26, 18);
+      ctx.restore();
+
+      const labels = ["1. Festival Launch", "2. Wind Near Tower", "3. Full Burner Climb", "4. Above Fireworks"];
+      drawStoryPill(ctx, W, labels[stage - 1], stage === 2 ? "rgba(249,115,22,0.8)" : "rgba(250,204,21,0.8)", stage === 2 ? "#fdba74" : "#fef08a");
+    }
+
     function drawStoryBackdrop(ctx, W, H, backdropId, emo, t, frac, customImg) {
       ctx.save();
       // 0. If user uploaded a custom illustration/photo for this Act, render with gentle Ken Burns pan!
@@ -1785,6 +2219,30 @@
           drawLighthouseStory(ctx, W, H, 3, t, frac);
         } else if (id === "lighthouse_4_home") {
           drawLighthouseStory(ctx, W, H, 4, t, frac);
+        } else if (id === "campfire_1_warm") {
+          drawCampfireStory(ctx, W, H, 1, t, frac);
+        } else if (id === "campfire_2_rain") {
+          drawCampfireStory(ctx, W, H, 2, t, frac);
+        } else if (id === "campfire_3_spark") {
+          drawCampfireStory(ctx, W, H, 3, t, frac);
+        } else if (id === "campfire_4_stars") {
+          drawCampfireStory(ctx, W, H, 4, t, frac);
+        } else if (id === "mars_1_explore") {
+          drawMarsRoverStory(ctx, W, H, 1, t, frac);
+        } else if (id === "mars_2_dust") {
+          drawMarsRoverStory(ctx, W, H, 2, t, frac);
+        } else if (id === "mars_3_boost") {
+          drawMarsRoverStory(ctx, W, H, 3, t, frac);
+        } else if (id === "mars_4_contact") {
+          drawMarsRoverStory(ctx, W, H, 4, t, frac);
+        } else if (id === "balloon_1_launch") {
+          drawBalloonStory(ctx, W, H, 1, t, frac);
+        } else if (id === "balloon_2_wind") {
+          drawBalloonStory(ctx, W, H, 2, t, frac);
+        } else if (id === "balloon_3_climb") {
+          drawBalloonStory(ctx, W, H, 3, t, frac);
+        } else if (id === "balloon_4_fireworks") {
+          drawBalloonStory(ctx, W, H, 4, t, frac);
         } else if (id === "starlight_sky") {
           // ACT I: Silver light rising in the dark over drifting clouds & city horizon
           const g = ctx.createLinearGradient(0, 0, 0, H);
@@ -3380,16 +3838,15 @@
       const e2 = /angry|fight|betray/.test(p) ? "angry" : (/sad|lonely/.test(p) ? "sad" : "urgent");
       const e3 = /calm|peace/.test(p) ? "calm" : (/sad|grief/.test(p) ? "sad" : "angry");
       const e4 = /sad|tragic/.test(p) ? "sad" : (/calm|relief/.test(p) ? "calm" : "joy");
-      const bgBase = inferStoryBackdrop(promptText, 0);
-      const isLH = bgBase.startsWith("lighthouse_");
       const shortTitle = promptText.split(/\s+/).slice(0, 6).join(" ") || "One Simple 4-Act Story";
       return {
+        id: "custom",
         title: shortTitle,
         logline: `One clear, connected 4-Act story: "${promptText}".`,
         env: "story", fx: "none", music: "js_song", ambience: "none", bloom: false, spotlights: true, cinema: false,
         scenes: [
           {
-            beat: "Act 1: Beginning", duration: 7.5, lead: castPool[0], emotion: e1, backdrop: isLH ? "lighthouse_1_sail" : bgBase, camera: "closeup",
+            beat: "Act 1: Beginning", duration: 7.5, lead: castPool[0], emotion: e1, backdrop: inferStoryBackdrop(promptText, 0), camera: "closeup",
             dialogue: `Our story begins peacefully: ${promptText}. Everything looks calm and full of promise.`,
             actions: [
               { name: "Watch Scene", clip: "subtle", duration: 2.5, speed: 0.95, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: -8, glow: "none" },
@@ -3398,7 +3855,7 @@
             ]
           },
           {
-            beat: "Act 2: Problem", duration: 7.5, lead: castPool[1], emotion: e2, backdrop: isLH ? "lighthouse_2_storm" : bgBase, camera: "dolly",
+            beat: "Act 2: Problem", duration: 7.5, lead: castPool[1], emotion: e2, backdrop: inferStoryBackdrop(promptText, 1), camera: "dolly",
             dialogue: `Suddenly, trouble hits! Things just went wrong and we need help right away before it is too late!`,
             actions: [
               { name: "React to Problem", clip: "gasp",      duration: 2.3, speed: 1.1, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: -6,  glow: "none" },
@@ -3407,7 +3864,7 @@
             ]
           },
           {
-            beat: "Act 3: Action", duration: 7.5, lead: castPool[2], emotion: e3, backdrop: isLH ? "lighthouse_3_relight" : bgBase, camera: "low-angle",
+            beat: "Act 3: Action", duration: 7.5, lead: castPool[2], emotion: e3, backdrop: inferStoryBackdrop(promptText, 2), camera: "low-angle",
             dialogue: `Hold on—I am stepping in right now to fix what went wrong and guide everyone safely through!`,
             actions: [
               { name: "Focus In",   clip: "build", duration: 2.3, speed: 1.0, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: -6, glow: "none" },
@@ -3416,7 +3873,7 @@
             ]
           },
           {
-            beat: "Act 4: Happy Ending", duration: 7.5, lead: castPool[3], emotion: e4, backdrop: isLH ? "lighthouse_4_home" : bgBase, camera: "orbit",
+            beat: "Act 4: Happy Ending", duration: 7.5, lead: castPool[3], emotion: e4, backdrop: inferStoryBackdrop(promptText, 3), camera: "orbit",
             dialogue: `It worked! The danger passed, everything turned out okay, and everyone made it home safe and sound!`,
             actions: [
               { name: "Watch Ending", clip: "build", duration: 2.2, speed: 1.0,  fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: -6, glow: "none" },
@@ -3700,8 +4157,15 @@ Each of the 4 acts MUST have a clear emotion, matching story backdrop, and 3 fac
     }
 
     function renderStageChrome() {
-      document.getElementById("movie-title-heading").textContent = state.movie.title || "4-Shot Avatar Story";
-      document.getElementById("movie-logline").textContent = state.movie.logline || "Avatar-only 4-shot story — each solo avatar speaks with emotion.";
+      document.getElementById("movie-title-heading").textContent = state.movie.title || "4-Act Visual Story";
+      document.getElementById("movie-logline").textContent = state.movie.logline || "Choose a connected 4-Act visual story.";
+      const presetEl = document.getElementById("story-preset-row");
+      if (presetEl) {
+        const curId = state.movie.id || "";
+        presetEl.innerHTML = STORY_PRESETS.map(p =>
+          `<button class="preset-btn ${p.id === curId ? "active" : ""}" data-story="${p.id}" onclick="selectStoryPreset('${p.id}')">${esc(p.shortLabel)}</button>`
+        ).join("");
+      }
       document.getElementById("story-beats-row").innerHTML = (state.movie.scenes || []).map((s, i) => {
         const charName = ASSETS.find(a => a.id === s.lead)?.name || s.lead;
         const emo = getEmotion(s.emotion || "wonder");
@@ -3885,8 +4349,15 @@ Each of the 4 acts MUST have a clear emotion, matching story backdrop, and 3 fac
     function onPathsToggle() { state.showPaths = document.getElementById("chk-paths").checked; lastPathKey = ""; saveState(); }
     function onCinemaToggle() { state.movie.cinema = document.getElementById("chk-cinema").checked; document.getElementById("stage-wrap").classList.toggle("cinema", state.movie.cinema); saveState(); }
 
+    function selectStoryPreset(presetId) {
+      const found = STORY_PRESETS.find(p => p.id === presetId) || STORY_PRESETS[0];
+      state.movie = JSON.parse(JSON.stringify(found));
+      applyMovieToStage(false);
+    }
+
     function resetStoryOnly() {
-      state.movie = JSON.parse(JSON.stringify(DEFAULT_STORY));
+      const cur = STORY_PRESETS.find(p => p.id === state.movie?.id) || STORY_PRESETS[0];
+      state.movie = JSON.parse(JSON.stringify(cur));
       applyMovieToStage(false);
     }
 
@@ -4019,7 +4490,7 @@ Each of the 4 acts MUST have a clear emotion, matching story backdrop, and 3 fac
     }
 
     Object.assign(window, {
-      switchTab, resetStoryOnly, directMovieFromPrompt, togglePlay, restartMovie,
+      switchTab, selectStoryPreset, resetStoryOnly, directMovieFromPrompt, togglePlay, restartMovie,
       jumpToScene, handleGlbUpload, handleSetUpload, castAsset, onEnvChange,
       onFxChange, onBloomToggle, onSpotsToggle, onPathsToggle, onCinemaToggle,
       selectMusicTrack, previewMusicTrack, stopAudioPreview, handleMusicUpload,
