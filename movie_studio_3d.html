@@ -880,19 +880,19 @@
     import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 
     /* =========================================================================
-       6 DISTINCT 3D HUMAN FACES (52 ARKIT FACIAL BLENDSHAPES + LIP-SYNC)
+       5 REALISTIC 3D HUMANS WITH HAIR, EYES & FULL ARKIT FACIAL BLENDSHAPES
        ========================================================================= */
     const THREE_GLB = "https://cdn.jsdelivr.net/gh/mrdoob/three.js@r170/examples/models/gltf/";
-    const FACECAP_GLB = `${THREE_GLB}facecap.glb`;
+    const TH_AVATARS = "https://cdn.jsdelivr.net/gh/met4citizen/TalkingHead@main/avatars/";
+    const RPM_GIRL = "https://cdn.jsdelivr.net/gh/wass08/r3f-virtual-girlfriend-frontend@main/public/models/64f1a714fe61576b46f27ca2.glb";
     const TOKYO_GLB = `${THREE_GLB}LittlestTokyo.glb`;
 
     const ASSETS = [
-      { id: "elena",  name: "Elena",  kind: "actor", role: "Act I • Expressive Lead",    voicePitch: 1.16, url: FACECAP_GLB, targetHeight: 1.55, skinTint: 0xefc6ae, scaleX: 0.96, scaleY: 1.02, status: "loading", clips: [] },
-      { id: "marcus", name: "Marcus", kind: "actor", role: "Act II • Urgent Strategist", voicePitch: 0.84, url: FACECAP_GLB, targetHeight: 1.58, skinTint: 0xa06b4c, scaleX: 1.07, scaleY: 0.99, status: "loading", clips: [] },
-      { id: "david",  name: "David",  kind: "actor", role: "Act III • Fierce Commander", voicePitch: 0.74, url: FACECAP_GLB, targetHeight: 1.60, skinTint: 0xdca984, scaleX: 1.09, scaleY: 0.97, status: "loading", clips: [] },
-      { id: "maya",   name: "Maya",   kind: "actor", role: "Act IV • Radiant Optimist",  voicePitch: 1.20, url: FACECAP_GLB, targetHeight: 1.54, skinTint: 0xe6b58f, scaleX: 0.95, scaleY: 1.03, status: "loading", clips: [] },
-      { id: "claire", name: "Claire", kind: "actor", role: "Mysterious Confidante",      voicePitch: 1.06, url: FACECAP_GLB, targetHeight: 1.54, skinTint: 0xe8cab9, scaleX: 0.93, scaleY: 1.04, status: "loading", clips: [] },
-      { id: "leo",    name: "Leo",    kind: "actor", role: "Calm Mentor",                voicePitch: 0.88, url: FACECAP_GLB, targetHeight: 1.58, skinTint: 0xc18560, scaleX: 1.04, scaleY: 1.00, status: "loading", clips: [] }
+      { id: "elena",  name: "Elena",  kind: "actor", role: "Act I • Realistic Brunette",  voicePitch: 1.15, url: `${TH_AVATARS}brunette.glb`,  targetHeight: 1.72, faceDist: 0.90, yOffset: -0.02, priority: 1, status: "loading", clips: [] },
+      { id: "claire", name: "Claire", kind: "actor", role: "Act II • Photoreal Avaturn",  voicePitch: 1.08, url: `${TH_AVATARS}avaturn.glb`,   targetHeight: 1.72, faceDist: 0.70, yOffset: -0.03, priority: 2, status: "loading", clips: [] },
+      { id: "jordan", name: "Jordan", kind: "actor", role: "Act III • Real-Scan Male",    voicePitch: 0.76, url: `${TH_AVATARS}avatarsdk.glb`, targetHeight: 1.72, faceDist: 0.76, yOffset: -0.03, priority: 2, status: "loading", clips: [] },
+      { id: "maya",   name: "Maya",   kind: "actor", role: "Act IV • Stylish Performer",  voicePitch: 1.20, url: RPM_GIRL,                     targetHeight: 1.72, faceDist: 0.90, yOffset: -0.02, priority: 1, status: "loading", clips: [] },
+      { id: "sora",   name: "Sora",   kind: "actor", role: "Expressive Alternate Cast",   voicePitch: 1.12, url: `${TH_AVATARS}vroid.glb`,     targetHeight: 1.72, faceDist: 0.88, yOffset: -0.02, priority: 2, status: "loading", clips: [] }
     ];
 
     const ACTIONS = ["build", "peak", "gasp", "gaze_up", "gaze_scan", "nod", "shake", "smile", "frown", "wink", "subtle"];
@@ -929,7 +929,7 @@
       angry: {
         id: "angry", label: "Angry", icon: "😠", color: "#991b1b", stageColor: "#dc2626", bg: "rgba(220,38,38,0.22)", text: "#fca5a5",
         rim: 0xdc2626, key: 0xffe4e4, pitchDelta: -0.22, rateMult: 1.10, tiltX: 0.09, sway: 0.04, pulseHz: 6.2,
-        blend: { browDown_L: 1.0, browDown_R: 1.0, noseSneer_L: 0.84, noseSneer_R: 0.84, eyeSquint_L: 0.66, eyeSquint_R: 0.66, mouthFrown_L: 0.72, mouthFrown_R: 0.72, mouthPress_L: 0.58, mouthPress_R: 0.58, mouthUpperUp_L: 0.34, mouthUpperUp_R: 0.34, jawForward: 0.44 }
+        blend: { browDown_L: 1.0, browDown_R: 1.0, noseSneer_L: 0.72, noseSneer_R: 0.72, eyeSquint_L: 0.64, eyeSquint_R: 0.64, mouthFrown_L: 0.78, mouthFrown_R: 0.78, mouthPress_L: 0.68, mouthPress_R: 0.68, jawForward: 0.35 }
       },
       mysterious: {
         id: "mysterious", label: "Mysterious", icon: "🔮", color: "#7e22ce", stageColor: "#a855f7", bg: "rgba(168,85,247,0.18)", text: "#d8b4fe",
@@ -1009,9 +1009,9 @@
     ];
 
     const DEFAULT_STORY = {
-      id: "four_human_faces",
-      title: "The Starlight Signal — Four Human Faces",
-      logline: "Human faces only, zero background — four acts of close-up 3D facial acting powered by 52 ARKit blendshapes (eyebrows, eyes, blinks, smile, frown, jaw & live lip-sync) with emotional voices.",
+      id: "four_real_humans",
+      title: "The Starlight Signal — Four Real Human Portraits",
+      logline: "Realistic 3D humans with hair, eyelashes, and 52 ARKit facial expressions across all 4 Acts — close-up face-only shots with zero background, real head acting, and emotional voices.",
       env: "none",
       fx: "none",
       music: "bad_cat",
@@ -1030,16 +1030,16 @@
           ]
         },
         {
-          beat: "Act II: Conflict", duration: 7.2, lead: "marcus", emotion: "urgent", camera: "dolly", path: "straight",
+          beat: "Act II: Conflict", duration: 7.2, lead: "claire", emotion: "urgent", camera: "dolly", path: "straight",
           dialogue: "Listen to me—there is no time left! The signal is fading fast and we only get one chance to answer it!",
           actions: [
             { name: "Lock Eyes",        clip: "build",     duration: 2.2, speed: 1.1, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 0,   glow: "none" },
-            { name: "Scan Left & Right",clip: "gaze_scan", duration: 2.6, speed: 1.2, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: -14, glow: "none" },
+            { name: "Scan Left & Right",clip: "gaze_scan", duration: 2.6, speed: 1.2, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: -12, glow: "none" },
             { name: "Urgent Plea",      clip: "nod",       duration: 2.4, speed: 1.1, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 8,   glow: "none" }
           ]
         },
         {
-          beat: "Act III: Climax", duration: 7.2, lead: "david", emotion: "angry", camera: "low-angle", path: "straight",
+          beat: "Act III: Climax", duration: 7.2, lead: "jordan", emotion: "angry", camera: "low-angle", path: "straight",
           dialogue: "Enough hesitation! I am not backing down—open the channel right now and give it everything we have!",
           actions: [
             { name: "Hard Glare",     clip: "build", duration: 2.2, speed: 1.0, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: -8, glow: "none" },
@@ -1052,7 +1052,7 @@
           dialogue: "We did it! Look—the whole sky just lit up! Every single voice out there is finally answering back!",
           actions: [
             { name: "Eyes Light Up", clip: "build", duration: 2.0, speed: 1.0, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: -8, glow: "none" },
-            { name: "Beaming Smile", clip: "smile", duration: 3.2, speed: 1.15, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 12, glow: "none" },
+            { name: "Beaming Smile", clip: "smile", duration: 3.2, speed: 1.15, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 10, glow: "none" },
             { name: "Warm Nod",      clip: "nod",   duration: 2.2, speed: 1.0, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 0,  glow: "none" }
           ]
         }
@@ -1062,7 +1062,7 @@
     /* =========================================================================
        STATE
        ========================================================================= */
-    const STORAGE_KEY = "cine3d_studio_v8";
+    const STORAGE_KEY = "cine3d_studio_v10";
 
     function defaultState() {
       return {
@@ -1117,12 +1117,12 @@
     const pmremGen = new THREE.PMREMGenerator(renderer);
     scene3d.environment = pmremGen.fromScene(new RoomEnvironment(), 0.04).texture;
 
-    const camera = new THREE.PerspectiveCamera(36, 16 / 9, 0.1, 120);
-    camera.position.set(0, 1.02, 2.25);
+    const camera = new THREE.PerspectiveCamera(26, 16 / 9, 0.05, 80);
+    camera.position.set(0, 1.0, 0.96);
 
     const controls = new OrbitControls(camera, canvas);
     controls.enableDamping = true;
-    controls.target.set(0, 1.0, 0);
+    controls.target.set(0, 0.99, 0);
 
     // Post-Processing Composer with UnrealBloomPass
     const composer = new EffectComposer(renderer);
@@ -1255,78 +1255,108 @@
       return pivot;
     }
 
-    let faceTemplatePromise = null;
-    function getFaceTemplate(url) {
-      if (url === FACECAP_GLB) {
-        if (!faceTemplatePromise) faceTemplatePromise = gltfLoader.loadAsync(FACECAP_GLB);
-        return faceTemplatePromise;
-      }
-      return gltfLoader.loadAsync(url);
+    function normalizeMorphKey(k) {
+      return String(k || "")
+        .replace(/_L$/i, "Left")
+        .replace(/_R$/i, "Right")
+        .toLowerCase();
     }
 
     function normalizeFaceModel(root, asset) {
-      const targetHeight = asset.targetHeight || 1.55;
-      const morphMeshes = [];
+      const morphEntries = [];
+      let headBone = null, neckBone = null, leftEyeNode = null, rightEyeNode = null, headMesh = null;
+
       root.traverse(obj => {
+        const nm = obj.name || "";
+        const low = nm.toLowerCase();
         if (obj.isMesh) {
           obj.castShadow = true;
           obj.receiveShadow = true;
-          if (obj.material) {
-            obj.material = Array.isArray(obj.material) ? obj.material.map(m => m.clone()) : obj.material.clone();
-            // Apply subtle natural skin tone tint ONLY to skin/head mesh (keep eyes & teeth crisp white/natural!)
-            const nm = (obj.name || "").toLowerCase();
-            const isEyeOrTeeth = /eye|teeth|tooth|tongue|cornea|iris/.test(nm);
-            if (!isEyeOrTeeth && asset.skinTint && obj.material.color) {
-              obj.material.color.setHex(asset.skinTint);
-            }
-            if (obj.material.roughness !== undefined && !isEyeOrTeeth) {
-              obj.material.roughness = Math.max(0.42, obj.material.roughness);
-            }
-          }
+          obj.frustumCulled = false;
+          if (!headMesh && /head|face/.test(low) && !/hair|eye|teeth|lash/.test(low)) headMesh = obj;
           if (obj.morphTargetDictionary && obj.morphTargetInfluences) {
-            obj.morphTargetInfluences = obj.morphTargetInfluences.slice();
-            morphMeshes.push(obj);
+            const lookup = new Map();
+            for (const [k, idx] of Object.entries(obj.morphTargetDictionary)) {
+              lookup.set(k.toLowerCase(), idx);
+              lookup.set(normalizeMorphKey(k), idx);
+            }
+            morphEntries.push({ mesh: obj, lookup });
           }
+        }
+        if ((obj.isBone || obj.type === "Bone" || obj.type === "Object3D") && !obj.isMesh) {
+          if (!headBone && (low === "head" || low === "mixamorighead" || low === "bip01_head" || low.endsWith(":head"))) headBone = obj;
+          if (!neckBone && (low === "neck" || low === "neck1" || low === "mixamorigneck" || low.endsWith(":neck"))) neckBone = obj;
+          if (!leftEyeNode && (low === "lefteye" || low === "eyeleft" || low === "eye_l")) leftEyeNode = obj;
+          if (!rightEyeNode && (low === "righteye" || low === "eyeright" || low === "eye_r")) rightEyeNode = obj;
         }
       });
 
+      // Normalize total character scale to realistic human height (1.72m)
+      root.updateMatrixWorld(true);
       const box = new THREE.Box3().setFromObject(root);
       const size = new THREE.Vector3();
       box.getSize(size);
-      const scale = targetHeight / Math.max(0.01, size.y);
-      root.scale.set(scale * (asset.scaleX || 1), scale * (asset.scaleY || 1), scale);
+      const isHeadOnly = size.y < 0.65;
+      const desiredH = isHeadOnly ? 0.36 : (asset.targetHeight || 1.72);
+      const scale = desiredH / Math.max(0.01, size.y);
+      root.scale.setScalar(scale);
+      root.updateMatrixWorld(true);
 
-      const box2 = new THREE.Box3().setFromObject(root);
-      const center = new THREE.Vector3();
-      box2.getCenter(center);
-      // Center around (0, 0, 0) inside pivot so head turns/nods/tilts rotate naturally around head center!
-      root.position.set(-center.x, -center.y, -center.z);
+      // Find exact eye-line / face center so EVERY real human's face & hair frame identically!
+      const faceCenter = new THREE.Vector3();
+      if (leftEyeNode && rightEyeNode) {
+        const pL = new THREE.Vector3(), pR = new THREE.Vector3();
+        leftEyeNode.getWorldPosition(pL);
+        rightEyeNode.getWorldPosition(pR);
+        faceCenter.copy(pL).add(pR).multiplyScalar(0.5);
+        faceCenter.y -= 0.015; // slight balance between eyes & mouth
+      } else if (headBone) {
+        headBone.getWorldPosition(faceCenter);
+        faceCenter.y += 0.05;
+      } else if (headMesh) {
+        new THREE.Box3().setFromObject(headMesh).getCenter(faceCenter);
+      } else {
+        const b2 = new THREE.Box3().setFromObject(root);
+        b2.getCenter(faceCenter);
+        if (!isHeadOnly) faceCenter.y = b2.max.y - 0.14;
+      }
+
+      root.position.sub(faceCenter);
 
       const pivot = new THREE.Group();
       pivot.position.set(0, 1.0, 0);
       pivot.add(root);
-      return { pivot, morphMeshes };
+
+      const baseHeadQuat = headBone ? headBone.quaternion.clone() : null;
+      const baseNeckQuat = neckBone ? neckBone.quaternion.clone() : null;
+      return { pivot, morphEntries, headBone, neckBone, baseHeadQuat, baseNeckQuat };
     }
 
     async function loadAsset(asset) {
       try {
-        const gltf = await getFaceTemplate(asset.url);
-        const clonedRoot = asset.url === FACECAP_GLB ? gltf.scene.clone(true) : gltf.scene;
-        const { pivot, morphMeshes } = normalizeFaceModel(clonedRoot, asset);
+        const gltf = await gltfLoader.loadAsync(asset.url);
+        const { pivot, morphEntries, headBone, neckBone, baseHeadQuat, baseNeckQuat } = normalizeFaceModel(gltf.scene, asset);
         pivot.visible = false;
         scene3d.add(pivot);
-        const morphCount = morphMeshes.reduce((acc, m) => acc + Object.keys(m.morphTargetDictionary || {}).length, 0);
-        asset.clips = morphCount ? [`${morphCount} ARKit Blendshapes`, "Lip-Sync", "Auto-Blink"] : ["Head Motion"];
+        const uniqueMorphs = new Set();
+        morphEntries.forEach(e => Object.keys(e.mesh.morphTargetDictionary || {}).forEach(k => uniqueMorphs.add(k)));
+        asset.clips = uniqueMorphs.size ? [`${uniqueMorphs.size} Facial Blendshapes`, "Real Hair", "Lip-Sync"] : ["Head Motion"];
         asset.status = "ready";
         actorMap.set(asset.id, {
           root: pivot,
           mixer: null,
           clips: [],
-          morphMeshes,
+          morphEntries,
+          headBone,
+          neckBone,
+          baseHeadQuat,
+          baseNeckQuat,
+          faceDist: asset.faceDist || 0.96,
+          yOffset: asset.yOffset || 0,
           activeAction: null,
           flyY: 1.0,
           isVehicle: false,
-          height: asset.targetHeight || 1.55
+          height: 0.36
         });
       } catch (err) {
         const fallback = buildFallbackActor(0x6d28d9);
@@ -1334,7 +1364,7 @@
         scene3d.add(fallback);
         asset.status = "fallback";
         asset.clips = ["Procedural"];
-        actorMap.set(asset.id, { root: fallback, mixer: null, clips: [], morphMeshes: [], activeAction: null, flyY: 0, isVehicle: false, height: 1.55 });
+        actorMap.set(asset.id, { root: fallback, mixer: null, clips: [], morphEntries: [], headBone: null, neckBone: null, faceDist: 0.96, yOffset: 0, flyY: 0, isVehicle: false, height: 0.36 });
       }
       renderAssetsTab();
     }
@@ -1968,7 +1998,7 @@
     }
 
     function applyFacialPerformance(faceObj, emo, step, stepFrac, t, dt, isTalkingNow, dialogueText) {
-      if (!faceObj?.morphMeshes?.length) return;
+      if (!faceObj?.morphEntries?.length) return;
       const beat = String(step?.clip || "build").toLowerCase();
       const smooth = stepFrac * stepFrac * (3 - 2 * stepFrac);
 
@@ -1980,53 +2010,47 @@
 
       const target = {};
       for (const [k, v] of Object.entries(emo.blend || {})) {
-        target[k] = Math.min(1.0, v * emoScale);
+        target[normalizeMorphKey(k)] = Math.min(1.0, v * emoScale);
       }
 
       // 2. Step-specific facial acting beats (gasp, gaze_up, gaze_scan, smile, frown, wink)
-      const pulse = Math.sin(stepFrac * Math.PI); // peaks cleanly mid-step
+      const pulse = Math.sin(stepFrac * Math.PI);
+      const addT = (k, amt, cap = 1.0) => {
+        const nk = normalizeMorphKey(k);
+        target[nk] = Math.min(cap, (target[nk] || 0) + amt);
+      };
       if (beat === "gasp") {
-        target.eyeWide_L = Math.min(1, (target.eyeWide_L || 0) + 0.35 * pulse);
-        target.eyeWide_R = Math.min(1, (target.eyeWide_R || 0) + 0.35 * pulse);
-        target.browInnerUp = Math.min(1, (target.browInnerUp || 0) + 0.25 * pulse);
-        target.jawOpen = Math.min(0.85, (target.jawOpen || 0) + 0.38 * pulse);
-        target.mouthFunnel = Math.min(0.8, (target.mouthFunnel || 0) + 0.35 * pulse);
+        addT("eyeWide_L", 0.35 * pulse); addT("eyeWide_R", 0.35 * pulse);
+        addT("browInnerUp", 0.25 * pulse);
+        addT("jawOpen", 0.34 * pulse, 0.7); addT("mouthFunnel", 0.32 * pulse, 0.75);
       } else if (beat === "gaze_up") {
-        target.eyeLookUp_L = Math.min(1, 0.72 * pulse + 0.2);
-        target.eyeLookUp_R = Math.min(1, 0.72 * pulse + 0.2);
-        target.browOuterUp_L = Math.min(1, (target.browOuterUp_L || 0) + 0.25 * pulse);
-        target.browOuterUp_R = Math.min(1, (target.browOuterUp_R || 0) + 0.25 * pulse);
+        target.eyelookupleft = Math.min(1, 0.7 * pulse + 0.2);
+        target.eyelookupright = Math.min(1, 0.7 * pulse + 0.2);
+        addT("browOuterUp_L", 0.22 * pulse); addT("browOuterUp_R", 0.22 * pulse);
       } else if (beat === "gaze_scan") {
         const scan = Math.sin(stepFrac * Math.PI * 2);
-        if (scan > 0) {
-          target.eyeLookOut_L = scan * 0.75; target.eyeLookIn_R = scan * 0.75;
-        } else {
-          target.eyeLookIn_L = -scan * 0.75; target.eyeLookOut_R = -scan * 0.75;
-        }
+        if (scan > 0) { target.eyelookoutleft = scan * 0.75; target.eyelookinright = scan * 0.75; }
+        else { target.eyelookinleft = -scan * 0.75; target.eyelookoutright = -scan * 0.75; }
       } else if (beat === "smile") {
-        target.mouthSmile_L = Math.min(1, (target.mouthSmile_L || 0) + 0.45 * pulse);
-        target.mouthSmile_R = Math.min(1, (target.mouthSmile_R || 0) + 0.45 * pulse);
-        target.cheekSquint_L = Math.min(1, (target.cheekSquint_L || 0) + 0.35 * pulse);
-        target.cheekSquint_R = Math.min(1, (target.cheekSquint_R || 0) + 0.35 * pulse);
+        addT("mouthSmile_L", 0.45 * pulse); addT("mouthSmile_R", 0.45 * pulse);
+        addT("cheekSquint_L", 0.35 * pulse); addT("cheekSquint_R", 0.35 * pulse);
       } else if (beat === "frown") {
-        target.mouthFrown_L = Math.min(1, (target.mouthFrown_L || 0) + 0.45 * pulse);
-        target.mouthFrown_R = Math.min(1, (target.mouthFrown_R || 0) + 0.45 * pulse);
-        target.browInnerUp = Math.min(1, (target.browInnerUp || 0) + 0.3 * pulse);
+        addT("mouthFrown_L", 0.45 * pulse); addT("mouthFrown_R", 0.45 * pulse);
+        addT("browInnerUp", 0.3 * pulse);
       } else if (beat === "wink") {
-        target.eyeBlink_R = Math.min(1, 0.95 * pulse);
-        target.mouthSmile_R = Math.min(1, (target.mouthSmile_R || 0) + 0.45 * pulse);
-        target.cheekSquint_R = Math.min(1, (target.cheekSquint_R || 0) + 0.4 * pulse);
+        target.eyeblinkright = Math.min(1, 0.95 * pulse);
+        addT("mouthSmile_R", 0.45 * pulse); addT("cheekSquint_R", 0.4 * pulse);
       }
 
       // 3. Natural Automatic Eye Blinking (every ~3.4s)
       const blinkCycle = t % 3.4;
       if (blinkCycle > 3.22 && beat !== "wink") {
         const b = Math.sin(((blinkCycle - 3.22) / 0.18) * Math.PI);
-        target.eyeBlink_L = Math.max(target.eyeBlink_L || 0, b * 0.92);
-        target.eyeBlink_R = Math.max(target.eyeBlink_R || 0, b * 0.92);
+        target.eyeblinkleft = Math.max(target.eyeblinkleft || 0, b * 0.95);
+        target.eyeblinkright = Math.max(target.eyeblinkright || 0, b * 0.95);
       }
 
-      // 4. Real-Time Expressive Lip-Sync (jaw, lips, vowels driven by dialogue cadence + speech pulses!)
+      // 4. Real-Time Expressive Lip-Sync (ARKit jaw/lips + Oculus visemes when present!)
       if (isTalkingNow && dialogueText) {
         const spd = (emo.rateMult || 1.0) * 11.0;
         const idx = Math.floor(t * spd) % Math.max(1, dialogueText.length);
@@ -2035,28 +2059,39 @@
         const isRound = /[ou]/.test(ch);
         const isWide  = /[ei]/.test(ch);
         const isPause = /[\s.,!?;:\u2014-]/.test(ch);
-        const env = isPause ? 0.08 : (0.55 + 0.45 * Math.abs(Math.sin(t * spd * 1.4)) + speechWordBump * 0.25);
-        const jawAmt = Math.min(0.32, (isVowel ? 0.28 : 0.14) * env);
-        target.jawOpen = Math.max(target.jawOpen || 0, jawAmt);
+        const env = isPause ? 0.06 : (0.55 + 0.45 * Math.abs(Math.sin(t * spd * 1.4)) + speechWordBump * 0.28);
+        const jawAmt = Math.min(0.55, (isVowel ? 0.48 : 0.22) * env);
+        target.jawopen = Math.max(target.jawopen || 0, jawAmt);
+        target.mouthopen = Math.max(target.mouthopen || 0, jawAmt * 0.85);
         if (isRound) {
-          target.mouthFunnel = Math.min(0.85, (target.mouthFunnel || 0) + 0.48 * env);
-          target.mouthPucker = Math.min(0.75, (target.mouthPucker || 0) + 0.32 * env);
+          addT("mouthFunnel", 0.48 * env, 0.82);
+          addT("mouthPucker", 0.32 * env, 0.72);
+          target.viseme_o = Math.max(target.viseme_o || 0, 0.65 * env);
         } else if (isWide) {
-          target.mouthStretch_L = Math.min(0.8, (target.mouthStretch_L || 0) + 0.34 * env);
-          target.mouthStretch_R = Math.min(0.8, (target.mouthStretch_R || 0) + 0.34 * env);
+          addT("mouthStretch_L", 0.34 * env, 0.78);
+          addT("mouthStretch_R", 0.34 * env, 0.78);
+          target.viseme_e = Math.max(target.viseme_e || 0, 0.62 * env);
         } else if (!isPause) {
-          target.mouthLowerDown_L = Math.min(0.7, (target.mouthLowerDown_L || 0) + 0.26 * env);
-          target.mouthLowerDown_R = Math.min(0.7, (target.mouthLowerDown_R || 0) + 0.26 * env);
+          addT("mouthLowerDown_L", 0.26 * env, 0.68);
+          addT("mouthLowerDown_R", 0.26 * env, 0.68);
+          target.viseme_aa = Math.max(target.viseme_aa || 0, 0.52 * env);
         }
       }
 
-      // 5. Smoothly blend all 52 ARKit morph targets on every mesh
-      const alpha = Math.min(1, Math.max(0.18, dt * 11));
-      for (const mesh of faceObj.morphMeshes) {
-        const dict = mesh.morphTargetDictionary;
+      // Also support aggregate mouthSmile if a model provides it alongside mouthSmileLeft/Right
+      if (target.mouthsmileleft && target.mouthsmileright) {
+        target.mouthsmile = Math.max(target.mouthsmile || 0, (target.mouthsmileleft + target.mouthsmileright) * 0.42);
+      }
+
+      // 5. Smoothly blend all matched ARKit morph targets across head, eyes, eyelashes & teeth meshes
+      const alpha = Math.min(1, Math.max(0.22, dt * 11));
+      for (const { mesh, lookup } of faceObj.morphEntries) {
         const inf = mesh.morphTargetInfluences;
-        for (const [name, mIdx] of Object.entries(dict)) {
-          const want = target[name] || 0;
+        const applied = new Set();
+        for (const [normKey, mIdx] of lookup.entries()) {
+          if (applied.has(mIdx)) continue;
+          applied.add(mIdx);
+          const want = target[normKey] || 0;
           inf[mIdx] = inf[mIdx] + (want - inf[mIdx]) * alpha;
         }
       }
@@ -2065,15 +2100,19 @@
     function projectBubble(targetObj, speakerName, emo) {
       const el = document.getElementById("speech-bubble");
       if (!targetObj || !speakerName) { el.style.display = "none"; return; }
-      const wp = new THREE.Vector3(targetObj.root.position.x, targetObj.root.position.y + (targetObj.height || 1.55) * 0.55 + 0.14, targetObj.root.position.z);
+      const wp = new THREE.Vector3(targetObj.root.position.x, targetObj.root.position.y + 0.19, targetObj.root.position.z);
       wp.project(camera);
       if (wp.z > 1) { el.style.display = "none"; return; }
       const x = (wp.x * 0.5 + 0.5) * 100, y = (-wp.y * 0.5 + 0.5) * 100;
-      if (x < 6 || x > 94 || y < 10 || y > 82) { el.style.display = "none"; return; }
+      if (x < 6 || x > 94 || y < 8 || y > 82) { el.style.display = "none"; return; }
       el.style.display = "block"; el.style.left = `${x.toFixed(1)}%`; el.style.top = `${y.toFixed(1)}%`;
       el.style.borderColor = emo?.stageColor || emo?.color || "var(--accent)";
       el.textContent = `${emo?.icon || "💬"} ${speakerName} • ${emo?.label || "Speaking"}`;
     }
+
+    const _headEuler = new THREE.Euler(0, 0, 0, "YXZ");
+    const _headDeltaQ = new THREE.Quaternion();
+    const _neckDeltaQ = new THREE.Quaternion();
 
     function renderOneFrame(t, dt, driveCamera = true) {
       if (activeSetMixer) activeSetMixer.update(dt);
@@ -2086,16 +2125,16 @@
       const lead = actorMap.get(scene.lead) || actorMap.values().next().value;
       const emo = getEmotion(scene.emotion || "wonder");
 
-      // Strictly ONE solo 3D human face on stage per Act!
+      // Strictly ONE solo realistic human portrait on stage per Act!
       for (const [, obj] of actorMap.entries()) {
         obj.root.visible = (obj === lead);
       }
 
       // Dynamic Emotion Rim & Studio Portrait Lighting
       rimLight.color.setHex(emo.rim);
-      rimLight.intensity = state.movie.spotlights ? 2.4 : 0.7;
+      rimLight.intensity = state.movie.spotlights ? 2.5 : 0.7;
       sunLight.color.setHex(emo.key);
-      frontFillLight.intensity = state.movie.env === "none_white" ? 1.05 : 1.35;
+      frontFillLight.intensity = state.movie.env === "none_white" ? 1.0 : 1.3;
 
       const actStep = getActionStepAt(scene, localT);
       const { stepIdx, totalSteps, step, stepFrac } = actStep;
@@ -2106,68 +2145,83 @@
       skyBeamGroup.visible = false;
 
       let focusX = 0, focusY = 1.0, focusZ = 0;
+      const baseDist = lead?.faceDist || 0.96;
       if (lead) {
-        const breathY = Math.sin(t * 1.9) * 0.012;
-        lead.root.position.set(0, 1.0 + breathY, 0);
+        const breathY = Math.sin(t * 1.8) * 0.004;
+        lead.root.position.set(0, 1.0 + (lead.yOffset || 0) + breathY, 0);
 
-        // Expressive Head Choreography (turns, nods, shakes, gaze tilts + emotional sway!)
+        // Expressive Head & Neck Bone Choreography (turns, nods, shakes, gaze tilts over steady shoulders!)
         const beat = String(step.clip || "build").toLowerCase();
         const turnRad = ((Number(step.turnDeg) || 0) * Math.PI / 180) * smoothFrac;
         let headYaw = turnRad + Math.sin(t * emo.pulseHz * 0.55) * emo.sway;
-        let headPitch = emo.tiltX + (isTalkingNow ? Math.sin(t * emo.pulseHz * 1.2) * 0.032 : Math.sin(t * 1.4) * 0.012);
-        let headRoll = Math.cos(t * emo.pulseHz * 0.45) * emo.sway * 0.75;
+        let headPitch = emo.tiltX + (isTalkingNow ? Math.sin(t * emo.pulseHz * 1.2) * 0.028 : Math.sin(t * 1.4) * 0.01);
+        let headRoll = Math.cos(t * emo.pulseHz * 0.45) * emo.sway * 0.7;
 
         if (beat === "nod") {
-          headPitch += Math.sin(stepFrac * Math.PI * 3.0) * 0.13;
+          headPitch += Math.sin(stepFrac * Math.PI * 3.0) * 0.11;
         } else if (beat === "shake") {
-          headYaw += Math.sin(stepFrac * Math.PI * 4.0) * 0.18;
+          headYaw += Math.sin(stepFrac * Math.PI * 4.0) * 0.15;
         } else if (beat === "gaze_up") {
-          headPitch -= Math.sin(stepFrac * Math.PI) * 0.16;
+          headPitch -= Math.sin(stepFrac * Math.PI) * 0.13;
         } else if (beat === "gaze_scan") {
-          headYaw += Math.sin(stepFrac * Math.PI * 2.0) * 0.24;
+          headYaw += Math.sin(stepFrac * Math.PI * 2.0) * 0.20;
         } else if (beat === "gasp") {
-          headPitch -= Math.sin(stepFrac * Math.PI) * 0.08;
+          headPitch -= Math.sin(stepFrac * Math.PI) * 0.07;
         }
 
-        lead.root.rotation.set(headPitch, headYaw, headRoll);
+        if (lead.headBone && lead.baseHeadQuat) {
+          _headEuler.set(headPitch * 0.7, headYaw * 0.7, headRoll * 0.7, "YXZ");
+          _headDeltaQ.setFromEuler(_headEuler);
+          lead.headBone.quaternion.copy(lead.baseHeadQuat).multiply(_headDeltaQ);
+          if (lead.neckBone && lead.baseNeckQuat) {
+            _headEuler.set(headPitch * 0.3, headYaw * 0.3, headRoll * 0.3, "YXZ");
+            _neckDeltaQ.setFromEuler(_headEuler);
+            lead.neckBone.quaternion.copy(lead.baseNeckQuat).multiply(_neckDeltaQ);
+          }
+          lead.root.rotation.set(0, Math.sin(t * 0.7) * 0.025, 0);
+        } else {
+          lead.root.rotation.set(headPitch, headYaw, headRoll);
+        }
         lead.root.scale.setScalar(1.0);
 
-        // Drive all 52 ARKit facial blendshapes (emotion + acting beat + auto-blink + live lip-sync!)
+        // Drive all ARKit facial blendshapes (emotion + acting beat + auto-blink + live lip-sync!)
         applyFacialPerformance(lead, emo, step, stepFrac, t, dt, isTalkingNow, scene.dialogue || "");
         applyActorGlow(lead, step.glow || "none");
       }
 
-      // Cinematic Close-Up Portrait Camera Framing focused squarely on the 3D Human Face
+      // Cinematic Close-Up Portrait Camera Framing focused squarely on Face + Hair (zero body/background clutter!)
       if (driveCamera) {
         const cam = scene.camera || "closeup";
+        const d = baseDist;
+        const ty = focusY - 0.025;
         if (cam === "closeup") {
-          camera.position.set(0.04, focusY - 0.04, 2.52 - frac * 0.14);
-          controls.target.set(focusX, focusY - 0.06, focusZ);
+          camera.position.set(0.02, ty + 0.01, d - frac * 0.06);
+          controls.target.set(focusX, ty, focusZ);
         } else if (cam === "medium") {
-          camera.position.set(0.06, focusY - 0.02, 2.92 - frac * 0.12);
-          controls.target.set(focusX, focusY - 0.06, focusZ);
+          camera.position.set(0.03, ty + 0.01, d * 1.24 - frac * 0.05);
+          controls.target.set(focusX, ty - 0.02, focusZ);
         } else if (cam === "dolly") {
-          camera.position.set(0.05, focusY - 0.04, 2.95 - frac * 0.55);
-          controls.target.set(focusX, focusY - 0.06, focusZ);
+          camera.position.set(0.02, ty + 0.01, d * 1.18 - frac * (d * 0.24));
+          controls.target.set(focusX, ty, focusZ);
         } else if (cam === "orbit") {
-          const a = -0.32 + frac * 0.64;
-          camera.position.set(Math.sin(a) * 2.68, focusY - 0.02, Math.cos(a) * 2.68);
-          controls.target.set(focusX, focusY - 0.06, focusZ);
+          const a = -0.26 + frac * 0.52;
+          camera.position.set(Math.sin(a) * (d * 1.06), ty + 0.01, Math.cos(a) * (d * 1.06));
+          controls.target.set(focusX, ty, focusZ);
         } else if (cam === "low-angle") {
-          camera.position.set(0.18 - frac * 0.12, focusY - 0.36, 2.62);
-          controls.target.set(focusX, focusY - 0.04, focusZ);
+          camera.position.set(0.06 - frac * 0.04, ty - 0.14, d * 1.04);
+          controls.target.set(focusX, ty + 0.02, focusZ);
         } else if (cam === "high-angle") {
-          camera.position.set(0.10, focusY + 0.38, 2.65);
-          controls.target.set(focusX, focusY - 0.08, focusZ);
+          camera.position.set(0.04, ty + 0.16, d * 1.05);
+          controls.target.set(focusX, ty - 0.02, focusZ);
         } else if (cam === "profile-left") {
-          camera.position.set(-1.12 + frac * 0.25, focusY - 0.02, 2.38);
-          controls.target.set(focusX, focusY - 0.06, focusZ);
+          camera.position.set(-d * 0.42 + frac * 0.08, ty + 0.01, d * 0.94);
+          controls.target.set(focusX, ty, focusZ);
         } else if (cam === "profile-right") {
-          camera.position.set(1.12 - frac * 0.25, focusY - 0.02, 2.38);
-          controls.target.set(focusX, focusY - 0.06, focusZ);
+          camera.position.set(d * 0.42 - frac * 0.08, ty + 0.01, d * 0.94);
+          controls.target.set(focusX, ty, focusZ);
         } else {
-          camera.position.set(0, focusY - 0.04, 2.62);
-          controls.target.set(focusX, focusY - 0.06, focusZ);
+          camera.position.set(0, ty + 0.01, d);
+          controls.target.set(focusX, ty, focusZ);
         }
       }
       controls.update();
@@ -2397,8 +2451,8 @@
        ========================================================================= */
     function deterministicDirect(promptText) {
       const p = promptText.toLowerCase();
-      const lead1 = /marcus/.test(p) ? "marcus" : (/david/.test(p) ? "david" : (/maya/.test(p) ? "maya" : (/claire/.test(p) ? "claire" : (/leo/.test(p) ? "leo" : "elena"))));
-      const castPool = [lead1, "marcus", "david", "maya", "claire", "leo", "elena"].filter((v, i, arr) => arr.indexOf(v) === i);
+      const lead1 = /claire/.test(p) ? "claire" : (/jordan/.test(p) ? "jordan" : (/maya/.test(p) ? "maya" : (/sora/.test(p) ? "sora" : "elena")));
+      const castPool = [lead1, "claire", "jordan", "maya", "elena", "sora"].filter((v, i, arr) => arr.indexOf(v) === i);
       const e1 = /sad|grief|cry|loss/.test(p) ? "sad" : (/angry|fury|mad/.test(p) ? "angry" : (/mystery|secret|whisper/.test(p) ? "mysterious" : "wonder"));
       const e2 = /angry|fight|betray/.test(p) ? "angry" : (/sad|lonely/.test(p) ? "sad" : "urgent");
       const e3 = /calm|peace/.test(p) ? "calm" : (/sad|grief/.test(p) ? "sad" : "angry");
@@ -2957,7 +3011,7 @@ Each of the 4 acts MUST have a clear emotion and 3 facial acting steps in action
 
     function addScene() {
       state.movie.scenes.push({
-        beat: `Act ${state.movie.scenes.length + 1}`, duration: 7.2, lead: "claire", emotion: "mysterious", camera: "closeup",
+        beat: `Act ${state.movie.scenes.length + 1}`, duration: 7.2, lead: "sora", emotion: "mysterious", camera: "closeup",
         dialogue: "Listen carefully... there is one secret nobody told you yet.",
         actions: [
           { name: "Subtle Glare", clip: "build", duration: 2.4, speed: 1.0, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: -8, glow: "none" },
@@ -3051,10 +3105,17 @@ Each of the 4 acts MUST have a clear emotion and 3 facial acting steps in action
     renderOneFrame(0, 0.016, true);
     animate();
 
-    Promise.all(ASSETS.map(loadAsset)).then(() => {
+    // Load Priority-1 realistic humans first so Act I displays quickly, then stream the rest!
+    const fastAssets = ASSETS.filter(a => a.priority === 1);
+    const otherAssets = ASSETS.filter(a => a.priority !== 1);
+    Promise.all(fastAssets.map(loadAsset)).then(() => {
       document.getElementById("stage-loading").classList.add("hidden");
       renderAssetsTab();
       renderOneFrame(movieTime, 0.016, true);
+      Promise.all(otherAssets.map(loadAsset)).then(() => {
+        renderAssetsTab();
+        renderOneFrame(movieTime, 0.016, true);
+      });
     });
   </script>
 </body>
