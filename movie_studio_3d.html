@@ -586,8 +586,8 @@
         <div class="brand">
           <div class="logo">3D</div>
           <div style="min-width:0;">
-            <h1>Cine3D Studio &mdash; 3D Human Face &amp; Emotion Director</h1>
-            <small id="header-sub">Human Faces Only (52 ARKit Facial Blendshapes + Lip-Sync) &bull; Emotional Voices Across All 4 Acts &bull; MP4 + WebLLM / Groq</small>
+            <h1>Cine3D Studio &mdash; 3D Human Narrator &amp; Story Backdrop</h1>
+            <small id="header-sub">Realistic 3D Humans (Hair + Lip-Sync + Emotions) &bull; Animated Story Backdrop per Act &bull; MP4 + WebLLM / Groq</small>
           </div>
         </div>
         <button class="status-btn" onclick="switchTab('ai')" title="Configure WebLLM / WebGPU or Groq LPU">
@@ -623,8 +623,8 @@
         <div class="card-head">
           <h2 class="card-title" id="movie-title-heading">The Midnight Delivery</h2>
           <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-            <span class="pill accent">Human Faces Only &bull; 4 Acts &bull; 52 Facial Blendshapes</span>
-            <button class="btn btn-sm" onclick="resetStoryOnly()" title="Restore default 4-act human face story">Reset Acts</button>
+            <span class="pill accent">Human Narrators &bull; Animated Story Backdrops &bull; 4 Acts</span>
+            <button class="btn btn-sm" onclick="resetStoryOnly()" title="Restore default 4-act narrated story">Reset Acts</button>
           </div>
         </div>
 
@@ -668,6 +668,7 @@
           <div style="display:flex; align-items:center; gap:6px;">
             <span class="label">Backdrop</span>
             <select class="select" id="env-select" onchange="onEnvChange()" style="padding:5px 8px; font-size:11.5px; width:auto;">
+              <option value="story">Story Visuals (Auto per Act)</option>
               <option value="none">Clean Dark (Face Only)</option>
               <option value="none_black">Pure Black Void</option>
               <option value="none_white">Clean Studio White</option>
@@ -906,6 +907,17 @@
     const CAMERAS = ["closeup", "medium", "dolly", "orbit", "low-angle", "high-angle", "profile-left", "profile-right"];
     const PATH_MODES = ["straight"];
 
+    const STORY_BACKDROPS = [
+      { id: "starlight_sky",    label: "✨ Silver Light Rising in Dark Sky" },
+      { id: "fading_signal",    label: "⚡ Fading Relay Tower & Storm" },
+      { id: "channel_ignition", label: "🔥 Energy Core Channel Ignition" },
+      { id: "sky_answered",     label: "🌅 Golden Horizon & Answering Voices" },
+      { id: "ocean_storm",      label: "🌊 Moonlit Ocean & Lighthouse" },
+      { id: "forest_magic",     label: "🌲 Enchanted Moonlit Forest" },
+      { id: "space_cosmos",     label: "🪐 Deep Space Nebula & Planet" },
+      { id: "city_neon",        label: "🌆 Rainy Neon City Skyline" }
+    ];
+
     const EMOTIONS = {
       wonder: {
         id: "wonder", label: "Wonder", icon: "😮", color: "#0284c7", stageColor: "#38bdf8", bg: "rgba(56,189,248,0.18)", text: "#7dd3fc",
@@ -950,7 +962,7 @@
     };
     const EMOTION_LIST = Object.values(EMOTIONS);
     function getEmotion(id) { return EMOTIONS[id] || EMOTIONS.wonder; }
-    function isAvatarOnlyEnv(envId) { return !envId || envId === "none" || envId.startsWith("none_"); }
+    function isAvatarOnlyEnv(envId) { return !envId || envId === "story" || envId === "none" || envId.startsWith("none_"); }
 
     /* =========================================================================
        REAL ROYALTY-FREE MUSIC LIBRARY (CORS-VERIFIED .MP3 / .OGG + SYNTH)
@@ -1016,9 +1028,9 @@
 
     const DEFAULT_STORY = {
       id: "four_real_humans",
-      title: "The Starlight Signal — Four Real Human Portraits",
-      logline: "Realistic 3D humans with hair, eyelashes, and 52 ARKit facial expressions across all 4 Acts — close-up face-only shots with zero background, real head acting, and emotional voices.",
-      env: "none",
+      title: "The Starlight Signal — Narrated Visual Story",
+      logline: "Realistic 3D human narrators with hair, facial emotions & accurate lip-sync, set against live animated story backdrops illustrating every Act they tell.",
+      env: "story",
       fx: "none",
       music: "bad_cat",
       ambience: "none",
@@ -1027,7 +1039,7 @@
       cinema: false,
       scenes: [
         {
-          beat: "Act I: Setup", duration: 7.2, lead: "elena", emotion: "wonder", camera: "closeup", path: "straight",
+          beat: "Act I: Setup", duration: 7.2, lead: "elena", emotion: "wonder", backdrop: "starlight_sky", camera: "closeup", path: "straight",
           dialogue: "Wait... look up at that silver light rising in the dark! I have never seen anything so breathtaking in my entire life!",
           actions: [
             { name: "Notice the Light", clip: "gaze_up", duration: 2.2, speed: 1.0, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: -10, glow: "none" },
@@ -1036,7 +1048,7 @@
           ]
         },
         {
-          beat: "Act II: Conflict", duration: 7.2, lead: "claire", emotion: "urgent", camera: "dolly", path: "straight",
+          beat: "Act II: Conflict", duration: 7.2, lead: "claire", emotion: "urgent", backdrop: "fading_signal", camera: "dolly", path: "straight",
           dialogue: "Listen to me—there is no time left! The signal is fading fast and we only get one chance to answer it!",
           actions: [
             { name: "Lock Eyes",        clip: "build",     duration: 2.2, speed: 1.1, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 0,   glow: "none" },
@@ -1045,7 +1057,7 @@
           ]
         },
         {
-          beat: "Act III: Climax", duration: 7.2, lead: "jordan", emotion: "angry", camera: "low-angle", path: "straight",
+          beat: "Act III: Climax", duration: 7.2, lead: "jordan", emotion: "angry", backdrop: "channel_ignition", camera: "low-angle", path: "straight",
           dialogue: "Enough hesitation! I am not backing down—open the channel right now and give it everything we have!",
           actions: [
             { name: "Hard Glare",     clip: "build", duration: 2.2, speed: 1.0, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: -8, glow: "none" },
@@ -1054,7 +1066,7 @@
           ]
         },
         {
-          beat: "Act IV: Resolution", duration: 7.4, lead: "maya", emotion: "joy", camera: "orbit", path: "straight",
+          beat: "Act IV: Resolution", duration: 7.4, lead: "maya", emotion: "joy", backdrop: "sky_answered", camera: "orbit", path: "straight",
           dialogue: "We did it! Look—the whole sky just lit up! Every single voice out there is finally answering back!",
           actions: [
             { name: "Eyes Light Up", clip: "build", duration: 2.0, speed: 1.0, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: -8, glow: "none" },
@@ -1068,7 +1080,7 @@
     /* =========================================================================
        STATE
        ========================================================================= */
-    const STORAGE_KEY = "cine3d_studio_v11";
+    const STORAGE_KEY = "cine3d_studio_v12";
 
     function defaultState() {
       return {
@@ -1526,19 +1538,415 @@
       pGeo.attributes.position.needsUpdate = true;
     }
 
+    /* =========================================================================
+       ANIMATED STORY BACKDROP ENGINE (ILLUSTRATES EACH ACT BEHIND THE NARRATOR)
+       ========================================================================= */
+    const storyBgCanvas = document.createElement("canvas");
+    storyBgCanvas.width = 960;
+    storyBgCanvas.height = 540;
+    const storyBgCtx = storyBgCanvas.getContext("2d");
+    const storyBgTex = new THREE.CanvasTexture(storyBgCanvas);
+    storyBgTex.colorSpace = THREE.SRGBColorSpace;
+    const sceneBgImgMap = new Map(); // sceneIdx -> HTMLImageElement for custom uploaded story art
+
+    function inferStoryBackdrop(text, actIdx = 0) {
+      const p = String(text || "").toLowerCase();
+      if (/ocean|sea|wave|lighthouse|ship|island|sail/.test(p)) return "ocean_storm";
+      if (/forest|tree|wood|meadow|fox|magic|firefl/.test(p)) return "forest_magic";
+      if (/space|planet|moon|orbit|nebula|galaxy|astronaut|mars/.test(p)) return "space_cosmos";
+      if (/city|cyber|neon|street|tower|tokyo|rain/.test(p)) return "city_neon";
+      if (/fading|relay|storm|time|panic|hurry|signal.*fad|collapse/.test(p)) return "fading_signal";
+      if (/channel|power|fire|ignite|surge|enough|battle|fight|fury|angry/.test(p)) return "channel_ignition";
+      if (/answer|sky.*lit|horizon|did it|celebrat|victory|dawn|sunrise|smile/.test(p)) return "sky_answered";
+      if (/silver|light|star|rising|night|dark|sky|wonder/.test(p)) return "starlight_sky";
+      return ["starlight_sky", "fading_signal", "channel_ignition", "sky_answered"][actIdx % 4];
+    }
+
+    function drawStoryBackdrop(ctx, W, H, backdropId, emo, t, frac, customImg) {
+      ctx.save();
+      // 0. If user uploaded a custom illustration/photo for this Act, render with gentle Ken Burns pan!
+      if (customImg && customImg.complete && customImg.naturalWidth > 0) {
+        const zoom = 1.04 + frac * 0.06;
+        const iw = customImg.naturalWidth, ih = customImg.naturalHeight;
+        const scale = Math.max(W / iw, H / ih) * zoom;
+        const dw = iw * scale, dh = ih * scale;
+        const dx = (W - dw) / 2 + (frac - 0.5) * 24;
+        const dy = (H - dh) / 2;
+        ctx.drawImage(customImg, dx, dy, dw, dh);
+      } else {
+        const fx = W * 0.66; // Right-of-center focal area so left-third narrator never blocks the story visual!
+        const id = backdropId || "starlight_sky";
+
+        if (id === "starlight_sky") {
+          // ACT I: Silver light rising in the dark over drifting clouds & city horizon
+          const g = ctx.createLinearGradient(0, 0, 0, H);
+          g.addColorStop(0, "#050918");
+          g.addColorStop(0.55, "#0d1b3d");
+          g.addColorStop(1, "#162952");
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, W, H);
+
+          // Twinkling stars
+          for (let i = 0; i < 65; i++) {
+            const sx = ((i * 157.3) % W);
+            const sy = ((i * 73.1) % (H * 0.65));
+            const tw = 0.3 + 0.7 * Math.abs(Math.sin(t * 1.4 + i * 1.7));
+            ctx.fillStyle = `rgba(224,242,254,${tw.toFixed(2)})`;
+            ctx.beginPath();
+            ctx.arc(sx, sy, (i % 3 === 0 ? 2.1 : 1.2), 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Rising radiant silver-cyan starlight pillar & ascending orb
+          const orbY = H * (0.76 - frac * 0.44) + Math.sin(t * 1.8) * 6;
+          const beamG = ctx.createLinearGradient(fx, H, fx, orbY - 120);
+          beamG.addColorStop(0, "rgba(56,189,248,0.02)");
+          beamG.addColorStop(0.5, "rgba(186,230,253,0.28)");
+          beamG.addColorStop(1, "rgba(255,255,255,0.62)");
+          ctx.fillStyle = beamG;
+          ctx.beginPath();
+          ctx.moveTo(fx - 75, H); ctx.lineTo(fx - 18, orbY - 90);
+          ctx.lineTo(fx + 18, orbY - 90); ctx.lineTo(fx + 75, H);
+          ctx.closePath(); ctx.fill();
+
+          // Expanding aurora halo rings around the rising silver light
+          for (let r = 0; r < 3; r++) {
+            const rad = 28 + ((t * 36 + r * 52) % 155);
+            const a = Math.max(0, 0.48 - rad / 330);
+            ctx.strokeStyle = `rgba(186,230,253,${a.toFixed(2)})`;
+            ctx.lineWidth = 2.2;
+            ctx.beginPath(); ctx.arc(fx, orbY, rad, 0, Math.PI * 2); ctx.stroke();
+          }
+          const orbG = ctx.createRadialGradient(fx, orbY, 4, fx, orbY, 85);
+          orbG.addColorStop(0, "#ffffff");
+          orbG.addColorStop(0.25, "rgba(186,230,253,0.9)");
+          orbG.addColorStop(0.6, "rgba(56,189,248,0.32)");
+          orbG.addColorStop(1, "rgba(56,189,248,0)");
+          ctx.fillStyle = orbG;
+          ctx.beginPath(); ctx.arc(fx, orbY, 85, 0, Math.PI * 2); ctx.fill();
+
+          // Drifting dark clouds
+          ctx.fillStyle = "rgba(15,23,42,0.58)";
+          for (let c = 0; c < 6; c++) {
+            const cx = ((c * 210 + t * (10 + c * 2)) % (W + 240)) - 120;
+            const cy = 95 + (c % 3) * 65;
+            ctx.beginPath();
+            ctx.ellipse(cx, cy, 110, 26, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Distant silhouetted skyline with glowing windows
+          ctx.fillStyle = "#060b16";
+          const bldgs = [0, 55, 110, 175, 240, 310, 385, 455, 520, 595, 670, 740, 815, 885];
+          bldgs.forEach((bx, bi) => {
+            const bh = 55 + ((bi * 37) % 95);
+            const bw = 58 + (bi % 3) * 14;
+            ctx.fillRect(bx, H - bh, bw, bh);
+            ctx.fillStyle = "rgba(125,211,252,0.38)";
+            for (let wy = H - bh + 12; wy < H - 18; wy += 16) {
+              for (let wx = bx + 10; wx < bx + bw - 12; wx += 14) {
+                if ((wx + wy + bi) % 3 !== 0) ctx.fillRect(wx, wy, 5, 7);
+              }
+            }
+            ctx.fillStyle = "#060b16";
+          });
+
+        } else if (id === "fading_signal") {
+          // ACT II: Stormy twilight, relay tower on ridge, flickering signal waveform dropping in strength!
+          const g = ctx.createLinearGradient(0, 0, 0, H);
+          g.addColorStop(0, "#14090b");
+          g.addColorStop(0.55, "#3b170e");
+          g.addColorStop(1, "#1e1218");
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, W, H);
+
+          // Periodic storm lightning flash
+          const flash = Math.sin(t * 4.7) > 0.92 ? 0.35 : 0;
+          if (flash > 0) {
+            ctx.fillStyle = `rgba(254,215,170,${flash})`;
+            ctx.fillRect(0, 0, W, H);
+            ctx.strokeStyle = "rgba(255,247,237,0.85)";
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(fx + 140, 0); ctx.lineTo(fx + 115, 95); ctx.lineTo(fx + 145, 155); ctx.lineTo(fx + 100, 260);
+            ctx.stroke();
+          }
+
+          // Silhouetted ridge + Broadcast Relay Tower on right focal area
+          ctx.fillStyle = "#0f090c";
+          ctx.beginPath();
+          ctx.moveTo(0, H); ctx.lineTo(0, H - 70); ctx.quadraticCurveTo(W * 0.45, H - 115, fx, H - 145);
+          ctx.quadraticCurveTo(W * 0.85, H - 120, W, H - 80); ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+
+          const tx = fx + 15, ty = H - 360;
+          ctx.strokeStyle = "#2b1b1d"; ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.moveTo(tx - 38, H - 135); ctx.lineTo(tx, ty); ctx.lineTo(tx + 38, H - 135);
+          ctx.moveTo(tx - 24, H - 205); ctx.lineTo(tx + 24, H - 205);
+          ctx.moveTo(tx - 14, H - 275); ctx.lineTo(tx + 14, H - 275);
+          ctx.stroke();
+
+          // Blinking urgent beacon + fading radio arcs
+          const sigStrength = Math.max(0.18, 1.0 - frac * 0.68) * (0.72 + 0.28 * Math.sin(t * 14));
+          for (let r = 0; r < 4; r++) {
+            const rad = 22 + ((t * 68 + r * 42) % 165);
+            const alpha = Math.max(0, (1 - rad / 190) * sigStrength * 0.7);
+            ctx.strokeStyle = `rgba(251,146,60,${alpha.toFixed(2)})`;
+            ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.arc(tx, ty, rad, -Math.PI * 0.85, Math.PI * 0.15); ctx.stroke();
+          }
+          ctx.fillStyle = sigStrength > 0.4 ? "#fb923c" : "#ef4444";
+          ctx.beginPath(); ctx.arc(tx, ty, 7, 0, Math.PI * 2); ctx.fill();
+
+          // Live decaying signal waveform panel on upper right
+          const wx = W * 0.47, wy = 78, ww = 410, wh = 82;
+          ctx.fillStyle = "rgba(15, 10, 14, 0.65)";
+          ctx.strokeStyle = "rgba(251, 146, 60, 0.42)";
+          ctx.lineWidth = 1.5;
+          ctx.fillRect(wx, wy, ww, wh);
+          ctx.strokeRect(wx, wy, ww, wh);
+          ctx.beginPath();
+          ctx.strokeStyle = "#fb923c"; ctx.lineWidth = 2.2;
+          for (let x = 0; x < ww - 20; x += 4) {
+            const amp = (wh * 0.34) * sigStrength * Math.sin(x * 0.09 - t * 12) * Math.sin((x / ww) * Math.PI);
+            const py = wy + wh / 2 + amp;
+            if (x === 0) ctx.moveTo(wx + 10 + x, py); else ctx.lineTo(wx + 10 + x, py);
+          }
+          ctx.stroke();
+          ctx.fillStyle = "#fdba74"; ctx.font = "700 12px Inter, sans-serif";
+          ctx.fillText(`SIGNAL DECAYING • ${Math.round(sigStrength * 100)}%`, wx + 12, wy + 18);
+
+        } else if (id === "channel_ignition") {
+          // ACT III: Full-power energy core ignition, converging plasma beams & surging power!
+          const g = ctx.createRadialGradient(fx, H * 0.48, 20, fx, H * 0.48, W * 0.72);
+          g.addColorStop(0, "#7c1d12");
+          g.addColorStop(0.42, "#320b12");
+          g.addColorStop(1, "#0b060c");
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, W, H);
+
+          const power = Math.min(1, 0.35 + frac * 0.65);
+          const cy = H * 0.47;
+
+          // Converging high-energy beams
+          for (let b = 0; b < 12; b++) {
+            const ang = (b / 12) * Math.PI * 2 + t * 0.55;
+            ctx.strokeStyle = b % 2 === 0 ? `rgba(239,68,68,${(0.25 + power * 0.45).toFixed(2)})` : `rgba(250,204,21,${(0.2 + power * 0.45).toFixed(2)})`;
+            ctx.lineWidth = 2 + power * 4;
+            ctx.beginPath();
+            ctx.moveTo(fx + Math.cos(ang) * 460, cy + Math.sin(ang) * 320);
+            ctx.lineTo(fx + Math.cos(ang) * 30, cy + Math.sin(ang) * 30);
+            ctx.stroke();
+          }
+
+          // Rotating turbine rings + blazing core
+          ctx.strokeStyle = "rgba(253,186,116,0.65)"; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.arc(fx, cy, 78 + Math.sin(t * 9) * 5, t * 1.6, t * 1.6 + Math.PI * 1.35); ctx.stroke();
+          ctx.strokeStyle = "rgba(239,68,68,0.8)"; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(fx, cy, 108, -t * 1.2, -t * 1.2 + Math.PI * 1.1); ctx.stroke();
+
+          const coreR = 52 + power * 55 + Math.sin(t * 14) * 6;
+          const cg = ctx.createRadialGradient(fx, cy, 6, fx, cy, coreR);
+          cg.addColorStop(0, "#ffffff");
+          cg.addColorStop(0.28, "#fef08a");
+          cg.addColorStop(0.62, "rgba(239,68,68,0.72)");
+          cg.addColorStop(1, "rgba(239,68,68,0)");
+          ctx.fillStyle = cg;
+          ctx.beginPath(); ctx.arc(fx, cy, coreR, 0, Math.PI * 2); ctx.fill();
+
+          // Rising hot embers
+          for (let e = 0; e < 38; e++) {
+            const ex = fx + Math.sin(e * 4.1 + t * 1.8) * 260;
+            const ey = H - ((t * (70 + (e % 5) * 22) + e * 39) % (H + 40));
+            ctx.fillStyle = e % 2 ? "rgba(253,224,71,0.85)" : "rgba(249,115,22,0.85)";
+            ctx.beginPath(); ctx.arc(ex, ey, 2.2, 0, Math.PI * 2); ctx.fill();
+          }
+
+          // Power Override Gauge
+          const gx = W * 0.50, gy = 72, gw = 380;
+          ctx.fillStyle = "rgba(20,8,10,0.7)"; ctx.fillRect(gx, gy, gw, 32);
+          ctx.fillStyle = "rgba(239,68,68,0.85)"; ctx.fillRect(gx + 4, gy + 4, (gw - 8) * power, 24);
+          ctx.fillStyle = "#fff7ed"; ctx.font = "800 12px Inter, sans-serif";
+          ctx.fillText(`CHANNEL OVERRIDE • POWER ${Math.round(power * 100)}%`, gx + 12, gy + 20);
+
+        } else if (id === "sky_answered") {
+          // ACT IV: Golden horizon lighting up & constellation stars answering back in waves!
+          const g = ctx.createLinearGradient(0, 0, 0, H);
+          g.addColorStop(0, "#0b1938");
+          g.addColorStop(0.5, "#1e3a6e");
+          g.addColorStop(0.82, "#b45309");
+          g.addColorStop(1, "#facc15");
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, W, H);
+
+          // Ascending central golden pillar reaching the sky
+          const pg = ctx.createLinearGradient(fx, H, fx, 0);
+          pg.addColorStop(0, "rgba(254,240,138,0.72)");
+          pg.addColorStop(0.6, "rgba(250,204,21,0.35)");
+          pg.addColorStop(1, "rgba(254,249,195,0.08)");
+          ctx.fillStyle = pg;
+          ctx.beginPath();
+          ctx.moveTo(fx - 90, H); ctx.lineTo(fx - 26, 0); ctx.lineTo(fx + 26, 0); ctx.lineTo(fx + 90, H);
+          ctx.closePath(); ctx.fill();
+
+          // Answering star-nodes pulsing concentric golden rings across the sky!
+          const nodes = [
+            [W * 0.46, 110], [W * 0.58, 78], [W * 0.72, 130], [W * 0.85, 86],
+            [W * 0.52, 205], [W * 0.79, 215], [W * 0.90, 175], [W * 0.64, 165]
+          ];
+          // Constellation threads connecting answering voices
+          ctx.strokeStyle = "rgba(254,240,138,0.28)"; ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          nodes.forEach(([nx, ny], ni) => {
+            if (ni === 0) ctx.moveTo(nx, ny); else ctx.lineTo(nx, ny);
+          });
+          ctx.stroke();
+
+          nodes.forEach(([nx, ny], ni) => {
+            const pulseR = 10 + ((t * 32 + ni * 19) % 58);
+            const alpha = Math.max(0, 0.75 - pulseR / 62);
+            ctx.strokeStyle = `rgba(254,240,138,${alpha.toFixed(2)})`;
+            ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(nx, ny, pulseR, 0, Math.PI * 2); ctx.stroke();
+            ctx.fillStyle = "#fef9c3";
+            ctx.beginPath(); ctx.arc(nx, ny, 4.5, 0, Math.PI * 2); ctx.fill();
+          });
+
+          // Warm floating celebration sparks
+          for (let s = 0; s < 42; s++) {
+            const sx = W * 0.32 + ((s * 67 + Math.sin(t + s) * 18) % (W * 0.68));
+            const sy = H - ((t * (28 + (s % 4) * 12) + s * 41) % H);
+            ctx.fillStyle = "rgba(254,240,138,0.75)";
+            ctx.beginPath(); ctx.arc(sx, sy, 2.4, 0, Math.PI * 2); ctx.fill();
+          }
+
+        } else if (id === "ocean_storm") {
+          const g = ctx.createLinearGradient(0, 0, 0, H);
+          g.addColorStop(0, "#071326"); g.addColorStop(0.55, "#0f2c4a"); g.addColorStop(1, "#081c30");
+          ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+          // Moon + sweeping lighthouse beam
+          ctx.fillStyle = "#e0f2fe"; ctx.beginPath(); ctx.arc(W * 0.82, 95, 34, 0, Math.PI * 2); ctx.fill();
+          const lx = W * 0.74, ly = H * 0.56;
+          const beamAng = Math.sin(t * 1.1) * 0.45 - 0.15;
+          ctx.save(); ctx.translate(lx, ly); ctx.rotate(beamAng);
+          const lg = ctx.createLinearGradient(0, 0, -480, 0);
+          lg.addColorStop(0, "rgba(254,249,195,0.65)"); lg.addColorStop(1, "rgba(254,249,195,0)");
+          ctx.fillStyle = lg;
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(-480, -68); ctx.lineTo(-480, 68); ctx.closePath(); ctx.fill();
+          ctx.restore();
+          ctx.fillStyle = "#0b1120"; ctx.fillRect(lx - 14, ly, 28, 120);
+          // Rolling waves
+          for (let w = 0; w < 4; w++) {
+            ctx.fillStyle = `rgba(14,116,144,${0.22 + w * 0.15})`;
+            ctx.beginPath(); ctx.moveTo(0, H);
+            for (let x = 0; x <= W; x += 24) {
+              ctx.lineTo(x, H * (0.64 + w * 0.08) + Math.sin(x * 0.015 + t * (1.8 + w * 0.4) + w) * 14);
+            }
+            ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+          }
+
+        } else if (id === "forest_magic") {
+          const g = ctx.createLinearGradient(0, 0, 0, H);
+          g.addColorStop(0, "#05191c"); g.addColorStop(0.55, "#0d3b3e"); g.addColorStop(1, "#072022");
+          ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+          // Moonbeams slanting down
+          for (let m = 0; m < 4; m++) {
+            ctx.fillStyle = "rgba(153,246,228,0.08)";
+            ctx.beginPath();
+            ctx.moveTo(W * (0.45 + m * 0.14), 0); ctx.lineTo(W * (0.52 + m * 0.14), 0);
+            ctx.lineTo(W * (0.38 + m * 0.14), H); ctx.lineTo(W * (0.30 + m * 0.14), H);
+            ctx.closePath(); ctx.fill();
+          }
+          // Pine silhouettes
+          ctx.fillStyle = "#041214";
+          for (let p = 0; p < 16; p++) {
+            const px = p * 68;
+            const ph = 150 + (p % 4) * 45;
+            ctx.beginPath(); ctx.moveTo(px, H); ctx.lineTo(px + 34, H - ph); ctx.lineTo(px + 68, H); ctx.closePath(); ctx.fill();
+          }
+          // Golden fireflies
+          for (let f = 0; f < 36; f++) {
+            const fx2 = W * 0.3 + ((f * 93 + Math.sin(t * 1.2 + f) * 28) % (W * 0.7));
+            const fy2 = 80 + ((f * 61 + Math.cos(t * 1.1 + f) * 22) % (H - 130));
+            const fa = 0.35 + 0.65 * Math.abs(Math.sin(t * 2.4 + f));
+            ctx.fillStyle = `rgba(253,224,71,${fa.toFixed(2)})`;
+            ctx.beginPath(); ctx.arc(fx2, fy2, 3.2, 0, Math.PI * 2); ctx.fill();
+          }
+
+        } else if (id === "space_cosmos") {
+          const g = ctx.createRadialGradient(fx, H * 0.45, 30, fx, H * 0.45, W * 0.65);
+          g.addColorStop(0, "#312e81"); g.addColorStop(0.45, "#1e1b4b"); g.addColorStop(1, "#030712");
+          ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+          for (let i = 0; i < 80; i++) {
+            ctx.fillStyle = `rgba(248,250,252,${(0.3 + 0.7 * Math.abs(Math.sin(t + i))).toFixed(2)})`;
+            ctx.fillRect((i * 131 + t * 4) % W, (i * 89) % H, 2, 2);
+          }
+          // Ringed planet
+          const px = fx + 20, py = H * 0.44;
+          const pg = ctx.createRadialGradient(px - 28, py - 24, 12, px, py, 92);
+          pg.addColorStop(0, "#93c5fd"); pg.addColorStop(0.55, "#4f46e5"); pg.addColorStop(1, "#1e1b4b");
+          ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(px, py, 86, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "rgba(196,181,253,0.65)"; ctx.lineWidth = 8;
+          ctx.beginPath(); ctx.ellipse(px, py, 165, 36, -0.22, 0, Math.PI * 2); ctx.stroke();
+
+        } else {
+          // city_neon
+          const g = ctx.createLinearGradient(0, 0, 0, H);
+          g.addColorStop(0, "#090d1f"); g.addColorStop(0.6, "#1e1b4b"); g.addColorStop(1, "#2e1065");
+          ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+          for (let b = 0; b < 14; b++) {
+            const bx = b * 74, bh = 130 + ((b * 53) % 210);
+            ctx.fillStyle = "#0b1120"; ctx.fillRect(bx, H - bh, 66, bh);
+            ctx.fillStyle = b % 2 ? "#38bdf8" : "#e879f9";
+            ctx.fillRect(bx + 6, H - bh + 12, 54, 4);
+            for (let y = H - bh + 28; y < H - 20; y += 18) {
+              ctx.fillStyle = b % 2 ? "rgba(56,189,248,0.45)" : "rgba(232,121,249,0.45)";
+              ctx.fillRect(bx + 12, y, 16, 6); ctx.fillRect(bx + 36, y, 16, 6);
+            }
+          }
+          // Passing neon rain streaks
+          ctx.strokeStyle = "rgba(56,189,248,0.32)"; ctx.lineWidth = 1.5;
+          for (let r = 0; r < 40; r++) {
+            const rx = (r * 97) % W, ry = (r * 63 + t * 380) % H;
+            ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 3, ry + 18); ctx.stroke();
+          }
+        }
+      }
+
+      // Soft studio depth-of-field vignette behind the left-third narrator so their face & hair pop cleanly!
+      const vig = ctx.createLinearGradient(0, 0, W * 0.56, 0);
+      vig.addColorStop(0, "rgba(7, 10, 19, 0.72)");
+      vig.addColorStop(0.62, "rgba(7, 10, 19, 0.34)");
+      vig.addColorStop(1, "rgba(7, 10, 19, 0.0)");
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, W * 0.56, H);
+
+      // Subtle bottom gradient so subtitles remain 100% legible
+      const botG = ctx.createLinearGradient(0, H * 0.78, 0, H);
+      botG.addColorStop(0, "rgba(7,10,19,0)");
+      botG.addColorStop(1, "rgba(7,10,19,0.72)");
+      ctx.fillStyle = botG;
+      ctx.fillRect(0, H * 0.78, W, H * 0.22);
+      ctx.restore();
+    }
+
     async function buildEnvironment(envId) {
       while (envGroup.children.length) envGroup.remove(envGroup.children[0]);
       activeSetMixer = null;
 
-      // Avatar-only clean backdrop mode: ZERO ground, ZERO buildings, ZERO fog, ZERO spotlight cones!
+      // Story Backdrop OR Avatar-only clean backdrop mode
       if (isAvatarOnlyEnv(envId)) {
-        const bgMap = {
-          none: 0x0b0f19,
-          none_black: 0x000000,
-          none_white: 0xf1f5f9,
-          none_chroma: 0x00b140
-        };
-        scene3d.background = new THREE.Color(bgMap[envId] ?? 0x0b0f19);
+        if (envId === "story") {
+          scene3d.background = storyBgTex;
+        } else {
+          const bgMap = {
+            none: 0x0b0f19,
+            none_black: 0x000000,
+            none_white: 0xf1f5f9,
+            none_chroma: 0x00b140
+          };
+          scene3d.background = new THREE.Color(bgMap[envId] ?? 0x0b0f19);
+        }
         scene3d.fog = null;
         sunLight.color.setHex(0xffffff);
         sunLight.intensity = 2.25;
@@ -2386,7 +2794,7 @@
       wp.project(camera);
       if (wp.z > 1) { el.style.display = "none"; return; }
       const x = (wp.x * 0.5 + 0.5) * 100, y = (-wp.y * 0.5 + 0.5) * 100;
-      if (x < 6 || x > 94 || y < 8 || y > 82) { el.style.display = "none"; return; }
+      if (x < 6 || x > 94 || y < 22 || y > 82) { el.style.display = "none"; return; }
       el.style.display = "block"; el.style.left = `${x.toFixed(1)}%`; el.style.top = `${y.toFixed(1)}%`;
       el.style.borderColor = emo?.stageColor || emo?.color || "var(--accent)";
       el.textContent = `${emo?.icon || "💬"} ${speakerName} • ${emo?.label || "Speaking"}`;
@@ -2412,11 +2820,19 @@
         obj.root.visible = (obj === lead);
       }
 
-      // Dynamic Emotion Rim & Studio Portrait Lighting
+      // Dynamic Emotion Rim & Studio Portrait Lighting + Animated Story Backdrop
       rimLight.color.setHex(emo.rim);
       rimLight.intensity = state.movie.spotlights ? 2.5 : 0.7;
       sunLight.color.setHex(emo.key);
       frontFillLight.intensity = state.movie.env === "none_white" ? 1.0 : 1.3;
+
+      const isStoryBg = (state.movie.env || "story") === "story";
+      if (isStoryBg) {
+        const bgId = scene.backdrop || inferStoryBackdrop(scene.dialogue, idx);
+        drawStoryBackdrop(storyBgCtx, storyBgCanvas.width, storyBgCanvas.height, bgId, emo, t, frac, sceneBgImgMap.get(idx));
+        storyBgTex.needsUpdate = true;
+        if (scene3d.background !== storyBgTex) scene3d.background = storyBgTex;
+      }
 
       const actStep = getActionStepAt(scene, localT);
       const { stepIdx, totalSteps, step, stepFrac } = actStep;
@@ -2474,39 +2890,40 @@
         applyActorGlow(lead, step.glow || "none");
       }
 
-      // Cinematic Close-Up Portrait Camera Framing focused squarely on Face + Hair (zero body/background clutter!)
+      // Cinematic Portrait Camera Framing: left-third rule-of-thirds when Story Backdrop is active so story art shines unobstructed on right!
       if (driveCamera) {
         const cam = scene.camera || "closeup";
         const d = baseDist;
         const ty = focusY - 0.025;
+        const tx = isStoryBg ? focusX + 0.14 * (d / 0.9) : focusX;
         if (cam === "closeup") {
-          camera.position.set(0.02, ty + 0.01, d - frac * 0.06);
-          controls.target.set(focusX, ty, focusZ);
+          camera.position.set(tx + 0.02, ty + 0.01, d - frac * 0.06);
+          controls.target.set(tx, ty, focusZ);
         } else if (cam === "medium") {
-          camera.position.set(0.03, ty + 0.01, d * 1.24 - frac * 0.05);
-          controls.target.set(focusX, ty - 0.02, focusZ);
+          camera.position.set(tx + 0.03, ty + 0.01, d * 1.24 - frac * 0.05);
+          controls.target.set(tx, ty - 0.02, focusZ);
         } else if (cam === "dolly") {
-          camera.position.set(0.02, ty + 0.01, d * 1.18 - frac * (d * 0.24));
-          controls.target.set(focusX, ty, focusZ);
+          camera.position.set(tx + 0.02, ty + 0.01, d * 1.18 - frac * (d * 0.24));
+          controls.target.set(tx, ty, focusZ);
         } else if (cam === "orbit") {
-          const a = -0.26 + frac * 0.52;
-          camera.position.set(Math.sin(a) * (d * 1.06), ty + 0.01, Math.cos(a) * (d * 1.06));
-          controls.target.set(focusX, ty, focusZ);
+          const a = -0.22 + frac * 0.44;
+          camera.position.set(tx + Math.sin(a) * (d * 1.06), ty + 0.01, Math.cos(a) * (d * 1.06));
+          controls.target.set(tx, ty, focusZ);
         } else if (cam === "low-angle") {
-          camera.position.set(0.06 - frac * 0.04, ty - 0.14, d * 1.04);
-          controls.target.set(focusX, ty + 0.02, focusZ);
+          camera.position.set(tx + 0.05 - frac * 0.04, ty - 0.13, d * 1.04);
+          controls.target.set(tx, ty + 0.02, focusZ);
         } else if (cam === "high-angle") {
-          camera.position.set(0.04, ty + 0.16, d * 1.05);
-          controls.target.set(focusX, ty - 0.02, focusZ);
+          camera.position.set(tx + 0.04, ty + 0.15, d * 1.05);
+          controls.target.set(tx, ty - 0.02, focusZ);
         } else if (cam === "profile-left") {
-          camera.position.set(-d * 0.42 + frac * 0.08, ty + 0.01, d * 0.94);
-          controls.target.set(focusX, ty, focusZ);
+          camera.position.set(tx - d * 0.36 + frac * 0.08, ty + 0.01, d * 0.94);
+          controls.target.set(tx, ty, focusZ);
         } else if (cam === "profile-right") {
-          camera.position.set(d * 0.42 - frac * 0.08, ty + 0.01, d * 0.94);
-          controls.target.set(focusX, ty, focusZ);
+          camera.position.set(tx + d * 0.36 - frac * 0.08, ty + 0.01, d * 0.94);
+          controls.target.set(tx, ty, focusZ);
         } else {
-          camera.position.set(0, ty + 0.01, d);
-          controls.target.set(focusX, ty, focusZ);
+          camera.position.set(tx, ty + 0.01, d);
+          controls.target.set(tx, ty, focusZ);
         }
       }
       controls.update();
@@ -2755,14 +3172,15 @@
       const e2 = /angry|fight|betray/.test(p) ? "angry" : (/sad|lonely/.test(p) ? "sad" : "urgent");
       const e3 = /calm|peace/.test(p) ? "calm" : (/sad|grief/.test(p) ? "sad" : "angry");
       const e4 = /sad|tragic/.test(p) ? "sad" : (/calm|relief/.test(p) ? "calm" : "joy");
+      const bgBase = inferStoryBackdrop(promptText, 0);
       const shortTitle = promptText.split(/\s+/).slice(0, 6).join(" ") || "Four Human Faces";
       return {
         title: shortTitle,
-        logline: `Human faces only across all 4 acts (52 ARKit facial emotions + lip-sync): "${promptText}".`,
-        env: "none", fx: "none", music: "bad_cat", ambience: "none", bloom: false, spotlights: true, cinema: false,
+        logline: `Narrated 4-act visual story with realistic 3D humans & animated story backdrops: "${promptText}".`,
+        env: "story", fx: "none", music: "bad_cat", ambience: "none", bloom: false, spotlights: true, cinema: false,
         scenes: [
           {
-            beat: "Act I: Setup", duration: 7.2, lead: castPool[0], emotion: e1, camera: "closeup",
+            beat: "Act I: Setup", duration: 7.2, lead: castPool[0], emotion: e1, backdrop: bgBase, camera: "closeup",
             dialogue: `Wait... did you hear that? ${promptText}—look closely, everything is changing right in front of our eyes!`,
             actions: [
               { name: "Notice Signal", clip: "gaze_up", duration: 2.2, speed: 1.0, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: -10, glow: "none" },
@@ -2771,7 +3189,7 @@
             ]
           },
           {
-            beat: "Act II: Conflict", duration: 7.2, lead: castPool[1], emotion: e2, camera: "dolly",
+            beat: "Act II: Conflict", duration: 7.2, lead: castPool[1], emotion: e2, backdrop: bgBase === "starlight_sky" ? "fading_signal" : bgBase, camera: "dolly",
             dialogue: `Listen to me—we do not have a second to waste! If we hesitate now, we lose our only chance!`,
             actions: [
               { name: "Lock Eyes",        clip: "build",     duration: 2.2, speed: 1.1, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: 0,   glow: "none" },
@@ -2780,7 +3198,7 @@
             ]
           },
           {
-            beat: "Act III: Climax", duration: 7.2, lead: castPool[2], emotion: e3, camera: "low-angle",
+            beat: "Act III: Climax", duration: 7.2, lead: castPool[2], emotion: e3, backdrop: "channel_ignition", camera: "low-angle",
             dialogue: `Enough! I am not backing down—stand with me right now and give this everything we have!`,
             actions: [
               { name: "Hard Glare",     clip: "build", duration: 2.2, speed: 1.0, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: -8, glow: "none" },
@@ -2789,7 +3207,7 @@
             ]
           },
           {
-            beat: "Act IV: Resolution", duration: 7.4, lead: castPool[3], emotion: e4, camera: "orbit",
+            beat: "Act IV: Resolution", duration: 7.4, lead: castPool[3], emotion: e4, backdrop: "sky_answered", camera: "orbit",
             dialogue: `We actually did it! Take a deep breath and smile—every bit of heart we gave just paid off!`,
             actions: [
               { name: "Eyes Light Up", clip: "build", duration: 2.0, speed: 1.0, fromX: 0, toX: 0, fromZ: 0, toZ: 0, turnDeg: -8, glow: "none" },
@@ -2808,7 +3226,7 @@
 
       if (!isAiReady()) {
         state.movie = deterministicDirect(prompt);
-        log.textContent = `Directed 4 human-face emotional acts (52 ARKit blendshapes + lip-sync) for: "${prompt}"\n(Tip: Load WebGPU or add a Groq API key in AI Director for bespoke AI-written dialogue & facial emotions.)`;
+        log.textContent = `Directed 4-act narrated visual story (animated backdrops + 3D human lip-sync) for: "${prompt}"\n(Tip: Load WebGPU or add a Groq API key in AI Director for bespoke AI-written dialogue & facial emotions.)`;
         applyMovieToStage(true);
         return;
       }
@@ -2817,14 +3235,15 @@
       busy = true;
       const btn = document.getElementById("btn-direct");
       btn.disabled = true; btn.textContent = `Directing Faces via ${state.engine === "groq" ? "Groq LPU" : "WebGPU"}...`;
-      log.textContent = "Writing 4 solo human face acts with distinct emotions, expressive dialogue, and facial acting beats...";
+      log.textContent = "Writing 4 solo human narrator acts with matching story backdrops, emotions, and facial acting beats...";
 
       const assetIds = ASSETS.map(a => a.id).join("|");
       const emoIds = EMOTION_LIST.map(e => e.id).join("|");
-      const sys = `You are a dramatic screenplay writer and 3D Facial Acting Director. Write ONE cohesive 4-Act story featuring HUMAN FACES ONLY with NO background (env:"none", fx:"none", ambience:"none", bloom:false, spotlights:true). STRICTLY ONE solo human face ("lead") per Act, each delivering an emotionally vivid spoken line with an explicit "emotion" and 3 facial acting steps in "actions" (clip values: build|peak|gasp|gaze_up|gaze_scan|nod|shake|smile|frown|wink|subtle, turnDeg between -18 and 18). NEVER mention 3D models, blendshapes, cameras, JSON, or software in dialogue.
+      const bgIds = STORY_BACKDROPS.map(b => b.id).join("|");
+      const sys = `You are a dramatic screenplay writer and Visual Story Director. Write ONE cohesive 4-Act narrated story with animated story visuals behind each human narrator (env:"story", fx:"none", ambience:"none", bloom:false, spotlights:true). STRICTLY ONE solo human face ("lead") per Act, each delivering an emotionally vivid spoken line with an explicit "emotion", a matching visual "backdrop" illustrating what they are describing, and 3 facial acting steps in "actions" (clip values: build|peak|gasp|gaze_up|gaze_scan|nod|shake|smile|frown|wink|subtle, turnDeg between -18 and 18). NEVER mention 3D models, blendshapes, cameras, JSON, or software in dialogue.
 Output ONLY valid JSON matching this schema:
-{"title":"Compelling Title","logline":"1-sentence premise","env":"none","fx":"none","music":"bad_cat","ambience":"none","bloom":false,"spotlights":true,"cinema":false,"scenes":[{"beat":"Act I: Setup","lead":"${assetIds}","emotion":"${emoIds}","camera":"closeup|medium|dolly|orbit|low-angle|high-angle|profile-left|profile-right","dialogue":"vivid emotional spoken line","actions":[{"name":"Notice Signal","clip":"gaze_up","duration":2.4,"speed":1.0,"fromX":0,"toX":0,"fromZ":0,"toZ":0,"turnDeg":-10,"glow":"none"}]}]}
-Each of the 4 acts MUST have a clear emotion and 3 facial acting steps in actions[].`;
+{"title":"Compelling Title","logline":"1-sentence premise","env":"story","fx":"none","music":"bad_cat","ambience":"none","bloom":false,"spotlights":true,"cinema":false,"scenes":[{"beat":"Act I: Setup","lead":"${assetIds}","emotion":"${emoIds}","backdrop":"${bgIds}","camera":"closeup|medium|dolly|orbit|low-angle|high-angle|profile-left|profile-right","dialogue":"vivid emotional spoken line","actions":[{"name":"Notice Signal","clip":"gaze_up","duration":2.4,"speed":1.0,"fromX":0,"toX":0,"fromZ":0,"toZ":0,"turnDeg":-10,"glow":"none"}]}]}
+Each of the 4 acts MUST have a clear emotion, matching story backdrop, and 3 facial acting steps in actions[].`;
 
       try {
         const raw = await callLLM([
@@ -3032,6 +3451,10 @@ Each of the 4 acts MUST have a clear emotion and 3 facial acting steps in action
               <button class="btn btn-sm btn-green" onclick="auditionSceneVoice(${i})">&#128266; Speak</button>
               <button class="btn btn-sm btn-soft" onclick="addActionStep(${i})">+ Action Step</button>
               <label class="btn btn-sm" style="cursor:pointer;">
+                + Story Image
+                <input type="file" accept="image/*" style="display:none;" onchange="handleSceneBgUpload(event, ${i})" />
+              </label>
+              <label class="btn btn-sm" style="cursor:pointer;">
                 + Voice Clip
                 <input type="file" accept="audio/*" style="display:none;" onchange="handleSceneVoiceUpload(event, ${i})" />
               </label>
@@ -3042,9 +3465,10 @@ Each of the 4 acts MUST have a clear emotion and 3 facial acting steps in action
           <div class="scene-edit-grid">
             <div><span class="label">Human Face</span><select class="select" onchange="updateSceneField(${i},'lead',this.value)" style="margin-top:3px;">${assetOpts(s.lead)}</select></div>
             <div><span class="label">Facial Emotion</span><select class="select" onchange="updateSceneField(${i},'emotion',this.value)" style="margin-top:3px;">${EMOTION_LIST.map(e => `<option value="${e.id}" ${e.id === (s.emotion || "wonder") ? "selected" : ""}>${e.icon} ${e.label}</option>`).join("")}</select></div>
+            <div><span class="label">Story Backdrop Visual</span><select class="select" onchange="updateSceneField(${i},'backdrop',this.value)" style="margin-top:3px;">${STORY_BACKDROPS.map(b => `<option value="${b.id}" ${b.id === (s.backdrop || inferStoryBackdrop(s.dialogue, i)) ? "selected" : ""}>${b.label}</option>`).join("")}</select></div>
             <div><span class="label">Portrait Angle</span><select class="select" onchange="updateSceneField(${i},'camera',this.value)" style="margin-top:3px;">${CAMERAS.map(c => `<option value="${c}" ${c === s.camera ? "selected" : ""}>${c}</option>`).join("")}</select></div>
-            <div><span class="label">Spoken Line</span><input class="input" value="${esc(s.dialogue)}" onchange="updateSceneField(${i},'dialogue',this.value)" style="margin-top:3px;" /></div>
           </div>
+          <div><span class="label">Narrator Spoken Line</span><input class="input" value="${esc(s.dialogue)}" onchange="updateSceneField(${i},'dialogue',this.value)" style="margin-top:3px;" /></div>
           <div style="display:flex; flex-direction:column; gap:5px; margin-top:2px;">
             <span class="label">Facial Acting Sequence (Beat Name &bull; Facial Action &bull; Sec &bull; Speed &bull; Head Turn&deg;)</span>
             ${acts.map((st, si) => `
@@ -3085,7 +3509,7 @@ Each of the 4 acts MUST have a clear emotion and 3 facial acting steps in action
           </button>
         `;
       }).join("");
-      document.getElementById("env-select").value = state.movie.env || "none";
+      document.getElementById("env-select").value = state.movie.env || "story";
       document.getElementById("fx-select").value = state.movie.fx || "none";
       document.getElementById("chk-bloom").checked = Boolean(state.movie.bloom);
       document.getElementById("chk-spots").checked = state.movie.spotlights !== false;
@@ -3115,7 +3539,7 @@ Each of the 4 acts MUST have a clear emotion and 3 facial acting steps in action
     }
 
     function applyMovieToStage(autoPlay = false) {
-      buildEnvironment(state.movie.env || "none");
+      buildEnvironment(state.movie.env || "story");
       movieTime = 0; lastSceneIdx = -1; lastPathKey = "";
       saveState(); renderStageChrome();
       renderOneFrame(0, 0.016, true);
@@ -3151,6 +3575,18 @@ Each of the 4 acts MUST have a clear emotion and 3 facial acting steps in action
       if (!file) return;
       sceneVoiceMap.set(idx, URL.createObjectURL(file));
       renderScenesTab();
+    }
+
+    function handleSceneBgUpload(ev, idx) {
+      const file = ev.target.files?.[0];
+      if (!file) return;
+      const img = new Image();
+      img.onload = () => {
+        sceneBgImgMap.set(idx, img);
+        state.movie.env = "story";
+        saveState(); renderStageChrome(); renderOneFrame(movieTime, 0.016, true);
+      };
+      img.src = URL.createObjectURL(file);
     }
 
     function onMixerChange() {
@@ -3233,7 +3669,7 @@ Each of the 4 acts MUST have a clear emotion and 3 facial acting steps in action
       saveState(); renderStageChrome(); switchTab("stage");
     }
 
-    function onEnvChange() { state.movie.env = document.getElementById("env-select").value; buildEnvironment(state.movie.env); saveState(); renderScenesTab(); }
+    function onEnvChange() { state.movie.env = document.getElementById("env-select").value; buildEnvironment(state.movie.env); saveState(); renderScenesTab(); renderOneFrame(movieTime, 0.016, true); }
     function onFxChange() { state.movie.fx = document.getElementById("fx-select").value; saveState(); renderScenesTab(); }
     function onBloomToggle() { state.movie.bloom = document.getElementById("chk-bloom").checked; saveState(); }
     function onSpotsToggle() { state.movie.spotlights = document.getElementById("chk-spots").checked; spotGroup.visible = !isAvatarOnlyEnv(state.movie.env) && state.movie.spotlights; saveState(); }
@@ -3378,7 +3814,7 @@ Each of the 4 acts MUST have a clear emotion and 3 facial acting steps in action
       jumpToScene, handleGlbUpload, handleSetUpload, castAsset, onEnvChange,
       onFxChange, onBloomToggle, onSpotsToggle, onPathsToggle, onCinemaToggle,
       selectMusicTrack, previewMusicTrack, stopAudioPreview, handleMusicUpload,
-      handleSceneVoiceUpload, onMixerChange, onAmbienceChange, onMusicToggle,
+      handleSceneVoiceUpload, handleSceneBgUpload, onMixerChange, onAmbienceChange, onMusicToggle,
       onSfxToggle, updateVoiceCast, auditionVoice, auditionSceneVoice, playSfx,
       updateSceneField, updateActionStep, addActionStep, removeActionStep, setCurrentActEmotion, addScene, removeScene, applyRawJson,
       downloadStoryboardJson, exportMp4Video, exportWebmVideo, exportSrtSubtitles,
