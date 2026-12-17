@@ -395,6 +395,12 @@
     .voice-bars.speaking span:nth-child(3) { animation: vbar 0.48s 0.05s ease-in-out infinite alternate; }
     .voice-bars.speaking span:nth-child(4) { animation: vbar 0.38s 0.15s ease-in-out infinite alternate; }
     @keyframes vbar { from { height: 4px; } to { height: 14px; } }
+    .spoken-word {
+      color: #fef08a;
+      background: rgba(254, 240, 138, 0.18);
+      border-radius: 4px;
+      padding: 0 3px;
+    }
     .stage-loading {
       position: absolute;
       inset: 0;
@@ -1062,7 +1068,7 @@
     /* =========================================================================
        STATE
        ========================================================================= */
-    const STORAGE_KEY = "cine3d_studio_v10";
+    const STORAGE_KEY = "cine3d_studio_v11";
 
     function defaultState() {
       return {
@@ -1342,11 +1348,13 @@
         morphEntries.forEach(e => Object.keys(e.mesh.morphTargetDictionary || {}).forEach(k => uniqueMorphs.add(k)));
         asset.clips = uniqueMorphs.size ? [`${uniqueMorphs.size} Facial Blendshapes`, "Real Hair", "Lip-Sync"] : ["Head Motion"];
         asset.status = "ready";
+        const hasOculusVisemes = morphEntries.some(e => e.lookup.has("viseme_aa") && e.lookup.has("viseme_pp"));
         actorMap.set(asset.id, {
           root: pivot,
           mixer: null,
           clips: [],
           morphEntries,
+          hasOculusVisemes,
           headBone,
           neckBone,
           baseHeadQuat,
@@ -1877,6 +1885,7 @@
       clearInterval(stepTimer);
       stopAmbienceBed();
       avatarSpeaking = false;
+      resetTtsSync();
       try { if (musicAudioEl) musicAudioEl.pause(); } catch {}
       try { if (activeVoiceAudio) { activeVoiceAudio.pause(); activeVoiceAudio = null; } } catch {}
       try { window.speechSynthesis?.cancel(); } catch {}
@@ -1887,11 +1896,15 @@
       if (!("speechSynthesis" in window)) return;
       const raw = window.speechSynthesis.getVoices() || [];
       if (!raw.length) return;
-      // Prioritize English & Natural/Neural/Google voices first
+      // Prioritize local OS / Microsoft Natural English voices that reliably emit exact word onboundary events for millisecond lip-sync!
       systemVoices = [...raw].sort((a, b) => {
-        const sA = (/natural|online|google/i.test(a.name) ? 4 : 0) + (/^en/i.test(a.lang) ? 2 : 0);
-        const sB = (/natural|online|google/i.test(b.name) ? 4 : 0) + (/^en/i.test(b.lang) ? 2 : 0);
-        return sB - sA;
+        const score = (v) =>
+          (/^en/i.test(v.lang) ? 8 : 0) +
+          (v.localService ? 6 : 0) +
+          (/microsoft.*natural/i.test(v.name) ? 5 : 0) +
+          (/zira|david|mark|aria|guy|jenny|samantha|alex|daniel/i.test(v.name) ? 2 : 0) -
+          (/google/i.test(v.name) && !v.localService ? 4 : 0);
+        return score(b) - score(a);
       });
       // Auto-assign distinct real voices to each 3D actor if not already cast
       ASSETS.forEach((a, idx) => {
@@ -1903,25 +1916,250 @@
       renderAudioTab();
     }
 
+    /* =========================================================================
+       PHONEME-ACCURATE OCULUS VISEME LIP-SYNC ENGINE (ONBOUNDARY + ANALYSER)
+       ========================================================================= */
+    const OCULUS_VISEMES = [
+      "viseme_sil", "viseme_pp", "viseme_ff", "viseme_th", "viseme_dd",
+      "viseme_kk", "viseme_ch", "viseme_ss", "viseme_nn", "viseme_rr",
+      "viseme_aa", "viseme_e", "viseme_i", "viseme_o", "viseme_u"
+    ];
+    const VOWEL_VISEMES = new Set(["viseme_aa", "viseme_e", "viseme_i", "viseme_o", "viseme_u"]);
+    const VISEME_TO_ARKIT = {
+      viseme_sil: {},
+      viseme_pp: { mouthclose: 0.72, mouthpressleft: 0.55, mouthpressright: 0.55 },
+      viseme_ff: { mouthrolllower: 0.55, mouthupperupleft: 0.3, mouthupperupright: 0.3, jawopen: 0.08 },
+      viseme_th: { jawopen: 0.16, mouthlowerdownleft: 0.25, mouthlowerdownright: 0.25 },
+      viseme_dd: { jawopen: 0.18, mouthstretchleft: 0.2, mouthstretchright: 0.2 },
+      viseme_kk: { jawopen: 0.22 },
+      viseme_ch: { mouthfunnel: 0.55, jawopen: 0.16 },
+      viseme_ss: { mouthstretchleft: 0.45, mouthstretchright: 0.45, jawopen: 0.08 },
+      viseme_nn: { jawopen: 0.14, mouthclose: 0.25 },
+      viseme_rr: { mouthfunnel: 0.42, mouthpucker: 0.28, jawopen: 0.14 },
+      viseme_aa: { jawopen: 0.52, mouthlowerdownleft: 0.25, mouthlowerdownright: 0.25 },
+      viseme_e:  { jawopen: 0.30, mouthstretchleft: 0.48, mouthstretchright: 0.48 },
+      viseme_i:  { jawopen: 0.18, mouthstretchleft: 0.55, mouthstretchright: 0.55 },
+      viseme_o:  { jawopen: 0.38, mouthfunnel: 0.68, mouthpucker: 0.35 },
+      viseme_u:  { jawopen: 0.20, mouthpucker: 0.78, mouthfunnel: 0.45 }
+    };
+
+    function wordToVisemes(rawWord) {
+      const w = String(rawWord || "").toLowerCase().replace(/[^a-z']/g, "");
+      if (!w) return [];
+      const out = [];
+      let i = 0;
+      while (i < w.length) {
+        const two = w.slice(i, i + 2);
+        const ch = w[i];
+        let v = null, step = 1;
+        // English digraphs first
+        if (two === "th") { v = "viseme_th"; step = 2; }
+        else if (two === "ch" || two === "sh" || two === "zh") { v = "viseme_ch"; step = 2; }
+        else if (two === "ph") { v = "viseme_ff"; step = 2; }
+        else if (two === "ng") { v = "viseme_nn"; step = 2; }
+        else if (two === "qu") { v = "viseme_u"; step = 2; }
+        else if (two === "oo" || two === "ou" || two === "ew") { v = "viseme_u"; step = 2; }
+        else if (two === "ow" || two === "oa" || two === "oi") { v = "viseme_o"; step = 2; }
+        else if (two === "ee" || two === "ea" || two === "ie") { v = "viseme_i"; step = 2; }
+        else if (two === "ai" || two === "ay" || two === "ey") { v = "viseme_e"; step = 2; }
+        else if (two === "aw" || two === "au" || two === "ar") { v = "viseme_aa"; step = 2; }
+        else if (two === "er" || two === "ir" || two === "ur" || two === "or") { v = "viseme_rr"; step = 2; }
+        else if (ch === "'" || (ch === "e" && i === w.length - 1 && w.length > 2)) { step = 1; } // silent trailing 'e'
+        else if ("pbm".includes(ch)) v = "viseme_pp";
+        else if ("fv".includes(ch)) v = "viseme_ff";
+        else if ("tdl".includes(ch)) v = "viseme_dd";
+        else if ("kgcq".includes(ch)) v = "viseme_kk";
+        else if (ch === "j") v = "viseme_ch";
+        else if ("szx".includes(ch)) v = "viseme_ss";
+        else if (ch === "n") v = "viseme_nn";
+        else if (ch === "r") v = "viseme_rr";
+        else if (ch === "w" || ch === "u") v = "viseme_u";
+        else if (ch === "o") v = "viseme_o";
+        else if (ch === "i" || ch === "y") v = "viseme_i";
+        else if (ch === "e") v = "viseme_e";
+        else if (ch === "a") v = "viseme_aa";
+        else if (ch === "h") v = "viseme_aa";
+        if (v && out[out.length - 1] !== v) out.push(v);
+        i += step;
+      }
+      return out.length ? out : ["viseme_aa"];
+    }
+
+    const timelineCache = new Map();
+    function buildVisemeTimeline(text, speechRate = 1.0) {
+      const rate = Math.max(0.65, Math.min(1.55, Number(speechRate) || 1.0));
+      const cacheKey = `${rate.toFixed(2)}|${text}`;
+      if (timelineCache.has(cacheKey)) return timelineCache.get(cacheKey);
+      const words = [];
+      const regex = /[A-Za-z0-9']+|[.!?]+|[,;:\u2014-]+/g;
+      let m, cursor = 0;
+      const basePhoneSec = 0.068 / rate;
+      while ((m = regex.exec(text || "")) !== null) {
+        const tok = m[0];
+        if (/^[.!?]+$/.test(tok)) {
+          cursor += (tok.length >= 2 ? 0.34 : 0.24) / rate;
+          continue;
+        }
+        if (/^[,;:\u2014-]+$/.test(tok)) {
+          cursor += 0.16 / rate;
+          continue;
+        }
+        const ph = wordToVisemes(tok);
+        const startSec = cursor;
+        const segments = [];
+        let rel = 0;
+        const weights = ph.map(v => VOWEL_VISEMES.has(v) ? 1.45 : (v === "viseme_pp" || v === "viseme_ff" ? 0.85 : 0.72));
+        const totalW = weights.reduce((a, b) => a + b, 0);
+        const wordDur = Math.max(0.14 / rate, totalW * basePhoneSec);
+        ph.forEach((v, idx) => {
+          const segDur = (weights[idx] / totalW) * wordDur;
+          const peak = VOWEL_VISEMES.has(v) ? 0.86 : (v === "viseme_pp" || v === "viseme_ff" || v === "viseme_ss" ? 0.78 : 0.64);
+          segments.push({ v, rel0: rel / wordDur, rel1: (rel + segDur) / wordDur, peak });
+          rel += segDur;
+        });
+        words.push({
+          text: tok,
+          startChar: m.index,
+          endChar: m.index + tok.length,
+          startSec,
+          endSec: startSec + wordDur,
+          durSec: wordDur,
+          segments
+        });
+        cursor += wordDur + 0.042 / rate;
+      }
+      const res = { text: text || "", rate, words, totalSec: cursor };
+      if (timelineCache.size > 40) timelineCache.clear();
+      timelineCache.set(cacheKey, res);
+      return res;
+    }
+
+    let ttsSync = {
+      active: false, text: "", rate: 1.0, startPerf: 0, timeline: null,
+      hasBoundary: false, activeWord: null, wordStartPerf: 0, wordDurSec: 0.3,
+      lastBoundaryPerf: 0, lastWordIdx: -1, audioAnalyser: null, audioBuf: null
+    };
+
+    function resetTtsSync() {
+      ttsSync.active = false;
+      ttsSync.hasBoundary = false;
+      ttsSync.activeWord = null;
+      ttsSync.lastWordIdx = -1;
+      ttsSync.audioAnalyser = null;
+      ttsSync.audioBuf = null;
+    }
+
+    function evalWordVisemes(word, normFrac) {
+      if (!word || !word.segments.length || normFrac < 0 || normFrac > 1.04) {
+        return { viseme: "viseme_sil", weight: 0, nextViseme: null, nextWeight: 0, openAmt: 0 };
+      }
+      const f = Math.max(0, Math.min(0.999, normFrac));
+      const segs = word.segments;
+      let idx = segs.findIndex(s => f >= s.rel0 && f <= s.rel1);
+      if (idx < 0) idx = segs.length - 1;
+      const seg = segs[idx];
+      const segF = Math.max(0, Math.min(1, (f - seg.rel0) / Math.max(0.01, seg.rel1 - seg.rel0)));
+      // Raised-sine co-articulation envelope so lips flow naturally without robotic snapping
+      const env = Math.sin(segF * Math.PI);
+      const weight = seg.peak * (0.28 + 0.72 * env);
+      // Co-articulate smoothly into next phoneme in the last 30% of current phoneme
+      let nextViseme = null, nextWeight = 0;
+      if (idx + 1 < segs.length && segF > 0.7) {
+        nextViseme = segs[idx + 1].v;
+        nextWeight = segs[idx + 1].peak * ((segF - 0.7) / 0.3) * 0.45;
+      }
+      const openAmt = seg.v === "viseme_pp" || seg.v === "viseme_sil" ? 0.12 : (VOWEL_VISEMES.has(seg.v) ? weight : weight * 0.55);
+      return { viseme: seg.v, weight, nextViseme, nextWeight, openAmt };
+    }
+
+    function sampleLipSync(dialogueText, speechRate, localT) {
+      // 1. Real uploaded audio clip -> live Web Audio AnalyserNode energy!
+      if (ttsSync.active && ttsSync.audioAnalyser && ttsSync.audioBuf) {
+        ttsSync.audioAnalyser.getByteFrequencyData(ttsSync.audioBuf);
+        const buf = ttsSync.audioBuf;
+        let low = 0, mid = 0, high = 0;
+        for (let i = 1; i < 10; i++) low += buf[i];
+        for (let i = 10; i < 28; i++) mid += buf[i];
+        for (let i = 28; i < 60; i++) high += buf[i];
+        const energy = Math.min(1, (low / 9 * 0.45 + mid / 18 * 0.55) / 140);
+        if (energy < 0.08) return { speaking: false, viseme: "viseme_sil", weight: 0, nextViseme: null, nextWeight: 0, openAmt: 0, activeWord: null };
+        const highRatio = (high / 32) / Math.max(1, (low / 9 + mid / 18) * 0.5);
+        const viseme = highRatio > 0.75 ? "viseme_ss" : (energy > 0.55 ? "viseme_aa" : (mid > low ? "viseme_e" : "viseme_o"));
+        const weight = Math.min(0.92, energy * 1.15);
+        return { speaking: true, viseme, weight, nextViseme: null, nextWeight: 0, openAmt: weight, activeWord: null };
+      }
+
+      // 2. Live Web Speech TTS -> exact onboundary word lock OR calibrated elapsed timeline!
+      if (ttsSync.active && ttsSync.timeline && ttsSync.text === (dialogueText || "")) {
+        const nowPerf = performance.now();
+        if (ttsSync.hasBoundary && ttsSync.activeWord) {
+          const wElapsed = (nowPerf - ttsSync.wordStartPerf) / 1000;
+          const dur = Math.max(0.11, ttsSync.wordDurSec);
+          if (wElapsed <= dur * 1.15) {
+            const ev = evalWordVisemes(ttsSync.activeWord, wElapsed / dur);
+            return { speaking: true, ...ev, activeWord: ttsSync.activeWord };
+          }
+          // Brief pause between words while waiting for next onboundary
+          return { speaking: true, viseme: "viseme_sil", weight: 0, nextViseme: null, nextWeight: 0, openAmt: 0, activeWord: ttsSync.activeWord };
+        }
+        // Fallback when OS/Cloud voice doesn't emit onboundary: exact elapsed time since onstart!
+        const elapsed = (nowPerf - ttsSync.startPerf) / 1000;
+        const tl = ttsSync.timeline;
+        if (elapsed > tl.totalSec + 0.15) {
+          return { speaking: false, viseme: "viseme_sil", weight: 0, nextViseme: null, nextWeight: 0, openAmt: 0, activeWord: null };
+        }
+        const word = tl.words.find(w => elapsed >= w.startSec && elapsed <= w.endSec);
+        if (!word) return { speaking: true, viseme: "viseme_sil", weight: 0, nextViseme: null, nextWeight: 0, openAmt: 0, activeWord: null };
+        const ev = evalWordVisemes(word, (elapsed - word.startSec) / Math.max(0.08, word.durSec));
+        return { speaking: true, ...ev, activeWord: word };
+      }
+
+      // 3. Offline .mp4 Video Export -> deterministic phoneme timeline matched to natural speech duration!
+      if (exporting && dialogueText) {
+        const tl = buildVisemeTimeline(dialogueText, speechRate);
+        const elapsed = localT - 0.18;
+        if (elapsed < 0 || elapsed > tl.totalSec) {
+          return { speaking: false, viseme: "viseme_sil", weight: 0, nextViseme: null, nextWeight: 0, openAmt: 0, activeWord: null };
+        }
+        const word = tl.words.find(w => elapsed >= w.startSec && elapsed <= w.endSec);
+        if (!word) return { speaking: true, viseme: "viseme_sil", weight: 0, nextViseme: null, nextWeight: 0, openAmt: 0, activeWord: null };
+        const ev = evalWordVisemes(word, (elapsed - word.startSec) / Math.max(0.08, word.durSec));
+        return { speaking: true, ...ev, activeWord: word };
+      }
+
+      // 4. Not speaking -> mouth cleanly closed!
+      return { speaking: false, viseme: "viseme_sil", weight: 0, nextViseme: null, nextWeight: 0, openAmt: 0, activeWord: null };
+    }
+
     function speakLine(text, speakerId, sceneIdx = -1, emotionId = "wonder") {
       if (exporting || !document.getElementById("chk-tts").checked) return;
       const emo = getEmotion(emotionId);
-      // 1. Play custom uploaded voice clip (.mp3/.wav) for this scene if provided!
+      resetTtsSync();
+      // 1. Play custom uploaded voice clip (.mp3/.wav) with real Web Audio AnalyserNode lip-sync!
       if (sceneIdx >= 0 && sceneVoiceMap.has(sceneIdx)) {
         try {
           initAudioGraph();
           if (activeVoiceAudio) activeVoiceAudio.pause();
           activeVoiceAudio = new Audio(sceneVoiceMap.get(sceneIdx));
           const src = audioCtx.createMediaElementSource(activeVoiceAudio);
-          src.connect(audioCtx.destination); src.connect(audioDest);
+          const analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 256;
+          analyser.smoothingTimeConstant = 0.55;
+          src.connect(analyser);
+          analyser.connect(audioCtx.destination);
+          analyser.connect(audioDest);
+          ttsSync.active = true;
+          ttsSync.text = text || "";
+          ttsSync.audioAnalyser = analyser;
+          ttsSync.audioBuf = new Uint8Array(analyser.frequencyBinCount);
           avatarSpeaking = true;
           duckMusic(true);
-          activeVoiceAudio.onended = () => { avatarSpeaking = false; duckMusic(false); };
-          activeVoiceAudio.play().catch(() => { avatarSpeaking = false; duckMusic(false); });
+          activeVoiceAudio.onended = () => { avatarSpeaking = false; resetTtsSync(); duckMusic(false); };
+          activeVoiceAudio.play().catch(() => { avatarSpeaking = false; resetTtsSync(); duckMusic(false); });
           return;
         } catch {}
       }
-      // 2. Otherwise use the cast real browser/OS neural voice modulated by EMOTION pitch & speed!
+      // 2. Otherwise use the cast real browser/OS neural voice locked to exact onboundary phonemes!
       if (!("speechSynthesis" in window) || !text) return;
       try {
         window.speechSynthesis.cancel();
@@ -1932,12 +2170,52 @@
         if (matched) u.voice = matched;
         const basePitch = Number(cast.pitch ?? asset?.voicePitch ?? 1.0);
         const baseRate = Number(cast.rate ?? 1.0);
+        const effRate = Math.max(0.65, Math.min(1.55, baseRate * emo.rateMult));
         u.pitch = Math.max(0.5, Math.min(1.85, basePitch + emo.pitchDelta));
-        u.rate = Math.max(0.65, Math.min(1.55, baseRate * emo.rateMult));
-        u.onstart = () => { avatarSpeaking = true; duckMusic(true); };
-        u.onboundary = () => { speechWordBump = 1.0; };
-        u.onend = () => { avatarSpeaking = false; duckMusic(false); };
-        u.onerror = () => { avatarSpeaking = false; duckMusic(false); };
+        u.rate = effRate;
+
+        const tl = buildVisemeTimeline(text, effRate);
+        ttsSync.text = text;
+        ttsSync.rate = effRate;
+        ttsSync.timeline = tl;
+
+        u.onstart = () => {
+          avatarSpeaking = true;
+          ttsSync.active = true;
+          ttsSync.startPerf = performance.now();
+          ttsSync.hasBoundary = false;
+          ttsSync.activeWord = tl.words[0] || null;
+          ttsSync.wordStartPerf = ttsSync.startPerf;
+          ttsSync.wordDurSec = tl.words[0]?.durSec || 0.28;
+          duckMusic(true);
+        };
+        u.onboundary = (ev) => {
+          if (ev.name && ev.name !== "word") return;
+          const nowP = performance.now();
+          const ci = Number(ev.charIndex ?? 0);
+          let wIdx = tl.words.findIndex(w => ci >= w.startChar - 1 && ci < w.endChar);
+          if (wIdx < 0) wIdx = tl.words.findIndex(w => w.startChar >= ci);
+          if (wIdx >= 0) {
+            const w = tl.words[wIdx];
+            // Dynamically calibrate word duration against real voice pacing
+            let paceScale = 1.0;
+            if (ttsSync.lastWordIdx >= 0 && wIdx > ttsSync.lastWordIdx && ttsSync.lastBoundaryPerf > 0) {
+              const prevW = tl.words[ttsSync.lastWordIdx];
+              const actualDt = (nowP - ttsSync.lastBoundaryPerf) / 1000;
+              const expectedDt = Math.max(0.08, w.startSec - prevW.startSec);
+              paceScale = Math.max(0.65, Math.min(1.45, actualDt / expectedDt));
+            }
+            ttsSync.hasBoundary = true;
+            ttsSync.activeWord = w;
+            ttsSync.wordStartPerf = nowP;
+            ttsSync.wordDurSec = Math.max(0.11, w.durSec * paceScale);
+            ttsSync.lastBoundaryPerf = nowP;
+            ttsSync.lastWordIdx = wIdx;
+            speechWordBump = 1.0;
+          }
+        };
+        u.onend = () => { avatarSpeaking = false; resetTtsSync(); duckMusic(false); };
+        u.onerror = () => { avatarSpeaking = false; resetTtsSync(); duckMusic(false); };
         window.speechSynthesis.speak(u);
       } catch {}
     }
@@ -1997,20 +2275,29 @@
       });
     }
 
-    function applyFacialPerformance(faceObj, emo, step, stepFrac, t, dt, isTalkingNow, dialogueText) {
+    function applyFacialPerformance(faceObj, emo, step, stepFrac, t, dt, lipSync) {
       if (!faceObj?.morphEntries?.length) return;
       const beat = String(step?.clip || "build").toLowerCase();
       const smooth = stepFrac * stepFrac * (3 - 2 * stepFrac);
+      const mouthRelief = lipSync.speaking ? (1 - Math.min(0.85, lipSync.openAmt * 0.85)) : 1.0;
 
-      // 1. Base ARKit Emotion Blendshape Recipe modulated by current acting step
+      // 1. Base ARKit Emotion Blendshape Recipe (keep upper-face at 100%, relax conflicting mouth-shut morphs while talking!)
       let emoScale = 1.0;
       if (beat === "subtle") emoScale = 0.68;
       else if (beat === "build") emoScale = 0.72 + 0.36 * smooth;
-      else if (beat === "peak") emoScale = 1.15;
+      else if (beat === "peak") emoScale = 1.12;
+
+      const mouthConflictKeys = new Set([
+        "jawopen", "mouthopen", "mouthclose", "mouthfunnel", "mouthpucker",
+        "mouthpressleft", "mouthpressright", "mouthfrownleft", "mouthfrownright",
+        "mouthupperupleft", "mouthupperupright", "mouthlowerdownleft", "mouthlowerdownright"
+      ]);
 
       const target = {};
       for (const [k, v] of Object.entries(emo.blend || {})) {
-        target[normalizeMorphKey(k)] = Math.min(1.0, v * emoScale);
+        const nk = normalizeMorphKey(k);
+        const relief = mouthConflictKeys.has(nk) ? mouthRelief : (nk.startsWith("mouthsmile") ? (0.45 + 0.55 * mouthRelief) : 1.0);
+        target[nk] = Math.min(1.0, v * emoScale * relief);
       }
 
       // 2. Step-specific facial acting beats (gasp, gaze_up, gaze_scan, smile, frown, wink)
@@ -2022,7 +2309,9 @@
       if (beat === "gasp") {
         addT("eyeWide_L", 0.35 * pulse); addT("eyeWide_R", 0.35 * pulse);
         addT("browInnerUp", 0.25 * pulse);
-        addT("jawOpen", 0.34 * pulse, 0.7); addT("mouthFunnel", 0.32 * pulse, 0.75);
+        if (!lipSync.speaking) {
+          addT("jawOpen", 0.22 * pulse, 0.45); addT("mouthFunnel", 0.28 * pulse, 0.6);
+        }
       } else if (beat === "gaze_up") {
         target.eyelookupleft = Math.min(1, 0.7 * pulse + 0.2);
         target.eyelookupright = Math.min(1, 0.7 * pulse + 0.2);
@@ -2032,14 +2321,17 @@
         if (scan > 0) { target.eyelookoutleft = scan * 0.75; target.eyelookinright = scan * 0.75; }
         else { target.eyelookinleft = -scan * 0.75; target.eyelookoutright = -scan * 0.75; }
       } else if (beat === "smile") {
-        addT("mouthSmile_L", 0.45 * pulse); addT("mouthSmile_R", 0.45 * pulse);
+        addT("mouthSmile_L", 0.35 * pulse * (0.5 + 0.5 * mouthRelief));
+        addT("mouthSmile_R", 0.35 * pulse * (0.5 + 0.5 * mouthRelief));
         addT("cheekSquint_L", 0.35 * pulse); addT("cheekSquint_R", 0.35 * pulse);
       } else if (beat === "frown") {
-        addT("mouthFrown_L", 0.45 * pulse); addT("mouthFrown_R", 0.45 * pulse);
+        addT("mouthFrown_L", 0.35 * pulse * mouthRelief);
+        addT("mouthFrown_R", 0.35 * pulse * mouthRelief);
         addT("browInnerUp", 0.3 * pulse);
       } else if (beat === "wink") {
         target.eyeblinkright = Math.min(1, 0.95 * pulse);
-        addT("mouthSmile_R", 0.45 * pulse); addT("cheekSquint_R", 0.4 * pulse);
+        addT("mouthSmile_R", 0.38 * pulse * (0.5 + 0.5 * mouthRelief));
+        addT("cheekSquint_R", 0.4 * pulse);
       }
 
       // 3. Natural Automatic Eye Blinking (every ~3.4s)
@@ -2050,41 +2342,30 @@
         target.eyeblinkright = Math.max(target.eyeblinkright || 0, b * 0.95);
       }
 
-      // 4. Real-Time Expressive Lip-Sync (ARKit jaw/lips + Oculus visemes when present!)
-      if (isTalkingNow && dialogueText) {
-        const spd = (emo.rateMult || 1.0) * 11.0;
-        const idx = Math.floor(t * spd) % Math.max(1, dialogueText.length);
-        const ch = dialogueText[idx].toLowerCase();
-        const isVowel = /[aeiouy]/.test(ch);
-        const isRound = /[ou]/.test(ch);
-        const isWide  = /[ei]/.test(ch);
-        const isPause = /[\s.,!?;:\u2014-]/.test(ch);
-        const env = isPause ? 0.06 : (0.55 + 0.45 * Math.abs(Math.sin(t * spd * 1.4)) + speechWordBump * 0.28);
-        const jawAmt = Math.min(0.55, (isVowel ? 0.48 : 0.22) * env);
-        target.jawopen = Math.max(target.jawopen || 0, jawAmt);
-        target.mouthopen = Math.max(target.mouthopen || 0, jawAmt * 0.85);
-        if (isRound) {
-          addT("mouthFunnel", 0.48 * env, 0.82);
-          addT("mouthPucker", 0.32 * env, 0.72);
-          target.viseme_o = Math.max(target.viseme_o || 0, 0.65 * env);
-        } else if (isWide) {
-          addT("mouthStretch_L", 0.34 * env, 0.78);
-          addT("mouthStretch_R", 0.34 * env, 0.78);
-          target.viseme_e = Math.max(target.viseme_e || 0, 0.62 * env);
-        } else if (!isPause) {
-          addT("mouthLowerDown_L", 0.26 * env, 0.68);
-          addT("mouthLowerDown_R", 0.26 * env, 0.68);
-          target.viseme_aa = Math.max(target.viseme_aa || 0, 0.52 * env);
+      // 4. Clean Phoneme-Accurate Oculus Viseme Lip-Sync (ZERO jawOpen double-stacking!)
+      if (lipSync.speaking && lipSync.viseme && lipSync.viseme !== "viseme_sil") {
+        if (faceObj.hasOculusVisemes) {
+          target[lipSync.viseme] = Math.min(0.95, lipSync.weight);
+          if (lipSync.nextViseme && lipSync.nextViseme !== lipSync.viseme && lipSync.nextWeight > 0.02) {
+            target[lipSync.nextViseme] = Math.max(target[lipSync.nextViseme] || 0, lipSync.nextWeight);
+          }
+        } else {
+          // Clean single-layer fallback for custom ARKit-only faces without Oculus visemes
+          const recipe = VISEME_TO_ARKIT[lipSync.viseme] || {};
+          for (const [ak, av] of Object.entries(recipe)) {
+            target[ak] = Math.max(target[ak] || 0, av * lipSync.weight);
+          }
         }
       }
 
-      // Also support aggregate mouthSmile if a model provides it alongside mouthSmileLeft/Right
+      // Aggregate mouthSmile (gentle, reduced during open speech so teeth/lips stay clean)
       if (target.mouthsmileleft && target.mouthsmileright) {
-        target.mouthsmile = Math.max(target.mouthsmile || 0, (target.mouthsmileleft + target.mouthsmileright) * 0.42);
+        target.mouthsmile = Math.max(target.mouthsmile || 0, (target.mouthsmileleft + target.mouthsmileright) * 0.38 * (0.4 + 0.6 * mouthRelief));
       }
 
-      // 5. Smoothly blend all matched ARKit morph targets across head, eyes, eyelashes & teeth meshes
-      const alpha = Math.min(1, Math.max(0.22, dt * 11));
+      // 5. Snappy viseme smoothing (26/s) for crisp consonants + organic emotion smoothing (10/s)
+      const emoAlpha = Math.min(1, Math.max(0.18, dt * 10));
+      const visAlpha = Math.min(1, Math.max(0.42, dt * 28));
       for (const { mesh, lookup } of faceObj.morphEntries) {
         const inf = mesh.morphTargetInfluences;
         const applied = new Set();
@@ -2092,7 +2373,8 @@
           if (applied.has(mIdx)) continue;
           applied.add(mIdx);
           const want = target[normKey] || 0;
-          inf[mIdx] = inf[mIdx] + (want - inf[mIdx]) * alpha;
+          const a = normKey.startsWith("viseme_") ? visAlpha : emoAlpha;
+          inf[mIdx] = inf[mIdx] + (want - inf[mIdx]) * a;
         }
       }
     }
@@ -2139,7 +2421,10 @@
       const actStep = getActionStepAt(scene, localT);
       const { stepIdx, totalSteps, step, stepFrac } = actStep;
       const smoothFrac = stepFrac * stepFrac * (3 - 2 * stepFrac);
-      const isTalkingNow = avatarSpeaking || ((playing || exporting) && localT > 0.18 && localT < dur - 0.35);
+      const cast = state.voiceCast[scene.lead] || {};
+      const effRate = Math.max(0.65, Math.min(1.55, Number(cast.rate ?? 1.0) * (emo.rateMult || 1.0)));
+      const lipSync = sampleLipSync(scene.dialogue || "", effRate, localT);
+      const isTalkingNow = lipSync.speaking && lipSync.openAmt > 0.05;
 
       pathGroup.visible = false;
       skyBeamGroup.visible = false;
@@ -2184,8 +2469,8 @@
         }
         lead.root.scale.setScalar(1.0);
 
-        // Drive all ARKit facial blendshapes (emotion + acting beat + auto-blink + live lip-sync!)
-        applyFacialPerformance(lead, emo, step, stepFrac, t, dt, isTalkingNow, scene.dialogue || "");
+        // Drive all ARKit facial blendshapes (emotion + acting beat + auto-blink + phoneme-accurate Oculus lip-sync!)
+        applyFacialPerformance(lead, emo, step, stepFrac, t, dt, lipSync);
         applyActorGlow(lead, step.glow || "none");
       }
 
@@ -2249,7 +2534,20 @@
       badgeEl.textContent = `${emo.icon} ${emo.label}`;
       badgeEl.style.background = emo.bg;
       badgeEl.style.color = emo.text;
-      document.getElementById("sub-line-text").textContent = scene.dialogue || "";
+
+      // Render subtitle with live highlighted spoken word synchronized to lip-sync!
+      const rawLine = scene.dialogue || "";
+      const subEl = document.getElementById("sub-line-text");
+      if (lipSync.speaking && lipSync.activeWord) {
+        const w = lipSync.activeWord;
+        const pre = esc(rawLine.slice(0, w.startChar));
+        const cur = esc(rawLine.slice(w.startChar, w.endChar));
+        const post = esc(rawLine.slice(w.endChar));
+        subEl.innerHTML = `${pre}<span class="spoken-word">${cur}</span>${post}`;
+      } else {
+        subEl.textContent = rawLine;
+      }
+
       const barsEl = document.getElementById("sub-voice-bars");
       barsEl.classList.toggle("speaking", isTalkingNow);
       barsEl.querySelectorAll("span").forEach(sp => { sp.style.background = emo.stageColor || emo.color; });
