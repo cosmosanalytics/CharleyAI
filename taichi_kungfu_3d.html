@@ -555,7 +555,7 @@
 
       <nav class="tabs" role="tablist">
         <button class="tab active" id="tab-stage" onclick="switchTab('stage')">Tai Chi Stage</button>
-        <button class="tab" id="tab-script" onclick="switchTab('script')">Kung Fu Script <span class="tab-badge" id="badge-moves">8</span></button>
+        <button class="tab" id="tab-script" onclick="switchTab('script')">Kung Fu Script <span class="tab-badge" id="badge-moves">24</span></button>
         <button class="tab" id="tab-rig" onclick="switchTab('rig')">Body-Part Controls</button>
         <button class="tab" id="tab-ai" onclick="switchTab('ai')">AI Choreographer</button>
       </nav>
@@ -632,9 +632,14 @@
             <button class="btn" onclick="restartForm()">&#9198; Restart</button>
             <button class="btn btn-gold btn-sm" id="btn-jump-slow" onclick="startSlowMoExplain()">&#9193; Slow-Mo Explain</button>
             <select class="select" id="playmode-select" onchange="onPlayModeChange()" style="width:auto; padding:5px 8px; font-size:11.5px; font-weight:700;">
-              <option value="two_phase" selected>Mode: Full Flow &rarr; Slow-Mo Explain</option>
-              <option value="full_only">Mode: Full Flow Only (Silent)</option>
+              <option value="two_phase" selected>Mode: Fast Full 24 &rarr; Slow-Mo Explain</option>
+              <option value="full_only">Mode: Fast Full Flow Only (Silent)</option>
               <option value="slow_explain">Mode: Slow-Mo Explain Only</option>
+            </select>
+            <select class="select" id="fastspeed-select" onchange="onFastSpeedChange()" style="width:auto; padding:5px 8px; font-size:11.5px; font-weight:700;" title="Phase 1 Full Flow Speed">
+              <option value="1.8">Flow: 1.8x Brisk</option>
+              <option value="2.5" selected>Flow: 2.5x Fast</option>
+              <option value="3.4">Flow: 3.4x Turbo</option>
             </select>
             <label class="pill" style="cursor:pointer; padding:5px 9px;">
               <input type="checkbox" id="chk-qi" checked style="margin-right:4px;" /> Qi Trails
@@ -806,49 +811,129 @@
 
     const TAI_CHI_FORMS = [
       {
-        id: "yang_8",
-        title: "Yang-Style 8-Form Tai Chi Flow",
-        badge: "Classic 8 Moves",
+        id: "yang_24",
+        title: "Full 24-Form Yang-Style Tai Chi (二十四式太极拳)",
+        badge: "Complete 24 Moves",
         moves: [
           {
-            move: "Commencing Form (Qishi)", chinese: "起势", duration: 4.5, breath: "Inhale Slowly",
-            narration: "Stand rooted shoulder-width apart. Float both wrists gently upward to shoulder height as you breathe in deeply.",
-            body: { stanceDrop: 0.06, hipShiftX: 0, hipYaw: 0, torsoYaw: 0, torsoLean: 2, headYaw: 0, lArmPitch: 76, lArmYaw: 8, lElbow: 18, rArmPitch: 76, rArmYaw: 8, rElbow: 18, lLegOpen: 12, lLegFwd: 4, lKnee: 18, rLegOpen: 12, rLegFwd: 4, rKnee: 18 }
+            move: "1. Commencing Form (Qishi)", chinese: "起势", duration: 4.0, breath: "Inhale & Rise",
+            narration: "Stand shoulder-width apart, sink knees gently, and float both arms forward to shoulder height before pressing softly down.",
+            body: { stanceDrop: 0.06, hipShiftX: 0, hipYaw: 0, torsoYaw: 0, torsoLean: 2, headYaw: 0, lArmPitch: 78, lArmYaw: 8, lElbow: 18, rArmPitch: 78, rArmYaw: 8, rElbow: 18, lLegOpen: 12, lLegFwd: 4, lKnee: 18, rLegOpen: 12, rLegFwd: 4, rKnee: 18 }
           },
           {
-            move: "Hold the Ball (Bao Qiu)", chinese: "抱球", duration: 4.5, breath: "Gather Qi",
-            narration: "Shift weight gently right, turning your waist as your right hand floats above and left palm cradles an imaginary sphere of energy.",
-            body: { stanceDrop: 0.11, hipShiftX: 0.08, hipYaw: -22, torsoYaw: -16, torsoLean: 4, headYaw: -10, lArmPitch: 48, lArmYaw: -36, lElbow: 78, rArmPitch: 86, rArmYaw: -28, rElbow: 82, lLegOpen: 14, lLegFwd: 16, lKnee: 32, rLegOpen: 16, rLegFwd: -4, rKnee: 26 }
+            move: "2. Part Wild Horse's Mane", chinese: "左右野马分鬃", duration: 4.6, breath: "Exhale & Expand",
+            narration: "Step forward into a left bow stance; left forearm sweeps upward and forward while right palm settles near the hip.",
+            body: { stanceDrop: 0.16, hipShiftX: -0.10, hipYaw: 24, torsoYaw: 16, torsoLean: 8, headYaw: -8, lArmPitch: 88, lArmYaw: 8, lElbow: 36, rArmPitch: 18, rArmYaw: 34, rElbow: 24, lLegOpen: 20, lLegFwd: 36, lKnee: 48, rLegOpen: 22, rLegFwd: -22, rKnee: 14 }
           },
           {
-            move: "Part the Wild Horse's Mane", chinese: "野马分鬃", duration: 5.5, breath: "Exhale & Expand",
-            narration: "Step forward into a left bow stance. Left forearm sweeps upward and forward while right palm presses down beside your hip.",
-            body: { stanceDrop: 0.16, hipShiftX: -0.10, hipYaw: 24, torsoYaw: 16, torsoLean: 8, headYaw: -8, lArmPitch: 88, lArmYaw: 6, lElbow: 36, rArmPitch: 18, rArmYaw: 34, rElbow: 24, lLegOpen: 20, lLegFwd: 36, lKnee: 48, rLegOpen: 22, rLegFwd: -22, rKnee: 14 }
-          },
-          {
-            move: "White Crane Spreads Wings", chinese: "白鹤亮翅", duration: 5.0, breath: "Inhale & Open",
-            narration: "Draw weight back onto your right leg. Right arm arcs gracefully above your forehead while left palm settles low in crane posture.",
+            move: "3. White Crane Spreads Wings", chinese: "白鹤亮翅", duration: 4.4, breath: "Inhale & Open",
+            narration: "Shift weight back onto the right leg; right arm arcs gracefully above the temple while left palm guards low.",
             body: { stanceDrop: 0.10, hipShiftX: 0.09, hipYaw: -14, torsoYaw: -12, torsoLean: 3, headYaw: 14, lArmPitch: 24, lArmYaw: 28, lElbow: 34, rArmPitch: 124, rArmYaw: 26, rElbow: 54, lLegOpen: 10, lLegFwd: 24, lKnee: 26, rLegOpen: 14, rLegFwd: -6, rKnee: 30 }
           },
           {
-            move: "Brush Knee & Twist Step", chinese: "搂膝拗步", duration: 5.5, breath: "Exhale Forward",
-            narration: "Sink into a grounded left bow stance. Left palm brushes past the knee while right palm pushes steadily forward from the shoulder.",
-            body: { stanceDrop: 0.17, hipShiftX: -0.11, hipYaw: 28, torsoYaw: 18, torsoLean: 10, headYaw: -12, lArmPitch: 32, lArmYaw: 20, lElbow: 46, rArmPitch: 86, rArmYaw: -16, rElbow: 18, lLegOpen: 22, lLegFwd: 38, lKnee: 52, rLegOpen: 22, rLegFwd: -24, rKnee: 14 }
+            move: "4. Brush Knee & Twist Step", chinese: "左右搂膝拗步", duration: 4.6, breath: "Exhale Forward",
+            narration: "Sink into a grounded bow stance as the left palm sweeps past the front knee and the right palm pushes forward.",
+            body: { stanceDrop: 0.17, hipShiftX: -0.11, hipYaw: 28, torsoYaw: 18, torsoLean: 10, headYaw: -12, lArmPitch: 30, lArmYaw: 20, lElbow: 46, rArmPitch: 86, rArmYaw: -16, rElbow: 16, lLegOpen: 22, lLegFwd: 38, lKnee: 52, rLegOpen: 22, rLegFwd: -24, rKnee: 14 }
           },
           {
-            move: "Single Whip (Dan Bian)", chinese: "单鞭", duration: 5.5, breath: "Extend Both Ways",
-            narration: "Open wide across the chest: right hand forms a poised hook to the side while left palm extends cleanly forward in a deep stance.",
+            move: "5. Play the Lute (Pipa)", chinese: "手挥琵琶", duration: 4.2, breath: "Gather Center",
+            narration: "Draw into an empty front stance, holding both palms vertically in front of your centerline like cradling a lute.",
+            body: { stanceDrop: 0.11, hipShiftX: 0.08, hipYaw: 14, torsoYaw: 8, torsoLean: 4, headYaw: 0, lArmPitch: 84, lArmYaw: -18, lElbow: 46, rArmPitch: 56, rArmYaw: -24, rElbow: 74, lLegOpen: 8, lLegFwd: 28, lKnee: 22, rLegOpen: 14, rLegFwd: -8, rKnee: 36 }
+          },
+          {
+            move: "6. Repulse Monkey", chinese: "左右倒卷肱", duration: 4.6, breath: "Yield & Push",
+            narration: "Step back smoothly, opening the right arm wide behind you before pushing forward through the center as the left palm retracts.",
+            body: { stanceDrop: 0.14, hipShiftX: 0.09, hipYaw: -26, torsoYaw: -20, torsoLean: 5, headYaw: 18, lArmPitch: 82, lArmYaw: -10, lElbow: 24, rArmPitch: 76, rArmYaw: 74, rElbow: 30, lLegOpen: 16, lLegFwd: 24, lKnee: 24, rLegOpen: 20, rLegFwd: -24, rKnee: 42 }
+          },
+          {
+            move: "7. Grasp Sparrow's Tail (Left)", chinese: "左揽雀尾", duration: 4.8, breath: "Ward Off & Press",
+            narration: "Expand into left ward-off (Peng), roll back softly, then press and push forward with rounded elbows and rooted legs.",
+            body: { stanceDrop: 0.17, hipShiftX: -0.10, hipYaw: 22, torsoYaw: 16, torsoLean: 8, headYaw: -6, lArmPitch: 84, lArmYaw: -22, lElbow: 68, rArmPitch: 74, rArmYaw: -26, rElbow: 62, lLegOpen: 22, lLegFwd: 36, lKnee: 50, rLegOpen: 20, rLegFwd: -22, rKnee: 16 }
+          },
+          {
+            move: "8. Grasp Sparrow's Tail (Right)", chinese: "右揽雀尾", duration: 4.8, breath: "Shift & Press Right",
+            narration: "Mirror smoothly to the right bow stance: ward off with the right forearm, roll back, and deliver a calm two-palm push.",
+            body: { stanceDrop: 0.17, hipShiftX: 0.10, hipYaw: -22, torsoYaw: -16, torsoLean: 8, headYaw: 6, lArmPitch: 74, lArmYaw: -26, lElbow: 62, rArmPitch: 84, rArmYaw: -22, rElbow: 68, lLegOpen: 20, lLegFwd: -22, lKnee: 16, rLegOpen: 22, rLegFwd: 36, rKnee: 50 }
+          },
+          {
+            move: "9. Single Whip (Dan Bian)", chinese: "单鞭", duration: 4.6, breath: "Extend Both Ways",
+            narration: "Form a crane hook with the right hand to the side while opening the left palm cleanly forward in a wide stance.",
             body: { stanceDrop: 0.16, hipShiftX: -0.10, hipYaw: 16, torsoYaw: 14, torsoLean: 6, headYaw: 26, lArmPitch: 86, lArmYaw: 64, lElbow: 20, rArmPitch: 84, rArmYaw: 72, rElbow: 42, lLegOpen: 32, lLegFwd: 22, lKnee: 48, rLegOpen: 28, rLegFwd: -14, rKnee: 16 }
           },
           {
-            move: "Golden Rooster Stands on One Leg", chinese: "金鸡独立", duration: 5.5, breath: "Inhale & Rise",
-            narration: "Root firmly through your left leg, lifting your right knee smoothly while your right hand rises vertically to align elbow above knee.",
-            body: { stanceDrop: 0.02, hipShiftX: -0.05, hipYaw: 8, torsoYaw: 8, torsoLean: 2, headYaw: 0, lArmPitch: 20, lArmYaw: 32, lElbow: 26, rArmPitch: 118, rArmYaw: 12, rElbow: 52, lLegOpen: 6, lLegFwd: 2, lKnee: 12, rLegOpen: 10, rLegFwd: 72, rKnee: 92 }
+            move: "10. Wave Hands Like Clouds", chinese: "云手", duration: 4.8, breath: "Flowing Waist",
+            narration: "Turn continuously from the waist as one palm glides across eye level and the opposite palm circles gently below.",
+            body: { stanceDrop: 0.17, hipShiftX: -0.09, hipYaw: 34, torsoYaw: 24, torsoLean: 4, headYaw: 16, lArmPitch: 92, lArmYaw: 34, lElbow: 68, rArmPitch: 46, rArmYaw: -38, rElbow: 74, lLegOpen: 30, lLegFwd: 12, lKnee: 46, rLegOpen: 28, rLegFwd: 6, rKnee: 34 }
           },
           {
-            move: "Closing Form (Shoushi)", chinese: "收势", duration: 4.8, breath: "Exhale & Settle",
-            narration: "Return both feet beneath your hips. Press both palms gently downward past your center, letting breath and mind settle in stillness.",
-            body: { stanceDrop: 0.04, hipShiftX: 0, hipYaw: 0, torsoYaw: 0, torsoLean: 1, headYaw: 0, lArmPitch: 18, lArmYaw: 14, lElbow: 22, rArmPitch: 18, rArmYaw: 14, rElbow: 22, lLegOpen: 10, lLegFwd: 0, lKnee: 10, rLegOpen: 10, rLegFwd: 0, rKnee: 10 }
+            move: "11. Single Whip (Re-Extend)", chinese: "单鞭", duration: 4.2, breath: "Exhale Wide",
+            narration: "Settle out of Cloud Hands into a second crisp Single Whip, opening both shoulders wide along one horizontal line.",
+            body: { stanceDrop: 0.16, hipShiftX: -0.10, hipYaw: 18, torsoYaw: 14, torsoLean: 6, headYaw: 24, lArmPitch: 86, lArmYaw: 66, lElbow: 18, rArmPitch: 82, rArmYaw: 74, rElbow: 44, lLegOpen: 32, lLegFwd: 22, lKnee: 48, rLegOpen: 28, rLegFwd: -14, rKnee: 16 }
+          },
+          {
+            move: "12. High Pat on Horse", chinese: "高探马", duration: 4.4, breath: "Lift & Strike",
+            narration: "Draw weight back into a light front toe-touch; right palm sweeps high overhead and presses forward while left palm draws to waist.",
+            body: { stanceDrop: 0.11, hipShiftX: 0.08, hipYaw: -10, torsoYaw: -8, torsoLean: 4, headYaw: 8, lArmPitch: 42, lArmYaw: 12, lElbow: 72, rArmPitch: 102, rArmYaw: -8, rElbow: 26, lLegOpen: 10, lLegFwd: 26, lKnee: 24, rLegOpen: 16, rLegFwd: -8, rKnee: 34 }
+          },
+          {
+            move: "13. Right Heel Kick", chinese: "右蹬脚", duration: 4.8, breath: "Balance & Extend",
+            narration: "Root firmly through your left leg, separate both arms wide for balance, and press your right heel smoothly outward.",
+            body: { stanceDrop: 0.02, hipShiftX: -0.06, hipYaw: 12, torsoYaw: 10, torsoLean: -2, headYaw: -14, lArmPitch: 86, lArmYaw: 68, lElbow: 18, rArmPitch: 86, rArmYaw: 46, rElbow: 16, lLegOpen: 6, lLegFwd: 2, lKnee: 12, rLegOpen: 16, rLegFwd: 74, rKnee: 22 }
+          },
+          {
+            move: "14. Strike Ears with Both Fists", chinese: "双峰贯耳", duration: 4.6, breath: "Exhale & Arc",
+            narration: "Step forward into a right bow stance as both fists curve inward and upward in a balanced double-arc strike.",
+            body: { stanceDrop: 0.18, hipShiftX: 0.10, hipYaw: -22, torsoYaw: -16, torsoLean: 10, headYaw: 8, lArmPitch: 94, lArmYaw: -26, lElbow: 64, rArmPitch: 94, rArmYaw: -26, rElbow: 64, lLegOpen: 20, lLegFwd: -22, lKnee: 16, rLegOpen: 22, rLegFwd: 38, rKnee: 52 }
+          },
+          {
+            move: "15. Turn & Left Heel Kick", chinese: "转身左蹬脚", duration: 4.8, breath: "Pivot & Kick",
+            narration: "Pivot cleanly onto the right standing leg, open both palms wide, and extend your left heel outward with poised balance.",
+            body: { stanceDrop: 0.02, hipShiftX: 0.06, hipYaw: -16, torsoYaw: -10, torsoLean: -2, headYaw: 16, lArmPitch: 86, lArmYaw: 46, lElbow: 16, rArmPitch: 86, rArmYaw: 68, rElbow: 18, lLegOpen: 16, lLegFwd: 74, lKnee: 22, rLegOpen: 6, rLegFwd: 2, rKnee: 12 }
+          },
+          {
+            move: "16. Left Snake Creeps Down & Rooster", chinese: "左下势独立", duration: 5.0, breath: "Sink Deep & Rise",
+            narration: "Drop low along the left leg before surging upright onto the left foot into Golden Rooster with right knee and arm lifted high.",
+            body: { stanceDrop: 0.02, hipShiftX: -0.05, hipYaw: 10, torsoYaw: 8, torsoLean: 2, headYaw: 0, lArmPitch: 20, lArmYaw: 32, lElbow: 26, rArmPitch: 120, rArmYaw: 12, rElbow: 52, lLegOpen: 6, lLegFwd: 2, lKnee: 12, rLegOpen: 10, rLegFwd: 72, rKnee: 94 }
+          },
+          {
+            move: "17. Right Snake Creeps Down & Rooster", chinese: "右下势独立", duration: 5.0, breath: "Rise on Right",
+            narration: "Mirror smoothly to the right side: root through the right foot while lifting the left knee and left vertical hand together.",
+            body: { stanceDrop: 0.02, hipShiftX: 0.05, hipYaw: -10, torsoYaw: -8, torsoLean: 2, headYaw: 0, lArmPitch: 120, lArmYaw: 12, lElbow: 52, rArmPitch: 20, rArmYaw: 32, rElbow: 26, lLegOpen: 10, lLegFwd: 72, rKnee: 12, rLegOpen: 6, rLegFwd: 2, lKnee: 94 }
+          },
+          {
+            move: "18. Work at Shuttles Both Sides", chinese: "左右穿梭", duration: 4.6, breath: "Shield & Push",
+            narration: "Step diagonally into a bow stance: upper forearm shields above your brow while lower palm pushes cleanly forward.",
+            body: { stanceDrop: 0.17, hipShiftX: -0.10, hipYaw: 28, torsoYaw: 18, torsoLean: 8, headYaw: -10, lArmPitch: 122, lArmYaw: 16, lElbow: 64, rArmPitch: 86, rArmYaw: -14, rElbow: 18, lLegOpen: 22, lLegFwd: 36, lKnee: 50, rLegOpen: 20, rLegFwd: -22, rKnee: 16 }
+          },
+          {
+            move: "19. Needle at Sea Bottom", chinese: "海底针", duration: 4.6, breath: "Exhale & Plunge",
+            narration: "Hinge gently forward from the hips in an empty stance, guiding the right fingertips diagonally downward as if dipping into deep water.",
+            body: { stanceDrop: 0.16, hipShiftX: 0.08, hipYaw: 14, torsoYaw: 12, torsoLean: 20, headYaw: -8, lArmPitch: 28, lArmYaw: 24, lElbow: 56, rArmPitch: 42, rArmYaw: -16, rElbow: 14, lLegOpen: 10, lLegFwd: 28, lKnee: 26, rLegOpen: 18, rLegFwd: -10, rKnee: 54 }
+          },
+          {
+            move: "20. Flash the Arm (Fan Through Back)", chinese: "闪通臂", duration: 4.6, breath: "Inhale & Expand",
+            narration: "Rise smoothly into a left bow stance: left palm lifts overhead to deflect while right palm drives straight forward.",
+            body: { stanceDrop: 0.15, hipShiftX: -0.10, hipYaw: 24, torsoYaw: 16, torsoLean: 6, headYaw: -10, lArmPitch: 124, lArmYaw: 22, lElbow: 52, rArmPitch: 88, rArmYaw: -12, rElbow: 16, lLegOpen: 22, lLegFwd: 36, lKnee: 48, rLegOpen: 20, rLegFwd: -20, rKnee: 14 }
+          },
+          {
+            move: "21. Turn, Deflect, Parry & Punch", chinese: "转身搬拦捶", duration: 4.8, breath: "Sharp Exhale",
+            narration: "Turn the waist decisively into a low bow stance, left palm parrying across center as the right fist punches cleanly forward.",
+            body: { stanceDrop: 0.19, hipShiftX: -0.11, hipYaw: 32, torsoYaw: 22, torsoLean: 11, headYaw: -16, lArmPitch: 64, lArmYaw: -28, lElbow: 74, rArmPitch: 86, rArmYaw: -10, rElbow: 10, lLegOpen: 24, lLegFwd: 42, lKnee: 58, rLegOpen: 22, rLegFwd: -24, rKnee: 14 }
+          },
+          {
+            move: "22. Apparent Close-Up & Push", chinese: "如封似闭", duration: 4.6, breath: "Yield & Push",
+            narration: "Draw both open palms back toward your chest as weight shifts rear, then roll forward into a unified two-hand push.",
+            body: { stanceDrop: 0.15, hipShiftX: -0.06, hipYaw: 12, torsoYaw: 8, torsoLean: 9, headYaw: 0, lArmPitch: 84, lArmYaw: 10, lElbow: 18, rArmPitch: 84, rArmYaw: 10, rElbow: 18, lLegOpen: 20, lLegFwd: 32, lKnee: 44, rLegOpen: 20, rLegFwd: -18, rKnee: 16 }
+          },
+          {
+            move: "23. Cross Hands (Shizi Shou)", chinese: "十字手", duration: 4.4, breath: "Gather Qi Home",
+            narration: "Square feet shoulder-width to the front and sweep both arms wide before crossing your wrists calmly in front of your chest.",
+            body: { stanceDrop: 0.08, hipShiftX: 0, hipYaw: 0, torsoYaw: 0, torsoLean: 2, headYaw: 0, lArmPitch: 76, lArmYaw: -38, lElbow: 86, rArmPitch: 76, rArmYaw: -38, rElbow: 86, lLegOpen: 16, lLegFwd: 4, lKnee: 22, rLegOpen: 16, rLegFwd: 4, rKnee: 22 }
+          },
+          {
+            move: "24. Closing Form (Shoushi)", chinese: "收势", duration: 4.4, breath: "Exhale & Settle",
+            narration: "Uncross your wrists and press both palms gently downward past your center, returning body and breath to calm Wuji stillness.",
+            body: { stanceDrop: 0.03, hipShiftX: 0, hipYaw: 0, torsoYaw: 0, torsoLean: 1, headYaw: 0, lArmPitch: 12, lArmYaw: 14, lElbow: 16, rArmPitch: 12, rArmYaw: 14, rElbow: 16, lLegOpen: 10, lLegFwd: 0, lKnee: 8, rLegOpen: 10, rLegFwd: 0, rKnee: 8 }
           }
         ]
       },
@@ -921,16 +1006,17 @@
     /* =========================================================================
        STATE
        ========================================================================= */
-    const STORAGE_KEY = "taichi_3d_v2";
+    const STORAGE_KEY = "taichi_3d_v3";
 
     function defaultState() {
       return {
         activeTab: "stage",
         avatarId: "elena",
-        formId: "yang_8",
+        formId: "yang_24",
         formTitle: TAI_CHI_FORMS[0].title,
         moves: JSON.parse(JSON.stringify(TAI_CHI_FORMS[0].moves)),
         playMode: "two_phase", // "two_phase" | "full_only" | "slow_explain"
+        fastSpeed: 2.5,
         camPreset: "front",
         engine: "webllm",
         webllmModel: "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
@@ -1321,7 +1407,7 @@
     const clock = new THREE.Clock();
 
     function getPhaseSpeed() {
-      return currentPhase === "slow" ? 0.55 : 1.35;
+      return currentPhase === "slow" ? 0.72 : Math.max(1.5, Number(state.fastSpeed || 2.5));
     }
 
     function getMoveDur(m) {
@@ -1404,8 +1490,8 @@
       if (phaseEl) {
         phaseEl.className = `hud-chip ${isSlowExplain ? "phase-slow" : "phase-full"}`;
         phaseEl.textContent = isSlowExplain
-          ? "PHASE 2 • SLOW-MO EXPLANATION (0.55x)"
-          : "PHASE 1 • FULL KUNG FU FLOW (SILENT)";
+          ? "PHASE 2 • SLOW-MO EXPLANATION (0.72x)"
+          : `PHASE 1 • FAST FULL FORM (${Number(state.fastSpeed || 2.5).toFixed(1)}x SILENT)`;
       }
       if (subBar) subBar.classList.toggle("hidden-in-flow", !isSlowExplain);
 
@@ -1413,8 +1499,8 @@
       if (!manualMode && info) {
         const { idx, move, frac } = info;
         const prevMove = state.moves[idx === 0 ? state.moves.length - 1 : idx - 1] || move;
-        // Phase 1 flows continuously (0..0.82); Phase 2 glides slowly and pauses clearly at posture apex (0..0.60)
-        const blendSpan = isSlowExplain ? 0.60 : 0.82;
+        // Phase 1 sweeps continuously from move to move (0..0.95); Phase 2 glides slowly and holds at posture apex (0..0.60)
+        const blendSpan = isSlowExplain ? 0.60 : 0.95;
         const blendU = Math.min(1, frac / blendSpan);
         pose = lerpPose(prevMove.body, move.body, blendU);
 
@@ -1780,6 +1866,7 @@ Ranges: stanceDrop 0..0.24, hipShiftX -0.15..0.15, hipYaw -45..45, torsoYaw -30.
       document.getElementById("form-title").textContent = state.formTitle || "Tai Chi Kung Fu Form";
       document.getElementById("avatar-select").value = state.avatarId || "elena";
       document.getElementById("playmode-select").value = state.playMode || "two_phase";
+      document.getElementById("fastspeed-select").value = String(state.fastSpeed || 2.5);
       document.getElementById("cam-select").value = state.camPreset || "front";
       document.getElementById("badge-moves").textContent = (state.moves || []).length;
 
@@ -1862,6 +1949,12 @@ Ranges: stanceDrop 0..0.24, hipShiftX -0.15..0.15, hipYaw -45..45, torsoYaw -30.
       renderOneFrame(0, 0.016);
     }
 
+    function onFastSpeedChange() {
+      state.fastSpeed = Number(document.getElementById("fastspeed-select").value) || 2.5;
+      saveState();
+      renderOneFrame(movieTime, 0.016);
+    }
+
     function startSlowMoExplain() {
       manualMode = false;
       currentPhase = "slow";
@@ -1937,7 +2030,7 @@ Ranges: stanceDrop 0..0.24, hipShiftX -0.15..0.15, hipYaw -45..45, torsoYaw -30.
     }
 
     Object.assign(window, {
-      switchTab, selectPresetForm, changeAvatar, onPlayModeChange, startSlowMoExplain, setCameraPreset,
+      switchTab, selectPresetForm, changeAvatar, onPlayModeChange, onFastSpeedChange, startSlowMoExplain, setCameraPreset,
       togglePlay, restartForm, jumpToMove, applyScriptEditor, downloadScriptJson,
       onManualSlider, capturePoseToScript, exitManualMode,
       generateAiTaiChiScript, selectEngine, initWebLLM, savePrefs, toggleKey, exportMp4Video
