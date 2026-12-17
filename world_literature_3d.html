@@ -1,0 +1,2257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%235b21b6'/><text x='16' y='22' text-anchor='middle' font-family='serif' font-weight='900' font-size='14' fill='white'>LD</text></svg>" />
+  <title>LitDuo 3D — World Literature Discussed by 2 3D Hosts (WebLLM / Groq)</title>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg: #f6f4fa;
+      --surface: #ffffff;
+      --subtle: #f1eef7;
+      --border: #dfd8ec;
+      --text: #161224;
+      --muted: #524b66;
+      --faint: #8a829e;
+      --accent: #6d28d9;
+      --accent-dark: #4c1d95;
+      --accent-soft: #f5f3ff;
+      --accent-border: #ddd6fe;
+      --rose: #be123c;
+      --rose-soft: #fff1f2;
+      --green: #0f766e;
+      --green-soft: #e6f6f4;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --grad: linear-gradient(135deg, #5b21b6, #7c3aed);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-serif: Georgia, "Times New Roman", serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    /* HEADER & 4 CLEAN TABS */
+    .top-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .top-inner { max-width: 1040px; margin: 0 auto; padding: 10px 16px 0; }
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--grad);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-serif);
+      font-weight: 900;
+      font-size: 14px;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(109, 40, 217, 0.25);
+    }
+    .brand h1 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 17px;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand small {
+      display: block;
+      font-size: 11.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); }
+    .dot.ready { background: var(--green); }
+    .dot.loading { background: var(--amber); animation: pulse 1.1s infinite; }
+    .dot.error { background: var(--rose); }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+    .tab {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 6px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      border-bottom: 2.5px solid transparent;
+      white-space: nowrap;
+    }
+    .tab:hover { color: var(--text); }
+    .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .tab-badge {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--subtle);
+      color: var(--muted);
+    }
+    .tab.active .tab-badge { background: var(--accent-soft); color: var(--accent); }
+
+    /* MAIN */
+    .main { max-width: 1040px; margin: 0 auto; padding: 16px; }
+    .panel { display: none; flex-direction: column; gap: 14px; }
+    .panel.active { display: flex; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 2px 10px rgba(22, 18, 36, 0.04);
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .card-title { margin: 0; font-family: var(--font-serif); font-size: 16.5px; }
+    .label {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    /* INPUTS & BUTTONS */
+    .input, .select {
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 13px;
+      color: var(--text);
+      font-family: inherit;
+    }
+    .input:focus, .select:focus { outline: none; border-color: var(--accent); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+      transition: all 0.14s;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--grad);
+      color: #fff;
+      border: none;
+      box-shadow: 0 3px 10px rgba(109, 40, 217, 0.24);
+    }
+    .btn-primary:hover:not(:disabled) { color: #fff; filter: brightness(1.06); }
+    .btn-soft { background: var(--accent-soft); color: var(--accent-dark); border-color: var(--accent-border); }
+    .btn-green { background: var(--green-soft); color: var(--green); border-color: #99f6e4; }
+    .btn-sm { padding: 5px 10px; font-size: 11.5px; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--subtle);
+      color: var(--muted);
+    }
+    .pill.accent { background: var(--accent-soft); color: var(--accent-dark); }
+    .pill.green { background: var(--green-soft); color: var(--green); }
+    .pill.amber { background: var(--amber-soft); color: var(--amber); }
+
+    .preset-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .preset-btn {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.14s;
+    }
+    .preset-btn:hover, .preset-btn.active { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent-dark); }
+    .region-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.14s;
+    }
+    .region-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .region-btn.active {
+      background: var(--grad);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(109, 40, 217, 0.24);
+    }
+
+    .selector-bar {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr auto;
+      gap: 8px;
+      align-items: end;
+      background: var(--subtle);
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+    }
+
+    /* 3D DUAL-HOST STAGE (PLAIN STUDIO CANVAS) */
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #0d0b18;
+      border: 1px solid #26203d;
+      box-shadow: 0 8px 24px rgba(15, 11, 30, 0.18);
+    }
+    #stage-canvas { width: 100%; height: 100%; display: block; }
+    .stage-hud {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      gap: 8px;
+      flex-wrap: wrap;
+      z-index: 6;
+    }
+    .hud-chip {
+      background: rgba(15, 11, 30, 0.84);
+      backdrop-filter: blur(6px);
+      color: #fff;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #a78bfa;
+      animation: pulse 1.2s infinite;
+    }
+
+    .anchor-tags {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 72px;
+      display: flex;
+      justify-content: space-between;
+      pointer-events: none;
+      z-index: 6;
+    }
+    .anchor-pill {
+      background: rgba(15, 11, 30, 0.78);
+      color: #cbd5e1;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1.5px solid rgba(167, 139, 250, 0.28);
+      transition: all 0.2s;
+    }
+    .anchor-pill.speaking {
+      background: rgba(109, 40, 217, 0.92);
+      color: #fff;
+      border-color: #ddd6fe;
+      box-shadow: 0 0 14px rgba(139, 92, 246, 0.45);
+    }
+
+    .subtitle-bar {
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 12px;
+      text-align: center;
+      pointer-events: none;
+      z-index: 7;
+    }
+    .subtitle-text {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      background: rgba(13, 11, 24, 0.90);
+      color: #f8fafc;
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 600;
+      max-width: 96%;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.42);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      text-align: left;
+    }
+    .emo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .spoken-word {
+      color: #fef08a;
+      background: rgba(254, 240, 138, 0.18);
+      border-radius: 4px;
+      padding: 0 3px;
+    }
+    .voice-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 14px;
+      flex-shrink: 0;
+    }
+    .voice-bars span {
+      width: 3px;
+      height: 4px;
+      border-radius: 2px;
+      background: #a78bfa;
+      transition: height 0.08s ease;
+    }
+    .voice-bars.speaking span:nth-child(1) { animation: vbar 0.42s ease-in-out infinite alternate; }
+    .voice-bars.speaking span:nth-child(2) { animation: vbar 0.34s 0.1s ease-in-out infinite alternate; }
+    .voice-bars.speaking span:nth-child(3) { animation: vbar 0.48s 0.05s ease-in-out infinite alternate; }
+    .voice-bars.speaking span:nth-child(4) { animation: vbar 0.38s 0.15s ease-in-out infinite alternate; }
+    @keyframes vbar { from { height: 4px; } to { height: 14px; } }
+
+    .stage-loading {
+      position: absolute;
+      inset: 0;
+      background: rgba(13, 11, 24, 0.85);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 12;
+    }
+    .stage-loading.hidden { display: none; }
+
+    /* DIALOGUE RUNDOWN STRIP */
+    .turn-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 7px;
+    }
+    .turn-card {
+      text-align: left;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      border-radius: 10px;
+      padding: 8px 10px;
+      cursor: pointer;
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: all 0.14s;
+    }
+    .turn-card:hover { border-color: var(--accent-border); }
+    .turn-card.active { border-color: var(--accent); background: var(--accent-soft); }
+    .turn-card.done { border-color: #99f6e4; background: var(--green-soft); }
+    .turn-head { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 800; color: var(--accent); text-transform: uppercase; }
+    .turn-card.done .turn-head { color: var(--green); }
+    .turn-topic { font-size: 11.5px; font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .turn-line { font-size: 11px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+    /* TIMELINE & TOOLBAR */
+    .stage-toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: var(--subtle);
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      align-items: center;
+      justify-content: space-between;
+    }
+    .scrubber-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--subtle);
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+    }
+    .scene-strip { flex: 1; display: flex; gap: 4px; height: 14px; }
+    .scene-block {
+      flex: 1;
+      border-radius: 6px;
+      background: #d8d1e8;
+      cursor: pointer;
+      overflow: hidden;
+    }
+    .scene-block.active { background: var(--accent-soft); outline: 2px solid var(--accent); }
+    .scene-block-fill { height: 100%; width: 0%; background: var(--grad); }
+
+    /* LIBRARY CARDS */
+    .book-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(265px, 1fr)); gap: 10px; }
+    .book-card {
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      transition: border-color 0.14s;
+    }
+    .book-card.selected { border-color: var(--accent); background: var(--accent-soft); }
+    .book-card h3 { margin: 0; font-family: var(--font-serif); font-size: 14.5px; line-height: 1.25; }
+    .book-meta { font-size: 11.5px; font-weight: 700; color: var(--accent-dark); }
+    .book-card p { margin: 0; font-size: 12px; color: var(--muted); }
+    .tag-row { display: flex; gap: 4px; flex-wrap: wrap; }
+
+    .anchor-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .seg {
+      display: inline-flex;
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .seg button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .seg button.active { background: #fff; color: var(--accent); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+
+    .progress-wrap { display: none; align-items: center; gap: 8px; font-size: 11.5px; color: var(--muted); }
+    .progress-wrap.visible { display: flex; }
+    .progress-track { flex: 1; height: 6px; background: var(--subtle); border-radius: 999px; overflow: hidden; }
+    .progress-bar { height: 100%; width: 0%; background: var(--grad); transition: width 0.2s; }
+
+    @media (max-width: 720px) {
+      .selector-bar { grid-template-columns: 1fr; }
+      .anchor-grid { grid-template-columns: 1fr; }
+      .turn-strip { grid-template-columns: 1fr 1fr; }
+      .tab { font-size: 11px; padding: 8px 2px; gap: 3px; }
+      .tab-badge { display: none; }
+      .subtitle-text { font-size: 12px; padding: 6px 10px; }
+      .anchor-tags { bottom: 64px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-wrap">
+    <div class="top-inner">
+      <div class="header-row">
+        <div class="brand">
+          <div class="logo">LD</div>
+          <div style="min-width:0;">
+            <h1>LitDuo 3D &mdash; World Literature Explained Together</h1>
+            <small>2 Realistic 3D Hosts Side-by-Side (No Backdrop) &bull; Curated Classics + Live Open Library &bull; WebLLM / Groq</small>
+          </div>
+        </div>
+        <button class="status-btn" onclick="switchTab('ai')" title="Configure WebLLM / WebGPU or Groq LPU">
+          <span class="dot" id="status-dot"></span>
+          <span id="status-text">Load GPU</span>
+        </button>
+      </div>
+
+      <nav class="tabs" role="tablist">
+        <button class="tab active" id="tab-stage" onclick="switchTab('stage')">Live Discussion</button>
+        <button class="tab" id="tab-library" onclick="switchTab('library')">World Library <span class="tab-badge" id="badge-books">12</span></button>
+        <button class="tab" id="tab-hosts" onclick="switchTab('hosts')">2 Hosts &amp; Script</button>
+        <button class="tab" id="tab-ai" onclick="switchTab('ai')">AI Writer</button>
+      </nav>
+    </div>
+  </div>
+
+  <main class="main">
+    <!-- TAB 1: LIVE 2-HOST LITERARY DISCUSSION -->
+    <section class="panel active" id="panel-stage">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title" id="discussion-title">Don Quixote &mdash; Story &amp; Themes</h2>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <span class="pill accent" id="active-work-pill">Europe &bull; 1605</span>
+            <button class="btn btn-sm btn-primary" id="btn-ai-script" onclick="generateLiteratureScript()">&#10024; Rewrite with AI</button>
+          </div>
+        </div>
+
+        <div class="preset-row" id="region-row" aria-label="World Region"></div>
+
+        <div class="selector-bar">
+          <div>
+            <span class="label">Select Literary Work</span>
+            <select class="select" id="work-select" onchange="onSelectWorkDropdown()" style="margin-top:4px;"></select>
+          </div>
+          <div>
+            <span class="label">Discussion Lens</span>
+            <select class="select" id="lens-select" onchange="onSelectLens()" style="margin-top:4px;">
+              <option value="themes">&#128214; Story &amp; Central Themes</option>
+              <option value="context">&#127757; Cultural &amp; Historical Context</option>
+              <option value="craft">&#127917; Characters &amp; Literary Craft</option>
+              <option value="debate">&#9878;&#65039; Co-Host Debate &amp; Modern Relevance</option>
+            </select>
+          </div>
+          <button class="btn btn-soft" onclick="switchTab('library')">&#128269; Search Any Book</button>
+        </div>
+
+        <!-- 3D DUAL-HOST VIEWPORT (NO BACKDROP) -->
+        <div class="stage-wrap" id="stage-wrap">
+          <canvas id="stage-canvas"></canvas>
+          <div class="stage-hud">
+            <span class="hud-chip" id="hud-scene"><span class="live-dot"></span> WORLD LITERATURE</span>
+            <span class="hud-chip" id="hud-time">00:00 / 00:00</span>
+          </div>
+          <div class="anchor-tags">
+            <span class="anchor-pill" id="tag-left">Elena &bull; Literary Host</span>
+            <span class="anchor-pill" id="tag-right">Jordan &bull; Comparative Critic</span>
+          </div>
+          <div class="subtitle-bar">
+            <span class="subtitle-text" id="subtitle-text">
+              <span class="emo-badge" id="sub-emo-badge" style="background:rgba(139,92,246,0.24); color:#ddd6fe;">Elena</span>
+              <span id="sub-line-text">Loading the two 3D hosts for your world literature discussion...</span>
+              <span class="voice-bars" id="sub-voice-bars"><span></span><span></span><span></span><span></span></span>
+            </span>
+          </div>
+          <div class="stage-loading" id="stage-loading">Loading Elena &amp; Jordan (3D realistic faces + Oculus lip-sync)...</div>
+        </div>
+
+        <div class="stage-toolbar">
+          <div style="display:flex; gap:7px; flex-wrap:wrap; align-items:center;">
+            <button class="btn btn-primary" id="btn-play" onclick="togglePlay()">&#9654; Play Discussion</button>
+            <button class="btn" onclick="restartBroadcast()">&#9198; Restart</button>
+            <label class="pill" style="cursor:pointer; padding:5px 9px;">
+              <input type="checkbox" id="chk-tts" checked style="margin-right:4px;" /> Dual Voices
+            </label>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <span class="label">Plain Canvas</span>
+            <select class="select" id="bg-select" onchange="onBgChange()" style="width:auto; padding:5px 8px; font-size:11.5px;">
+              <option value="dark">None (Clean Dark)</option>
+              <option value="black">None (Pure Black)</option>
+              <option value="white">None (Clean White)</option>
+              <option value="chroma">None (Green Screen)</option>
+            </select>
+            <button class="btn btn-green btn-sm" id="btn-export-mp4" onclick="exportMp4Video()">&#11015; .mp4</button>
+            <button class="btn btn-sm" onclick="exportSrtSubtitles()">.srt</button>
+          </div>
+        </div>
+
+        <div class="progress-wrap" id="export-progress">
+          <div class="progress-track"><div class="progress-bar" id="export-bar"></div></div>
+          <span id="export-text">Encoding MP4...</span>
+        </div>
+
+        <div class="scrubber-row">
+          <span class="label" style="white-space:nowrap;">Dialogue</span>
+          <div class="scene-strip" id="scene-strip"></div>
+          <span style="font-size:11px; color:var(--muted); white-space:nowrap;">Click any turn below</span>
+        </div>
+
+        <div class="turn-strip" id="turn-strip"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: WORLD LITERATURE LIBRARY & LIVE OPEN LIBRARY SEARCH -->
+    <section class="panel" id="panel-library">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Search Any World Literature Work (Live Open Library)</h2>
+          <span class="pill green" id="search-status-pill">Open Library Ready</span>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input class="input" id="custom-book-query" placeholder="Search any author, title, or literary movement (e.g., Kafka, Tagore, Murasaki, Borges, Homer)..." style="flex:1; min-width:220px;" onkeydown="if(event.key==='Enter') searchOpenLibrary()" />
+          <button class="btn btn-primary" id="btn-ol-search" onclick="searchOpenLibrary()">&#128269; Search Open Library</button>
+          <button class="btn btn-soft" onclick="discussCustomTopic()">&#127908; Discuss Typed Title Directly</button>
+        </div>
+        <div class="book-grid" id="ol-results-grid" style="display:none;"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Curated World Classics by Region &amp; Era</h2>
+          <div class="preset-row" id="era-filter-row">
+            <button class="preset-btn active" data-era="all" onclick="selectEra('all')">All Eras</button>
+            <button class="preset-btn" data-era="ancient" onclick="selectEra('ancient')">Ancient</button>
+            <button class="preset-btn" data-era="medieval" onclick="selectEra('medieval')">Medieval &amp; Renaissance</button>
+            <button class="preset-btn" data-era="classic19" onclick="selectEra('classic19')">18th&ndash;19th Century</button>
+            <button class="preset-btn" data-era="modern" onclick="selectEra('modern')">20th Century</button>
+          </div>
+        </div>
+        <div class="preset-row" id="library-region-row"></div>
+        <div class="book-grid" id="catalog-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: 2 HOSTS, VOICES & SCRIPT EDITOR -->
+    <section class="panel" id="panel-hosts">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Co-Host Cast &amp; Dual Voices (From Previous App)</h2>
+          <span class="pill green" id="voices-count-pill">Detecting system voices...</span>
+        </div>
+        <div class="anchor-grid" id="anchor-config-grid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Edit Two-Host Literary Script</h2>
+          <button class="btn btn-sm btn-soft" onclick="addTurn()">+ Add Turn</button>
+        </div>
+        <div id="script-editor" style="display:flex; flex-direction:column; gap:8px;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: AI WRITER (WEBLLM / WEBGPU & GROQ LPU) -->
+    <section class="panel" id="panel-ai">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">AI Literary Discussion Writer (WebLLM / WebGPU or Groq LPU)</h2>
+          <div class="seg" role="tablist">
+            <button id="btn-eng-webllm" class="active" onclick="selectEngine('webllm')">WebLLM / WebGPU</button>
+            <button id="btn-eng-groq" onclick="selectEngine('groq')">Groq LPU</button>
+          </div>
+        </div>
+
+        <div id="cfg-webllm" style="display:flex; gap:8px; flex-wrap:wrap;">
+          <select class="select" id="webllm-model" style="flex:1; min-width:210px;" onchange="savePrefs()">
+            <option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">Qwen 2.5 1.5B Instruct (Fast, ~1.1 GB)</option>
+            <option value="Llama-3.2-1B-Instruct-q4f16_1-MLC">Llama 3.2 1B Instruct (Ultra-Light)</option>
+            <option value="Llama-3.2-3B-Instruct-q4f16_1-MLC">Llama 3.2 3B Instruct (Stronger)</option>
+            <option value="Phi-3.5-mini-instruct-q4f16_1-MLC">Phi-3.5 Mini Instruct</option>
+          </select>
+          <button class="btn btn-primary" id="btn-load-gpu" onclick="initWebLLM()">Load Model on GPU</button>
+        </div>
+
+        <div id="cfg-groq" style="display:none; gap:8px; flex-wrap:wrap;">
+          <select class="select" id="groq-model" style="width:auto; flex:1; min-width:170px;" onchange="savePrefs()">
+            <option value="llama-3.3-70b-versatile">llama-3.3-70b-versatile</option>
+            <option value="llama-3.1-8b-instant">llama-3.1-8b-instant</option>
+            <option value="meta-llama/llama-4-scout-17b-16e-instruct">llama-4-scout-17b-16e-instruct</option>
+            <option value="qwen/qwen3-32b">qwen/qwen3-32b</option>
+          </select>
+          <input class="input" id="groq-key" type="password" placeholder="gsk_... (stored in browser localStorage only)" style="flex:1; min-width:180px;" oninput="savePrefs()" />
+          <button class="btn btn-sm" id="btn-show-key" onclick="toggleKey()">Show</button>
+        </div>
+
+        <div class="progress-wrap" id="gpu-progress">
+          <div class="progress-track"><div class="progress-bar" id="gpu-bar"></div></div>
+          <span id="gpu-text">Loading...</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">AI Literary Writer Log</h2>
+          <button class="btn btn-sm" onclick="generateLiteratureScript()">&#10024; Run AI Discussion Writer Now</button>
+        </div>
+        <div id="ai-log" style="padding:11px 13px; border-radius:10px; background:var(--subtle); font-size:12.5px; color:var(--muted); white-space:pre-wrap;">Ready! Pick any curated world classic or search Open Library for any book worldwide. The two 3D hosts discuss it together through your chosen analytical lens using local WebLLM/WebGPU or Groq LPU (with instant built-in discussion mode).</div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+    import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
+    import { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
+    import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+    import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+    /* =========================================================================
+       2 REALISTIC 3D CHARACTERS FROM PREVIOUS APP (HAIR + OCULUS 15 VISEMES)
+       ========================================================================= */
+    const TH_AVATARS = "https://cdn.jsdelivr.net/gh/met4citizen/TalkingHead@main/avatars/";
+    const RPM_GIRL = "https://cdn.jsdelivr.net/gh/wass08/r3f-virtual-girlfriend-frontend@main/public/models/64f1a714fe61576b46f27ca2.glb";
+
+    const CHARACTER_CATALOG = [
+      { id: "elena",  name: "Elena",  gender: "female", role: "Literary Host",      voicePitch: 1.12, url: `${TH_AVATARS}brunette.glb`,  targetHeight: 1.72, yOffset: -0.02 },
+      { id: "jordan", name: "Jordan", gender: "male",   role: "Comparative Critic", voicePitch: 0.80, url: `${TH_AVATARS}avatarsdk.glb`, targetHeight: 1.72, yOffset: -0.03 },
+      { id: "maya",   name: "Maya",   gender: "female", role: "Book Historian",     voicePitch: 1.18, url: RPM_GIRL,                     targetHeight: 1.72, yOffset: -0.02 },
+      { id: "claire", name: "Claire", gender: "female", role: "Literature Scholar", voicePitch: 1.06, url: `${TH_AVATARS}avaturn.glb`,   targetHeight: 1.72, yOffset: -0.03 }
+    ];
+
+    const EMOTIONS = {
+      warm:       { id: "warm",       label: "Engaged",    icon: "📖", color: "#a78bfa", bg: "rgba(139,92,246,0.22)", text: "#ddd6fe", rim: 0x8b5cf6, pitchDelta:  0.04, rateMult: 1.00, tiltX: -0.02, sway: 0.022, blend: { mouthSmile_L: 0.48, mouthSmile_R: 0.48, cheekSquint_L: 0.30, cheekSquint_R: 0.30 } },
+      curious:    { id: "curious",    label: "Curious",    icon: "🔍", color: "#38bdf8", bg: "rgba(56,189,248,0.22)", text: "#7dd3fc", rim: 0x38bdf8, pitchDelta:  0.06, rateMult: 1.02, tiltX: -0.04, sway: 0.025, blend: { browInnerUp: 0.52, browOuterUp_L: 0.42, browOuterUp_R: 0.42, eyeWide_L: 0.32, eyeWide_R: 0.32 } },
+      analytical: { id: "analytical", label: "Analytical", icon: "🧠", color: "#c084fc", bg: "rgba(192,132,252,0.22)",text: "#e9d5ff", rim: 0xa855f7, pitchDelta: -0.04, rateMult: 0.96, tiltX:  0.02, sway: 0.016, blend: { browDown_L: 0.25, browOuterUp_R: 0.35, eyeSquint_L: 0.20, eyeSquint_R: 0.16 } },
+      thoughtful: { id: "thoughtful", label: "Reflective", icon: "🕯️", color: "#f59e0b", bg: "rgba(245,158,11,0.22)", text: "#fde68a", rim: 0xf59e0b, pitchDelta: -0.06, rateMult: 0.94, tiltX:  0.04, sway: 0.014, blend: { browInnerUp: 0.38, eyeSquint_L: 0.24, eyeSquint_R: 0.24 } },
+      lively:     { id: "lively",     label: "Passionate", icon: "✨", color: "#f472b6", bg: "rgba(244,114,182,0.22)",text: "#fbcfe8", rim: 0xec4899, pitchDelta:  0.08, rateMult: 1.06, tiltX: -0.03, sway: 0.030, blend: { mouthSmile_L: 0.62, mouthSmile_R: 0.62, eyeWide_L: 0.26, eyeWide_R: 0.26 } }
+    };
+    const EMOTION_LIST = Object.values(EMOTIONS);
+    function getEmotion(id) { return EMOTIONS[id] || EMOTIONS.warm; }
+
+    /* =========================================================================
+       WORLD LITERATURE REGIONS, LENSES & ORIGINAL CURATED CLASSICS METADATA
+       ========================================================================= */
+    const LIT_REGIONS = [
+      { id: "all",      label: "All Regions",          icon: "🌍" },
+      { id: "europe",   label: "Europe",               icon: "🇪🇺" },
+      { id: "asia",     label: "East & South Asia",    icon: "🌏" },
+      { id: "mideast",  label: "Middle East & Persia", icon: "🕌" },
+      { id: "americas", label: "Americas & LatAm",     icon: "🌎" },
+      { id: "africa",   label: "Africa",               icon: "🌍" },
+      { id: "ancient",  label: "Ancient World",        icon: "🏛️" }
+    ];
+
+    const LENS_META = {
+      themes:  { label: "Story & Central Themes",           angle: "central ideas, emotional stakes, and overarching narrative arc" },
+      context: { label: "Cultural & Historical Context",    angle: "historical period, social shifts, and cultural traditions that shaped the work" },
+      craft:   { label: "Characters & Literary Craft",      angle: "narrative perspective, symbolism, character psychology, and structural innovation" },
+      debate:  { label: "Co-Host Debate & Modern Relevance",angle: "friendly scholarly debate on why modern readers still connect with or challenge the work" }
+    };
+
+    const CURATED_WORKS = [
+      {
+        id: "quixote", region: "europe", era: "medieval", year: "1605", country: "Spain",
+        title: "Don Quixote", author: "Miguel de Cervantes",
+        themes: ["Idealism vs. Reality", "Satire", "Self-Invention"],
+        premise: "A country gentleman adopts the persona of a chivalric knight, sparking an iconic meditation on imagination, storytelling, and human dignity.",
+        contextNote: "Written during Spain's Golden Age as older feudal romances collided with emerging modern skepticism.",
+        craftNote: "Cervantes playfully breaks the fourth wall in Part Two, turning characters into readers of their own fame.",
+        debateNote: "Is Quixote a cautionary portrait of delusion, or a moving defense of refusing to settle for a cynical world?"
+      },
+      {
+        id: "genji", region: "asia", era: "medieval", year: "c. 1008", country: "Japan",
+        title: "The Tale of Genji", author: "Murasaki Shikibu",
+        themes: ["Impermanence", "Courtly Art", "Memory"],
+        premise: "Often hailed as the earliest psychological novel, it traces courtly elegance, longing, and the bittersweet passage of time in Heian-era Kyoto.",
+        contextNote: "Composed by a noblewoman at the imperial court using vernacular kana script, elevating prose fiction into serious literature.",
+        craftNote: "Subtle seasonal imagery and woven poetry mirror characters' inner emotions across multiple generations.",
+        debateNote: "How does its concept of mono no aware—gentle awareness of fleeting beauty—compare to fast-paced modern storytelling?"
+      },
+      {
+        id: "odyssey", region: "ancient", era: "ancient", year: "c. 8th c. BCE", country: "Greece",
+        title: "The Odyssey", author: "Homer",
+        themes: ["Homecoming", "Resourcefulness", "Hospitality"],
+        premise: "Following a long war, a clever voyager endures mythic trials to return home while his family defends their household against rivals.",
+        contextNote: "Born out of oral bardic performance across the Mediterranean, preserving ancient codes of guest-friendship and honor.",
+        craftNote: "Its nonlinear structure opens in the middle of the journey, letting the protagonist narrate his own adventures in flashback.",
+        debateNote: "Does Odysseus succeed because of heroic strength, or because storytelling and adaptability outlast brute force?"
+      },
+      {
+        id: "shahnameh", region: "mideast", era: "medieval", year: "c. 1010", country: "Persia",
+        title: "Shahnameh (Book of Kings)", author: "Ferdowsi",
+        themes: ["Cultural Memory", "Honor & Fate", "Tragedy"],
+        premise: "A monumental poetic epic preserving centuries of Persian myth, heroic contests, and moral reflections on wise and flawed leadership.",
+        contextNote: "Completed over three decades to keep Persian language and historical identity alive during political transformation.",
+        craftNote: "Couplets blend mythic grandeur with deeply personal family tragedies, notably the fateful clash of Rostam and Sohrab.",
+        debateNote: "Why do national epics endure more through their flawed, sorrowful heroes than through flawless conquerors?"
+      },
+      {
+        id: "frankenstein", region: "europe", era: "classic19", year: "1818", country: "United Kingdom",
+        title: "Frankenstein", author: "Mary Shelley",
+        themes: ["Scientific Ambition", "Belonging", "Responsibility"],
+        premise: "An ambitious researcher creates a sentient being and then abandons it, setting off a haunting tragedy about creator accountability and isolation.",
+        contextNote: "Conceived during the damp, volcanic summer of 1816 amid Romanticism and early debates over electricity and industrial science.",
+        craftNote: "Nested frame narratives—letters inside confessions—force readers to weigh conflicting testimony from both creator and creature.",
+        debateNote: "Two centuries later, does Shelley's warning apply most urgently to unchecked artificial intelligence and biotechnology?"
+      },
+      {
+        id: "red_chamber", region: "asia", era: "classic19", year: "1791", country: "China",
+        title: "Dream of the Red Chamber", author: "Cao Xueqin",
+        themes: ["Family Rise & Fall", "Illusion", "Emotional Sensitivity"],
+        premise: "An intimate, panoramic chronicle of an aristocratic household's golden splendor and gradual decline, centered on youth, poetry, and impermanence.",
+        contextNote: "Reflects Qing-dynasty social hierarchies and blends Confucian duty, Buddhist detachment, and Daoist paradox.",
+        craftNote: "Ensembles of richly individualized voices—especially the women of the household—give the novel extraordinary social depth.",
+        debateNote: "Why does its blend of everyday domestic detail and philosophical allegory feel so strikingly modern to contemporary readers?"
+      },
+      {
+        id: "crime_punishment", region: "europe", era: "classic19", year: "1866", country: "Russia",
+        title: "Crime and Punishment", author: "Fyodor Dostoevsky",
+        themes: ["Conscience", "Alienation", "Redemption"],
+        premise: "An impoverished former student tests an abstract theory that extraordinary people stand above moral law, only to face overwhelming psychological torment.",
+        contextNote: "Set in crowded nineteenth-century St. Petersburg amid intense debates over utilitarianism and radical social theories.",
+        craftNote: "Claustrophobic interior monologue puts readers directly inside a feverish mind struggling between pride and empathy.",
+        debateNote: "Can abstract logic ever justify harming another person, or does conscience inevitably dismantle pure rationalization?"
+      },
+      {
+        id: "gitanjali", region: "asia", era: "modern", year: "1910", country: "India",
+        title: "Gitanjali (Song Offerings)", author: "Rabindranath Tagore",
+        themes: ["Devotion", "Human Unity", "Nature & Wonder"],
+        premise: "A lyrical collection of prose-poems celebrating quiet spiritual awe, everyday humility, and joyful connection with the natural world.",
+        contextNote: "Earned the 1913 Nobel Prize in Literature, introducing Bengali lyrical traditions to an international readership.",
+        craftNote: "Musical cadence and sparse, luminous imagery turn ordinary scenes—rain, travelers, lamps—into meditations on presence.",
+        debateNote: "How does Tagore's vision of open, borderless humanism speak to a hyper-connected yet polarized century?"
+      },
+      {
+        id: "sundiata", region: "africa", era: "medieval", year: "13th c. (Oral)", country: "Mali / West Africa",
+        title: "The Epic of Sundiata", author: "West African Griot Tradition",
+        themes: ["Perseverance", "Oral History", "Community Unity"],
+        premise: "Passed down by master griots, this celebrated epic follows a young prince who overcomes physical adversity and exile to unite the Mali Empire.",
+        contextNote: "Demonstrates the vitality of African oral historiography, where spoken performance preserves law, genealogy, and ethics.",
+        craftNote: "Proverbs, praise-singing, and rhythmic call-and-response make the narrator an active bridge between ancestors and audience.",
+        debateNote: "What do we gain when we treat oral performance traditions as equal pillars of world literature alongside printed books?"
+      },
+      {
+        id: "things_fall_apart", region: "africa", era: "modern", year: "1958", country: "Nigeria",
+        title: "Things Fall Apart", author: "Chinua Achebe",
+        themes: ["Tradition & Change", "Pride", "Cultural Resilience"],
+        premise: "A respected Igbo village leader confronts both personal rigidity and the seismic disruption brought by colonial administration and missionary arrival.",
+        contextNote: "A landmark modern African novel that answered narrow outside depictions with rich, nuanced storytelling rooted in Igbo life.",
+        craftNote: "Achebe weaves Igbo proverbs, ceremonies, and measured tragedy into English prose with classic dramatic balance.",
+        debateNote: "Is the protagonist's downfall driven more by external historical upheaval, or by his own fear of showing vulnerability?"
+      },
+      {
+        id: "ficciones", region: "americas", era: "modern", year: "1944", country: "Argentina",
+        title: "Ficciones", author: "Jorge Luis Borges",
+        themes: ["Labyrinths", "Infinity", "Mirrors & Time"],
+        premise: "Compact, mind-bending stories imagining infinite libraries, branching timelines, and fictional encyclopedias that blur scholarship and fantasy.",
+        contextNote: "Emerged from Buenos Aires's cosmopolitan literary scene and reshaped twentieth-century Latin American and global fiction.",
+        craftNote: "Borges disguises surreal philosophy as crisp book reviews and detective puzzles, packing entire universes into a few pages.",
+        debateNote: "Did Borges anticipate the internet's overwhelming sea of information decades before search engines existed?"
+      },
+      {
+        id: "gilgamesh", region: "ancient", era: "ancient", year: "c. 2100 BCE", country: "Mesopotamia",
+        title: "The Epic of Gilgamesh", author: "Ancient Mesopotamian Tradition",
+        themes: ["Friendship", "Mortality", "Legacy"],
+        premise: "A restless ancient king forms a transformative friendship, mourns a devastating loss, and journeys to the edge of the world seeking immortality.",
+        contextNote: "Pressed into clay tablets in cuneiform script, making it one of humanity's oldest surviving literary narratives.",
+        craftNote: "Mirroring journeys transform a boastful ruler into a humbled witness who finds enduring meaning in shared human achievement.",
+        debateNote: "Why does a four-thousand-year-old story about grief and accepting mortality still feel immediately recognizable today?"
+      }
+    ];
+
+    /* =========================================================================
+       STATE
+       ========================================================================= */
+    const STORAGE_KEY = "litduo_3d_v1";
+
+    function defaultState() {
+      return {
+        activeTab: "stage",
+        bgMode: "dark",
+        region: "all",
+        era: "all",
+        lens: "themes",
+        selectedWorkId: "quixote",
+        customWorks: [],
+        leftAnchorId: "elena",
+        rightAnchorId: "jordan",
+        voiceCast: {},
+        engine: "webllm",
+        webllmModel: "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+        groqModel: "llama-3.3-70b-versatile",
+        groqKey: "",
+        discussionTitle: "Don Quixote — Story & Central Themes",
+        turns: []
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        return { ...defaultState(), ...JSON.parse(raw) };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    let state = loadState();
+    let webllmLib = null, mlcEngine = null, webllmStatus = "idle", busy = false;
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    function esc(s) {
+      return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function allWorks() {
+      return [...(state.customWorks || []), ...CURATED_WORKS];
+    }
+
+    function getActiveWork() {
+      return allWorks().find(w => w.id === state.selectedWorkId) || CURATED_WORKS[0];
+    }
+
+    function getRegionMeta(id) {
+      return LIT_REGIONS.find(r => r.id === id) || LIT_REGIONS[0];
+    }
+
+    /* =========================================================================
+       THREE.JS DUAL-HOST ENGINE (2 REALISTIC HUMANS SIDE-BY-SIDE, NO BACKDROP)
+       ========================================================================= */
+    const canvas = document.getElementById("stage-canvas");
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.1;
+
+    const scene3d = new THREE.Scene();
+    const pmremGen = new THREE.PMREMGenerator(renderer);
+    scene3d.environment = pmremGen.fromScene(new RoomEnvironment(), 0.04).texture;
+
+    const camera = new THREE.PerspectiveCamera(26, 16 / 9, 0.05, 60);
+    camera.position.set(0, 1.01, 1.16);
+
+    const controls = new OrbitControls(camera, canvas);
+    controls.enableDamping = true;
+    controls.target.set(0, 1.0, 0);
+
+    const hemiLight = new THREE.HemisphereLight(0xf3e8ff, 0x1e1b2e, 1.45);
+    scene3d.add(hemiLight);
+
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.0);
+    keyLight.position.set(1.5, 4.5, 6.0);
+    scene3d.add(keyLight);
+
+    const frontFillLight = new THREE.DirectionalLight(0xf8fafc, 1.25);
+    frontFillLight.position.set(0, 2.5, 7.0);
+    scene3d.add(frontFillLight);
+
+    const leftRimLight = new THREE.DirectionalLight(0x8b5cf6, 1.6);
+    leftRimLight.position.set(-4.5, 3.0, -3.5);
+    scene3d.add(leftRimLight);
+
+    const rightRimLight = new THREE.DirectionalLight(0x6366f1, 1.6);
+    rightRimLight.position.set(4.5, 3.0, -3.5);
+    scene3d.add(rightRimLight);
+
+    const dracoLoader = new DRACOLoader();
+    dracoLoader.setDecoderPath("https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/");
+    const ktx2Loader = new KTX2Loader()
+      .setTranscoderPath("https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/basis/")
+      .detectSupport(renderer);
+    const gltfLoader = new GLTFLoader();
+    gltfLoader.setDRACOLoader(dracoLoader);
+    gltfLoader.setKTX2Loader(ktx2Loader);
+    gltfLoader.setMeshoptDecoder(MeshoptDecoder);
+
+    function applyPlainBg(mode) {
+      const map = { dark: 0x0d0b18, black: 0x000000, white: 0xf4f1fa, chroma: 0x00b140 };
+      scene3d.background = new THREE.Color(map[mode] ?? 0x0d0b18);
+      scene3d.fog = null;
+      frontFillLight.intensity = mode === "white" ? 0.95 : 1.28;
+    }
+
+    function normalizeMorphKey(k) {
+      return String(k || "").replace(/_L$/i, "Left").replace(/_R$/i, "Right").toLowerCase();
+    }
+
+    const loadedAnchorModels = new Map();
+
+    function buildNormalizedHuman(gltfScene, meta, slot) {
+      const morphEntries = [];
+      let headBone = null, neckBone = null, leftEyeNode = null, rightEyeNode = null, headMesh = null;
+      const armBones = [];
+
+      gltfScene.traverse(obj => {
+        const low = (obj.name || "").toLowerCase();
+        if (obj.isMesh) {
+          obj.frustumCulled = false;
+          if (!headMesh && /head|face/.test(low) && !/hair|eye|teeth|lash/.test(low)) headMesh = obj;
+          if (obj.morphTargetDictionary && obj.morphTargetInfluences) {
+            const lookup = new Map();
+            for (const [k, idx] of Object.entries(obj.morphTargetDictionary)) {
+              lookup.set(k.toLowerCase(), idx);
+              lookup.set(normalizeMorphKey(k), idx);
+            }
+            morphEntries.push({ mesh: obj, lookup });
+          }
+        }
+        if ((obj.isBone || obj.type === "Bone" || obj.type === "Object3D") && !obj.isMesh) {
+          if (!headBone && (low === "head" || low === "mixamorighead" || low.endsWith(":head"))) headBone = obj;
+          if (!neckBone && (low === "neck" || low === "neck1" || low === "mixamorigneck" || low.endsWith(":neck"))) neckBone = obj;
+          if (!leftEyeNode && (low === "lefteye" || low === "eyeleft" || low === "eye_l")) leftEyeNode = obj;
+          if (!rightEyeNode && (low === "righteye" || low === "eyeright" || low === "eye_r")) rightEyeNode = obj;
+          if (low === "leftarm" || low === "rightarm" || low === "mixamorigleftarm" || low === "mixamorigrightarm") armBones.push({ obj, side: low.includes("left") ? "L" : "R" });
+        }
+      });
+
+      // Rig-agnostic world-space arm relaxation so T-pose arms drop cleanly to the sides
+      gltfScene.updateMatrixWorld(true);
+      armBones.forEach(({ obj, side }) => {
+        const child = obj.children.find(c => c.isBone || /forearm|elbow/i.test(c.name || "")) || obj.children[0];
+        if (!child || !obj.parent) return;
+        const p0 = new THREE.Vector3(), p1 = new THREE.Vector3();
+        obj.getWorldPosition(p0);
+        child.getWorldPosition(p1);
+        const curDir = p1.sub(p0);
+        if (curDir.lengthSq() < 1e-6) return;
+        curDir.normalize();
+        if (curDir.y > -0.72) {
+          const wantDir = new THREE.Vector3(side === "L" ? 0.20 : -0.20, -0.97, 0.04).normalize();
+          const worldDelta = new THREE.Quaternion().setFromUnitVectors(curDir, wantDir);
+          const parentWorldQ = new THREE.Quaternion();
+          obj.parent.getWorldQuaternion(parentWorldQ);
+          const curWorldQ = new THREE.Quaternion();
+          obj.getWorldQuaternion(curWorldQ);
+          const targetWorldQ = worldDelta.multiply(curWorldQ);
+          obj.quaternion.copy(parentWorldQ.invert().multiply(targetWorldQ));
+        }
+      });
+
+      gltfScene.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(gltfScene);
+      const size = new THREE.Vector3();
+      box.getSize(size);
+      const scale = (meta.targetHeight || 1.72) / Math.max(0.01, size.y);
+      gltfScene.scale.setScalar(scale);
+      gltfScene.updateMatrixWorld(true);
+
+      const faceCenter = new THREE.Vector3();
+      if (leftEyeNode && rightEyeNode) {
+        const pL = new THREE.Vector3(), pR = new THREE.Vector3();
+        leftEyeNode.getWorldPosition(pL);
+        rightEyeNode.getWorldPosition(pR);
+        faceCenter.copy(pL).add(pR).multiplyScalar(0.5);
+        faceCenter.y -= 0.015;
+      } else if (headBone) {
+        headBone.getWorldPosition(faceCenter);
+        faceCenter.y += 0.05;
+      } else if (headMesh) {
+        new THREE.Box3().setFromObject(headMesh).getCenter(faceCenter);
+      } else {
+        const b2 = new THREE.Box3().setFromObject(gltfScene);
+        b2.getCenter(faceCenter);
+        faceCenter.y = b2.max.y - 0.14;
+      }
+
+      gltfScene.position.sub(faceCenter);
+
+      const pivot = new THREE.Group();
+      const xPos = slot === "left" ? -0.25 : 0.25;
+      pivot.position.set(xPos, 1.0 + (meta.yOffset || 0), 0);
+      pivot.rotation.y = slot === "left" ? 0.18 : -0.18;
+      pivot.add(gltfScene);
+
+      return {
+        id: meta.id, name: meta.name, slot, root: pivot, morphEntries,
+        headBone, neckBone,
+        baseHeadQuat: headBone ? headBone.quaternion.clone() : null,
+        baseNeckQuat: neckBone ? neckBone.quaternion.clone() : null,
+        baseX: xPos, baseY: 1.0 + (meta.yOffset || 0)
+      };
+    }
+
+    async function loadAnchorSlot(slot, charId) {
+      const meta = CHARACTER_CATALOG.find(c => c.id === charId) || CHARACTER_CATALOG[slot === "left" ? 0 : 1];
+      const existing = loadedAnchorModels.get(slot);
+      if (existing && existing.id === meta.id) return existing;
+      if (existing) { scene3d.remove(existing.root); loadedAnchorModels.delete(slot); }
+      const gltf = await gltfLoader.loadAsync(meta.url);
+      const rig = buildNormalizedHuman(gltf.scene, meta, slot);
+      scene3d.add(rig.root);
+      loadedAnchorModels.set(slot, rig);
+      updateAnchorTags();
+      return rig;
+    }
+
+    async function loadBothAnchors() {
+      const loadEl = document.getElementById("stage-loading");
+      const lMeta = CHARACTER_CATALOG.find(c => c.id === state.leftAnchorId) || CHARACTER_CATALOG[0];
+      const rMeta = CHARACTER_CATALOG.find(c => c.id === state.rightAnchorId) || CHARACTER_CATALOG[1];
+      loadEl.textContent = `Loading ${lMeta.name} & ${rMeta.name} (realistic 3D faces + Oculus lip-sync)...`;
+      loadEl.classList.remove("hidden");
+      try {
+        await Promise.all([loadAnchorSlot("left", lMeta.id), loadAnchorSlot("right", rMeta.id)]);
+      } finally {
+        loadEl.classList.add("hidden");
+      }
+      renderHostsTab();
+      renderOneFrame(movieTime, 0.016);
+    }
+
+    function updateAnchorTags() {
+      const lMeta = CHARACTER_CATALOG.find(c => c.id === state.leftAnchorId) || CHARACTER_CATALOG[0];
+      const rMeta = CHARACTER_CATALOG.find(c => c.id === state.rightAnchorId) || CHARACTER_CATALOG[1];
+      document.getElementById("tag-left").textContent = `${lMeta.name} • ${lMeta.role}`;
+      document.getElementById("tag-right").textContent = `${rMeta.name} • ${rMeta.role}`;
+    }
+
+    function resizeStage() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const w = Math.max(320, Math.round(rect.width));
+      const h = Math.max(180, Math.round(rect.height));
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
+    window.addEventListener("resize", resizeStage);
+
+    /* =========================================================================
+       PHONEME-ACCURATE OCULUS VISEME LIP-SYNC + DUAL VOICES + ZERO CUTOFF
+       ========================================================================= */
+    const VOWEL_VISEMES = new Set(["viseme_aa", "viseme_e", "viseme_i", "viseme_o", "viseme_u"]);
+    let playing = false, exporting = false, movieTime = 0, lastTurnIdx = -1;
+    let visualClock = 0, speechHoldStartPerf = 0, postSpeechResumePerf = 0, speechDoneTurnIdx = -1;
+    let clock = new THREE.Clock();
+    let systemVoices = [];
+    let avatarSpeaking = false;
+
+    function wordToVisemes(rawWord) {
+      const w = String(rawWord || "").toLowerCase().replace(/[^a-z']/g, "");
+      if (!w) return [];
+      const out = [];
+      let i = 0;
+      while (i < w.length) {
+        const two = w.slice(i, i + 2);
+        const ch = w[i];
+        let v = null, step = 1;
+        if (two === "th") { v = "viseme_th"; step = 2; }
+        else if (two === "ch" || two === "sh" || two === "zh") { v = "viseme_ch"; step = 2; }
+        else if (two === "ph") { v = "viseme_ff"; step = 2; }
+        else if (two === "ng") { v = "viseme_nn"; step = 2; }
+        else if (two === "qu") { v = "viseme_u"; step = 2; }
+        else if (two === "oo" || two === "ou" || two === "ew") { v = "viseme_u"; step = 2; }
+        else if (two === "ow" || two === "oa" || two === "oi") { v = "viseme_o"; step = 2; }
+        else if (two === "ee" || two === "ea" || two === "ie") { v = "viseme_i"; step = 2; }
+        else if (two === "ai" || two === "ay" || two === "ey") { v = "viseme_e"; step = 2; }
+        else if (two === "aw" || two === "au" || two === "ar") { v = "viseme_aa"; step = 2; }
+        else if (two === "er" || two === "ir" || two === "ur" || two === "or") { v = "viseme_rr"; step = 2; }
+        else if (ch === "'" || (ch === "e" && i === w.length - 1 && w.length > 2)) { step = 1; }
+        else if ("pbm".includes(ch)) v = "viseme_pp";
+        else if ("fv".includes(ch)) v = "viseme_ff";
+        else if ("tdl".includes(ch)) v = "viseme_dd";
+        else if ("kgcq".includes(ch)) v = "viseme_kk";
+        else if (ch === "j") v = "viseme_ch";
+        else if ("szx".includes(ch)) v = "viseme_ss";
+        else if (ch === "n") v = "viseme_nn";
+        else if (ch === "r") v = "viseme_rr";
+        else if (ch === "w" || ch === "u") v = "viseme_u";
+        else if (ch === "o") v = "viseme_o";
+        else if (ch === "i" || ch === "y") v = "viseme_i";
+        else if (ch === "e") v = "viseme_e";
+        else if (ch === "a" || ch === "h") v = "viseme_aa";
+        if (v && out[out.length - 1] !== v) out.push(v);
+        i += step;
+      }
+      return out.length ? out : ["viseme_aa"];
+    }
+
+    const timelineCache = new Map();
+    function buildVisemeTimeline(text, speechRate = 1.0) {
+      const rate = Math.max(0.65, Math.min(1.55, Number(speechRate) || 1.0));
+      const key = `${rate.toFixed(2)}|${text}`;
+      if (timelineCache.has(key)) return timelineCache.get(key);
+      const words = [];
+      const regex = /[A-Za-z0-9']+|[.!?]+|[,;:\u2014-]+/g;
+      let m, cursor = 0;
+      const basePhoneSec = 0.068 / rate;
+      while ((m = regex.exec(text || "")) !== null) {
+        const tok = m[0];
+        if (/^[.!?]+$/.test(tok)) { cursor += (tok.length >= 2 ? 0.34 : 0.24) / rate; continue; }
+        if (/^[,;:\u2014-]+$/.test(tok)) { cursor += 0.16 / rate; continue; }
+        const ph = wordToVisemes(tok);
+        const startSec = cursor;
+        const segments = [];
+        let rel = 0;
+        const weights = ph.map(v => VOWEL_VISEMES.has(v) ? 1.45 : (v === "viseme_pp" || v === "viseme_ff" ? 0.85 : 0.72));
+        const totalW = weights.reduce((a, b) => a + b, 0);
+        const wordDur = Math.max(0.14 / rate, totalW * basePhoneSec);
+        ph.forEach((v, idx) => {
+          const segDur = (weights[idx] / totalW) * wordDur;
+          const peak = VOWEL_VISEMES.has(v) ? 0.84 : (v === "viseme_pp" || v === "viseme_ff" || v === "viseme_ss" ? 0.76 : 0.62);
+          segments.push({ v, rel0: rel / wordDur, rel1: (rel + segDur) / wordDur, peak });
+          rel += segDur;
+        });
+        words.push({ text: tok, startChar: m.index, endChar: m.index + tok.length, startSec, endSec: startSec + wordDur, durSec: wordDur, segments });
+        cursor += wordDur + 0.042 / rate;
+      }
+      const res = { text: text || "", rate, words, totalSec: cursor };
+      if (timelineCache.size > 50) timelineCache.clear();
+      timelineCache.set(key, res);
+      return res;
+    }
+
+    let ttsSync = { active: false, slot: "left", text: "", rate: 1.0, startPerf: 0, timeline: null, hasBoundary: false, activeWord: null, wordStartPerf: 0, wordDurSec: 0.3, lastBoundaryPerf: 0, lastWordIdx: -1 };
+    function resetTtsSync() { ttsSync.active = false; ttsSync.hasBoundary = false; ttsSync.activeWord = null; ttsSync.lastWordIdx = -1; speechHoldStartPerf = 0; }
+    function stopSpeech() { avatarSpeaking = false; resetTtsSync(); try { window.speechSynthesis?.cancel(); } catch {} }
+
+    function evalWordVisemes(word, normFrac) {
+      if (!word || !word.segments.length || normFrac < 0 || normFrac > 1.04) return { viseme: "viseme_sil", weight: 0, nextViseme: null, nextWeight: 0, openAmt: 0 };
+      const f = Math.max(0, Math.min(0.999, normFrac));
+      const segs = word.segments;
+      let idx = segs.findIndex(s => f >= s.rel0 && f <= s.rel1);
+      if (idx < 0) idx = segs.length - 1;
+      const seg = segs[idx];
+      const segF = Math.max(0, Math.min(1, (f - seg.rel0) / Math.max(0.01, seg.rel1 - seg.rel0)));
+      const weight = seg.peak * (0.28 + 0.72 * Math.sin(segF * Math.PI));
+      let nextViseme = null, nextWeight = 0;
+      if (idx + 1 < segs.length && segF > 0.7) { nextViseme = segs[idx + 1].v; nextWeight = segs[idx + 1].peak * ((segF - 0.7) / 0.3) * 0.45; }
+      const openAmt = (seg.v === "viseme_pp" || seg.v === "viseme_sil") ? 0.12 : (VOWEL_VISEMES.has(seg.v) ? weight : weight * 0.55);
+      return { viseme: seg.v, weight, nextViseme, nextWeight, openAmt };
+    }
+
+    function sampleLipSync(slot, dialogueText, effRate, localT) {
+      if (ttsSync.active && ttsSync.slot === slot && ttsSync.timeline && ttsSync.text === (dialogueText || "")) {
+        const nowPerf = performance.now();
+        if (ttsSync.hasBoundary && ttsSync.activeWord) {
+          const wElapsed = (nowPerf - ttsSync.wordStartPerf) / 1000;
+          const dur = Math.max(0.11, ttsSync.wordDurSec);
+          if (wElapsed <= dur * 1.15) return { speaking: true, ...evalWordVisemes(ttsSync.activeWord, wElapsed / dur), activeWord: ttsSync.activeWord };
+          return { speaking: true, viseme: "viseme_sil", weight: 0, nextViseme: null, nextWeight: 0, openAmt: 0, activeWord: ttsSync.activeWord };
+        }
+        const elapsed = (nowPerf - ttsSync.startPerf) / 1000;
+        const tl = ttsSync.timeline;
+        if (elapsed > tl.totalSec + 0.15) return { speaking: false, viseme: "viseme_sil", weight: 0, nextViseme: null, nextWeight: 0, openAmt: 0, activeWord: null };
+        const word = tl.words.find(w => elapsed >= w.startSec && elapsed <= w.endSec);
+        if (!word) return { speaking: true, viseme: "viseme_sil", weight: 0, nextViseme: null, nextWeight: 0, openAmt: 0, activeWord: null };
+        return { speaking: true, ...evalWordVisemes(word, (elapsed - word.startSec) / Math.max(0.08, word.durSec)), activeWord: word };
+      }
+      if (exporting && dialogueText) {
+        const tl = buildVisemeTimeline(dialogueText, effRate);
+        const elapsed = localT - 0.16;
+        if (elapsed < 0 || elapsed > tl.totalSec) return { speaking: false, viseme: "viseme_sil", weight: 0, nextViseme: null, nextWeight: 0, openAmt: 0, activeWord: null };
+        const word = tl.words.find(w => elapsed >= w.startSec && elapsed <= w.endSec);
+        if (!word) return { speaking: true, viseme: "viseme_sil", weight: 0, nextViseme: null, nextWeight: 0, openAmt: 0, activeWord: null };
+        return { speaking: true, ...evalWordVisemes(word, (elapsed - word.startSec) / Math.max(0.08, word.durSec)), activeWord: word };
+      }
+      return { speaking: false, viseme: "viseme_sil", weight: 0, nextViseme: null, nextWeight: 0, openAmt: 0, activeWord: null };
+    }
+
+    function loadSystemVoices() {
+      if (!("speechSynthesis" in window)) return;
+      const raw = window.speechSynthesis.getVoices() || [];
+      if (!raw.length) return;
+      systemVoices = [...raw].sort((a, b) => {
+        const score = (v) => (/^en/i.test(v.lang) ? 8 : 0) + (v.localService ? 6 : 0) + (/microsoft.*natural/i.test(v.name) ? 5 : 0) + (/zira|david|mark|aria|guy|jenny|samantha|alex|daniel/i.test(v.name) ? 2 : 0) - (/google/i.test(v.name) && !v.localService ? 4 : 0);
+        return score(b) - score(a);
+      });
+      const pickForGender = (gender, fallbackIdx) => {
+        const fem = systemVoices.find(v => /^en/i.test(v.lang) && /zira|aria|jenny|samantha|victoria|karen|hazel|susan|female/i.test(v.name));
+        const mal = systemVoices.find(v => /^en/i.test(v.lang) && /david|mark|guy|alex|daniel|george|james|male/i.test(v.name));
+        if (gender === "female" && fem) return fem.name;
+        if (gender === "male" && mal) return mal.name;
+        return systemVoices[fallbackIdx % systemVoices.length]?.name || "";
+      };
+      const lMeta = CHARACTER_CATALOG.find(c => c.id === state.leftAnchorId) || CHARACTER_CATALOG[0];
+      const rMeta = CHARACTER_CATALOG.find(c => c.id === state.rightAnchorId) || CHARACTER_CATALOG[1];
+      if (!state.voiceCast.left) state.voiceCast.left = { voiceName: pickForGender(lMeta.gender, 0), pitch: lMeta.voicePitch, rate: 1.00 };
+      if (!state.voiceCast.right) state.voiceCast.right = { voiceName: pickForGender(rMeta.gender, 1), pitch: rMeta.voicePitch, rate: 0.98 };
+      renderHostsTab();
+    }
+
+    function speakTurn(text, slot, turnIdx, emotionId = "warm") {
+      if (exporting || !document.getElementById("chk-tts").checked || !text || !("speechSynthesis" in window)) return;
+      const emo = getEmotion(emotionId);
+      resetTtsSync();
+      try {
+        window.speechSynthesis.cancel();
+        const cast = state.voiceCast[slot] || {};
+        const charId = slot === "left" ? state.leftAnchorId : state.rightAnchorId;
+        const meta = CHARACTER_CATALOG.find(c => c.id === charId);
+        const u = new SpeechSynthesisUtterance(text);
+        const matched = systemVoices.find(v => v.name === cast.voiceName);
+        if (matched) u.voice = matched;
+        const effRate = Math.max(0.7, Math.min(1.45, Number(cast.rate ?? 1.0) * (emo.rateMult || 1.0)));
+        u.pitch = Math.max(0.55, Math.min(1.75, Number(cast.pitch ?? meta?.voicePitch ?? 1.0) + (emo.pitchDelta || 0)));
+        u.rate = effRate;
+        const tl = buildVisemeTimeline(text, effRate);
+        ttsSync.slot = slot; ttsSync.text = text; ttsSync.rate = effRate; ttsSync.timeline = tl;
+
+        u.onstart = () => {
+          avatarSpeaking = true; ttsSync.active = true; ttsSync.startPerf = performance.now();
+          ttsSync.hasBoundary = false; ttsSync.activeWord = tl.words[0] || null;
+          ttsSync.wordStartPerf = ttsSync.startPerf; ttsSync.wordDurSec = tl.words[0]?.durSec || 0.28;
+        };
+        u.onboundary = (ev) => {
+          if (ev.name && ev.name !== "word") return;
+          const nowP = performance.now();
+          const ci = Number(ev.charIndex ?? 0);
+          let wIdx = tl.words.findIndex(w => ci >= w.startChar - 1 && ci < w.endChar);
+          if (wIdx < 0) wIdx = tl.words.findIndex(w => w.startChar >= ci);
+          if (wIdx >= 0) {
+            const w = tl.words[wIdx];
+            let paceScale = 1.0;
+            if (ttsSync.lastWordIdx >= 0 && wIdx > ttsSync.lastWordIdx && ttsSync.lastBoundaryPerf > 0) {
+              const prevW = tl.words[ttsSync.lastWordIdx];
+              paceScale = Math.max(0.65, Math.min(1.45, ((nowP - ttsSync.lastBoundaryPerf) / 1000) / Math.max(0.08, w.startSec - prevW.startSec)));
+            }
+            ttsSync.hasBoundary = true; ttsSync.activeWord = w; ttsSync.wordStartPerf = nowP;
+            ttsSync.wordDurSec = Math.max(0.11, w.durSec * paceScale);
+            ttsSync.lastBoundaryPerf = nowP; ttsSync.lastWordIdx = wIdx;
+          }
+        };
+        u.onend = () => { avatarSpeaking = false; resetTtsSync(); speechDoneTurnIdx = turnIdx; postSpeechResumePerf = performance.now() + 420; };
+        u.onerror = () => { avatarSpeaking = false; resetTtsSync(); };
+        window.speechSynthesis.speak(u);
+      } catch {}
+    }
+
+    function isVoiceStillActive() {
+      if (!document.getElementById("chk-tts")?.checked) return false;
+      if (avatarSpeaking || ttsSync.active) return true;
+      try { if ("speechSynthesis" in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) return true; } catch {}
+      return false;
+    }
+
+    function getTurnDuration(turn) {
+      const txt = String(turn?.dialogue || "").trim();
+      if (!txt) return 4.0;
+      const emo = getEmotion(turn.emotion || "warm");
+      const cast = state.voiceCast[turn.speaker === "right" ? "right" : "left"] || {};
+      const effRate = Math.max(0.7, Math.min(1.45, Number(cast.rate ?? 1.0) * (emo.rateMult || 1.0)));
+      const tlSec = buildVisemeTimeline(txt, effRate).totalSec;
+      const words = txt.split(/\s+/).filter(Boolean).length;
+      const punct = (txt.match(/[.!?,;:\u2014-]+/g) || []).length * 0.22;
+      return Math.max(4.5, Math.ceil((Math.max(tlSec, (words / (2.3 * effRate)) + punct) + 1.35) * 2) / 2);
+    }
+
+    function totalDuration() { return (state.turns || []).reduce((acc, t) => acc + getTurnDuration(t), 0); }
+
+    function getTurnAt(t) {
+      let acc = 0;
+      const list = state.turns || [];
+      for (let i = 0; i < list.length; i++) {
+        const d = getTurnDuration(list[i]);
+        if (t < acc + d || i === list.length - 1) {
+          const localT = Math.max(0, t - acc);
+          return { idx: i, turn: list[i], startSec: acc, localT, dur: d, frac: Math.max(0, Math.min(1, localT / d)) };
+        }
+        acc += d;
+      }
+      return null;
+    }
+
+    /* =========================================================================
+       DUAL-HOST EXPRESSIVE PERFORMANCE (SPEAKER + ATTENTIVE LISTENER)
+       ========================================================================= */
+    const _euler = new THREE.Euler(0, 0, 0, "YXZ");
+    const _headQ = new THREE.Quaternion();
+    const _neckQ = new THREE.Quaternion();
+
+    function driveAnchorRig(rig, isSpeaker, emo, lipSync, animT, dt, frac) {
+      if (!rig) return;
+      const slotSign = rig.slot === "left" ? 1 : -1;
+      const breathY = Math.sin(animT * 1.75 + (rig.slot === "right" ? 1.4 : 0)) * 0.003;
+      rig.root.position.set(rig.baseX, rig.baseY + breathY, 0);
+
+      let headYaw = 0, headPitch = 0, headRoll = 0;
+      if (isSpeaker) {
+        const handoffGlance = frac > 0.82 ? ((frac - 0.82) / 0.18) * 0.20 * slotSign : 0;
+        headYaw = -0.10 * slotSign + handoffGlance + Math.sin(animT * 1.9) * emo.sway;
+        headPitch = emo.tiltX + (lipSync.speaking ? Math.sin(animT * 5.2) * 0.025 : Math.sin(animT * 1.3) * 0.01);
+        headRoll = Math.cos(animT * 1.5) * 0.02;
+      } else {
+        headYaw = 0.24 * slotSign + Math.sin(animT * 0.9) * 0.025;
+        const listenNod = Math.sin(animT * 2.6) > 0.72 ? Math.sin(animT * 7.5) * 0.055 : 0;
+        headPitch = 0.02 + listenNod;
+        headRoll = -0.025 * slotSign;
+      }
+
+      if (rig.headBone && rig.baseHeadQuat) {
+        _euler.set(headPitch * 0.7, headYaw * 0.7, headRoll * 0.7, "YXZ");
+        _headQ.setFromEuler(_euler);
+        rig.headBone.quaternion.copy(rig.baseHeadQuat).multiply(_headQ);
+        if (rig.neckBone && rig.baseNeckQuat) {
+          _euler.set(headPitch * 0.3, headYaw * 0.3, headRoll * 0.3, "YXZ");
+          _neckQ.setFromEuler(_euler);
+          rig.neckBone.quaternion.copy(rig.baseNeckQuat).multiply(_neckQ);
+        }
+      }
+
+      const target = {};
+      const mouthConflict = new Set(["jawopen", "mouthopen", "mouthclose", "mouthfunnel", "mouthpucker", "mouthpressleft", "mouthpressright", "mouthfrownleft", "mouthfrownright"]);
+      const mouthRelief = (isSpeaker && lipSync.speaking) ? (1 - Math.min(0.85, lipSync.openAmt * 0.85)) : 1.0;
+
+      if (isSpeaker) {
+        for (const [k, v] of Object.entries(emo.blend || {})) {
+          const nk = normalizeMorphKey(k);
+          target[nk] = v * (mouthConflict.has(nk) ? mouthRelief : 1.0);
+        }
+        if (lipSync.speaking && lipSync.viseme && lipSync.viseme !== "viseme_sil") {
+          target[lipSync.viseme] = Math.min(0.92, lipSync.weight);
+          if (lipSync.nextViseme && lipSync.nextViseme !== lipSync.viseme && lipSync.nextWeight > 0.02) {
+            target[lipSync.nextViseme] = Math.max(target[lipSync.nextViseme] || 0, lipSync.nextWeight);
+          }
+        }
+      } else {
+        target.mouthsmileleft = emo.id === "thoughtful" ? 0.12 : 0.25;
+        target.mouthsmileright = target.mouthsmileleft;
+        target.browinnerup = emo.id === "curious" ? 0.24 : 0.10;
+        if (rig.slot === "left") { target.eyelookinleft = 0.26; target.eyelookoutright = 0.26; }
+        else { target.eyelookoutleft = 0.26; target.eyelookinright = 0.26; }
+      }
+
+      const blinkCycle = (animT + (rig.slot === "right" ? 1.65 : 0)) % 3.6;
+      if (blinkCycle > 3.42) {
+        const b = Math.sin(((blinkCycle - 3.42) / 0.18) * Math.PI);
+        target.eyeblinkleft = Math.max(target.eyeblinkleft || 0, b * 0.94);
+        target.eyeblinkright = Math.max(target.eyeblinkright || 0, b * 0.94);
+      }
+
+      const emoAlpha = Math.min(1, Math.max(0.16, dt * 10));
+      const visAlpha = Math.min(1, Math.max(0.42, dt * 28));
+      for (const { mesh, lookup } of rig.morphEntries) {
+        const inf = mesh.morphTargetInfluences;
+        const seen = new Set();
+        for (const [normKey, mIdx] of lookup.entries()) {
+          if (seen.has(mIdx)) continue;
+          seen.add(mIdx);
+          const want = target[normKey] || 0;
+          const a = normKey.startsWith("viseme_") ? visAlpha : emoAlpha;
+          inf[mIdx] = inf[mIdx] + (want - inf[mIdx]) * a;
+        }
+      }
+    }
+
+    function renderOneFrame(t, dt) {
+      const info = getTurnAt(t);
+      const animT = exporting ? t : visualClock;
+      const leftRig = loadedAnchorModels.get("left");
+      const rightRig = loadedAnchorModels.get("right");
+
+      if (info) {
+        const { idx, turn, localT, frac } = info;
+        const spkSlot = turn.speaker === "right" ? "right" : "left";
+        const emo = getEmotion(turn.emotion || "warm");
+        const cast = state.voiceCast[spkSlot] || {};
+        const effRate = Math.max(0.7, Math.min(1.45, Number(cast.rate ?? 1.0) * (emo.rateMult || 1.0)));
+        const lipSync = sampleLipSync(spkSlot, turn.dialogue || "", effRate, localT);
+        const isTalkingNow = lipSync.speaking && lipSync.openAmt > 0.05;
+
+        leftRimLight.color.setHex(spkSlot === "left" ? emo.rim : 0x334155);
+        leftRimLight.intensity = spkSlot === "left" ? 2.2 : 0.85;
+        rightRimLight.color.setHex(spkSlot === "right" ? emo.rim : 0x334155);
+        rightRimLight.intensity = spkSlot === "right" ? 2.2 : 0.85;
+
+        driveAnchorRig(leftRig,  spkSlot === "left",  emo, spkSlot === "left"  ? lipSync : { speaking: false, openAmt: 0 }, animT, dt, frac);
+        driveAnchorRig(rightRig, spkSlot === "right", emo, spkSlot === "right" ? lipSync : { speaking: false, openAmt: 0 }, animT, dt, frac);
+
+        const lName = leftRig?.name || "Elena", rName = rightRig?.name || "Jordan";
+        const spkName = spkSlot === "left" ? lName : rName;
+        document.getElementById("tag-left").classList.toggle("speaking", spkSlot === "left");
+        document.getElementById("tag-right").classList.toggle("speaking", spkSlot === "right");
+
+        const work = getActiveWork();
+        const tot = totalDuration();
+        document.getElementById("hud-scene").innerHTML = `<span class="live-dot"></span> ${esc(work.title.toUpperCase())} &bull; ${esc((turn.topic || "DISCUSSION").toUpperCase())} &bull; ${idx + 1}/${state.turns.length}`;
+        document.getElementById("hud-time").textContent = `${fmtSec(t)} / ${fmtSec(tot)}`;
+
+        const badge = document.getElementById("sub-emo-badge");
+        badge.textContent = `${emo.icon} ${spkName}`;
+        badge.style.background = emo.bg;
+        badge.style.color = emo.text;
+
+        const rawLine = turn.dialogue || "";
+        const subEl = document.getElementById("sub-line-text");
+        if (lipSync.speaking && lipSync.activeWord) {
+          const w = lipSync.activeWord;
+          subEl.innerHTML = `${esc(rawLine.slice(0, w.startChar))}<span class="spoken-word">${esc(rawLine.slice(w.startChar, w.endChar))}</span>${esc(rawLine.slice(w.endChar))}`;
+        } else {
+          subEl.textContent = rawLine;
+        }
+        const barsEl = document.getElementById("sub-voice-bars");
+        barsEl.classList.toggle("speaking", isTalkingNow);
+        barsEl.querySelectorAll("span").forEach(sp => { sp.style.background = emo.color; });
+
+        document.querySelectorAll(".turn-card").forEach((el, i) => {
+          el.classList.toggle("active", i === idx);
+          el.classList.toggle("done", i < idx);
+        });
+        document.querySelectorAll(".scene-block").forEach((el, i) => {
+          el.classList.toggle("active", i === idx);
+          el.querySelector(".scene-block-fill").style.width = i < idx ? "100%" : (i === idx ? `${Math.round(frac * 100)}%` : "0%");
+        });
+
+        if (playing && !exporting && idx !== lastTurnIdx) {
+          lastTurnIdx = idx;
+          speakTurn(turn.dialogue, spkSlot, idx, turn.emotion || "warm");
+        }
+      }
+      controls.update();
+      renderer.render(scene3d, camera);
+    }
+
+    function fmtSec(s) {
+      const m = Math.floor(s / 60), r = Math.floor(s % 60);
+      return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if (exporting) return;
+      const dt = Math.min(0.05, clock.getDelta());
+      visualClock += dt;
+      const tot = totalDuration();
+      if (playing && tot > 0) {
+        const cur = getTurnAt(movieTime);
+        const turnEnd = cur ? (cur.startSec + cur.dur) : tot;
+        const holdPoint = Math.max(0, turnEnd - 0.16);
+        const stillTalking = isVoiceStillActive() || performance.now() < postSpeechResumePerf;
+        if (cur && movieTime + dt >= holdPoint && stillTalking) {
+          if (!speechHoldStartPerf) speechHoldStartPerf = performance.now();
+          if (performance.now() - speechHoldStartPerf < 14000) movieTime = Math.min(movieTime, holdPoint);
+          else { speechHoldStartPerf = 0; movieTime += dt; }
+        } else {
+          speechHoldStartPerf = 0;
+          const fastTail = cur && speechDoneTurnIdx === cur.idx && !stillTalking && cur.frac > 0.5 && movieTime < holdPoint;
+          movieTime += fastTail ? Math.min(holdPoint - movieTime + dt, dt * 2.5) : dt;
+        }
+        if (movieTime >= tot) {
+          movieTime = tot; playing = false; stopSpeech();
+          document.getElementById("btn-play").innerHTML = "&#9654; Play Discussion";
+        }
+      }
+      renderOneFrame(movieTime, playing ? dt : dt * 0.65);
+    }
+
+    /* =========================================================================
+       WORLD LITERATURE DISCUSSION BUILDER (INSTANT + WEBLLM / GROQ LPU)
+       ========================================================================= */
+    function buildDeterministicLitScript(work, lensId) {
+      const lName = (CHARACTER_CATALOG.find(c => c.id === state.leftAnchorId) || CHARACTER_CATALOG[0]).name;
+      const rName = (CHARACTER_CATALOG.find(c => c.id === state.rightAnchorId) || CHARACTER_CATALOG[1]).name;
+      const lens = LENS_META[lensId] || LENS_META.themes;
+      const themesStr = (work.themes || ["Human Nature", "Memory", "Identity"]).join(", ");
+      const originStr = [work.country, work.year].filter(Boolean).join(", ");
+
+      if (lensId === "context") {
+        return [
+          { speaker: "left",  emotion: "warm",       topic: "Opening",            dialogue: `Welcome! I'm ${lName}, here with ${rName}. Today we're exploring the historical world behind ${work.title} by ${work.author}.` },
+          { speaker: "right", emotion: "analytical", topic: "Historical Setting", dialogue: `Great pick, ${lName}. ${work.contextNote || `Composed in ${originStr || "a pivotal era"}, this work reflects major cultural shifts of its period.`}` },
+          { speaker: "left",  emotion: "curious",    topic: "Why It Mattered",    dialogue: `And what strikes readers first is the premise: ${work.premise}` },
+          { speaker: "right", emotion: "thoughtful", topic: "Cultural Voices",    dialogue: `Notice how themes like ${themesStr} weren't abstract ideas back then—they were lived tensions shaping everyday society.` },
+          { speaker: "left",  emotion: "analytical", topic: "Artistic Legacy",    dialogue: `${work.craftNote || `Its literary style broke new ground and influenced generations of writers across borders.`}` },
+          { speaker: "right", emotion: "warm",       topic: "Takeaway",           dialogue: `Understanding ${originStr || "its era"} turns ${work.title} into a living window onto human history. Thanks for exploring it with us!` }
+        ];
+      }
+      if (lensId === "craft") {
+        return [
+          { speaker: "left",  emotion: "warm",       topic: "Craft Focus",        dialogue: `Hello! I'm ${lName} alongside ${rName}, and today we're looking under the hood at the literary craft of ${work.title}.` },
+          { speaker: "right", emotion: "analytical", topic: "Narrative Design",   dialogue: `From a writer's perspective, ${work.author} did something remarkable. ${work.craftNote || `The structure and voice pull readers directly into the characters' dilemmas.`}` },
+          { speaker: "left",  emotion: "curious",    topic: "Core Tension",       dialogue: `Right—and that craft serves the heart of the book: ${work.premise}` },
+          { speaker: "right", emotion: "thoughtful", topic: "Thematic Motifs",    dialogue: `Every chapter echoes key motifs—especially ${themesStr}—so character choices carry both personal and symbolic weight.` },
+          { speaker: "left",  emotion: "lively",     topic: "Reader Experience",  dialogue: `What makes it unforgettable is how ${work.author} balances big ideas with intimate, flawed human moments.` },
+          { speaker: "right", emotion: "warm",       topic: "Wrap-Up",            dialogue: `Whether you read for plot or prose, ${work.title} rewards slowing down and noticing how every piece fits together!` }
+        ];
+      }
+      if (lensId === "debate") {
+        return [
+          { speaker: "left",  emotion: "lively",     topic: "The Debate",         dialogue: `Welcome back! I'm ${lName} with ${rName}, and today we're debating a big question about ${work.title} by ${work.author}.` },
+          { speaker: "right", emotion: "curious",    topic: "Central Question",   dialogue: `Here is the heart of the debate: ${work.debateNote || `Why does ${work.title} still provoke strong reactions from readers today?`}` },
+          { speaker: "left",  emotion: "thoughtful", topic: "One Perspective",    dialogue: `On one hand, ${work.premise} That timeless tension around ${themesStr} speaks directly to modern life.` },
+          { speaker: "right", emotion: "analytical", topic: "Counterpoint",       dialogue: `True, ${lName}—yet reading it critically also means seeing its historical blind spots. ${work.contextNote || `It came from a very different social world.`}` },
+          { speaker: "left",  emotion: "warm",       topic: "Why Classics Live",  dialogue: `Maybe that's why great world literature endures—not because it gives one neat answer, but because each generation argues with it.` },
+          { speaker: "right", emotion: "lively",     topic: "Your Turn",          dialogue: `Well said! Pick another region or search any author in our World Library to keep the conversation going.` }
+        ];
+      }
+      // Default: Story & Central Themes
+      return [
+        { speaker: "left",  emotion: "warm",       topic: "Introduction",       dialogue: `Hello, I'm ${lName}, joined by ${rName}. Today we're unpacking ${work.title} by ${work.author}${originStr ? `, from ${originStr}` : ""}.` },
+        { speaker: "right", emotion: "analytical", topic: "Core Premise",       dialogue: `At its core, ${work.premise} ${lName}, what themes stand out most to you here?` },
+        { speaker: "left",  emotion: "curious",    topic: "Major Themes",       dialogue: `Three ideas jump right off the page: ${themesStr}. Together they give the story emotional depth that crosses every border.` },
+        { speaker: "right", emotion: "thoughtful", topic: "Historical Roots",   dialogue: `${work.contextNote || `Its cultural setting adds even more resonance to those themes.`}` },
+        { speaker: "left",  emotion: "analytical", topic: "Why It Shines",      dialogue: `And on the craft side, ${work.craftNote || `${work.author}'s narrative voice makes every turning point feel vivid and human.`}` },
+        { speaker: "right", emotion: "warm",       topic: "Lasting Impact",     dialogue: `${work.debateNote || `That's why ${work.title} remains a cornerstone of world literature.`} Thanks for joining ${lName} and me!` }
+      ];
+    }
+
+    async function generateLiteratureScript() {
+      const work = getActiveWork();
+      const lens = LENS_META[state.lens] || LENS_META.themes;
+      const log = document.getElementById("ai-log");
+      const lName = (CHARACTER_CATALOG.find(c => c.id === state.leftAnchorId) || CHARACTER_CATALOG[0]).name;
+      const rName = (CHARACTER_CATALOG.find(c => c.id === state.rightAnchorId) || CHARACTER_CATALOG[1]).name;
+
+      state.discussionTitle = `${work.title} — ${lens.label}`;
+
+      if (!isAiReady()) {
+        state.turns = buildDeterministicLitScript(work, state.lens);
+        log.textContent = `Built 2-host literary discussion (${state.turns.length} turns) for "${work.title}" (${work.author}) via the "${lens.label}" lens.\n(Tip: Load WebGPU or add a Groq API key in AI Writer for custom AI literary analysis!)`;
+        movieTime = 0; lastTurnIdx = -1;
+        saveState(); renderAllUI(); switchTab("stage");
+        return;
+      }
+
+      if (busy) return;
+      busy = true;
+      const btn = document.getElementById("btn-ai-script");
+      btn.disabled = true; btn.textContent = `Writing via ${state.engine === "groq" ? "Groq LPU" : "WebGPU"}...`;
+      log.textContent = `Writing 2-host discussion of "${work.title}" via ${state.engine === "groq" ? "Groq LPU" : "WebGPU"}...`;
+
+      const sys = `You are a thoughtful world literature podcast producer. Write an engaging, 100% original 6-turn conversation between two co-hosts: "left" (${lName}) and "right" (${rName}), alternating turns so they explore the user's chosen work of world literature together.
+Rules:
+- Focus on this analytical lens: ${lens.label} (${lens.angle}).
+- Use strictly original commentary and paraphrase; do NOT quote verbatim passages from the work.
+- Keep each turn 1–2 natural spoken sentences (16–28 words) so 3D lip-sync flows smoothly.
+- Output ONLY valid JSON matching this schema:
+{"title":"Short Episode Title","turns":[{"speaker":"left|right","emotion":"warm|curious|analytical|thoughtful|lively","topic":"2-4 word label","dialogue":"spoken line"}]}`;
+
+      const userPrompt = `Work: ${work.title}
+Author: ${work.author}
+Origin & Year: ${work.country || "World"} (${work.year || "Classic"})
+Themes: ${(work.themes || []).join(", ")}
+Overview: ${work.premise}
+Lens: ${lens.label}`;
+
+      try {
+        const raw = await callLLM([
+          { role: "system", content: sys },
+          { role: "user", content: userPrompt }
+        ], (partial) => { log.textContent = partial; });
+        const m = raw.match(/\{[\s\S]*\}/);
+        if (m) {
+          const parsed = JSON.parse(m[0]);
+          if (Array.isArray(parsed.turns) && parsed.turns.length) {
+            state.discussionTitle = parsed.title || `${work.title} — ${lens.label}`;
+            state.turns = parsed.turns.map((t, i) => ({
+              speaker: t.speaker === "right" ? "right" : (t.speaker === "left" ? "left" : (i % 2 ? "right" : "left")),
+              emotion: EMOTIONS[t.emotion] ? t.emotion : "warm",
+              topic: t.topic || `Point ${i + 1}`,
+              dialogue: t.dialogue || ""
+            }));
+            movieTime = 0; lastTurnIdx = -1;
+            saveState(); renderAllUI(); switchTab("stage");
+          }
+        }
+      } catch (e) {
+        log.textContent = `AI fallback (${e?.message || e}) — built instant 2-host discussion for ${work.title}.`;
+        state.turns = buildDeterministicLitScript(work, state.lens);
+        movieTime = 0; lastTurnIdx = -1;
+        saveState(); renderAllUI(); switchTab("stage");
+      } finally {
+        busy = false; btn.disabled = false; btn.innerHTML = "&#10024; Rewrite with AI";
+      }
+    }
+
+    /* =========================================================================
+       LIVE OPEN LIBRARY BOOK SEARCH (ANY BOOK / AUTHOR WORLDWIDE!)
+       ========================================================================= */
+    let olSearchResults = [];
+
+    async function searchOpenLibrary() {
+      const q = document.getElementById("custom-book-query").value.trim();
+      if (!q) return;
+      const pill = document.getElementById("search-status-pill");
+      const btn = document.getElementById("btn-ol-search");
+      const grid = document.getElementById("ol-results-grid");
+      pill.textContent = `Searching "${q}"...`; pill.className = "pill amber";
+      btn.disabled = true;
+      try {
+        const res = await fetch(`https://openlibrary.org/search.json?q=${encodeURIComponent(q)}&limit=6&fields=key,title,author_name,first_publish_year,subject`);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        olSearchResults = (data.docs || []).map((d, idx) => {
+          const subjects = (d.subject || []).slice(0, 3);
+          const author = (d.author_name || ["World Author"])[0];
+          const year = d.first_publish_year ? String(d.first_publish_year) : "Classic";
+          return {
+            id: `ol_${idx}_${String(d.key || idx).replace(/[^a-z0-9]/gi, "")}`,
+            region: "all", era: "modern", year, country: "World Literature",
+            title: d.title || q,
+            author,
+            themes: subjects.length ? subjects : ["Literary Tradition", "Human Experience", "Cultural Voice"],
+            premise: `An acclaimed work by ${author} (${year}), exploring ${(subjects.slice(0, 2).join(" and ") || "enduring human questions")} within world literature.`,
+            contextNote: `Published around ${year}, ${d.title || q} reflects the artistic conversations and social questions of its era.`,
+            craftNote: `${author}'s distinctive voice and narrative choices invite readers to examine perspective, empathy, and form.`,
+            debateNote: `What makes ${d.title || q} resonate differently for readers across cultures and generations today?`
+          };
+        });
+        if (!olSearchResults.length) {
+          pill.textContent = "No Open Library matches"; pill.className = "pill amber";
+          grid.style.display = "none";
+        } else {
+          pill.textContent = `${olSearchResults.length} Open Library results`; pill.className = "pill green";
+          grid.style.display = "grid";
+          grid.innerHTML = olSearchResults.map((b, i) => `
+            <div class="book-card">
+              <div style="display:flex; justify-content:space-between; gap:6px;">
+                <span class="pill accent">Open Library</span>
+                <span class="pill">${esc(b.year)}</span>
+              </div>
+              <h3>${esc(b.title)}</h3>
+              <div class="book-meta">${esc(b.author)}</div>
+              <div class="tag-row">${b.themes.map(t => `<span class="pill">${esc(t)}</span>`).join("")}</div>
+              <button class="btn btn-sm btn-primary" style="margin-top:auto;" onclick="pickOpenLibraryWork(${i})">&#127908; Discuss Together</button>
+            </div>
+          `).join("");
+        }
+      } catch (err) {
+        pill.textContent = `Search error: ${err?.message || err}`; pill.className = "pill amber";
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function pickOpenLibraryWork(idx) {
+      const item = olSearchResults[idx];
+      if (!item) return;
+      state.customWorks = [item, ...(state.customWorks || []).filter(w => w.id !== item.id)].slice(0, 6);
+      selectWork(item.id);
+    }
+
+    function discussCustomTopic() {
+      const q = document.getElementById("custom-book-query").value.trim();
+      if (!q) return;
+      const item = {
+        id: `custom_${Date.now()}`,
+        region: "all", era: "modern", year: "Selected", country: "World Literature",
+        title: q, author: "User Selection",
+        themes: ["Narrative Voice", "Cultural Perspective", "Enduring Meaning"],
+        premise: `A user-selected work or literary topic—${q}—examined through comparative world literature perspectives.`,
+        contextNote: `Exploring ${q} highlights how literary traditions across regions converse with one another over time.`,
+        craftNote: `Close attention to form, character psychology, and imagery reveals why readers return to ${q}.`,
+        debateNote: `How does ${q} challenge assumptions and open fresh dialogue for today's global readership?`
+      };
+      state.customWorks = [item, ...(state.customWorks || [])].slice(0, 6);
+      selectWork(item.id);
+    }
+
+    /* =========================================================================
+       WEBLLM / WEBGPU & GROQ LPU ENGINE
+       ========================================================================= */
+    async function detectWebGPU() {
+      if (!("gpu" in navigator)) webllmStatus = "unsupported";
+      else { try { if (!(await navigator.gpu.requestAdapter())) webllmStatus = "unsupported"; } catch {} }
+      updateStatus();
+    }
+
+    function updateStatus() {
+      const dot = document.getElementById("status-dot"), txt = document.getElementById("status-text");
+      if (state.engine === "groq") {
+        const ok = Boolean(state.groqKey?.trim());
+        dot.className = ok ? "dot ready" : "dot";
+        txt.textContent = ok ? "Groq Ready" : "Groq Key";
+      } else {
+        if (webllmStatus === "ready") { dot.className = "dot ready"; txt.textContent = "GPU Ready"; }
+        else if (webllmStatus === "loading") { dot.className = "dot loading"; txt.textContent = "Loading GPU"; }
+        else if (webllmStatus === "unsupported" || webllmStatus === "error") { dot.className = "dot error"; txt.textContent = "Use Groq"; }
+        else { dot.className = "dot"; txt.textContent = "Load GPU"; }
+      }
+    }
+
+    async function initWebLLM() {
+      if (webllmStatus === "loading") return;
+      if (!("gpu" in navigator)) { alert("WebGPU unavailable. Switch to Groq LPU or open in Chrome/Edge."); return; }
+      let desired = document.getElementById("webllm-model").value;
+      state.webllmModel = desired; saveState();
+      const wrap = document.getElementById("gpu-progress"), bar = document.getElementById("gpu-bar"), txt = document.getElementById("gpu-text"), btn = document.getElementById("btn-load-gpu");
+      wrap.classList.add("visible"); bar.style.width = "6%"; txt.textContent = "Loading WebLLM...";
+      webllmStatus = "loading"; btn.disabled = true; btn.textContent = "Loading...";
+      updateStatus();
+      try {
+        if (!webllmLib) webllmLib = await import("https://esm.run/@mlc-ai/web-llm");
+        const list = webllmLib.prebuiltAppConfig?.model_list || [];
+        if (list.length && !list.some(m => m.model_id === desired)) {
+          desired = list.find(m => /Qwen2\.5-1\.5B|Llama-3\.2-1B/i.test(m.model_id))?.model_id || desired;
+        }
+        if (mlcEngine) { try { await mlcEngine.unload(); } catch {} mlcEngine = null; }
+        mlcEngine = await webllmLib.CreateMLCEngine(desired, {
+          initProgressCallback: (r) => { const pct = Math.round((r.progress || 0) * 100); bar.style.width = `${Math.max(6, pct)}%`; txt.textContent = r.text || `${pct}%`; }
+        });
+        webllmStatus = "ready"; bar.style.width = "100%"; txt.textContent = "Ready on WebGPU";
+        setTimeout(() => wrap.classList.remove("visible"), 2000);
+      } catch (err) {
+        webllmStatus = "error"; txt.textContent = err?.message || String(err);
+      } finally {
+        btn.disabled = false; btn.textContent = webllmStatus === "ready" ? "Switch Model" : "Load Model on GPU";
+        updateStatus();
+      }
+    }
+
+    function isAiReady() { return state.engine === "groq" ? Boolean(state.groqKey?.trim()) : (webllmStatus === "ready" && Boolean(mlcEngine)); }
+
+    async function callLLM(messages, onToken) {
+      let full = "";
+      if (state.engine === "groq") {
+        const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: { "Authorization": `Bearer ${state.groqKey.trim()}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ model: state.groqModel, messages, temperature: 0.4, max_tokens: 950, stream: true })
+        });
+        if (!res.ok) throw new Error(`Groq error (${res.status})`);
+        const reader = res.body.getReader(), dec = new TextDecoder();
+        let buf = "";
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += dec.decode(value, { stream: true });
+          const lines = buf.split("\n"); buf = lines.pop() || "";
+          for (const l of lines) {
+            const t = l.trim(); if (!t.startsWith("data:")) continue;
+            const p = t.slice(5).trim(); if (p === "[DONE]") break;
+            try { const d = JSON.parse(p).choices?.[0]?.delta?.content || ""; if (d) { full += d; onToken(full); } } catch {}
+          }
+        }
+        return full;
+      } else {
+        const chunks = await mlcEngine.chat.completions.create({ messages, temperature: 0.4, max_tokens: 950, stream: true });
+        for await (const c of chunks) { const d = c.choices?.[0]?.delta?.content || ""; if (d) { full += d; onToken(full); } }
+        return full;
+      }
+    }
+
+    /* =========================================================================
+       WEBCODECS .MP4 & .SRT EXPORT
+       ========================================================================= */
+    async function exportMp4Video() {
+      if (exporting) return;
+      if (typeof VideoEncoder === "undefined" || typeof VideoFrame === "undefined") { alert("WebCodecs VideoEncoder unavailable."); return; }
+      const btn = document.getElementById("btn-export-mp4");
+      const wrap = document.getElementById("export-progress"), bar = document.getElementById("export-bar"), txt = document.getElementById("export-text");
+      exporting = true; playing = false; stopSpeech();
+      btn.disabled = true; wrap.classList.add("visible"); bar.style.width = "4%"; txt.textContent = "Loading mp4-muxer...";
+      try {
+        const { Muxer, ArrayBufferTarget } = await import("https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.mjs");
+        const fps = 30, W = 960, H = 540;
+        const prevW = canvas.width, prevH = canvas.height;
+        renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix();
+        const comp = document.createElement("canvas"); comp.width = W; comp.height = H;
+        const c2 = comp.getContext("2d");
+        const target = new ArrayBufferTarget();
+        const muxer = new Muxer({ target, video: { codec: "avc", width: W, height: H }, fastStart: "in-memory" });
+        const encoder = new VideoEncoder({ output: (c, m) => muxer.addVideoChunk(c, m), error: (e) => { throw e; } });
+        encoder.configure({ codec: "avc1.42001f", width: W, height: H, bitrate: 3_000_000, framerate: fps });
+
+        const tot = Math.max(2, totalDuration());
+        const totalFrames = Math.round(tot * fps);
+        for (let f = 0; f < totalFrames; f++) {
+          const t = f / fps;
+          renderOneFrame(t, 1 / fps);
+          c2.drawImage(canvas, 0, 0, W, H);
+          const info = getTurnAt(t);
+          if (info?.turn?.dialogue) {
+            const spk = info.turn.speaker === "right" ? (loadedAnchorModels.get("right")?.name || "Jordan") : (loadedAnchorModels.get("left")?.name || "Elena");
+            const sub = `[${spk}] ${info.turn.dialogue}`;
+            c2.font = "600 17px Inter, sans-serif";
+            const tw = Math.min(W - 50, c2.measureText(sub).width + 30);
+            c2.fillStyle = "rgba(13, 11, 24, 0.88)";
+            c2.fillRect((W - tw) / 2, H - 54, tw, 36);
+            c2.fillStyle = "#f8fafc"; c2.textAlign = "center";
+            c2.fillText(sub, W / 2, H - 30, W - 70);
+          }
+          const frame = new VideoFrame(comp, { timestamp: Math.round((f * 1_000_000) / fps) });
+          encoder.encode(frame, { keyFrame: f % 60 === 0 });
+          frame.close();
+          if (f % 15 === 0) {
+            const pct = Math.round(((f + 1) / totalFrames) * 100);
+            bar.style.width = `${pct}%`; txt.textContent = `Encoding MP4: ${pct}%`;
+            await new Promise(r => setTimeout(r, 0));
+          }
+        }
+        await encoder.flush(); muxer.finalize();
+        const blob = new Blob([target.buffer], { type: "video/mp4" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a"); a.href = url; a.download = `litduo_3d_${getActiveWork().id}.mp4`; a.click(); URL.revokeObjectURL(url);
+        txt.textContent = "MP4 exported!";
+        setTimeout(() => wrap.classList.remove("visible"), 1800);
+        renderer.setSize(prevW, prevH, false); resizeStage();
+      } catch (err) {
+        txt.textContent = `Export error: ${err?.message || err}`;
+      } finally {
+        exporting = false; btn.disabled = false;
+      }
+    }
+
+    function fmtSrt(sec) {
+      const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = Math.floor(sec % 60), ms = Math.round((sec % 1) * 1000);
+      return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")},${String(ms).padStart(3, "0")}`;
+    }
+
+    function exportSrtSubtitles() {
+      let cur = 0;
+      const lName = (CHARACTER_CATALOG.find(c => c.id === state.leftAnchorId) || CHARACTER_CATALOG[0]).name;
+      const rName = (CHARACTER_CATALOG.find(c => c.id === state.rightAnchorId) || CHARACTER_CATALOG[1]).name;
+      const blocks = (state.turns || []).map((t, i) => {
+        const d = getTurnDuration(t);
+        const st = fmtSrt(cur), en = fmtSrt(cur + d); cur += d;
+        return `${i + 1}\n${st} --> ${en}\n[${t.speaker === "right" ? rName : lName}] ${t.dialogue}\n`;
+      });
+      const blob = new Blob([blocks.join("\n")], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = url; a.download = `litduo_3d_${getActiveWork().id}.srt`; a.click(); URL.revokeObjectURL(url);
+    }
+
+    /* =========================================================================
+       UI RENDERING & USER SELECTION HANDLERS
+       ========================================================================= */
+    function getFilteredCatalog() {
+      return allWorks().filter(w => {
+        if (state.region !== "all" && w.region !== state.region && w.region !== "all") return false;
+        if (state.era !== "all" && w.era !== state.era) return false;
+        return true;
+      });
+    }
+
+    function renderRegionButtons() {
+      const html = `<span class="label" style="margin-right:2px;">Region</span>` + LIT_REGIONS.map(r =>
+        `<button class="region-btn ${r.id === state.region ? "active" : ""}" data-region="${r.id}" onclick="selectRegion('${r.id}')">${r.icon} ${esc(r.label)}</button>`
+      ).join("");
+      document.getElementById("region-row").innerHTML = html;
+      document.getElementById("library-region-row").innerHTML = html;
+    }
+
+    function renderAllUI() {
+      const work = getActiveWork();
+      const reg = getRegionMeta(work.region);
+      const lens = LENS_META[state.lens] || LENS_META.themes;
+
+      document.getElementById("discussion-title").textContent = state.discussionTitle || `${work.title} — ${lens.label}`;
+      document.getElementById("active-work-pill").textContent = `${reg.icon} ${work.country || reg.label} • ${work.year || "Classic"}`;
+      document.getElementById("bg-select").value = state.bgMode || "dark";
+      document.getElementById("lens-select").value = state.lens || "themes";
+      renderRegionButtons();
+
+      const pool = state.region === "all" ? allWorks() : allWorks().filter(w => w.region === state.region || w.id === state.selectedWorkId);
+      const selEl = document.getElementById("work-select");
+      selEl.innerHTML = pool.map(w =>
+        `<option value="${esc(w.id)}" ${w.id === state.selectedWorkId ? "selected" : ""}>${esc(w.title)} — ${esc(w.author)} (${esc(w.year)})</option>`
+      ).join("");
+
+      const lName = (CHARACTER_CATALOG.find(c => c.id === state.leftAnchorId) || CHARACTER_CATALOG[0]).name;
+      const rName = (CHARACTER_CATALOG.find(c => c.id === state.rightAnchorId) || CHARACTER_CATALOG[1]).name;
+
+      document.getElementById("scene-strip").innerHTML = (state.turns || []).map((t, i) =>
+        `<div class="scene-block" onclick="jumpToTurn(${i})" title="${esc(t.topic || `Turn ${i + 1}`)}"><div class="scene-block-fill"></div></div>`
+      ).join("");
+
+      document.getElementById("turn-strip").innerHTML = (state.turns || []).map((t, i) => {
+        const emo = getEmotion(t.emotion || "warm");
+        const spk = t.speaker === "right" ? rName : lName;
+        return `
+          <button class="turn-card ${i === 0 ? "active" : ""}" onclick="jumpToTurn(${i})">
+            <div class="turn-head">
+              <span>${esc(spk)}</span>
+              <span class="emo-badge" style="background:${emo.bg}; color:${emo.color}; font-size:9.5px; padding:1px 6px;">${emo.icon} ${emo.label}</span>
+            </div>
+            <span class="turn-topic">${esc(t.topic || `Point ${i + 1}`)}</span>
+            <span class="turn-line">&ldquo;${esc(t.dialogue)}&rdquo;</span>
+          </button>
+        `;
+      }).join("");
+
+      renderLibraryTab();
+      renderHostsTab();
+      document.getElementById("webllm-model").value = state.webllmModel;
+      document.getElementById("groq-model").value = state.groqModel;
+      document.getElementById("groq-key").value = state.groqKey;
+      updateAnchorTags();
+      updateStatus();
+    }
+
+    function renderLibraryTab() {
+      const list = getFilteredCatalog();
+      document.getElementById("badge-books").textContent = allWorks().length;
+      document.querySelectorAll("#era-filter-row button").forEach(b => b.classList.toggle("active", b.dataset.era === state.era));
+      document.getElementById("catalog-grid").innerHTML = list.map(w => {
+        const reg = getRegionMeta(w.region);
+        const sel = w.id === state.selectedWorkId;
+        return `
+          <div class="book-card ${sel ? "selected" : ""}">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+              <span class="pill accent">${reg.icon} ${esc(w.country || reg.label)}</span>
+              <span class="pill">${esc(w.year)}</span>
+            </div>
+            <h3>${esc(w.title)}</h3>
+            <div class="book-meta">${esc(w.author)}</div>
+            <p>${esc(w.premise)}</p>
+            <div class="tag-row">${(w.themes || []).map(t => `<span class="pill">${esc(t)}</span>`).join("")}</div>
+            <button class="btn btn-sm ${sel ? "btn-primary" : "btn-soft"}" style="margin-top:auto;" onclick="selectWork('${esc(w.id)}')">
+              ${sel ? "&#10003; Discussing Now" : "&#127908; Discuss Together"}
+            </button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderHostsTab() {
+      document.getElementById("voices-count-pill").textContent = systemVoices.length ? `${systemVoices.length} OS / Neural Voices Ready` : "Browser Speech Ready";
+      const voiceOpts = (sel) => systemVoices.length
+        ? systemVoices.slice(0, 35).map(v => `<option value="${esc(v.name)}" ${v.name === sel ? "selected" : ""}>${esc(v.name)} (${esc(v.lang)})</option>`).join("")
+        : `<option value="">Default Browser Voice</option>`;
+      const charOpts = (sel) => CHARACTER_CATALOG.map(c => `<option value="${c.id}" ${c.id === sel ? "selected" : ""}>${esc(c.name)} (${esc(c.role)})</option>`).join("");
+
+      const slots = [
+        { slot: "left",  title: "Left Co-Host",  charId: state.leftAnchorId },
+        { slot: "right", title: "Right Co-Host", charId: state.rightAnchorId }
+      ];
+      document.getElementById("anchor-config-grid").innerHTML = slots.map(({ slot, title, charId }) => {
+        const meta = CHARACTER_CATALOG.find(c => c.id === charId) || CHARACTER_CATALOG[0];
+        const cast = state.voiceCast[slot] || { voiceName: "", pitch: meta.voicePitch, rate: 1.0 };
+        return `
+          <div style="border:1px solid var(--border); border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:8px;">
+            <strong>${title}</strong>
+            <div><span class="label">3D Character</span><select class="select" onchange="changeAnchorChar('${slot}', this.value)" style="margin-top:3px;">${charOpts(charId)}</select></div>
+            <div><span class="label">Voice</span><select class="select" onchange="updateVoice('${slot}','voiceName',this.value)" style="margin-top:3px;">${voiceOpts(cast.voiceName)}</select></div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <div><span class="label">Pitch ${Number(cast.pitch).toFixed(2)}</span><input type="range" min="0.6" max="1.6" step="0.05" value="${cast.pitch}" oninput="updateVoice('${slot}','pitch',Number(this.value))" style="width:100%;" /></div>
+              <div><span class="label">Speed ${Number(cast.rate).toFixed(2)}</span><input type="range" min="0.75" max="1.35" step="0.05" value="${cast.rate}" oninput="updateVoice('${slot}','rate',Number(this.value))" style="width:100%;" /></div>
+            </div>
+            <button class="btn btn-sm btn-soft" onclick="auditionAnchor('${slot}')">&#128266; Test ${esc(meta.name)}&rsquo;s Voice</button>
+          </div>
+        `;
+      }).join("");
+
+      const lName = (CHARACTER_CATALOG.find(c => c.id === state.leftAnchorId) || CHARACTER_CATALOG[0]).name;
+      const rName = (CHARACTER_CATALOG.find(c => c.id === state.rightAnchorId) || CHARACTER_CATALOG[1]).name;
+      document.getElementById("script-editor").innerHTML = (state.turns || []).map((t, i) => `
+        <div style="border:1px solid var(--border); border-radius:10px; padding:10px; display:grid; grid-template-columns:125px 135px 1fr auto; gap:8px; align-items:center;">
+          <select class="select" onchange="updateTurn(${i},'speaker',this.value)">
+            <option value="left" ${t.speaker !== "right" ? "selected" : ""}>Left: ${esc(lName)}</option>
+            <option value="right" ${t.speaker === "right" ? "selected" : ""}>Right: ${esc(rName)}</option>
+          </select>
+          <select class="select" onchange="updateTurn(${i},'emotion',this.value)">
+            ${EMOTION_LIST.map(e => `<option value="${e.id}" ${e.id === t.emotion ? "selected" : ""}>${e.icon} ${e.label}</option>`).join("")}
+          </select>
+          <input class="input" value="${esc(t.dialogue)}" onchange="updateTurn(${i},'dialogue',this.value)" />
+          <div style="display:flex; gap:4px;">
+            <button class="btn btn-sm btn-green" onclick="jumpToTurn(${i}, true)">&#128266;</button>
+            ${state.turns.length > 1 ? `<button class="btn btn-sm" onclick="removeTurn(${i})">&times;</button>` : ""}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function selectRegion(regionId) {
+      state.region = regionId;
+      const matches = regionId === "all" ? allWorks() : allWorks().filter(w => w.region === regionId);
+      if (matches.length && !matches.some(w => w.id === state.selectedWorkId)) {
+        state.selectedWorkId = matches[0].id;
+        rebuildActiveDiscussion(false);
+      } else {
+        saveState(); renderAllUI();
+      }
+    }
+
+    function selectEra(era) { state.era = era; saveState(); renderLibraryTab(); }
+
+    function selectWork(workId) {
+      state.selectedWorkId = workId;
+      rebuildActiveDiscussion(true);
+    }
+
+    function onSelectWorkDropdown() {
+      state.selectedWorkId = document.getElementById("work-select").value;
+      rebuildActiveDiscussion(false);
+    }
+
+    function onSelectLens() {
+      state.lens = document.getElementById("lens-select").value;
+      rebuildActiveDiscussion(false);
+    }
+
+    function rebuildActiveDiscussion(goToStage = false) {
+      const work = getActiveWork();
+      const lens = LENS_META[state.lens] || LENS_META.themes;
+      playing = false; stopSpeech();
+      document.getElementById("btn-play").innerHTML = "&#9654; Play Discussion";
+      state.discussionTitle = `${work.title} — ${lens.label}`;
+      state.turns = buildDeterministicLitScript(work, state.lens);
+      movieTime = 0; lastTurnIdx = -1;
+      saveState();
+      renderAllUI();
+      if (goToStage) switchTab("stage");
+    }
+
+    async function changeAnchorChar(slot, charId) {
+      if (slot === "left") state.leftAnchorId = charId;
+      else state.rightAnchorId = charId;
+      saveState();
+      await loadBothAnchors();
+      renderAllUI();
+    }
+
+    function updateVoice(slot, key, val) {
+      if (!state.voiceCast[slot]) state.voiceCast[slot] = { voiceName: "", pitch: 1.0, rate: 1.0 };
+      state.voiceCast[slot][key] = val;
+      saveState(); renderHostsTab();
+    }
+
+    function auditionAnchor(slot) {
+      const charId = slot === "left" ? state.leftAnchorId : state.rightAnchorId;
+      const meta = CHARACTER_CATALOG.find(c => c.id === charId);
+      speakTurn(`Hello, I am ${meta?.name || "your host"}, ready to explore ${getActiveWork().title} together.`, slot, -1, "warm");
+    }
+
+    function updateTurn(idx, key, val) { if (!state.turns[idx]) return; state.turns[idx][key] = val; saveState(); renderAllUI(); }
+    function addTurn() {
+      const nextSpk = state.turns.length % 2 === 0 ? "left" : "right";
+      state.turns.push({ speaker: nextSpk, emotion: "thoughtful", topic: "Reflection", dialogue: `Another intriguing layer of ${getActiveWork().title} is how each generation rediscovers it.` });
+      saveState(); renderAllUI();
+    }
+    function removeTurn(idx) { if (state.turns.length <= 1) return; state.turns.splice(idx, 1); saveState(); renderAllUI(); }
+
+    function togglePlay() {
+      playing = !playing;
+      if (playing && movieTime >= totalDuration() - 0.1) { movieTime = 0; lastTurnIdx = -1; }
+      document.getElementById("btn-play").innerHTML = playing ? "&#9724; Pause" : "&#9654; Play Discussion";
+      if (!playing) stopSpeech();
+    }
+
+    function restartBroadcast() { movieTime = 0; lastTurnIdx = -1; speechDoneTurnIdx = -1; stopSpeech(); renderOneFrame(0, 0.016); }
+
+    function jumpToTurn(idx, speakNow = true) {
+      let acc = 0;
+      for (let i = 0; i < idx; i++) acc += getTurnDuration(state.turns[i]);
+      movieTime = acc + 0.04; lastTurnIdx = -1; speechDoneTurnIdx = -1;
+      switchTab("stage");
+      renderOneFrame(movieTime, 0.016);
+      const t = state.turns[idx];
+      if (speakNow && !playing && t) speakTurn(t.dialogue, t.speaker === "right" ? "right" : "left", idx, t.emotion || "warm");
+    }
+
+    function onBgChange() { state.bgMode = document.getElementById("bg-select").value; applyPlainBg(state.bgMode); saveState(); }
+
+    function switchTab(id) {
+      state.activeTab = id; saveState();
+      ["stage", "library", "hosts", "ai"].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle("active", t === id);
+        document.getElementById(`panel-${t}`).classList.toggle("active", t === id);
+      });
+      if (id === "stage") setTimeout(resizeStage, 40);
+    }
+
+    function selectEngine(eng) {
+      state.engine = eng; saveState();
+      document.getElementById("btn-eng-webllm").classList.toggle("active", eng === "webllm");
+      document.getElementById("btn-eng-groq").classList.toggle("active", eng === "groq");
+      document.getElementById("cfg-webllm").style.display = eng === "webllm" ? "flex" : "none";
+      document.getElementById("cfg-groq").style.display = eng === "groq" ? "flex" : "none";
+      updateStatus();
+    }
+
+    function savePrefs() {
+      state.webllmModel = document.getElementById("webllm-model").value;
+      state.groqModel = document.getElementById("groq-model").value;
+      state.groqKey = document.getElementById("groq-key").value;
+      saveState(); updateStatus();
+    }
+
+    function toggleKey() {
+      const inp = document.getElementById("groq-key"), btn = document.getElementById("btn-show-key");
+      const hide = inp.type === "text"; inp.type = hide ? "password" : "text"; btn.textContent = hide ? "Show" : "Hide";
+    }
+
+    Object.assign(window, {
+      switchTab, selectRegion, selectEra, selectWork, onSelectWorkDropdown, onSelectLens,
+      searchOpenLibrary, pickOpenLibraryWork, discussCustomTopic, generateLiteratureScript,
+      togglePlay, restartBroadcast, jumpToTurn, onBgChange,
+      changeAnchorChar, updateVoice, auditionAnchor, updateTurn, addTurn, removeTurn,
+      selectEngine, initWebLLM, savePrefs, toggleKey, exportMp4Video, exportSrtSubtitles
+    });
+
+    /* =========================================================================
+       BOOT LITDUO 3D
+       ========================================================================= */
+    if ("speechSynthesis" in window) {
+      loadSystemVoices();
+      window.speechSynthesis.onvoiceschanged = loadSystemVoices;
+    }
+    if (!state.turns?.length) {
+      state.turns = buildDeterministicLitScript(getActiveWork(), state.lens);
+    }
+    applyPlainBg(state.bgMode || "dark");
+    selectEngine(state.engine);
+    switchTab(state.activeTab || "stage");
+    renderAllUI();
+    detectWebGPU();
+    resizeStage();
+    animate();
+    loadBothAnchors();
+  </script>
+</body>
+</html>
