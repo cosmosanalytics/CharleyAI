@@ -2766,8 +2766,10 @@
     let musicAudioEl = null, musicMediaNode = null, currentMusicUrl = "";
     let synthTimer = null, ambNode = null, birdTimer = null, stepTimer = null;
     let sceneVoiceMap = new Map(); // sceneIndex -> blobUrl for custom uploaded voiceover
+    let sceneVoiceDurMap = new Map(); // sceneIndex -> duration in seconds for custom voiceover
     let activeVoiceAudio = null;
     let systemVoices = [];
+    let visualClock = 0, speechHoldStartPerf = 0, postSpeechResumePerf = 0, speechDoneSceneIdx = -1;
 
     function initAudioGraph() {
       if (audioCtx) { if (audioCtx.state === "suspended") audioCtx.resume(); return; }
@@ -3121,6 +3123,7 @@
       ttsSync.lastWordIdx = -1;
       ttsSync.audioAnalyser = null;
       ttsSync.audioBuf = null;
+      speechHoldStartPerf = 0;
     }
 
     function evalWordVisemes(word, normFrac) {
@@ -3228,7 +3231,7 @@
           ttsSync.audioBuf = new Uint8Array(analyser.frequencyBinCount);
           avatarSpeaking = true;
           duckMusic(true);
-          activeVoiceAudio.onended = () => { avatarSpeaking = false; resetTtsSync(); duckMusic(false); };
+          activeVoiceAudio.onended = () => { avatarSpeaking = false; resetTtsSync(); speechDoneSceneIdx = sceneIdx; postSpeechResumePerf = performance.now() + 450; duckMusic(false); };
           activeVoiceAudio.play().catch(() => { avatarSpeaking = false; resetTtsSync(); duckMusic(false); });
           return;
         } catch {}
@@ -3288,44 +3291,64 @@
             speechWordBump = 1.0;
           }
         };
-        u.onend = () => { avatarSpeaking = false; resetTtsSync(); duckMusic(false); };
+        u.onend = () => { avatarSpeaking = false; resetTtsSync(); speechDoneSceneIdx = sceneIdx; postSpeechResumePerf = performance.now() + 450; duckMusic(false); };
         u.onerror = () => { avatarSpeaking = false; resetTtsSync(); duckMusic(false); };
         window.speechSynthesis.speak(u);
       } catch {}
     }
 
-    function getSceneDuration(s) {
-      if (Array.isArray(s?.actions) && s.actions.length) {
-        return s.actions.reduce((acc, st) => acc + Math.max(0.8, Number(st.duration) || 2.5), 0);
+    function estimateSpeechDuration(s, sceneIdx = -1) {
+      if (sceneIdx >= 0 && sceneVoiceDurMap.has(sceneIdx)) {
+        return Math.max(2.5, sceneVoiceDurMap.get(sceneIdx) + 0.75);
       }
-      return Math.max(2, Number(s?.duration) || 5);
+      const txt = String(s?.dialogue || "").trim();
+      if (!txt) return 3.0;
+      const emo = getEmotion(s?.emotion || "wonder");
+      const cast = state.voiceCast?.[s?.lead] || {};
+      const effRate = Math.max(0.65, Math.min(1.55, Number(cast.rate ?? 1.0) * (emo.rateMult || 1.0)));
+      const tlSec = buildVisemeTimeline(txt, effRate).totalSec;
+      // Conservative 135 WPM (2.25 words/sec) estimate + punctuation pauses so slower OS voices never get clipped
+      const words = txt.split(/\s+/).filter(Boolean).length;
+      const punct = (txt.match(/[.!?,;:\u2014-]+/g) || []).length * 0.22;
+      const wordSec = (words / (2.25 * effRate)) + punct;
+      return Math.ceil((Math.max(tlSec, wordSec) + 1.45) * 2) / 2;
+    }
+
+    function getSceneDuration(s, sceneIdx = -1) {
+      let actionSum = Math.max(2, Number(s?.duration) || 5);
+      if (Array.isArray(s?.actions) && s.actions.length) {
+        actionSum = s.actions.reduce((acc, st) => acc + Math.max(0.8, Number(st.duration) || 2.5), 0);
+      }
+      return Math.max(actionSum, estimateSpeechDuration(s, sceneIdx));
     }
 
     function totalDuration() {
-      return (state.movie.scenes || []).reduce((acc, s) => acc + getSceneDuration(s), 0);
+      return (state.movie.scenes || []).reduce((acc, s, i) => acc + getSceneDuration(s, i), 0);
     }
 
     function getSceneAt(t) {
       let acc = 0;
       const scenes = state.movie.scenes || [];
       for (let i = 0; i < scenes.length; i++) {
-        const d = getSceneDuration(scenes[i]);
+        const d = getSceneDuration(scenes[i], i);
         if (t < acc + d || i === scenes.length - 1) {
           const localT = Math.max(0, t - acc);
-          return { idx: i, scene: scenes[i], localT, dur: d, frac: Math.max(0, Math.min(1, localT / d)) };
+          return { idx: i, scene: scenes[i], startSec: acc, localT, dur: d, frac: Math.max(0, Math.min(1, localT / d)) };
         }
         acc += d;
       }
       return null;
     }
 
-    function getActionStepAt(scene, localT) {
+    function getActionStepAt(scene, localT, totalSceneDur = null) {
       const list = Array.isArray(scene?.actions) && scene.actions.length
         ? scene.actions
         : [{ name: scene.action || "Action", clip: scene.action || "walk", duration: scene.duration || 5, speed: 1.0, fromX: scene.fromX ?? -3, toX: scene.toX ?? 0.5, fromZ: 0.6, toZ: 0.6, turnDeg: 0, glow: "none" }];
+      const rawSum = list.reduce((a, st) => a + Math.max(0.8, Number(st.duration) || 2.5), 0);
+      const scale = (totalSceneDur && rawSum > 0) ? (totalSceneDur / rawSum) : 1.0;
       let acc = 0;
       for (let i = 0; i < list.length; i++) {
-        const d = Math.max(0.8, Number(list[i].duration) || 2.5);
+        const d = Math.max(0.8, Number(list[i].duration) || 2.5) * scale;
         if (localT < acc + d || i === list.length - 1) {
           const sf = Math.max(0, Math.min(1, (localT - acc) / d));
           return { stepIdx: i, totalSteps: list.length, step: list[i], stepFrac: sf };
@@ -3333,6 +3356,16 @@
         acc += d;
       }
       return { stepIdx: 0, totalSteps: 1, step: list[0], stepFrac: 0 };
+    }
+
+    function isVoiceStillActive() {
+      if (!document.getElementById("chk-tts")?.checked) return false;
+      if (avatarSpeaking || ttsSync.active) return true;
+      if (activeVoiceAudio && !activeVoiceAudio.paused && !activeVoiceAudio.ended) return true;
+      try {
+        if ("speechSynthesis" in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) return true;
+      } catch {}
+      return false;
     }
 
     function applyActorGlow(actorObj, glowMode) {
@@ -3492,15 +3525,16 @@
       sunLight.color.setHex(emo.key);
       frontFillLight.intensity = state.movie.env === "none_white" ? 1.0 : 1.3;
 
+      const animT = exporting ? t : visualClock;
       const isStoryBg = (state.movie.env || "story") === "story";
       if (isStoryBg) {
         const bgId = scene.backdrop || inferStoryBackdrop(scene.dialogue, idx);
-        drawStoryBackdrop(storyBgCtx, storyBgCanvas.width, storyBgCanvas.height, bgId, emo, t, frac, sceneBgImgMap.get(idx));
+        drawStoryBackdrop(storyBgCtx, storyBgCanvas.width, storyBgCanvas.height, bgId, emo, animT, frac, sceneBgImgMap.get(idx));
         storyBgTex.needsUpdate = true;
         if (scene3d.background !== storyBgTex) scene3d.background = storyBgTex;
       }
 
-      const actStep = getActionStepAt(scene, localT);
+      const actStep = getActionStepAt(scene, localT, dur);
       const { stepIdx, totalSteps, step, stepFrac } = actStep;
       const smoothFrac = stepFrac * stepFrac * (3 - 2 * stepFrac);
       const cast = state.voiceCast[scene.lead] || {};
@@ -3514,15 +3548,15 @@
       let focusX = 0, focusY = 1.0, focusZ = 0;
       const baseDist = lead?.faceDist || 0.96;
       if (lead) {
-        const breathY = Math.sin(t * 1.8) * 0.004;
+        const breathY = Math.sin(animT * 1.8) * 0.004;
         lead.root.position.set(0, 1.0 + (lead.yOffset || 0) + breathY, 0);
 
         // Expressive Head & Neck Bone Choreography (turns, nods, shakes, gaze tilts over steady shoulders!)
         const beat = String(step.clip || "build").toLowerCase();
         const turnRad = ((Number(step.turnDeg) || 0) * Math.PI / 180) * smoothFrac;
-        let headYaw = turnRad + Math.sin(t * emo.pulseHz * 0.55) * emo.sway;
-        let headPitch = emo.tiltX + (isTalkingNow ? Math.sin(t * emo.pulseHz * 1.2) * 0.028 : Math.sin(t * 1.4) * 0.01);
-        let headRoll = Math.cos(t * emo.pulseHz * 0.45) * emo.sway * 0.7;
+        let headYaw = turnRad + Math.sin(animT * emo.pulseHz * 0.55) * emo.sway;
+        let headPitch = emo.tiltX + (isTalkingNow ? Math.sin(animT * emo.pulseHz * 1.2) * 0.028 : Math.sin(animT * 1.4) * 0.01);
+        let headRoll = Math.cos(animT * emo.pulseHz * 0.45) * emo.sway * 0.7;
 
         if (beat === "nod") {
           headPitch += Math.sin(stepFrac * Math.PI * 3.0) * 0.11;
@@ -3545,14 +3579,14 @@
             _neckDeltaQ.setFromEuler(_headEuler);
             lead.neckBone.quaternion.copy(lead.baseNeckQuat).multiply(_neckDeltaQ);
           }
-          lead.root.rotation.set(0, Math.sin(t * 0.7) * 0.025, 0);
+          lead.root.rotation.set(0, Math.sin(animT * 0.7) * 0.025, 0);
         } else {
           lead.root.rotation.set(headPitch, headYaw, headRoll);
         }
         lead.root.scale.setScalar(1.0);
 
         // Drive all ARKit facial blendshapes (emotion + acting beat + auto-blink + phoneme-accurate Oculus lip-sync!)
-        applyFacialPerformance(lead, emo, step, stepFrac, t, dt, lipSync);
+        applyFacialPerformance(lead, emo, step, stepFrac, animT, dt, lipSync);
         applyActorGlow(lead, step.glow || "none");
       }
 
@@ -3673,9 +3707,27 @@
       requestAnimationFrame(animate);
       if (exporting) return;
       const dt = Math.min(0.05, clock.getDelta());
+      visualClock += dt;
       const tot = totalDuration();
       if (playing) {
-        movieTime += dt;
+        const cur = getSceneAt(movieTime);
+        const sceneEnd = cur ? (cur.startSec + cur.dur) : tot;
+        const holdPoint = Math.max(0, sceneEnd - 0.36); // hold just before fade-out so narration is NEVER cut off!
+        const stillTalking = isVoiceStillActive() || performance.now() < postSpeechResumePerf;
+        if (cur && movieTime + dt >= holdPoint && stillTalking) {
+          if (!speechHoldStartPerf) speechHoldStartPerf = performance.now();
+          if (performance.now() - speechHoldStartPerf < 14000) {
+            movieTime = Math.min(movieTime, holdPoint);
+          } else {
+            speechHoldStartPerf = 0;
+            movieTime += dt;
+          }
+        } else {
+          speechHoldStartPerf = 0;
+          // If a fast voice already finished cleanly, gently glide through remaining tail without dead air
+          const fastTail = cur && speechDoneSceneIdx === cur.idx && !stillTalking && cur.frac > 0.52 && movieTime < holdPoint;
+          movieTime += fastTail ? Math.min(holdPoint - movieTime + dt, dt * 2.4) : dt;
+        }
         if (movieTime >= tot) {
           movieTime = tot; playing = false; stopAudio();
           document.getElementById("btn-play").innerHTML = "&#9654; Play 3D Movie";
@@ -3813,7 +3865,7 @@
     function exportSrtSubtitles() {
       let cur = 0;
       const blocks = (state.movie.scenes || []).map((s, i) => {
-        const d = getSceneDuration(s);
+        const d = getSceneDuration(s, i);
         const st = fmtSrtTime(cur), en = fmtSrtTime(cur + d);
         cur += d;
         const spk = ASSETS.find(a => a.id === s.lead)?.name || "Avatar";
@@ -4103,7 +4155,7 @@ Each of the 4 acts MUST have a clear emotion, matching story backdrop, and 3 fac
 
       document.getElementById("scenes-editor").innerHTML = scenes.map((s, i) => {
         const acts = Array.isArray(s.actions) && s.actions.length ? s.actions : [];
-        const durTot = getSceneDuration(s).toFixed(1);
+        const durTot = getSceneDuration(s, i).toFixed(1);
         const emo = getEmotion(s.emotion || "wonder");
         return `
         <div class="scene-edit-card" style="border-left-color:${emo.color};">
@@ -4246,7 +4298,15 @@ Each of the 4 acts MUST have a clear emotion, matching story backdrop, and 3 fac
     function handleSceneVoiceUpload(ev, idx) {
       const file = ev.target.files?.[0];
       if (!file) return;
-      sceneVoiceMap.set(idx, URL.createObjectURL(file));
+      const url = URL.createObjectURL(file);
+      sceneVoiceMap.set(idx, url);
+      const probe = new Audio(url);
+      probe.onloadedmetadata = () => {
+        if (Number.isFinite(probe.duration) && probe.duration > 0) {
+          sceneVoiceDurMap.set(idx, probe.duration);
+          renderScenesTab();
+        }
+      };
       renderScenesTab();
     }
 
@@ -4372,7 +4432,7 @@ Each of the 4 acts MUST have a clear emotion, matching story backdrop, and 3 fac
 
     function jumpToScene(idx, speakNow = true) {
       let acc = 0;
-      for (let i = 0; i < idx; i++) acc += getSceneDuration(state.movie.scenes[i]);
+      for (let i = 0; i < idx; i++) acc += getSceneDuration(state.movie.scenes[i], i);
       movieTime = acc + 0.05; lastSceneIdx = -1; lastPathKey = "";
       switchTab("stage");
       renderOneFrame(movieTime, 0.016, true);
