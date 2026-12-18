@@ -1,0 +1,1853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23991b1b'/><text x='16' y='22' text-anchor='middle' font-family='serif' font-weight='900' font-size='15' fill='white'>武</text></svg>" />
+  <title>Shaolin &amp; Wudang 3D (少林拳 &amp; 武当拳) — Scripted Full-Body Kung Fu (WebLLM / Groq)</title>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg: #f6f4f1;
+      --surface: #ffffff;
+      --subtle: #f1ece6;
+      --border: #dfd6ca;
+      --text: #1c1512;
+      --muted: #5c4f47;
+      --faint: #96877d;
+      --shaolin: #991b1b;
+      --shaolin-soft: #fef2f2;
+      --shaolin-border: #fecaca;
+      --wudang: #0f766e;
+      --wudang-soft: #f0fdfa;
+      --wudang-border: #99f6e4;
+      --accent: #991b1b;
+      --accent-dark: #7f1d1d;
+      --accent-soft: #fef2f2;
+      --accent-border: #fecaca;
+      --gold: #b45309;
+      --gold-soft: #fef3c7;
+      --grad: linear-gradient(135deg, #991b1b, #c2410c);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-serif: Georgia, "Times New Roman", serif;
+    }
+
+    body.theme-wudang {
+      --accent: #0f766e;
+      --accent-dark: #115e59;
+      --accent-soft: #f0fdfa;
+      --accent-border: #99f6e4;
+      --grad: linear-gradient(135deg, #0f766e, #1d4ed8);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    /* HEADER & 4 CLEAN TABS */
+    .top-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .top-inner { max-width: 1080px; margin: 0 auto; padding: 10px 16px 0; }
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--grad);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-serif);
+      font-weight: 900;
+      font-size: 16px;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(153, 27, 27, 0.25);
+    }
+    .brand h1 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 17px;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand small {
+      display: block;
+      font-size: 11.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); }
+    .dot.ready { background: #10b981; }
+    .dot.loading { background: #d97706; animation: pulse 1.1s infinite; }
+    .dot.error { background: #be123c; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+    .tab {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 6px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      border-bottom: 2.5px solid transparent;
+      white-space: nowrap;
+    }
+    .tab:hover { color: var(--text); }
+    .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .tab-badge {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--subtle);
+      color: var(--muted);
+    }
+    .tab.active .tab-badge { background: var(--accent-soft); color: var(--accent-dark); }
+
+    /* MAIN */
+    .main { max-width: 1080px; margin: 0 auto; padding: 16px; }
+    .panel { display: none; flex-direction: column; gap: 14px; }
+    .panel.active { display: flex; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 2px 10px rgba(28, 21, 18, 0.04);
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .card-title { margin: 0; font-family: var(--font-serif); font-size: 16.5px; }
+    .label {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    /* INPUTS & BUTTONS */
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 13px;
+      color: var(--text);
+      font-family: inherit;
+    }
+    .textarea {
+      min-height: 280px;
+      resize: vertical;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.45;
+      background: #faf9f7;
+    }
+    .input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--accent); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+      transition: all 0.14s;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--grad);
+      color: #fff;
+      border: none;
+      box-shadow: 0 3px 10px rgba(153, 27, 27, 0.24);
+    }
+    .btn-primary:hover:not(:disabled) { color: #fff; filter: brightness(1.06); }
+    .btn-soft { background: var(--accent-soft); color: var(--accent-dark); border-color: var(--accent-border); }
+    .btn-gold { background: var(--gold-soft); color: var(--gold); border-color: #fde68a; }
+    .btn-sm { padding: 5px 10px; font-size: 11.5px; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--subtle);
+      color: var(--muted);
+    }
+    .pill.accent { background: var(--accent-soft); color: var(--accent-dark); }
+    .pill.gold { background: var(--gold-soft); color: var(--gold); }
+
+    .school-row { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; }
+    .school-btn {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.14s;
+    }
+    .school-btn.shaolin.active {
+      background: linear-gradient(135deg, #991b1b, #c2410c);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(153, 27, 27, 0.28);
+    }
+    .school-btn.wudang.active {
+      background: linear-gradient(135deg, #0f766e, #1d4ed8);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(15, 118, 110, 0.28);
+    }
+    .school-btn.dual.active {
+      background: linear-gradient(135deg, #991b1b, #0f766e);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(15, 118, 110, 0.28);
+    }
+
+    /* 3D STAGE + LIVE TELEMETRY */
+    .stage-grid {
+      display: grid;
+      grid-template-columns: 1.7fr 1fr;
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #160d0b;
+      border: 1px solid #35211c;
+      box-shadow: 0 8px 24px rgba(22, 13, 11, 0.20);
+    }
+    #stage-canvas { width: 100%; height: 100%; display: block; }
+    .stage-hud {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      gap: 8px;
+      flex-wrap: wrap;
+      z-index: 6;
+    }
+    .hud-chip {
+      background: rgba(18, 12, 10, 0.84);
+      backdrop-filter: blur(6px);
+      color: #fff;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .hud-chip.phase-full { background: rgba(153, 27, 27, 0.90); border-color: #fca5a5; }
+    body.theme-wudang .hud-chip.phase-full { background: rgba(15, 118, 110, 0.90); border-color: #99f6e4; }
+    .hud-chip.phase-slow { background: rgba(180, 83, 9, 0.92); border-color: #fde68a; }
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #f59e0b;
+      animation: pulse 1.2s infinite;
+    }
+
+    .subtitle-bar {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 10px;
+      text-align: center;
+      pointer-events: none;
+      z-index: 7;
+      transition: opacity 0.25s ease;
+    }
+    .subtitle-bar.hidden-in-flow { opacity: 0; }
+    .subtitle-text {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(18, 12, 10, 0.92);
+      color: #fafaf9;
+      padding: 7px 13px;
+      border-radius: 11px;
+      font-size: 12.5px;
+      font-weight: 600;
+      max-width: 97%;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      text-align: left;
+    }
+    .breath-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      background: rgba(245, 158, 11, 0.24);
+      color: #fde68a;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .stage-loading {
+      position: absolute;
+      inset: 0;
+      background: rgba(18, 12, 10, 0.86);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 12;
+      text-align: center;
+      padding: 12px;
+    }
+    .stage-loading.hidden { display: none; }
+
+    /* LIVE SCRIPT EXECUTION & BODY-PART TELEMETRY SIDE PANEL */
+    .telemetry-panel {
+      background: #18110e;
+      color: #faf7f2;
+      border-radius: 12px;
+      border: 1px solid #35241e;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 12px;
+    }
+    body.theme-wudang .telemetry-panel { background: #0e181b; border-color: #1e353d; }
+    .telemetry-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      padding-bottom: 7px;
+    }
+    .move-cn { font-family: var(--font-serif); font-size: 17px; color: #fcd34d; font-weight: 700; }
+    .bone-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .bone-chip {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 8px;
+      padding: 6px 8px;
+    }
+    .bone-chip small { display: block; font-size: 9.5px; text-transform: uppercase; color: #fca5a5; font-weight: 800; }
+    body.theme-wudang .bone-chip small { color: #5eead4; }
+    .bone-chip strong { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #f8fafc; }
+
+    .script-live-box {
+      flex: 1;
+      background: #0d0807;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: #fde68a;
+      overflow-y: auto;
+      max-height: 155px;
+      white-space: pre-wrap;
+    }
+
+    /* MOVE SEQUENCE STRIP */
+    .turn-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 7px;
+    }
+    .turn-card {
+      text-align: left;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      border-radius: 10px;
+      padding: 8px 10px;
+      cursor: pointer;
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: all 0.14s;
+    }
+    .turn-card:hover { border-color: var(--accent-border); }
+    .turn-card.active { border-color: var(--accent); background: var(--accent-soft); }
+    .turn-card.done { border-color: #d6cfc7; background: #faf8f5; }
+    .turn-head { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 800; color: var(--accent-dark); }
+    .turn-topic { font-size: 11.5px; font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .turn-line { font-size: 11px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+    .stage-toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: var(--subtle);
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      align-items: center;
+      justify-content: space-between;
+    }
+    .scrubber-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--subtle);
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+    }
+    .scene-strip { flex: 1; display: flex; gap: 3px; height: 14px; }
+    .scene-block { flex: 1; border-radius: 5px; background: #dfd5c9; cursor: pointer; overflow: hidden; }
+    .scene-block.active { background: var(--accent-soft); outline: 2px solid var(--accent); }
+    .scene-block-fill { height: 100%; width: 0%; background: var(--grad); }
+
+    .rig-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+    .rig-group {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px 12px;
+      background: #faf9f7;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .rig-group h4 { margin: 0; font-size: 12.5px; color: var(--accent-dark); }
+    .slider-row { display: flex; flex-direction: column; gap: 2px; font-size: 11px; font-weight: 700; color: var(--muted); }
+    .slider-row div { display: flex; justify-content: space-between; }
+
+    .seg {
+      display: inline-flex;
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .seg button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .seg button.active { background: #fff; color: var(--accent); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+
+    .progress-wrap { display: none; align-items: center; gap: 8px; font-size: 11.5px; color: var(--muted); }
+    .progress-wrap.visible { display: flex; }
+    .progress-track { flex: 1; height: 6px; background: var(--subtle); border-radius: 999px; overflow: hidden; }
+    .progress-bar { height: 100%; width: 0%; background: var(--grad); transition: width 0.2s; }
+
+    @media (max-width: 820px) {
+      .stage-grid { grid-template-columns: 1fr; }
+      .turn-strip { grid-template-columns: 1fr 1fr; }
+      .tab { font-size: 11px; padding: 8px 2px; gap: 3px; }
+      .tab-badge { display: none; }
+      .subtitle-text { font-size: 11.5px; padding: 6px 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-wrap">
+    <div class="top-inner">
+      <div class="header-row">
+        <div class="brand">
+          <div class="logo">武</div>
+          <div style="min-width:0;">
+            <h1>少林拳 &amp; 武当拳 3D &mdash; Shaolin &amp; Wudang Kung Fu</h1>
+            <small>External Power (少林拳) vs. Internal Flow (武当拳) &bull; Fast Full Form &rarr; Slow-Mo Explain &bull; WebLLM / Groq</small>
+          </div>
+        </div>
+        <button class="status-btn" onclick="switchTab('ai')" title="Configure WebLLM / WebGPU or Groq LPU">
+          <span class="dot" id="status-dot"></span>
+          <span id="status-text">Load GPU</span>
+        </button>
+      </div>
+
+      <nav class="tabs" role="tablist">
+        <button class="tab active" id="tab-stage" onclick="switchTab('stage')">Kung Fu Stage</button>
+        <button class="tab" id="tab-script" onclick="switchTab('script')">Body Script <span class="tab-badge" id="badge-moves">16</span></button>
+        <button class="tab" id="tab-rig" onclick="switchTab('rig')">Body-Part Controls</button>
+        <button class="tab" id="tab-ai" onclick="switchTab('ai')">AI Master</button>
+      </nav>
+    </div>
+  </div>
+
+  <main class="main">
+    <!-- TAB 1: FULL-BODY 3D SHAOLIN & WUDANG STAGE -->
+    <section class="panel active" id="panel-stage">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title" id="form-title">少林拳 — Shaolin Quan 16-Form (External Power)</h2>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <span class="pill accent" id="bones-pill">59 Articulated Bones Live</span>
+            <select class="select" id="avatar-select" onchange="changeAvatar()" style="width:auto; padding:5px 9px; font-size:12px;">
+              <option value="elena">Master Elena (Full-Body 3D)</option>
+              <option value="jordan">Master Jordan (Full-Body 3D)</option>
+              <option value="maya">Master Maya (Full-Body 3D)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="school-row" id="school-presets-row"></div>
+
+        <!-- 3D FULL-BODY STAGE + LIVE BODY-PART TELEMETRY -->
+        <div class="stage-grid">
+          <div class="stage-wrap" id="stage-wrap">
+            <canvas id="stage-canvas"></canvas>
+            <div class="stage-hud">
+              <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+                <span class="hud-chip phase-full" id="hud-phase">PHASE 1 &bull; FAST FULL FORM (2.6x SILENT)</span>
+                <span class="hud-chip" id="hud-move"><span class="live-dot"></span> 1. 抱拳礼</span>
+              </div>
+              <span class="hud-chip" id="hud-time">00:00 / 00:00</span>
+            </div>
+            <div class="subtitle-bar hidden-in-flow" id="subtitle-bar">
+              <span class="subtitle-text" id="subtitle-text">
+                <span class="breath-badge" id="sub-breath">Focus</span>
+                <span id="sub-line-text">Loading full-body 3D Kung Fu master...</span>
+              </span>
+            </div>
+            <div class="stage-loading" id="stage-loading">Loading articulated full-body 3D Shaolin &amp; Wudang Master...</div>
+          </div>
+
+          <!-- LIVE BODY-PART TELEMETRY -->
+          <div class="telemetry-panel">
+            <div class="telemetry-head">
+              <div>
+                <div class="label" id="tel-school-label" style="color:#fca5a5;">少林外家拳 • External Power</div>
+                <strong id="tel-move-name" style="font-size:14px; color:#fff;">1. Shaolin Salute</strong>
+              </div>
+              <span class="move-cn" id="tel-move-cn">抱拳礼</span>
+            </div>
+
+            <div class="bone-list">
+              <div class="bone-chip"><small>Hips &amp; Stance</small><strong id="tel-hips">Drop 0.04 • Yaw 0°</strong></div>
+              <div class="bone-chip"><small>Spine &amp; Head</small><strong id="tel-spine">Twist 0° • Lean 0°</strong></div>
+              <div class="bone-chip"><small>Left Arm / Elbow</small><strong id="tel-larm">Pitch 0° • Elbow 0°</strong></div>
+              <div class="bone-chip"><small>Right Arm / Elbow</small><strong id="tel-rarm">Pitch 0° • Elbow 0°</strong></div>
+              <div class="bone-chip"><small>Left Leg / Knee</small><strong id="tel-lleg">Fwd 0° • Knee 0°</strong></div>
+              <div class="bone-chip"><small>Right Leg / Knee</small><strong id="tel-rleg">Fwd 0° • Knee 0°</strong></div>
+            </div>
+
+            <div>
+              <div class="label" style="color:#fde68a; margin-bottom:4px;">Live Kung Fu Body Script (JSON)</div>
+              <div class="script-live-box" id="script-live-box"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stage-toolbar">
+          <div style="display:flex; gap:7px; flex-wrap:wrap; align-items:center;">
+            <button class="btn btn-primary" id="btn-play" onclick="togglePlay()">&#9724; Pause</button>
+            <button class="btn" onclick="restartForm()">&#9198; Restart</button>
+            <button class="btn btn-gold btn-sm" id="btn-jump-slow" onclick="startSlowMoExplain()">&#9193; Slow-Mo Explain</button>
+            <select class="select" id="playmode-select" onchange="onPlayModeChange()" style="width:auto; padding:5px 8px; font-size:11.5px; font-weight:700;">
+              <option value="two_phase" selected>Mode: Fast Full Form &rarr; Slow-Mo Explain</option>
+              <option value="full_only">Mode: Fast Full Form Only (Silent)</option>
+              <option value="slow_explain">Mode: Slow-Mo Explain Only</option>
+            </select>
+            <select class="select" id="fastspeed-select" onchange="onFastSpeedChange()" style="width:auto; padding:5px 8px; font-size:11.5px; font-weight:700;">
+              <option value="2.0">Flow: 2.0x Crisp</option>
+              <option value="2.6" selected>Flow: 2.6x Fast</option>
+              <option value="3.5">Flow: 3.5x Turbo</option>
+            </select>
+            <label class="pill" style="cursor:pointer; padding:5px 9px;">
+              <input type="checkbox" id="chk-qi" checked style="margin-right:4px;" /> Qi Trails
+            </label>
+            <label class="pill" style="cursor:pointer; padding:5px 9px;">
+              <input type="checkbox" id="chk-tts" checked style="margin-right:4px;" /> Phase 2 Voice
+            </label>
+          </div>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <select class="select" id="cam-select" onchange="setCameraPreset()" style="width:auto; padding:5px 8px; font-size:11.5px;">
+              <option value="front">Camera: Front Full-Body</option>
+              <option value="angle">Camera: 3/4 Dojo Angle</option>
+              <option value="side">Camera: Side Stance View</option>
+              <option value="orbit">Camera: Slow Orbit</option>
+            </select>
+            <button class="btn btn-soft btn-sm" id="btn-export-mp4" onclick="exportMp4Video()">&#11015; .mp4</button>
+          </div>
+        </div>
+
+        <div class="progress-wrap" id="export-progress">
+          <div class="progress-track"><div class="progress-bar" id="export-bar"></div></div>
+          <span id="export-text">Encoding MP4...</span>
+        </div>
+
+        <div class="scrubber-row">
+          <span class="label" style="white-space:nowrap;">Postures</span>
+          <div class="scene-strip" id="scene-strip"></div>
+          <span style="font-size:11px; color:var(--muted); white-space:nowrap;">Click any move for slow-mo study</span>
+        </div>
+
+        <div class="turn-strip" id="turn-strip"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: EDITABLE KUNGFU BODY SCRIPT -->
+    <section class="panel" id="panel-script">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Shaolin &amp; Wudang Body-Part Script (JSON)</h2>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn btn-sm btn-primary" onclick="applyScriptEditor()">&#9654; Run Edited Script</button>
+            <button class="btn btn-sm btn-soft" onclick="downloadScriptJson()">&#11015; Export .json</button>
+          </div>
+        </div>
+        <p style="margin:0; font-size:12.5px; color:var(--muted);">
+          Edit any joint angle directly (`stanceDrop`, `hipYaw`, `torsoYaw`, `torsoLean`, `lArmPitch/Yaw/Elbow`, `rArmPitch/Yaw/Elbow`, `lLegOpen/Fwd/Knee`, `rLegOpen/Fwd/Knee`) and click <strong>Run Edited Script</strong>!
+        </p>
+        <textarea class="textarea" id="script-json-editor" spellcheck="false"></textarea>
+        <div id="script-editor-status" style="font-size:12px; font-weight:700; color:var(--accent-dark);"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: DIRECT BODY-PART PUPPETEER -->
+    <section class="panel" id="panel-rig">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Direct Body-Part Puppeteer (Live Bone Control)</h2>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn btn-sm btn-soft" onclick="capturePoseToScript()">+ Save Pose to Script</button>
+            <button class="btn btn-sm" onclick="exitManualMode()">Resume Form Playback</button>
+          </div>
+        </div>
+        <div class="rig-grid" id="manual-rig-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: AI KUNG FU MASTER (WEBLLM / WEBGPU & GROQ LPU) -->
+    <section class="panel" id="panel-ai">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">AI Shaolin &amp; Wudang Choreographer (WebLLM / WebGPU or Groq LPU)</h2>
+          <div class="seg" role="tablist">
+            <button id="btn-eng-webllm" class="active" onclick="selectEngine('webllm')">WebLLM / WebGPU</button>
+            <button id="btn-eng-groq" onclick="selectEngine('groq')">Groq LPU</button>
+          </div>
+        </div>
+
+        <div id="cfg-webllm" style="display:flex; gap:8px; flex-wrap:wrap;">
+          <select class="select" id="webllm-model" style="flex:1; min-width:210px;" onchange="savePrefs()">
+            <option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">Qwen 2.5 1.5B Instruct (Fast, ~1.1 GB)</option>
+            <option value="Llama-3.2-1B-Instruct-q4f16_1-MLC">Llama 3.2 1B Instruct (Ultra-Light)</option>
+            <option value="Llama-3.2-3B-Instruct-q4f16_1-MLC">Llama 3.2 3B Instruct (Stronger)</option>
+            <option value="Phi-3.5-mini-instruct-q4f16_1-MLC">Phi-3.5 Mini Instruct</option>
+          </select>
+          <button class="btn btn-primary" id="btn-load-gpu" onclick="initWebLLM()">Load Model on GPU</button>
+        </div>
+
+        <div id="cfg-groq" style="display:none; gap:8px; flex-wrap:wrap;">
+          <select class="select" id="groq-model" style="width:auto; flex:1; min-width:170px;" onchange="savePrefs()">
+            <option value="llama-3.3-70b-versatile">llama-3.3-70b-versatile</option>
+            <option value="llama-3.1-8b-instant">llama-3.1-8b-instant</option>
+            <option value="meta-llama/llama-4-scout-17b-16e-instruct">llama-4-scout-17b-16e-instruct</option>
+            <option value="qwen/qwen3-32b">qwen/qwen3-32b</option>
+          </select>
+          <input class="input" id="groq-key" type="password" placeholder="gsk_... (stored in browser localStorage only)" style="flex:1; min-width:180px;" oninput="savePrefs()" />
+          <button class="btn btn-sm" id="btn-show-key" onclick="toggleKey()">Show</button>
+        </div>
+
+        <div class="progress-wrap" id="gpu-progress">
+          <div class="progress-track"><div class="progress-bar" id="gpu-bar"></div></div>
+          <span id="gpu-text">Loading...</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Generate Custom Shaolin or Wudang Routine</h2>
+          <button class="btn btn-sm btn-primary" id="btn-ai-choreo" onclick="generateAiKungFuScript()">&#10024; Generate Body-Part Script</button>
+        </div>
+        <input class="input" id="ai-routine-prompt" value="8-move Shaolin Luohan & Wudang Bagua combination with low horse stances, high kicks, and spiral palm strikes" />
+        <div id="ai-log" style="padding:11px 13px; border-radius:10px; background:var(--subtle); font-size:12.5px; color:var(--muted); white-space:pre-wrap;">Ready! Switch between 少林拳 (Shaolin Quan), 武当拳 (Wudang Quan), or the 32-Move Combined Showcase—or ask WebLLM/WebGPU or Groq LPU to choreograph a custom body-part routine!</div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+    import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
+    import { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
+    import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+    import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+    const TH_AVATARS = "https://cdn.jsdelivr.net/gh/met4citizen/TalkingHead@main/avatars/";
+    const RPM_GIRL = "https://cdn.jsdelivr.net/gh/wass08/r3f-virtual-girlfriend-frontend@main/public/models/64f1a714fe61576b46f27ca2.glb";
+
+    const AVATAR_CATALOG = [
+      { id: "elena",  name: "Master Elena",  url: `${TH_AVATARS}brunette.glb`,  targetHeight: 1.72 },
+      { id: "jordan", name: "Master Jordan", url: `${TH_AVATARS}avatarsdk.glb`, targetHeight: 1.75 },
+      { id: "maya",   name: "Master Maya",   url: RPM_GIRL,                     targetHeight: 1.70 }
+    ];
+
+    const DEFAULT_POSE = {
+      stanceDrop: 0.03, hipShiftX: 0, hipYaw: 0, torsoYaw: 0, torsoLean: 2, headYaw: 0,
+      lArmPitch: 8, lArmYaw: 14, lElbow: 14,
+      rArmPitch: 8, rArmYaw: 14, rElbow: 14,
+      lLegOpen: 10, lLegFwd: 0, lKnee: 8,
+      rLegOpen: 10, rLegFwd: 0, rKnee: 8
+    };
+
+    /* =========================================================================
+       少林拳 (SHAOLIN QUAN — 16 EXTERNAL POWER MOVES)
+       ========================================================================= */
+    const SHAOLIN_MOVES = [
+      {
+        school: "shaolin", move: "1. Shaolin Salute", chinese: "抱拳礼", duration: 3.6, breath: "Center Spirit",
+        narration: "Stand tall with crisp martial poise. Left open palm meets right clenched fist at heart center in the Shaolin salute.",
+        body: { stanceDrop: 0.03, hipShiftX: 0, hipYaw: 0, torsoYaw: 0, torsoLean: 1, headYaw: 0, lArmPitch: 70, lArmYaw: -36, lElbow: 94, rArmPitch: 70, rArmYaw: -36, rElbow: 94, lLegOpen: 6, lLegFwd: 0, lKnee: 8, rLegOpen: 6, rLegFwd: 0, rKnee: 8 }
+      },
+      {
+        school: "shaolin", move: "2. Empty Stance Bright Palm", chinese: "虚步亮掌", duration: 3.8, breath: "Snap Guard",
+        narration: "Sink weight onto the rear leg, snapping the left palm bright overhead while the right palm hooks sharply to the flank.",
+        body: { stanceDrop: 0.14, hipShiftX: 0.09, hipYaw: -22, torsoYaw: -14, torsoLean: 4, headYaw: 24, lArmPitch: 128, lArmYaw: 28, lElbow: 48, rArmPitch: 78, rArmYaw: 68, rElbow: 24, lLegOpen: 12, lLegFwd: 26, lKnee: 24, rLegOpen: 18, rLegFwd: -10, rKnee: 46 }
+      },
+      {
+        school: "shaolin", move: "3. Bow Stance Straight Punch", chinese: "弓步冲拳", duration: 3.8, breath: "Explosive Fajin",
+        narration: "Drive forward into a deep left bow stance! Right fist fires straight out with explosive speed while left fist chambers tight at the waist.",
+        body: { stanceDrop: 0.21, hipShiftX: -0.12, hipYaw: 34, torsoYaw: 22, torsoLean: 12, headYaw: -16, lArmPitch: 16, lArmYaw: 14, lElbow: 98, rArmPitch: 88, rArmYaw: -12, rElbow: 6, lLegOpen: 24, lLegFwd: 44, lKnee: 62, rLegOpen: 24, rLegFwd: -26, rKnee: 12 }
+      },
+      {
+        school: "shaolin", move: "4. Horse Stance Block & Strike", chinese: "马步架打", duration: 4.0, breath: "Root & Hammer",
+        narration: "Drop solidly into a wide Shaolin horse stance! Left forearm blocks overhead while right fist drives sideways with heavy rooting.",
+        body: { stanceDrop: 0.23, hipShiftX: 0, hipYaw: 0, torsoYaw: 14, torsoLean: 6, headYaw: -26, lArmPitch: 122, lArmYaw: 18, lElbow: 68, rArmPitch: 86, rArmYaw: 74, rElbow: 10, lLegOpen: 38, lLegFwd: 12, lKnee: 64, rLegOpen: 38, rLegFwd: 12, rKnee: 64 }
+      },
+      {
+        school: "shaolin", move: "5. Snap Front Kick & Punch", chinese: "弹腿冲拳", duration: 4.0, breath: "Whip Kick",
+        narration: "Spring upright onto the left leg, whipping a sharp right front snap kick forward as the opposite fist fires straight on centerline.",
+        body: { stanceDrop: 0.02, hipShiftX: -0.05, hipYaw: 14, torsoYaw: 12, torsoLean: 0, headYaw: -10, lArmPitch: 88, lArmYaw: -10, lElbow: 8, rArmPitch: 20, rArmYaw: 24, rElbow: 88, lLegOpen: 6, lLegFwd: 2, lKnee: 12, rLegOpen: 10, rLegFwd: 76, rKnee: 16 }
+      },
+      {
+        school: "shaolin", move: "6. Resting Stance Overhead Strike", chinese: "歇步盖打", duration: 4.0, breath: "Coil & Slam",
+        narration: "Coil low into a compact Shaolin resting stance, bringing the right fist down in a heavy overhead hammer strike.",
+        body: { stanceDrop: 0.24, hipShiftX: 0.08, hipYaw: -38, torsoYaw: -24, torsoLean: 16, headYaw: 22, lArmPitch: 32, lArmYaw: -34, lElbow: 86, rArmPitch: 64, rArmYaw: 14, rElbow: 26, lLegOpen: 14, lLegFwd: 38, lKnee: 74, rLegOpen: 18, rLegFwd: -18, rKnee: 68 }
+      },
+      {
+        school: "shaolin", move: "7. Knee Lift Piercing Palm", chinese: "提膝穿掌", duration: 3.8, breath: "Surge Upward",
+        narration: "Explode upward from the low stance! Lift the left knee sharply to guard the ribs while piercing the left palm skyward.",
+        body: { stanceDrop: 0.02, hipShiftX: 0.05, hipYaw: -12, torsoYaw: -10, torsoLean: 2, headYaw: 12, lArmPitch: 132, lArmYaw: 14, lElbow: 18, rArmPitch: 36, rArmYaw: 26, rElbow: 82, lLegOpen: 10, lLegFwd: 76, lKnee: 98, rLegOpen: 6, rLegFwd: 2, rKnee: 12 }
+      },
+      {
+        school: "shaolin", move: "8. Low Drop Stance Piercing Palm", chinese: "仆步穿掌", duration: 4.2, breath: "Sink Low & Thread",
+        narration: "Drop deep onto the right bent leg with the left leg stretched out straight, threading the left palm smoothly along the extended leg.",
+        body: { stanceDrop: 0.25, hipShiftX: 0.15, hipYaw: 10, torsoYaw: 16, torsoLean: 18, headYaw: 28, lArmPitch: 42, lArmYaw: 72, lElbow: 14, rArmPitch: 112, rArmYaw: 54, rElbow: 36, lLegOpen: 42, lLegFwd: 10, lKnee: 10, rLegOpen: 32, rLegFwd: 16, rKnee: 88 }
+      },
+      {
+        school: "shaolin", move: "9. Driving Heel Kick", chinese: "蹬脚亮掌", duration: 4.0, breath: "Snap & Balance",
+        narration: "Rise decisively onto the right foot and drive the left heel straight forward at chest height while both palms open wide.",
+        body: { stanceDrop: 0.02, hipShiftX: 0.06, hipYaw: -14, torsoYaw: -10, torsoLean: -2, headYaw: 16, lArmPitch: 86, lArmYaw: 54, lElbow: 16, rArmPitch: 86, rArmYaw: 68, rElbow: 18, lLegOpen: 14, lLegFwd: 76, lKnee: 18, rLegOpen: 6, rLegFwd: 2, rKnee: 12 }
+      },
+      {
+        school: "shaolin", move: "10. Twisting Bow Palm Thrust", chinese: "拗步推掌", duration: 3.8, breath: "Drive From Heel",
+        narration: "Land forward into a solid right bow stance and unleash a crisp left palm thrust powered straight from the rear heel.",
+        body: { stanceDrop: 0.20, hipShiftX: 0.11, hipYaw: -32, torsoYaw: -22, torsoLean: 11, headYaw: 14, lArmPitch: 88, lArmYaw: -12, lElbow: 10, rArmPitch: 20, rArmYaw: 18, rElbow: 94, lLegOpen: 22, lLegFwd: -24, lKnee: 14, rLegOpen: 24, rLegFwd: 42, rKnee: 60 }
+      },
+      {
+        school: "shaolin", move: "11. Luohan Strikes the Bell", chinese: "罗汉撞钟", duration: 4.0, breath: "Power Thrust",
+        narration: "Square into a thunderous horse stance and project both palms together straight forward like ringing the temple bronze bell.",
+        body: { stanceDrop: 0.22, hipShiftX: 0, hipYaw: 0, torsoYaw: 0, torsoLean: 9, headYaw: 0, lArmPitch: 86, lArmYaw: 10, lElbow: 12, rArmPitch: 86, rArmYaw: 10, rElbow: 12, lLegOpen: 36, lLegFwd: 12, lKnee: 60, rLegOpen: 36, rLegFwd: 12, rKnee: 60 }
+      },
+      {
+        school: "shaolin", move: "12. White Tiger Claw Strike", chinese: "白虎掏心", duration: 3.8, breath: "Fierce Claw",
+        narration: "Pivot swiftly into a left bow stance: right tiger claw slashes forward while left arm guards high above the temple.",
+        body: { stanceDrop: 0.19, hipShiftX: -0.10, hipYaw: 28, torsoYaw: 20, torsoLean: 10, headYaw: -14, lArmPitch: 120, lArmYaw: 22, lElbow: 64, rArmPitch: 84, rArmYaw: -14, rElbow: 24, lLegOpen: 22, lLegFwd: 40, lKnee: 56, rLegOpen: 22, rLegFwd: -24, rKnee: 14 }
+      },
+      {
+        school: "shaolin", move: "13. Golden Dragon Extends Claw", chinese: "金龙探爪", duration: 3.8, breath: "Coiled Reach",
+        narration: "Twist the waist deeply right as the left claw extends across center and the right hand pulls back to charge the ribs.",
+        body: { stanceDrop: 0.18, hipShiftX: 0.10, hipYaw: -28, torsoYaw: -22, torsoLean: 9, headYaw: 18, lArmPitch: 92, lArmYaw: -22, lElbow: 18, rArmPitch: 24, rArmYaw: 20, rElbow: 92, lLegOpen: 22, lLegFwd: -22, lKnee: 14, rLegOpen: 24, rLegFwd: 40, rKnee: 54 }
+      },
+      {
+        school: "shaolin", move: "14. High Crescent Sweep Kick", chinese: "腾空摆莲式", duration: 4.0, breath: "Sweep High",
+        narration: "Lift the right leg high in a sweeping outer crescent arc while slapping both open palms crisply to meet the momentum.",
+        body: { stanceDrop: 0.02, hipShiftX: -0.06, hipYaw: 20, torsoYaw: 16, torsoLean: 4, headYaw: -16, lArmPitch: 96, lArmYaw: -20, lElbow: 30, rArmPitch: 96, rArmYaw: 28, rElbow: 26, lLegOpen: 8, lLegFwd: 2, lKnee: 14, rLegOpen: 32, rLegFwd: 78, rKnee: 20 }
+      },
+      {
+        school: "shaolin", move: "15. Twin Winds Strike Ears", chinese: "双风贯耳", duration: 3.8, breath: "Double Arc",
+        narration: "Drop firmly into a forward bow stance as both fists whip around in powerful inward arcs toward head height.",
+        body: { stanceDrop: 0.19, hipShiftX: -0.10, hipYaw: 22, torsoYaw: 14, torsoLean: 10, headYaw: -8, lArmPitch: 96, lArmYaw: -26, lElbow: 62, rArmPitch: 96, rArmYaw: -26, rElbow: 62, lLegOpen: 22, lLegFwd: 40, lKnee: 56, rLegOpen: 20, rLegFwd: -22, rKnee: 14 }
+      },
+      {
+        school: "shaolin", move: "16. Shaolin Closing Salute", chinese: "收势抱拳", duration: 3.8, breath: "Return & Still",
+        narration: "Snap both feet cleanly together, returning left palm against right fist at your chest before lowering smoothly to attention.",
+        body: { stanceDrop: 0.03, hipShiftX: 0, hipYaw: 0, torsoYaw: 0, torsoLean: 1, headYaw: 0, lArmPitch: 68, lArmYaw: -34, lElbow: 92, rArmPitch: 68, rArmYaw: -34, rElbow: 92, lLegOpen: 6, lLegFwd: 0, lKnee: 8, rLegOpen: 6, rLegFwd: 0, rKnee: 8 }
+      }
+    ];
+
+    /* =========================================================================
+       武当拳 (WUDANG QUAN — 16 INTERNAL FLOW & SPIRAL ENERGY MOVES)
+       ========================================================================= */
+    const WUDANG_MOVES = [
+      {
+        school: "wudang", move: "1. Wuji Opening Stance", chinese: "无极起势", duration: 4.0, breath: "Inhale Empty",
+        narration: "Stand serene like Wudang mountain mist. Suspend the crown of the head and float both wrists softly up as breath fills the lower center.",
+        body: { stanceDrop: 0.06, hipShiftX: 0, hipYaw: 0, torsoYaw: 0, torsoLean: 2, headYaw: 0, lArmPitch: 74, lArmYaw: 12, lElbow: 24, rArmPitch: 74, rArmYaw: 12, rElbow: 24, lLegOpen: 12, lLegFwd: 4, lKnee: 18, rLegOpen: 12, rLegFwd: 4, rKnee: 18 }
+      },
+      {
+        school: "wudang", move: "2. Yin-Yang Separating Palms", chinese: "两仪分掌", duration: 4.2, breath: "Divide Yin & Yang",
+        narration: "Part the arms smoothly along diagonal planes—left palm rises bright toward heaven while right palm sinks gently toward earth.",
+        body: { stanceDrop: 0.12, hipShiftX: -0.07, hipYaw: 18, torsoYaw: 14, torsoLean: 4, headYaw: -6, lArmPitch: 118, lArmYaw: 34, lElbow: 32, rArmPitch: 20, rArmYaw: 36, rElbow: 28, lLegOpen: 18, lLegFwd: 24, lKnee: 36, rLegOpen: 18, rLegFwd: -12, rKnee: 22 }
+      },
+      {
+        school: "wudang", move: "3. Embracing the Moon", chinese: "怀中抱月", duration: 4.2, breath: "Gather Spiral Qi",
+        narration: "Coil the waist smoothly right as both curved arms cradle a luminous sphere of internal energy across the chest.",
+        body: { stanceDrop: 0.13, hipShiftX: 0.08, hipYaw: -26, torsoYaw: -18, torsoLean: 4, headYaw: -10, lArmPitch: 52, lArmYaw: -38, lElbow: 80, rArmPitch: 88, rArmYaw: -30, rElbow: 84, lLegOpen: 16, lLegFwd: 18, lKnee: 34, rLegOpen: 18, rLegFwd: -6, rKnee: 30 }
+      },
+      {
+        school: "wudang", move: "4. Azure Dragon Emerges", chinese: "青龙出海", duration: 4.4, breath: "Spiral Forward",
+        narration: "Uncoil smoothly into a long left bow stance, spiraling the left palm upward and forward like a dragon rising through clouds.",
+        body: { stanceDrop: 0.16, hipShiftX: -0.10, hipYaw: 26, torsoYaw: 20, torsoLean: 8, headYaw: -10, lArmPitch: 96, lArmYaw: 8, lElbow: 22, rArmPitch: 44, rArmYaw: -24, rElbow: 74, lLegOpen: 22, lLegFwd: 38, lKnee: 50, rLegOpen: 22, rLegFwd: -22, rKnee: 16 }
+      },
+      {
+        school: "wudang", move: "5. Great Roc Spreads Wings", chinese: "大鹏展翅", duration: 4.4, breath: "Open Broadly",
+        narration: "Glide weight back and sweep both arms wide along sweeping horizontal arcs, expanding chest and ribs effortlessly.",
+        body: { stanceDrop: 0.12, hipShiftX: 0.08, hipYaw: -12, torsoYaw: -10, torsoLean: 3, headYaw: 12, lArmPitch: 96, lArmYaw: 74, lElbow: 24, rArmPitch: 108, rArmYaw: 70, rElbow: 28, lLegOpen: 14, lLegFwd: 24, lKnee: 24, rLegOpen: 18, rLegFwd: -10, rKnee: 36 }
+      },
+      {
+        school: "wudang", move: "6. Immortal Points the Way", chinese: "仙人指路", duration: 4.2, breath: "Poised Sword-Finger",
+        narration: "Adopt a light empty stance: right sword-fingers extend gracefully forward along your gaze while left palm guards the elbow.",
+        body: { stanceDrop: 0.11, hipShiftX: -0.07, hipYaw: 20, torsoYaw: 14, torsoLean: 4, headYaw: -14, lArmPitch: 64, lArmYaw: -28, lElbow: 78, rArmPitch: 94, rArmYaw: -12, rElbow: 14, lLegOpen: 14, lLegFwd: -8, lKnee: 34, rLegOpen: 10, rLegFwd: 28, rKnee: 22 }
+      },
+      {
+        school: "wudang", move: "7. Swimming Dragon Plays in Water", chinese: "游龙戏水", duration: 4.4, breath: "Continuous Wave",
+        narration: "Ripple the spine gently as your hips turn left and both palms trace figure-eight currents through the air like water.",
+        body: { stanceDrop: 0.18, hipShiftX: -0.10, hipYaw: 38, torsoYaw: 28, torsoLean: 7, headYaw: 14, lArmPitch: 84, lArmYaw: 42, lElbow: 52, rArmPitch: 54, rArmYaw: -36, rElbow: 68, lLegOpen: 28, lLegFwd: 24, lKnee: 52, rLegOpen: 26, rLegFwd: -14, rKnee: 26 }
+      },
+      {
+        school: "wudang", move: "8. Agile Serpent Extends", chinese: "灵蛇吐信", duration: 4.4, breath: "Yield & Thread",
+        narration: "Sink smoothly into a supple low stance, threading the right palm smoothly forward under the left elbow with fluid precision.",
+        body: { stanceDrop: 0.21, hipShiftX: 0.12, hipYaw: -28, torsoYaw: -22, torsoLean: 14, headYaw: 16, lArmPitch: 74, lArmYaw: 26, lElbow: 62, rArmPitch: 52, rArmYaw: -16, rElbow: 14, lLegOpen: 28, lLegFwd: -16, lKnee: 22, rLegOpen: 28, rLegFwd: 38, rKnee: 64 }
+      },
+      {
+        school: "wudang", move: "9. Wudang White Crane Balance", chinese: "白鹤独立", duration: 4.4, breath: "Light as Feather",
+        narration: "Float effortlessly onto the left foot, lifting the right knee calmly while the right arm arcs high overhead in crane poise.",
+        body: { stanceDrop: 0.02, hipShiftX: -0.05, hipYaw: 8, torsoYaw: 8, torsoLean: 2, headYaw: 0, lArmPitch: 24, lArmYaw: 38, lElbow: 30, rArmPitch: 124, rArmYaw: 20, rElbow: 52, lLegOpen: 6, lLegFwd: 2, lKnee: 12, rLegOpen: 10, rLegFwd: 72, rKnee: 94 }
+      },
+      {
+        school: "wudang", move: "10. Circular Cloud Palm Push", chinese: "太极云推", duration: 4.2, breath: "Softness Overcomes",
+        narration: "Step smoothly down and rotate the waist across center—guiding a rolling wave from legs through spine into both floating palms.",
+        body: { stanceDrop: 0.15, hipShiftX: 0.09, hipYaw: -34, torsoYaw: -24, torsoLean: 5, headYaw: -16, lArmPitch: 48, lArmYaw: -36, lElbow: 74, rArmPitch: 92, rArmYaw: 38, rElbow: 64, lLegOpen: 28, lLegFwd: 6, lKnee: 32, rLegOpen: 30, rLegFwd: 16, rKnee: 46 }
+      },
+      {
+        school: "wudang", move: "11. Bagua Spiral Turning Palm", chinese: "八卦转掌", duration: 4.4, breath: "Circle Walk",
+        narration: "Coil the torso deeply in classic Bagua circle-walking posture: lead palm twists open while rear palm guards near the elbow.",
+        body: { stanceDrop: 0.16, hipShiftX: -0.08, hipYaw: 42, torsoYaw: 32, torsoLean: 5, headYaw: -22, lArmPitch: 88, lArmYaw: 52, lElbow: 34, rArmPitch: 74, rArmYaw: -34, rElbow: 72, lLegOpen: 22, lLegFwd: 28, lKnee: 46, rLegOpen: 20, rLegFwd: -14, rKnee: 34 }
+      },
+      {
+        school: "wudang", move: "12. Xuanwu Defensive Guard", chinese: "玄武护心", duration: 4.0, breath: "Draw Inward",
+        narration: "Compact your structure smoothly like the tortoise-serpent emblem of Wudang, folding both forearms gracefully across your center.",
+        body: { stanceDrop: 0.14, hipShiftX: 0.06, hipYaw: -16, torsoYaw: -12, torsoLean: 4, headYaw: 12, lArmPitch: 76, lArmYaw: -34, lElbow: 88, rArmPitch: 64, rArmYaw: -28, rElbow: 84, lLegOpen: 16, lLegFwd: 16, lKnee: 34, rLegOpen: 18, rLegFwd: -8, rKnee: 38 }
+      },
+      {
+        school: "wudang", move: "13. Phoenix Nods Its Head", chinese: "凤凰点头", duration: 4.2, breath: "Dip & Sweep",
+        narration: "Hinge smoothly forward in a poised empty stance as the right palm sweeps gracefully downward and the left arm balances high behind.",
+        body: { stanceDrop: 0.15, hipShiftX: 0.08, hipYaw: 16, torsoYaw: 14, torsoLean: 18, headYaw: -10, lArmPitch: 112, lArmYaw: 46, lElbow: 36, rArmPitch: 40, rArmYaw: -14, rElbow: 18, lLegOpen: 12, lLegFwd: 26, lKnee: 24, rLegOpen: 18, rLegFwd: -10, rKnee: 50 }
+      },
+      {
+        school: "wudang", move: "14. Gather Moon & Cloud Kick", chinese: "揽月蹬云", duration: 4.4, breath: "Rise Effortlessly",
+        narration: "Float up onto the right standing foot, opening both arms like drifting sleeves while pressing the left heel smoothly upward.",
+        body: { stanceDrop: 0.02, hipShiftX: 0.05, hipYaw: -14, torsoYaw: -10, torsoLean: -2, headYaw: 14, lArmPitch: 92, lArmYaw: 52, lElbow: 24, rArmPitch: 92, rArmYaw: 64, rElbow: 26, lLegOpen: 14, lLegFwd: 74, lKnee: 22, rLegOpen: 6, rLegFwd: 2, rKnee: 12 }
+      },
+      {
+        school: "wudang", move: "15. Return Qi to Dantian", chinese: "归元合掌", duration: 4.0, breath: "Gather Stillness",
+        narration: "Sweep both palms in a broad circle overhead and guide them softly down along your centerline to restore calm balance.",
+        body: { stanceDrop: 0.08, hipShiftX: 0, hipYaw: 0, torsoYaw: 0, torsoLean: 2, headYaw: 0, lArmPitch: 84, lArmYaw: -34, lElbow: 86, rArmPitch: 84, rArmYaw: -34, rElbow: 86, lLegOpen: 16, lLegFwd: 4, lKnee: 22, rLegOpen: 16, rLegFwd: 4, rKnee: 22 }
+      },
+      {
+        school: "wudang", move: "16. Wudang Closing Stillness", chinese: "武当收势", duration: 4.0, breath: "Peaceful Wuji",
+        narration: "Press both palms gently toward the earth, letting shoulders soften and breath return to effortless Wudang tranquility.",
+        body: { stanceDrop: 0.03, hipShiftX: 0, hipYaw: 0, torsoYaw: 0, torsoLean: 1, headYaw: 0, lArmPitch: 10, lArmYaw: 14, lElbow: 16, rArmPitch: 10, rArmYaw: 14, rElbow: 16, lLegOpen: 10, lLegFwd: 0, lKnee: 8, rLegOpen: 10, rLegFwd: 0, rKnee: 8 }
+      }
+    ];
+
+    const SCHOOL_FORMS = [
+      { id: "shaolin", css: "shaolin", title: "少林拳 — Shaolin Quan 16-Form (外家硬功)", shortLabel: "🔥 少林拳 Shaolin (16 Moves)", moves: SHAOLIN_MOVES },
+      { id: "wudang",  css: "wudang",  title: "武当拳 — Wudang Quan 16-Form (内家柔功)",  shortLabel: "🌊 武当拳 Wudang (16 Moves)",  moves: WUDANG_MOVES },
+      { id: "dual",    css: "dual",    title: "少林 + 武当 — 32-Move Grand Showcase",     shortLabel: "⚔️ 少林 + 武当 Both (32 Moves)", moves: [...SHAOLIN_MOVES, ...WUDANG_MOVES] }
+    ];
+
+    /* =========================================================================
+       STATE
+       ========================================================================= */
+    const STORAGE_KEY = "shaolin_wudang_3d_v1";
+
+    function defaultState() {
+      return {
+        activeTab: "stage",
+        avatarId: "elena",
+        schoolId: "shaolin",
+        formTitle: SCHOOL_FORMS[0].title,
+        moves: JSON.parse(JSON.stringify(SCHOOL_FORMS[0].moves)),
+        playMode: "two_phase",
+        fastSpeed: 2.6,
+        camPreset: "front",
+        engine: "webllm",
+        webllmModel: "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+        groqModel: "llama-3.3-70b-versatile",
+        groqKey: ""
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        return { ...defaultState(), ...JSON.parse(raw) };
+      } catch { return defaultState(); }
+    }
+
+    let state = loadState();
+    let webllmLib = null, mlcEngine = null, webllmStatus = "idle", busy = false;
+    let manualMode = false, manualPose = { ...DEFAULT_POSE };
+
+    function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} }
+    function esc(s) { return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+    function deg2rad(d) { return (Number(d) || 0) * Math.PI / 180; }
+
+    /* =========================================================================
+       THREE.JS ARTICULATED STAGE (DYNAMIC SHAOLIN CRIMSON / WUDANG JADE MOOD!)
+       ========================================================================= */
+    const canvas = document.getElementById("stage-canvas");
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    const scene3d = new THREE.Scene();
+    scene3d.background = new THREE.Color(0x160d0b);
+    const pmremGen = new THREE.PMREMGenerator(renderer);
+    scene3d.environment = pmremGen.fromScene(new RoomEnvironment(), 0.04).texture;
+
+    const camera = new THREE.PerspectiveCamera(32, 16 / 10, 0.05, 80);
+    camera.position.set(0, 1.24, 3.95);
+
+    const controls = new OrbitControls(camera, canvas);
+    controls.enableDamping = true;
+    controls.target.set(0, 0.96, 0);
+
+    // Grounded Martial Courtyard Mat
+    const floorMat = new THREE.MeshStandardMaterial({ color: 0x241612, roughness: 0.85, metalness: 0.05 });
+    const floorDisc = new THREE.Mesh(new THREE.CircleGeometry(2.15, 64), floorMat);
+    floorDisc.rotation.x = -Math.PI / 2; floorDisc.receiveShadow = true;
+    scene3d.add(floorDisc);
+
+    const ringMat = new THREE.MeshBasicMaterial({ color: 0xef4444, transparent: true, opacity: 0.36, side: THREE.DoubleSide });
+    const ringMesh = new THREE.Mesh(new THREE.RingGeometry(1.18, 1.21, 64), ringMat);
+    ringMesh.rotation.x = -Math.PI / 2; ringMesh.position.y = 0.003; scene3d.add(ringMesh);
+
+    const innerRingMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.25, side: THREE.DoubleSide });
+    const innerRing = new THREE.Mesh(new THREE.RingGeometry(0.55, 0.565, 64), innerRingMat);
+    innerRing.rotation.x = -Math.PI / 2; innerRing.position.y = 0.003; scene3d.add(innerRing);
+
+    scene3d.add(new THREE.HemisphereLight(0xfff1f2, 0x1c120e, 1.35));
+    const keyLight = new THREE.DirectionalLight(0xfffbeb, 2.0);
+    keyLight.position.set(2.5, 5.5, 4.5); keyLight.castShadow = true; keyLight.shadow.mapSize.set(1024, 1024);
+    scene3d.add(keyLight);
+
+    const rimLeft = new THREE.DirectionalLight(0xef4444, 1.6); rimLeft.position.set(-4, 3, -3); scene3d.add(rimLeft);
+    const rimRight = new THREE.DirectionalLight(0xf59e0b, 1.4); rimRight.position.set(4, 3, -3); scene3d.add(rimRight);
+
+    // Dynamic Qi Trails
+    const TRAIL_LEN = 38;
+    function createQiTrail(colorHex) {
+      const positions = new Float32Array(TRAIL_LEN * 3);
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+      const mat = new THREE.LineBasicMaterial({ color: colorHex, transparent: true, opacity: 0.88 });
+      const line = new THREE.Line(geo, mat); line.frustumCulled = false; scene3d.add(line);
+      const orbMat = new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.88 });
+      const orb = new THREE.Mesh(new THREE.SphereGeometry(0.028, 12, 12), orbMat); scene3d.add(orb);
+      return { line, geo, mat, positions, orb, orbMat, filled: false };
+    }
+    const leftTrail = createQiTrail(0xf97316);
+    const rightTrail = createQiTrail(0xfacc15);
+
+    let lastAppliedTheme = "";
+    function applySchoolVisualMood(school) {
+      const isWudang = school === "wudang";
+      const key = isWudang ? "wudang" : "shaolin";
+      if (key === lastAppliedTheme) return;
+      lastAppliedTheme = key;
+      document.body.classList.toggle("theme-wudang", isWudang);
+      if (isWudang) {
+        scene3d.background.setHex(0x0b1518);
+        floorMat.color.setHex(0x122227);
+        ringMat.color.setHex(0x2dd4bf);
+        innerRingMat.color.setHex(0x60a5fa);
+        rimLeft.color.setHex(0x2dd4bf);
+        rimRight.color.setHex(0x3b82f6);
+        leftTrail.mat.color.setHex(0x2dd4bf); leftTrail.orbMat.color.setHex(0x2dd4bf);
+        rightTrail.mat.color.setHex(0x38bdf8); rightTrail.orbMat.color.setHex(0x38bdf8);
+      } else {
+        scene3d.background.setHex(0x160d0b);
+        floorMat.color.setHex(0x241612);
+        ringMat.color.setHex(0xef4444);
+        innerRingMat.color.setHex(0xfbbf24);
+        rimLeft.color.setHex(0xef4444);
+        rimRight.color.setHex(0xf59e0b);
+        leftTrail.mat.color.setHex(0xf97316); leftTrail.orbMat.color.setHex(0xf97316);
+        rightTrail.mat.color.setHex(0xfacc15); rightTrail.orbMat.color.setHex(0xfacc15);
+      }
+    }
+
+    function pushTrailPoint(trail, v, visible) {
+      trail.line.visible = visible; trail.orb.visible = visible;
+      if (!visible) return;
+      trail.orb.position.copy(v);
+      const p = trail.positions;
+      if (!trail.filled) {
+        for (let i = 0; i < TRAIL_LEN; i++) { p[i * 3] = v.x; p[i * 3 + 1] = v.y; p[i * 3 + 2] = v.z; }
+        trail.filled = true;
+      } else {
+        for (let i = TRAIL_LEN - 1; i > 0; i--) { p[i * 3] = p[(i - 1) * 3]; p[i * 3 + 1] = p[(i - 1) * 3 + 1]; p[i * 3 + 2] = p[(i - 1) * 3 + 2]; }
+        p[0] = v.x; p[1] = v.y; p[2] = v.z;
+      }
+      trail.geo.attributes.position.needsUpdate = true;
+    }
+    function resetTrails() { leftTrail.filled = false; rightTrail.filled = false; }
+
+    const dracoLoader = new DRACOLoader();
+    dracoLoader.setDecoderPath("https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/");
+    const ktx2Loader = new KTX2Loader().setTranscoderPath("https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/basis/").detectSupport(renderer);
+    const gltfLoader = new GLTFLoader();
+    gltfLoader.setDRACOLoader(dracoLoader); gltfLoader.setKTX2Loader(ktx2Loader); gltfLoader.setMeshoptDecoder(MeshoptDecoder);
+
+    let activeRig = null;
+
+    function buildFullBodyRig(gltfScene, meta) {
+      const bones = {}, baseQuats = new Map(), morphEntries = [];
+      gltfScene.traverse(obj => {
+        if (obj.isMesh) {
+          obj.frustumCulled = false; obj.castShadow = true;
+          if (obj.morphTargetDictionary && obj.morphTargetInfluences) {
+            const lookup = new Map();
+            for (const [k, idx] of Object.entries(obj.morphTargetDictionary)) lookup.set(k.toLowerCase(), idx);
+            morphEntries.push({ mesh: obj, lookup });
+          }
+        }
+        if (obj.isBone || obj.type === "Bone") {
+          const low = (obj.name || "").toLowerCase().replace(/^mixamorig:?/, "");
+          if (!bones[low]) bones[low] = obj;
+          baseQuats.set(obj, obj.quaternion.clone());
+        }
+      });
+
+      gltfScene.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(gltfScene);
+      const size = new THREE.Vector3(); box.getSize(size);
+      gltfScene.scale.setScalar((meta.targetHeight || 1.72) / Math.max(0.01, size.y));
+      gltfScene.updateMatrixWorld(true);
+
+      const b2 = new THREE.Box3().setFromObject(gltfScene), c2 = new THREE.Vector3(); b2.getCenter(c2);
+      gltfScene.position.set(-c2.x, -b2.min.y, -c2.z);
+      gltfScene.updateMatrixWorld(true);
+
+      let soleOffset = 0.08;
+      if (bones.leftfoot && bones.rightfoot) {
+        const pL = new THREE.Vector3(), pR = new THREE.Vector3();
+        bones.leftfoot.getWorldPosition(pL); bones.rightfoot.getWorldPosition(pR);
+        soleOffset = Math.min(pL.y, pR.y);
+      }
+
+      const root = new THREE.Group(); root.add(gltfScene);
+      const baseHipsPos = bones.hips ? bones.hips.position.clone() : new THREE.Vector3();
+      return { id: meta.id, root, model: gltfScene, bones, baseQuats, baseHipsPos, soleOffset, morphEntries };
+    }
+
+    async function loadAvatar(avatarId) {
+      const meta = AVATAR_CATALOG.find(a => a.id === avatarId) || AVATAR_CATALOG[0];
+      const loadEl = document.getElementById("stage-loading");
+      loadEl.textContent = `Loading ${meta.name} (full-body articulated Shaolin & Wudang skeleton)...`;
+      loadEl.classList.remove("hidden");
+      if (activeRig) { scene3d.remove(activeRig.root); activeRig = null; }
+      resetTrails();
+      try {
+        const gltf = await gltfLoader.loadAsync(meta.url);
+        activeRig = buildFullBodyRig(gltf.scene, meta);
+        scene3d.add(activeRig.root);
+        const boneCount = Object.keys(activeRig.bones).filter(k => /hip|spine|neck|head|arm|hand|leg|foot/.test(k)).length;
+        document.getElementById("bones-pill").textContent = `${boneCount} Articulated Bones Live`;
+      } finally { loadEl.classList.add("hidden"); }
+      renderOneFrame(movieTime, 0.016);
+    }
+
+    /* =========================================================================
+       RIG-AGNOSTIC WORLD-SPACE FULL-BODY KUNG FU BONE SOLVER
+       ========================================================================= */
+    const _v0 = new THREE.Vector3(), _v1 = new THREE.Vector3(), _curDir = new THREE.Vector3();
+    const _qParent = new THREE.Quaternion(), _qCur = new THREE.Quaternion(), _qDelta = new THREE.Quaternion(), _qTarget = new THREE.Quaternion();
+    const _axisX = new THREE.Vector3(1, 0, 0), _axisY = new THREE.Vector3(0, 1, 0);
+
+    function rotateBoneWorldAxis(bone, axis, angleRad) {
+      if (!bone || !bone.parent || Math.abs(angleRad) < 1e-5) return;
+      bone.parent.updateMatrixWorld(true);
+      bone.parent.getWorldQuaternion(_qParent); bone.getWorldQuaternion(_qCur);
+      _qDelta.setFromAxisAngle(axis, angleRad);
+      bone.quaternion.copy(_qParent.invert().multiply(_qTarget.copy(_qDelta).multiply(_qCur)));
+    }
+
+    function aimBoneToWorldDir(bone, childBone, targetWorldDir) {
+      if (!bone || !childBone || !bone.parent) return;
+      bone.parent.updateMatrixWorld(true);
+      bone.getWorldPosition(_v0); childBone.getWorldPosition(_v1);
+      _curDir.copy(_v1).sub(_v0); if (_curDir.lengthSq() < 1e-6) return;
+      _curDir.normalize();
+      _qDelta.setFromUnitVectors(_curDir, targetWorldDir.clone().normalize());
+      bone.parent.getWorldQuaternion(_qParent); bone.getWorldQuaternion(_qCur);
+      bone.quaternion.copy(_qParent.invert().multiply(_qTarget.copy(_qDelta).multiply(_qCur)));
+    }
+
+    function computeArmDirs(sideSign, pitchDeg, yawDeg, elbowDeg, facingYawRad) {
+      const p = deg2rad(pitchDeg), y = deg2rad(yawDeg), e = deg2rad(elbowDeg);
+      const horiz = Math.sin(p);
+      const uDir = new THREE.Vector3(sideSign * Math.sin(y) * Math.max(0.28, Math.abs(horiz)), -Math.cos(p), Math.cos(y) * horiz);
+      if (uDir.lengthSq() < 1e-4) uDir.set(sideSign * 0.2, -0.98, 0.05);
+      uDir.normalize();
+      const bendIn = new THREE.Vector3(-sideSign * 0.72, 0.52, 0.46).normalize();
+      const fDir = uDir.clone().multiplyScalar(Math.cos(e)).add(bendIn.multiplyScalar(Math.sin(e))).normalize();
+      uDir.applyAxisAngle(_axisY, facingYawRad); fDir.applyAxisAngle(_axisY, facingYawRad);
+      return { uDir, fDir };
+    }
+
+    function computeLegDirs(sideSign, openDeg, fwdDeg, kneeDeg, hipYawRad) {
+      const o = deg2rad(openDeg), f = deg2rad(fwdDeg), k = deg2rad(kneeDeg);
+      const thigh = new THREE.Vector3(sideSign * Math.sin(o), -Math.cos(f) * Math.cos(o), Math.sin(f)).normalize();
+      const shinPitch = f - k;
+      const shin = new THREE.Vector3(sideSign * Math.sin(o) * 0.55, -Math.cos(shinPitch), Math.sin(shinPitch)).normalize();
+      thigh.applyAxisAngle(_axisY, hipYawRad); shin.applyAxisAngle(_axisY, hipYawRad);
+      return { thigh, shin };
+    }
+
+    function applyBodyPoseToRig(rig, pose, animT, isShaolin) {
+      if (!rig) return;
+      const b = rig.bones;
+      for (const [bone, q] of rig.baseQuats.entries()) bone.quaternion.copy(q);
+      if (b.hips) b.hips.position.copy(rig.baseHipsPos);
+      rig.root.position.set(0, 0, 0); rig.root.rotation.set(0, 0, 0);
+
+      const breathWave = Math.sin(animT * (isShaolin ? 2.1 : 1.35)) * (isShaolin ? 0.008 : 0.014);
+      const hipYawRad = deg2rad(pose.hipYaw || 0), torsoYawRad = deg2rad(pose.torsoYaw || 0);
+      const torsoLeanRad = deg2rad(pose.torsoLean || 0), headYawRad = deg2rad(pose.headYaw || 0);
+      const totalFacingYaw = hipYawRad + torsoYawRad;
+
+      rig.root.position.x = Number(pose.hipShiftX || 0);
+      rotateBoneWorldAxis(b.hips, _axisY, hipYawRad);
+
+      const spineChain = [b.spine, b.spine1, b.spine2].filter(Boolean);
+      const nSp = Math.max(1, spineChain.length);
+      spineChain.forEach(sp => {
+        rotateBoneWorldAxis(sp, _axisY, torsoYawRad / nSp);
+        const leanAxis = _axisX.clone().applyAxisAngle(_axisY, totalFacingYaw);
+        rotateBoneWorldAxis(sp, leanAxis, (torsoLeanRad + breathWave * 1.4) / nSp);
+      });
+
+      if (b.neck) rotateBoneWorldAxis(b.neck, _axisY, headYawRad * 0.35);
+      if (b.head) rotateBoneWorldAxis(b.head, _axisY, headYawRad * 0.65);
+
+      const lArm = computeArmDirs(1, (pose.lArmPitch ?? 10) + breathWave * 110, pose.lArmYaw ?? 12, pose.lElbow ?? 15, totalFacingYaw);
+      const rArm = computeArmDirs(-1, (pose.rArmPitch ?? 10) + breathWave * 110, pose.rArmYaw ?? 12, pose.rElbow ?? 15, totalFacingYaw);
+      aimBoneToWorldDir(b.leftarm, b.leftforearm, lArm.uDir); aimBoneToWorldDir(b.leftforearm, b.lefthand, lArm.fDir);
+      aimBoneToWorldDir(b.rightarm, b.rightforearm, rArm.uDir); aimBoneToWorldDir(b.rightforearm, b.righthand, rArm.fDir);
+
+      const lLeg = computeLegDirs(1, pose.lLegOpen ?? 10, pose.lLegFwd ?? 0, pose.lKnee ?? 10, hipYawRad);
+      const rLeg = computeLegDirs(-1, pose.rLegOpen ?? 10, pose.rLegFwd ?? 0, pose.rKnee ?? 10, hipYawRad);
+      aimBoneToWorldDir(b.leftupleg, b.leftleg, lLeg.thigh); aimBoneToWorldDir(b.leftleg, b.leftfoot, lLeg.shin);
+      aimBoneToWorldDir(b.rightupleg, b.rightleg, rLeg.thigh); aimBoneToWorldDir(b.rightleg, b.rightfoot, rLeg.shin);
+
+      rig.root.updateMatrixWorld(true);
+      if (b.leftfoot && b.rightfoot) {
+        const pL = new THREE.Vector3(), pR = new THREE.Vector3();
+        b.leftfoot.getWorldPosition(pL); b.rightfoot.getWorldPosition(pR);
+        rig.root.position.y = -(Math.min(pL.y, pR.y) - rig.soleOffset);
+      }
+
+      const blinkCycle = animT % 4.0;
+      const blink = blinkCycle > 3.82 ? Math.sin(((blinkCycle - 3.82) / 0.18) * Math.PI) * 0.92 : 0;
+      for (const { mesh, lookup } of rig.morphEntries) {
+        const inf = mesh.morphTargetInfluences;
+        if (lookup.has("eyeblinkleft")) inf[lookup.get("eyeblinkleft")] = blink;
+        if (lookup.has("eyeblinkright")) inf[lookup.get("eyeblinkright")] = blink;
+        if (lookup.has("browdownleft")) inf[lookup.get("browdownleft")] = isShaolin ? 0.34 : 0.0;
+        if (lookup.has("browdownright")) inf[lookup.get("browdownright")] = isShaolin ? 0.34 : 0.0;
+        if (lookup.has("mouthsmileleft")) inf[lookup.get("mouthsmileleft")] = isShaolin ? 0.04 : 0.22;
+        if (lookup.has("mouthsmileright")) inf[lookup.get("mouthsmileright")] = isShaolin ? 0.04 : 0.22;
+      }
+
+      rig.root.updateMatrixWorld(true);
+      const showQi = Boolean(document.getElementById("chk-qi")?.checked);
+      if (b.lefthand && b.righthand) {
+        const hL = new THREE.Vector3(), hR = new THREE.Vector3();
+        b.lefthand.getWorldPosition(hL); b.righthand.getWorldPosition(hR);
+        pushTrailPoint(leftTrail, hL, showQi); pushTrailPoint(rightTrail, hR, showQi);
+      }
+    }
+
+    /* =========================================================================
+       TWO-PHASE TIMELINE: FAST FULL KUNG FU (SILENT) -> SLOW-MO EXPLANATION
+       ========================================================================= */
+    let playing = true, exporting = false, movieTime = 0, lastMoveIdx = -1, visualClock = 0;
+    let currentPhase = "full", voiceSpeaking = false, speechHoldStartPerf = 0;
+    const clock = new THREE.Clock();
+
+    function getPhaseSpeed(move) {
+      if (currentPhase === "slow") return 0.72;
+      const baseFast = Math.max(1.6, Number(state.fastSpeed || 2.6));
+      // Shaolin strikes snap slightly crisper; Wudang spirals slightly smoother!
+      return move?.school === "shaolin" ? baseFast * 1.12 : baseFast * 0.96;
+    }
+
+    function getMoveDur(m) { return Math.max(1.8, Number(m?.duration || 4.0)) / getPhaseSpeed(m); }
+    function totalDuration() { return (state.moves || []).reduce((acc, m) => acc + getMoveDur(m), 0); }
+
+    function getMoveAt(t) {
+      const list = state.moves || []; if (!list.length) return null;
+      let acc = 0;
+      for (let i = 0; i < list.length; i++) {
+        const d = getMoveDur(list[i]);
+        if (t < acc + d || i === list.length - 1) {
+          const localT = Math.max(0, t - acc);
+          return { idx: i, move: list[i], startSec: acc, localT, dur: d, frac: Math.max(0, Math.min(1, localT / d)) };
+        }
+        acc += d;
+      }
+      return null;
+    }
+
+    function lerpPose(a, b, u, isShaolin) {
+      const t = Math.max(0, Math.min(1, u));
+      // Shaolin uses crisp fajin power-snap easing; Wudang uses silky sine circular flow!
+      const e = isShaolin
+        ? (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)
+        : (0.5 - 0.5 * Math.cos(Math.PI * t));
+      const out = {};
+      for (const k of Object.keys(DEFAULT_POSE)) {
+        const v0 = Number(a?.[k] ?? DEFAULT_POSE[k]), v1 = Number(b?.[k] ?? DEFAULT_POSE[k]);
+        out[k] = v0 + (v1 - v0) * e;
+      }
+      return out;
+    }
+
+    function stopCueVoice() { voiceSpeaking = false; speechHoldStartPerf = 0; try { window.speechSynthesis?.cancel(); } catch {} }
+    function speakCue(text) {
+      if (exporting || currentPhase !== "slow" || !document.getElementById("chk-tts")?.checked || !text || !("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text); u.rate = 0.92; u.pitch = 1.0;
+        u.onstart = () => { voiceSpeaking = true; }; u.onend = () => { voiceSpeaking = false; }; u.onerror = () => { voiceSpeaking = false; };
+        window.speechSynthesis.speak(u);
+      } catch {}
+    }
+    function isVoiceActiveNow() {
+      if (currentPhase !== "slow" || !document.getElementById("chk-tts")?.checked) return false;
+      if (voiceSpeaking) return true;
+      try { if ("speechSynthesis" in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) return true; } catch {}
+      return false;
+    }
+
+    function updateTelemetry(move, pose) {
+      const isWudang = move?.school === "wudang";
+      const lbl = document.getElementById("tel-school-label");
+      if (lbl) {
+        lbl.textContent = isWudang ? "武当内家拳 • Internal Flow" : "少林外家拳 • External Power";
+        lbl.style.color = isWudang ? "#5eead4" : "#fca5a5";
+      }
+      document.getElementById("tel-move-name").textContent = manualMode ? "Manual Body-Part Mode" : (move?.move || "Kung Fu Posture");
+      document.getElementById("tel-move-cn").textContent = manualMode ? "手动" : (move?.chinese || "武术");
+      document.getElementById("tel-hips").textContent = `Drop ${pose.stanceDrop.toFixed(2)} • Yaw ${Math.round(pose.hipYaw)}°`;
+      document.getElementById("tel-spine").textContent = `Twist ${Math.round(pose.torsoYaw)}° • Lean ${Math.round(pose.torsoLean)}°`;
+      document.getElementById("tel-larm").textContent = `Pitch ${Math.round(pose.lArmPitch)}° • Elbow ${Math.round(pose.lElbow)}°`;
+      document.getElementById("tel-rarm").textContent = `Pitch ${Math.round(pose.rArmPitch)}° • Elbow ${Math.round(pose.rElbow)}°`;
+      document.getElementById("tel-lleg").textContent = `Fwd ${Math.round(pose.lLegFwd)}° • Knee ${Math.round(pose.lKnee)}°`;
+      document.getElementById("tel-rleg").textContent = `Fwd ${Math.round(pose.rLegFwd)}° • Knee ${Math.round(pose.rKnee)}°`;
+    }
+
+    function renderOneFrame(t, dt) {
+      const animT = exporting ? t : visualClock;
+      const info = getMoveAt(t);
+      const isSlowExplain = currentPhase === "slow";
+      const activeSchool = info?.move?.school || (state.schoolId === "wudang" ? "wudang" : "shaolin");
+      const isShaolin = activeSchool !== "wudang";
+      applySchoolVisualMood(activeSchool);
+
+      const phaseEl = document.getElementById("hud-phase");
+      const subBar = document.getElementById("subtitle-bar");
+      if (phaseEl) {
+        phaseEl.className = `hud-chip ${isSlowExplain ? "phase-slow" : "phase-full"}`;
+        phaseEl.textContent = isSlowExplain
+          ? "PHASE 2 • SLOW-MO EXPLANATION (0.72x)"
+          : `PHASE 1 • FAST ${isShaolin ? "少林" : "武当"} FLOW (${Number(state.fastSpeed || 2.6).toFixed(1)}x SILENT)`;
+      }
+      if (subBar) subBar.classList.toggle("hidden-in-flow", !isSlowExplain);
+
+      let pose = manualPose;
+      if (!manualMode && info) {
+        const { idx, move, frac } = info;
+        const prevMove = state.moves[idx === 0 ? state.moves.length - 1 : idx - 1] || move;
+        // Shaolin snaps into posture slightly earlier (0..0.75) for crisp impact; Wudang flows smoothly (0..0.94)!
+        const blendSpan = isSlowExplain ? 0.58 : (isShaolin ? 0.76 : 0.94);
+        pose = lerpPose(prevMove.body, move.body, Math.min(1, frac / blendSpan), isShaolin);
+
+        document.getElementById("hud-move").innerHTML = `<span class="live-dot"></span> ${esc(move.chinese || "")} ${esc((move.move || "").toUpperCase())} &bull; ${idx + 1}/${state.moves.length}`;
+        document.getElementById("hud-time").textContent = `${fmtSec(t)} / ${fmtSec(totalDuration())}`;
+        document.getElementById("sub-breath").textContent = `${isShaolin ? "少林" : "武当"} • ${move.breath || "Power"}`;
+        document.getElementById("sub-line-text").textContent = `${move.move} (${move.chinese}): ${move.narration || ""}`;
+
+        document.querySelectorAll(".turn-card").forEach((el, i) => { el.classList.toggle("active", i === idx); el.classList.toggle("done", i < idx); });
+        document.querySelectorAll(".scene-block").forEach((el, i) => {
+          el.classList.toggle("active", i === idx);
+          el.querySelector(".scene-block-fill").style.width = i < idx ? "100%" : (i === idx ? `${Math.round(frac * 100)}%` : "0%");
+        });
+
+        if (idx !== lastMoveIdx) {
+          lastMoveIdx = idx;
+          document.getElementById("script-live-box").textContent = JSON.stringify({ school: activeSchool, phase: currentPhase, move: move.move, chinese: move.chinese, body: move.body }, null, 2);
+          if (playing && !exporting && isSlowExplain) speakCue(`${move.move}. ${move.narration || ""}`);
+        }
+      }
+
+      if (activeRig) {
+        applyBodyPoseToRig(activeRig, pose, animT, isShaolin);
+        updateTelemetry(info?.move, pose);
+      }
+
+      if (state.camPreset === "orbit") {
+        const ang = animT * 0.28;
+        camera.position.set(Math.sin(ang) * 3.85, 1.28, Math.cos(ang) * 3.85);
+      }
+
+      controls.update();
+      renderer.render(scene3d, camera);
+    }
+
+    function fmtSec(s) { const m = Math.floor(s / 60), r = Math.floor(s % 60); return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`; }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if (exporting) return;
+      const dt = Math.min(0.05, clock.getDelta()); visualClock += dt;
+      const tot = totalDuration();
+      if (playing && !manualMode && tot > 0) {
+        const cur = getMoveAt(movieTime), moveEnd = cur ? (cur.startSec + cur.dur) : tot, holdPoint = Math.max(0, moveEnd - 0.12);
+        if (currentPhase === "slow" && cur && movieTime + dt >= holdPoint && isVoiceActiveNow()) {
+          if (!speechHoldStartPerf) speechHoldStartPerf = performance.now();
+          if (performance.now() - speechHoldStartPerf < 12000) movieTime = Math.min(movieTime, holdPoint);
+          else { speechHoldStartPerf = 0; movieTime += dt; }
+        } else { speechHoldStartPerf = 0; movieTime += dt; }
+
+        if (movieTime >= tot) {
+          if (state.playMode === "two_phase" && currentPhase === "full") {
+            currentPhase = "slow"; movieTime = 0; lastMoveIdx = -1; resetTrails();
+          } else if (state.playMode === "two_phase" && currentPhase === "slow") {
+            movieTime = tot; playing = false; stopCueVoice();
+            document.getElementById("btn-play").innerHTML = "&#9654; Replay Form";
+          } else { movieTime = 0; lastMoveIdx = -1; }
+        }
+      }
+      renderOneFrame(movieTime, dt);
+    }
+
+    function resizeStage() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const w = Math.max(280, Math.round(rect.width)), h = Math.max(180, Math.round(rect.height));
+      renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+    }
+    window.addEventListener("resize", resizeStage);
+
+    function setCameraPreset() {
+      state.camPreset = document.getElementById("cam-select").value; saveState();
+      if (state.camPreset === "front") { camera.position.set(0, 1.24, 3.95); controls.target.set(0, 0.96, 0); }
+      else if (state.camPreset === "angle") { camera.position.set(2.55, 1.38, 3.10); controls.target.set(0, 0.96, 0); }
+      else if (state.camPreset === "side") { camera.position.set(3.85, 1.20, 0.25); controls.target.set(0, 0.96, 0); }
+      controls.update();
+    }
+
+    /* =========================================================================
+       WEBLLM / WEBGPU & GROQ LPU AI CHOREOGRAPHER
+       ========================================================================= */
+    async function detectWebGPU() {
+      if (!("gpu" in navigator)) webllmStatus = "unsupported";
+      else { try { if (!(await navigator.gpu.requestAdapter())) webllmStatus = "unsupported"; } catch {} }
+      updateStatus();
+    }
+
+    function updateStatus() {
+      const dot = document.getElementById("status-dot"), txt = document.getElementById("status-text");
+      if (state.engine === "groq") {
+        const ok = Boolean(state.groqKey?.trim()); dot.className = ok ? "dot ready" : "dot"; txt.textContent = ok ? "Groq Ready" : "Groq Key";
+      } else {
+        if (webllmStatus === "ready") { dot.className = "dot ready"; txt.textContent = "GPU Ready"; }
+        else if (webllmStatus === "loading") { dot.className = "dot loading"; txt.textContent = "Loading GPU"; }
+        else if (webllmStatus === "unsupported" || webllmStatus === "error") { dot.className = "dot error"; txt.textContent = "Use Groq"; }
+        else { dot.className = "dot"; txt.textContent = "Load GPU"; }
+      }
+    }
+
+    async function initWebLLM() {
+      if (webllmStatus === "loading") return;
+      if (!("gpu" in navigator)) { alert("WebGPU unavailable. Switch to Groq LPU or open in Chrome/Edge."); return; }
+      let desired = document.getElementById("webllm-model").value; state.webllmModel = desired; saveState();
+      const wrap = document.getElementById("gpu-progress"), bar = document.getElementById("gpu-bar"), txt = document.getElementById("gpu-text"), btn = document.getElementById("btn-load-gpu");
+      wrap.classList.add("visible"); bar.style.width = "6%"; txt.textContent = "Loading WebLLM...";
+      webllmStatus = "loading"; btn.disabled = true; btn.textContent = "Loading..."; updateStatus();
+      try {
+        if (!webllmLib) webllmLib = await import("https://esm.run/@mlc-ai/web-llm");
+        const list = webllmLib.prebuiltAppConfig?.model_list || [];
+        if (list.length && !list.some(m => m.model_id === desired)) desired = list.find(m => /Qwen2\.5-1\.5B|Llama-3\.2-1B/i.test(m.model_id))?.model_id || desired;
+        if (mlcEngine) { try { await mlcEngine.unload(); } catch {} mlcEngine = null; }
+        mlcEngine = await webllmLib.CreateMLCEngine(desired, {
+          initProgressCallback: (r) => { const pct = Math.round((r.progress || 0) * 100); bar.style.width = `${Math.max(6, pct)}%`; txt.textContent = r.text || `${pct}%`; }
+        });
+        webllmStatus = "ready"; bar.style.width = "100%"; txt.textContent = "Ready on WebGPU";
+        setTimeout(() => wrap.classList.remove("visible"), 2000);
+      } catch (err) { webllmStatus = "error"; txt.textContent = err?.message || String(err); }
+      finally { btn.disabled = false; btn.textContent = webllmStatus === "ready" ? "Switch Model" : "Load Model on GPU"; updateStatus(); }
+    }
+
+    function isAiReady() { return state.engine === "groq" ? Boolean(state.groqKey?.trim()) : (webllmStatus === "ready" && Boolean(mlcEngine)); }
+
+    async function callLLM(messages, onToken) {
+      let full = "";
+      if (state.engine === "groq") {
+        const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: { "Authorization": `Bearer ${state.groqKey.trim()}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ model: state.groqModel, messages, temperature: 0.4, max_tokens: 1600, stream: true })
+        });
+        if (!res.ok) throw new Error(`Groq error (${res.status})`);
+        const reader = res.body.getReader(), dec = new TextDecoder(); let buf = "";
+        while (true) {
+          const { value, done } = await reader.read(); if (done) break;
+          buf += dec.decode(value, { stream: true });
+          const lines = buf.split("\n"); buf = lines.pop() || "";
+          for (const l of lines) {
+            const t = l.trim(); if (!t.startsWith("data:")) continue;
+            const p = t.slice(5).trim(); if (p === "[DONE]") break;
+            try { const d = JSON.parse(p).choices?.[0]?.delta?.content || ""; if (d) { full += d; onToken(full); } } catch {}
+          }
+        }
+        return full;
+      } else {
+        const chunks = await mlcEngine.chat.completions.create({ messages, temperature: 0.4, max_tokens: 1600, stream: true });
+        for await (const c of chunks) { const d = c.choices?.[0]?.delta?.content || ""; if (d) { full += d; onToken(full); } }
+        return full;
+      }
+    }
+
+    async function generateAiKungFuScript() {
+      const req = document.getElementById("ai-routine-prompt").value.trim() || "8-move Shaolin and Wudang combination";
+      const log = document.getElementById("ai-log");
+
+      if (!isAiReady()) {
+        const low = req.toLowerCase();
+        const picked = [];
+        if (/wudang|武当|bagua|spiral/.test(low) && !/shaolin|少林/.test(low)) picked.push(...WUDANG_MOVES.slice(0, 8));
+        else if (/shaolin|少林|luohan|tiger/.test(low) && !/wudang|武当/.test(low)) picked.push(...SHAOLIN_MOVES.slice(0, 8));
+        else picked.push(...SHAOLIN_MOVES.slice(0, 4), ...WUDANG_MOVES.slice(3, 7));
+        state.formTitle = `Custom: ${req.slice(0, 48)}`;
+        state.moves = JSON.parse(JSON.stringify(picked));
+        currentPhase = state.playMode === "slow_explain" ? "slow" : "full";
+        manualMode = false; movieTime = 0; lastMoveIdx = -1; resetTrails(); playing = true;
+        log.textContent = `Built ${state.moves.length}-move Shaolin/Wudang body script for "${req}".\n(Load WebGPU or add a Groq API key above for brand-new LLM-choreographed joint sequences!)`;
+        saveState(); renderAllUI(); switchTab("stage");
+        return;
+      }
+
+      if (busy) return;
+      busy = true;
+      const btn = document.getElementById("btn-ai-choreo");
+      btn.disabled = true; btn.textContent = `Choreographing via ${state.engine === "groq" ? "Groq LPU" : "WebGPU"}...`;
+      log.textContent = "Generating full-body Shaolin/Wudang joint-angle script...";
+
+      const sys = `You are a Chinese Kung Fu (少林拳 & 武当拳) 3D choreographer. Output ONLY valid JSON defining a 6-to-8 move routine controlling body parts:
+{"title":"Routine Title","moves":[{"school":"shaolin|wudang","move":"English Name","chinese":"中文招式","duration":4.0,"breath":"Cue","narration":"1 crisp sentence","body":{"stanceDrop":0.16,"hipShiftX":0,"hipYaw":20,"torsoYaw":15,"torsoLean":8,"headYaw":-10,"lArmPitch":85,"lArmYaw":20,"lElbow":25,"rArmPitch":85,"rArmYaw":-15,"rElbow":15,"lLegOpen":22,"lLegFwd":36,"lKnee":52,"rLegOpen":22,"rLegFwd":-20,"rKnee":16}}]}`;
+
+      try {
+        const raw = await callLLM([{ role: "system", content: sys }, { role: "user", content: `Choreograph: ${req}` }], (p) => { log.textContent = p; });
+        const m = raw.match(/\{[\s\S]*\}/);
+        if (m) {
+          const parsed = JSON.parse(m[0]);
+          if (Array.isArray(parsed.moves) && parsed.moves.length) {
+            state.formTitle = parsed.title || req.slice(0, 52);
+            state.moves = parsed.moves.map((mv, i) => ({
+              school: mv.school === "wudang" ? "wudang" : "shaolin",
+              move: mv.move || `Move ${i + 1}`,
+              chinese: mv.chinese || "武术",
+              duration: Math.max(3, Math.min(7, Number(mv.duration) || 4.0)),
+              breath: mv.breath || "Power",
+              narration: mv.narration || "Execute with rooted legs and crisp waist alignment.",
+              body: { ...DEFAULT_POSE, ...(mv.body || {}) }
+            }));
+            currentPhase = state.playMode === "slow_explain" ? "slow" : "full";
+            manualMode = false; movieTime = 0; lastMoveIdx = -1; resetTrails(); playing = true;
+            saveState(); renderAllUI(); switchTab("stage");
+          }
+        }
+      } catch (e) { log.textContent = `AI fallback (${e?.message || e})`; }
+      finally { busy = false; btn.disabled = false; btn.innerHTML = "&#10024; Generate Body-Part Script"; }
+    }
+
+    /* =========================================================================
+       WEBCODECS .MP4 EXPORT
+       ========================================================================= */
+    async function exportMp4Video() {
+      if (exporting) return;
+      if (typeof VideoEncoder === "undefined" || typeof VideoFrame === "undefined") { alert("WebCodecs VideoEncoder unavailable."); return; }
+      const btn = document.getElementById("btn-export-mp4");
+      const wrap = document.getElementById("export-progress"), bar = document.getElementById("export-bar"), txt = document.getElementById("export-text");
+      exporting = true; playing = false; stopCueVoice();
+      btn.disabled = true; wrap.classList.add("visible"); bar.style.width = "4%"; txt.textContent = "Loading mp4-muxer...";
+      try {
+        const { Muxer, ArrayBufferTarget } = await import("https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.mjs");
+        const fps = 30, W = 960, H = 540, prevW = canvas.width, prevH = canvas.height;
+        renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix();
+        const comp = document.createElement("canvas"); comp.width = W; comp.height = H;
+        const c2 = comp.getContext("2d");
+        const target = new ArrayBufferTarget();
+        const muxer = new Muxer({ target, video: { codec: "avc", width: W, height: H }, fastStart: "in-memory" });
+        const encoder = new VideoEncoder({ output: (c, m) => muxer.addVideoChunk(c, m), error: (e) => { throw e; } });
+        encoder.configure({ codec: "avc1.42001f", width: W, height: H, bitrate: 3_000_000, framerate: fps });
+
+        const tot = Math.min(35, Math.max(4, totalDuration())), totalFrames = Math.round(tot * fps);
+        resetTrails();
+        for (let f = 0; f < totalFrames; f++) {
+          const t = f / fps; renderOneFrame(t, 1 / fps); c2.drawImage(canvas, 0, 0, W, H);
+          const info = getMoveAt(t);
+          if (info?.move) {
+            const sub = `${info.move.chinese || ""} ${info.move.move}`;
+            c2.font = "600 17px Inter, sans-serif";
+            const tw = Math.min(W - 50, c2.measureText(sub).width + 30);
+            c2.fillStyle = "rgba(18, 12, 10, 0.86)"; c2.fillRect((W - tw) / 2, H - 50, tw, 32);
+            c2.fillStyle = "#fafaf9"; c2.textAlign = "center"; c2.fillText(sub, W / 2, H - 28, W - 70);
+          }
+          const frame = new VideoFrame(comp, { timestamp: Math.round((f * 1_000_000) / fps) });
+          encoder.encode(frame, { keyFrame: f % 60 === 0 }); frame.close();
+          if (f % 15 === 0) { const pct = Math.round(((f + 1) / totalFrames) * 100); bar.style.width = `${pct}%`; txt.textContent = `Encoding MP4: ${pct}%`; await new Promise(r => setTimeout(r, 0)); }
+        }
+        await encoder.flush(); muxer.finalize();
+        const url = URL.createObjectURL(new Blob([target.buffer], { type: "video/mp4" }));
+        const a = document.createElement("a"); a.href = url; a.download = `kungfu_3d_${state.schoolId || "form"}.mp4`; a.click(); URL.revokeObjectURL(url);
+        txt.textContent = "MP4 exported!"; setTimeout(() => wrap.classList.remove("visible"), 1800);
+        renderer.setSize(prevW, prevH, false); resizeStage();
+      } catch (err) { txt.textContent = `Export error: ${err?.message || err}`; }
+      finally { exporting = false; btn.disabled = false; }
+    }
+
+    /* =========================================================================
+       UI RENDERING, SCRIPT EDITOR & MANUAL BODY SLIDERS
+       ========================================================================= */
+    const RIG_SLIDER_GROUPS = [
+      { title: "Core, Hips & Head", sliders: [
+        { key: "stanceDrop", label: "Stance Depth", min: 0, max: 0.25, step: 0.01 },
+        { key: "hipShiftX", label: "Weight Shift", min: -0.2, max: 0.2, step: 0.01 },
+        { key: "hipYaw", label: "Hip Yaw (°)", min: -55, max: 55, step: 1 },
+        { key: "torsoYaw", label: "Spine Twist (°)", min: -40, max: 40, step: 1 },
+        { key: "torsoLean", label: "Torso Lean (°)", min: -10, max: 22, step: 1 },
+        { key: "headYaw", label: "Head Gaze (°)", min: -45, max: 45, step: 1 }
+      ]},
+      { title: "Left Arm & Elbow", sliders: [
+        { key: "lArmPitch", label: "Raise Forward/Up (°)", min: -10, max: 135, step: 1 },
+        { key: "lArmYaw", label: "Open Wide/Across (°)", min: -55, max: 85, step: 1 },
+        { key: "lElbow", label: "Elbow Fold (°)", min: 0, max: 115, step: 1 }
+      ]},
+      { title: "Right Arm & Elbow", sliders: [
+        { key: "rArmPitch", label: "Raise Forward/Up (°)", min: -10, max: 135, step: 1 },
+        { key: "rArmYaw", label: "Open Wide/Across (°)", min: -55, max: 85, step: 1 },
+        { key: "rElbow", label: "Elbow Fold (°)", min: 0, max: 115, step: 1 }
+      ]},
+      { title: "Legs & Knees", sliders: [
+        { key: "lLegOpen", label: "Left Width (°)", min: 0, max: 42, step: 1 },
+        { key: "lLegFwd", label: "Left Kick/Step (°)", min: -30, max: 78, step: 1 },
+        { key: "lKnee", label: "Left Knee (°)", min: 5, max: 105, step: 1 },
+        { key: "rLegOpen", label: "Right Width (°)", min: 0, max: 42, step: 1 },
+        { key: "rLegFwd", label: "Right Kick/Step (°)", min: -30, max: 78, step: 1 },
+        { key: "rKnee", label: "Right Knee (°)", min: 5, max: 105, step: 1 }
+      ]}
+    ];
+
+    function renderManualRigSliders() {
+      document.getElementById("manual-rig-grid").innerHTML = RIG_SLIDER_GROUPS.map(g => `
+        <div class="rig-group">
+          <h4>${esc(g.title)}</h4>
+          ${g.sliders.map(s => `
+            <label class="slider-row">
+              <div><span>${esc(s.label)}</span><span id="val-${s.key}">${manualPose[s.key]}</span></div>
+              <input type="range" min="${s.min}" max="${s.max}" step="${s.step}" value="${manualPose[s.key]}" oninput="onManualSlider('${s.key}', Number(this.value))" />
+            </label>
+          `).join("")}
+        </div>
+      `).join("");
+    }
+
+    function onManualSlider(key, val) {
+      manualMode = true; playing = false;
+      document.getElementById("btn-play").innerHTML = "&#9654; Play Form";
+      manualPose[key] = val;
+      const lbl = document.getElementById(`val-${key}`); if (lbl) lbl.textContent = val;
+      document.getElementById("script-live-box").textContent = JSON.stringify({ move: "Custom Manual Pose", body: manualPose }, null, 2);
+    }
+
+    function capturePoseToScript() {
+      state.moves.push({
+        school: state.schoolId === "wudang" ? "wudang" : "shaolin",
+        move: `Custom Move ${state.moves.length + 1}`, chinese: "自创", duration: 4.0, breath: "Focus",
+        narration: "Execute your custom Shaolin or Wudang posture with rooted balance.", body: { ...manualPose }
+      });
+      manualMode = false; saveState(); renderAllUI(); switchTab("stage");
+    }
+    function exitManualMode() { manualMode = false; playing = true; document.getElementById("btn-play").innerHTML = "&#9724; Pause"; switchTab("stage"); }
+
+    function renderAllUI() {
+      document.getElementById("form-title").textContent = state.formTitle || "少林拳 & 武当拳";
+      document.getElementById("avatar-select").value = state.avatarId || "elena";
+      document.getElementById("playmode-select").value = state.playMode || "two_phase";
+      document.getElementById("fastspeed-select").value = String(state.fastSpeed || 2.6);
+      document.getElementById("cam-select").value = state.camPreset || "front";
+      document.getElementById("badge-moves").textContent = (state.moves || []).length;
+
+      document.getElementById("school-presets-row").innerHTML =
+        `<span class="label" style="margin-right:2px;">School</span>` +
+        SCHOOL_FORMS.map(f => `<button class="school-btn ${f.css} ${f.id === state.schoolId ? "active" : ""}" data-school="${f.id}" onclick="selectSchoolForm('${f.id}')">${esc(f.shortLabel)}</button>`).join("");
+
+      document.getElementById("scene-strip").innerHTML = (state.moves || []).map((m, i) =>
+        `<div class="scene-block" onclick="jumpToMove(${i})" title="${esc(m.move)}"><div class="scene-block-fill"></div></div>`
+      ).join("");
+
+      document.getElementById("turn-strip").innerHTML = (state.moves || []).map((m, i) => `
+        <button class="turn-card ${i === 0 ? "active" : ""}" onclick="jumpToMove(${i})">
+          <div class="turn-head"><span>${esc(m.chinese || "武")}</span><span class="pill gold" style="font-size:9.5px; padding:1px 6px;">${m.school === "wudang" ? "武当" : "少林"}</span></div>
+          <span class="turn-topic">${esc(m.move)}</span>
+          <span class="turn-line">${esc(m.narration)}</span>
+        </button>
+      `).join("");
+
+      document.getElementById("script-json-editor").value = JSON.stringify({ title: state.formTitle, moves: state.moves }, null, 2);
+      renderManualRigSliders();
+      document.getElementById("webllm-model").value = state.webllmModel;
+      document.getElementById("groq-model").value = state.groqModel;
+      document.getElementById("groq-key").value = state.groqKey;
+      updateStatus();
+    }
+
+    function selectSchoolForm(schoolId) {
+      const f = SCHOOL_FORMS.find(x => x.id === schoolId) || SCHOOL_FORMS[0];
+      state.schoolId = f.id; state.formTitle = f.title;
+      state.moves = JSON.parse(JSON.stringify(f.moves));
+      currentPhase = state.playMode === "slow_explain" ? "slow" : "full";
+      stopCueVoice(); manualMode = false; movieTime = 0; lastMoveIdx = -1; resetTrails();
+      playing = true; document.getElementById("btn-play").innerHTML = "&#9724; Pause";
+      saveState(); renderAllUI();
+    }
+
+    function applyScriptEditor() {
+      const stEl = document.getElementById("script-editor-status");
+      try {
+        const parsed = JSON.parse(document.getElementById("script-json-editor").value);
+        const list = Array.isArray(parsed) ? parsed : parsed.moves;
+        if (!Array.isArray(list) || !list.length) throw new Error("JSON must include a non-empty 'moves' array.");
+        state.formTitle = parsed.title || state.formTitle;
+        state.moves = list.map((m, i) => ({
+          school: m.school === "wudang" ? "wudang" : "shaolin",
+          move: m.move || `Move ${i + 1}`, chinese: m.chinese || "武",
+          duration: Math.max(2.0, Number(m.duration) || 4.0), breath: m.breath || "Power",
+          narration: m.narration || "", body: { ...DEFAULT_POSE, ...(m.body || {}) }
+        }));
+        currentPhase = state.playMode === "slow_explain" ? "slow" : "full";
+        manualMode = false; movieTime = 0; lastMoveIdx = -1; resetTrails(); playing = true;
+        stEl.textContent = `Applied ${state.moves.length} moves cleanly!`;
+        saveState(); renderAllUI(); switchTab("stage");
+      } catch (err) { stEl.textContent = `JSON error: ${err?.message || err}`; }
+    }
+
+    function downloadScriptJson() {
+      const url = URL.createObjectURL(new Blob([JSON.stringify({ title: state.formTitle, moves: state.moves }, null, 2)], { type: "application/json" }));
+      const a = document.createElement("a"); a.href = url; a.download = `kungfu_script_${state.schoolId || "custom"}.json`; a.click(); URL.revokeObjectURL(url);
+    }
+
+    function changeAvatar() { state.avatarId = document.getElementById("avatar-select").value; saveState(); loadAvatar(state.avatarId); }
+    function onPlayModeChange() {
+      state.playMode = document.getElementById("playmode-select").value;
+      currentPhase = state.playMode === "slow_explain" ? "slow" : "full";
+      stopCueVoice(); movieTime = 0; lastMoveIdx = -1; resetTrails(); playing = true;
+      document.getElementById("btn-play").innerHTML = "&#9724; Pause";
+      saveState(); renderOneFrame(0, 0.016);
+    }
+    function onFastSpeedChange() { state.fastSpeed = Number(document.getElementById("fastspeed-select").value) || 2.6; saveState(); renderOneFrame(movieTime, 0.016); }
+    function startSlowMoExplain() {
+      manualMode = false; currentPhase = "slow"; stopCueVoice(); movieTime = 0; lastMoveIdx = -1; resetTrails(); playing = true;
+      document.getElementById("btn-play").innerHTML = "&#9724; Pause"; renderOneFrame(0, 0.016);
+    }
+    function togglePlay() {
+      manualMode = false;
+      if (!playing && movieTime >= totalDuration() - 0.1) { currentPhase = state.playMode === "slow_explain" ? "slow" : "full"; movieTime = 0; lastMoveIdx = -1; resetTrails(); }
+      playing = !playing; document.getElementById("btn-play").innerHTML = playing ? "&#9724; Pause" : "&#9654; Play Form";
+      if (!playing) stopCueVoice();
+    }
+    function restartForm() {
+      manualMode = false; currentPhase = state.playMode === "slow_explain" ? "slow" : "full";
+      stopCueVoice(); movieTime = 0; lastMoveIdx = -1; resetTrails(); playing = true;
+      document.getElementById("btn-play").innerHTML = "&#9724; Pause"; renderOneFrame(0, 0.016);
+    }
+    function jumpToMove(idx) {
+      manualMode = false; currentPhase = "slow"; stopCueVoice();
+      let acc = 0; for (let i = 0; i < idx; i++) acc += getMoveDur(state.moves[i]);
+      movieTime = acc + getMoveDur(state.moves[idx]) * 0.72; lastMoveIdx = -1; resetTrails(); playing = false;
+      document.getElementById("btn-play").innerHTML = "&#9654; Play Form";
+      if (state.moves[idx]?.body) { manualPose = { ...DEFAULT_POSE, ...state.moves[idx].body }; renderManualRigSliders(); }
+      switchTab("stage"); renderOneFrame(movieTime, 0.016);
+      if (state.moves[idx]) speakCue(`${state.moves[idx].move}. ${state.moves[idx].narration || ""}`);
+    }
+
+    function switchTab(id) {
+      state.activeTab = id; saveState();
+      ["stage", "script", "rig", "ai"].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle("active", t === id);
+        document.getElementById(`panel-${t}`).classList.toggle("active", t === id);
+      });
+      if (id === "stage") setTimeout(resizeStage, 40);
+    }
+    function selectEngine(eng) {
+      state.engine = eng; saveState();
+      document.getElementById("btn-eng-webllm").classList.toggle("active", eng === "webllm");
+      document.getElementById("btn-eng-groq").classList.toggle("active", eng === "groq");
+      document.getElementById("cfg-webllm").style.display = eng === "webllm" ? "flex" : "none";
+      document.getElementById("cfg-groq").style.display = eng === "groq" ? "flex" : "none";
+      updateStatus();
+    }
+    function savePrefs() {
+      state.webllmModel = document.getElementById("webllm-model").value;
+      state.groqModel = document.getElementById("groq-model").value;
+      state.groqKey = document.getElementById("groq-key").value;
+      saveState(); updateStatus();
+    }
+    function toggleKey() {
+      const inp = document.getElementById("groq-key"), btn = document.getElementById("btn-show-key");
+      const hide = inp.type === "text"; inp.type = hide ? "password" : "text"; btn.textContent = hide ? "Show" : "Hide";
+    }
+
+    Object.assign(window, {
+      switchTab, selectSchoolForm, changeAvatar, onPlayModeChange, onFastSpeedChange, startSlowMoExplain,
+      setCameraPreset, togglePlay, restartForm, jumpToMove, applyScriptEditor, downloadScriptJson,
+      onManualSlider, capturePoseToScript, exitManualMode,
+      generateAiKungFuScript, selectEngine, initWebLLM, savePrefs, toggleKey, exportMp4Video
+    });
+
+    /* =========================================================================
+       BOOT SHAOLIN & WUDANG 3D
+       ========================================================================= */
+    currentPhase = state.playMode === "slow_explain" ? "slow" : "full";
+    selectEngine(state.engine);
+    switchTab(state.activeTab || "stage");
+    renderAllUI();
+    detectWebGPU();
+    resizeStage();
+    document.getElementById("btn-play").innerHTML = "&#9724; Pause";
+    animate();
+    loadAvatar(state.avatarId || "elena");
+  </script>
+</body>
+</html>
