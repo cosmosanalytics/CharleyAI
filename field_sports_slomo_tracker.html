@@ -771,91 +771,308 @@
     const AVATAR_URL = "https://cdn.jsdelivr.net/gh/met4citizen/TalkingHead@main/avatars/brunette.glb";
 
     /* =========================================================================
-       5 OLYMPIC TRACK & FIELD EVENTS WITH BIOMECHANICS KEYFRAMES & PROPS
+       5 OLYMPIC TRACK & FIELD EVENTS — ACCURATE PROCEDURAL BIOMECHANICS ENGINE
        ========================================================================= */
     const DEFAULT_POSE = {
-      posX: 0, posY: 0, posZ: 0, hipYaw: 0, torsoYaw: 0, torsoLean: 5, headYaw: 0,
-      lArmPitch: 12, lArmYaw: 14, lElbow: 20, rArmPitch: 12, rArmYaw: 14, rElbow: 20,
-      lLegOpen: 8, lLegFwd: 0, lKnee: 10, rLegOpen: 8, rLegFwd: 0, rKnee: 10
+      posX: 0, posY: 0, posZ: 0,
+      hipYaw: 0, bodyPitch: 0, bodyRoll: 0,
+      torsoYaw: 0, torsoLean: 6, headYaw: 0,
+      armPlane: "sagittal", // "sagittal" (true front-back running swing) | "martial" (inward flex)
+      lArmPitch: 12, lArmYaw: 6, lElbow: 20,
+      rArmPitch: 12, rArmYaw: 6, rElbow: 20,
+      lLegOpen: 6, lLegFwd: 0, lKnee: 10,
+      rLegOpen: 6, rLegFwd: 0, rKnee: 10
     };
 
     const FIELD_EVENTS = [
       {
         id: "javelin", name: "Javelin Throw", icon: "🎯", prop: "javelin", duration: 3.2,
-        optimalAngle: 36, peakSpeed: 28.6, estMark: "78.4 m",
-        releaseFrac: 0.64,
+        optimalAngle: 36, estMark: "81.4 m", releaseFrac: 0.62,
         phases: [
-          { t: 0.00, name: "1. Crossover Run", tip: "Accelerate smoothly with javelin withdrawn behind shoulder and eyes fixed on throwing sector.",
-            body: { posX: 0, posY: 0, posZ: -1.8, hipYaw: -42, torsoYaw: -18, torsoLean: 4, headYaw: 52, lArmPitch: 74, lArmYaw: 12, lElbow: 28, rArmPitch: -34, rArmYaw: 64, rElbow: 10, lLegOpen: 10, lLegFwd: 38, lKnee: 46, rLegOpen: 10, rLegFwd: -28, rKnee: 28 } },
-          { t: 0.36, name: "2. Impulse Plant", tip: "Left blocking leg plants firmly ahead of center of mass, creating elastic hip-to-shoulder torque.",
-            body: { posX: 0, posY: 0, posZ: -0.5, hipYaw: -28, torsoYaw: -32, torsoLean: -10, headYaw: 46, lArmPitch: 86, lArmYaw: 8, lElbow: 18, rArmPitch: -26, rArmYaw: 78, rElbow: 12, lLegOpen: 14, lLegFwd: 44, lKnee: 22, rLegOpen: 14, rLegFwd: -32, rKnee: 34 } },
-          { t: 0.64, name: "3. Whip Release (36°)", tip: "Hips snap square first; right elbow leads high overhead before accelerating javelin at 36° launch angle!",
-            body: { posX: 0, posY: 0.04, posZ: 0.25, hipYaw: 12, torsoYaw: 24, torsoLean: 14, headYaw: -18, lArmPitch: 24, lArmYaw: 46, lElbow: 88, rArmPitch: 132, rArmYaw: 12, rElbow: 14, lLegOpen: 14, lLegFwd: 34, lKnee: 16, rLegOpen: 14, rLegFwd: -22, rKnee: 24 } },
-          { t: 1.00, name: "4. Reverse Recovery", tip: "Right leg hops forward to absorb momentum cleanly behind the foul line while watching flight arc.",
-            body: { posX: 0, posY: 0, posZ: 0.85, hipYaw: 22, torsoYaw: 16, torsoLean: 18, headYaw: -22, lArmPitch: 36, lArmYaw: 52, lElbow: 40, rArmPitch: 52, rArmYaw: -34, rElbow: 48, lLegOpen: 14, lLegFwd: -24, lKnee: 44, rLegOpen: 14, rLegFwd: 36, rKnee: 56 } }
+          { t: 0.00, name: "1. Crossover Strides", tip: "Sideways cyclic crossover steps with throwing arm withdrawn straight back and javelin aligned along the throwing corridor." },
+          { t: 0.42, name: "2. Stiff Left-Leg Block", tip: "Left blocking leg plants straight ahead of center of mass, creating an arched bow and 38° hip-before-shoulder separation." },
+          { t: 0.62, name: "3. Overhead Whip (36°)", tip: "Hips snap square first, right elbow leads high overhead, then whips straight through to launch javelin at 36°." },
+          { t: 0.84, name: "4. Reverse Recovery", tip: "Right leg hops forward behind the foul arc to arrest forward momentum while the javelin flies along its ballistic arc." }
         ]
       },
       {
-        id: "longjump", name: "Long Jump", icon: "🏅", prop: "none", duration: 3.0,
-        optimalAngle: 22, peakSpeed: 10.4, estMark: "8.18 m",
-        releaseFrac: 0.34,
+        id: "longjump", name: "Long Jump", icon: "🏅", prop: "pit", duration: 3.0,
+        optimalAngle: 22, estMark: "8.24 m", releaseFrac: 0.36,
         phases: [
-          { t: 0.00, name: "1. Sprint Approach", tip: "Tall sprint posture hitting peak horizontal runway velocity into the penultimate stride.",
-            body: { posX: 0, posY: 0, posZ: -2.1, hipYaw: 4, torsoYaw: -10, torsoLean: 12, headYaw: 0, lArmPitch: 72, lArmYaw: 6, lElbow: 88, rArmPitch: -24, rArmYaw: 12, rElbow: 84, lLegOpen: 8, lLegFwd: 52, lKnee: 74, rLegOpen: 8, rLegFwd: -32, rKnee: 36 } },
-          { t: 0.34, name: "2. Board Takeoff (22°)", tip: "Left leg extends explosively off the board while right knee & both arms punch skyward for vertical lift.",
-            body: { posX: 0, posY: 0.14, posZ: -0.9, hipYaw: 0, torsoYaw: 6, torsoLean: -4, headYaw: 0, lArmPitch: 112, lArmYaw: 12, lElbow: 64, rArmPitch: 118, rArmYaw: 10, rElbow: 58, lLegOpen: 8, lLegFwd: -24, lKnee: 12, rLegOpen: 8, rLegFwd: 76, rKnee: 92 } },
-          { t: 0.68, name: "3. Mid-Air Hang", tip: "At apex (1.55m CoM), sweep arms overhead and arch smoothly to counter forward rotation before leg swing.",
-            body: { posX: 0, posY: 0.62, posZ: 0.45, hipYaw: 0, torsoYaw: 0, torsoLean: -10, headYaw: 0, lArmPitch: 132, lArmYaw: 18, lElbow: 24, rArmPitch: 132, rArmYaw: 18, rElbow: 24, lLegOpen: 10, lLegFwd: 52, lKnee: 64, rLegOpen: 10, rLegFwd: 58, rKnee: 68 } },
-          { t: 1.00, name: "4. Sand Pit Landing", tip: "Extend heels far ahead of center of mass and sweep arms forward to carry hips cleanly past heel marks.",
-            body: { posX: 0, posY: 0.04, posZ: 1.85, hipYaw: 0, torsoYaw: 0, torsoLean: 24, headYaw: 0, lArmPitch: 74, lArmYaw: 10, lElbow: 22, rArmPitch: 74, rArmYaw: 10, rElbow: 22, lLegOpen: 12, lLegFwd: 68, lKnee: 34, rLegOpen: 12, rLegFwd: 68, rKnee: 34 } }
+          { t: 0.00, name: "1. Runway Sprint", tip: "High-knee sprint strides building peak horizontal speed down the track toward the white takeoff board." },
+          { t: 0.36, name: "2. Board Takeoff (22°)", tip: "After a slight penultimate CoM dip, left leg drives explosively off the board while right knee & arms punch skyward." },
+          { t: 0.62, name: "3. Ballistic Hang & Pike", tip: "Along a true parabolic CoM arc, arms sweep overhead to balance rotation before shooting heels far ahead of hips." },
+          { t: 0.86, name: "4. Sand Pit Landing", tip: "Heels strike the sand pit well ahead of the hips as arms sweep forward to carry the body past the landing mark." }
         ]
       },
       {
-        id: "sprint", name: "100m Sprint Drive", icon: "🏃", prop: "none", duration: 2.2,
-        optimalAngle: 45, peakSpeed: 11.2, estMark: "9.89 s",
-        releaseFrac: 0.15,
+        id: "sprint", name: "100m Sprint Drive", icon: "🏃", prop: "none", duration: 2.0,
+        optimalAngle: 45, estMark: "9.86 s", releaseFrac: 0.20,
         phases: [
-          { t: 0.00, name: "1. Block Drive (45°)", tip: "Low shin angle (~45°) pushes horizontally against track; powerful aggressive arm drive builds acceleration.",
-            body: { posX: 0, posY: 0, posZ: -1.8, hipYaw: 4, torsoYaw: -12, torsoLean: 24, headYaw: 0, lArmPitch: 86, lArmYaw: 6, lElbow: 88, rArmPitch: -30, rArmYaw: 10, rElbow: 86, lLegOpen: 8, lLegFwd: 62, lKnee: 84, rLegOpen: 8, rLegFwd: -34, rKnee: 16 } },
-          { t: 0.34, name: "2. Flight Stride A", tip: "Full triple extension at rear ankle-knee-hip while lead knee snaps high parallel to track.",
-            body: { posX: 0, posY: 0.14, posZ: -0.6, hipYaw: -4, torsoYaw: 12, torsoLean: 16, headYaw: 0, lArmPitch: -26, lArmYaw: 10, lElbow: 86, rArmPitch: 88, rArmYaw: 6, rElbow: 88, lLegOpen: 8, lLegFwd: -32, lKnee: 22, rLegOpen: 8, rLegFwd: 74, rKnee: 92 } },
-          { t: 0.68, name: "3. Mid-Stance Strike", tip: "Foot strikes directly beneath center of mass to minimize braking impulse and maximize elastic rebound.",
-            body: { posX: 0, posY: 0.02, posZ: 0.6, hipYaw: 4, torsoYaw: -10, torsoLean: 10, headYaw: 0, lArmPitch: 84, lArmYaw: 6, lElbow: 88, rArmPitch: -26, rArmYaw: 10, rElbow: 86, lLegOpen: 8, lLegFwd: 70, lKnee: 88, rLegOpen: 8, rLegFwd: -30, rKnee: 26 } },
-          { t: 1.00, name: "4. Top-Speed Stride", tip: "Upright pelvic posture with relaxed shoulders and rapid scissor recovery through the finish zone.",
-            body: { posX: 0, posY: 0.12, posZ: 1.7, hipYaw: -4, torsoYaw: 10, torsoLean: 8, headYaw: 0, lArmPitch: -24, lArmYaw: 10, lElbow: 86, rArmPitch: 84, rArmYaw: 6, rElbow: 88, lLegOpen: 8, lLegFwd: -30, lKnee: 28, rLegOpen: 8, rLegFwd: 72, rKnee: 90 } }
+          { t: 0.00, name: "1. Block Drive (38° Lean)", tip: "Forward trunk lean with aggressive 90° sagittal arm drive and powerful triple extension pushing back into the track." },
+          { t: 0.32, name: "2. High-Knee Recovery", tip: "Swing heel folds tightly under the glute (115° knee flexion) for a fast compact lever before snapping knee forward." },
+          { t: 0.62, name: "3. Active Foot Strike", tip: "Foot paws actively down right beneath the center of mass to minimize braking and maximize elastic ground force." },
+          { t: 0.85, name: "4. Max-Velocity Upright", tip: "Pelvis rises upright (~10° lean) with relaxed shoulders, symmetric 90° cheek-to-hip arm swing, and rapid stride cadence." }
         ]
       },
       {
-        id: "shotput", name: "Shot Put Release", icon: "🏋️", prop: "shot", duration: 3.0,
-        optimalAngle: 41, peakSpeed: 14.1, estMark: "21.85 m",
-        releaseFrac: 0.66,
+        id: "shotput", name: "Shot Put (O'Brien Glide)", icon: "🏋️", prop: "shot", duration: 3.0,
+        optimalAngle: 41, estMark: "22.10 m", releaseFrac: 0.64,
         phases: [
-          { t: 0.00, name: "1. Low Power Load", tip: "Weight coils low over the rear right leg with shot tucked tightly against the neck/jaw.",
-            body: { posX: 0, posY: 0, posZ: -0.9, hipYaw: -52, torsoYaw: -28, torsoLean: 20, headYaw: 42, lArmPitch: 48, lArmYaw: -24, lElbow: 64, rArmPitch: 64, rArmYaw: 24, rElbow: 108, lLegOpen: 18, lLegFwd: 24, lKnee: 36, rLegOpen: 22, rLegFwd: -16, rKnee: 68 } },
-          { t: 0.36, name: "2. Hip Drive & Block", tip: "Right hip pivots violently toward the throwing sector while left arm sweeps wide to open chest torque.",
-            body: { posX: 0, posY: 0, posZ: -0.1, hipYaw: -14, torsoYaw: -22, torsoLean: 6, headYaw: 18, lArmPitch: 84, lArmYaw: 54, lElbow: 46, rArmPitch: 78, rArmYaw: 28, rElbow: 96, lLegOpen: 22, lLegFwd: 34, lKnee: 32, rLegOpen: 22, rLegFwd: -22, rKnee: 46 } },
-          { t: 0.66, name: "3. 41° Explosive Put", tip: "Full leg-to-chest extension launches the 7.26 kg shot cleanly upward and outward at an optimal 41° release!",
-            body: { posX: 0, posY: 0.08, posZ: 0.45, hipYaw: 16, torsoYaw: 22, torsoLean: 10, headYaw: -16, lArmPitch: 24, lArmYaw: 42, lElbow: 94, rArmPitch: 126, rArmYaw: -8, rElbow: 10, lLegOpen: 20, lLegFwd: 26, lKnee: 14, rLegOpen: 18, rLegFwd: -18, rKnee: 16 } },
-          { t: 1.00, name: "4. Ring Reverse", tip: "Drop center of mass onto right leg at the toe-board to arrest momentum without fouling.",
-            body: { posX: 0, posY: 0, posZ: 0.72, hipYaw: 28, torsoYaw: 18, torsoLean: 18, headYaw: -22, lArmPitch: 36, lArmYaw: 48, lElbow: 52, rArmPitch: 64, rArmYaw: -24, rElbow: 46, lLegOpen: 16, lLegFwd: -22, lKnee: 42, rLegOpen: 20, rLegFwd: 36, rKnee: 62 } }
+          { t: 0.00, name: "1. Rear-Facing Crouch", tip: "Facing 180° away from the sector, coiled low over the right leg with the 7.26 kg shot locked tightly against the neck." },
+          { t: 0.36, name: "2. Backward Glide & Plant", tip: "Explosive backward glide across the throwing circle into a coiled power stance with left blocking leg braced at toe-board." },
+          { t: 0.64, name: "3. 180° Torque & 41° Put", tip: "Hips unwind 180° toward the sector ahead of the chest, launching the shot off the shoulder at an optimal 41° angle." },
+          { t: 0.84, name: "4. Toe-Board Reverse", tip: "Switch feet dynamically at the toe-board to absorb momentum inside the circle while tracking the ballistic shot arc." }
         ]
       },
       {
-        id: "highjump", name: "High Jump Arch", icon: "🦘", prop: "bar", duration: 3.0,
-        optimalAngle: 52, peakSpeed: 7.8, estMark: "2.34 m",
-        releaseFrac: 0.36,
+        id: "highjump", name: "High Jump (Fosbury Flop)", icon: "🦘", prop: "bar", duration: 3.0,
+        optimalAngle: 52, estMark: "2.36 m", releaseFrac: 0.36,
         phases: [
-          { t: 0.00, name: "1. J-Curve Approach", tip: "Lean slightly inward along the curved approach to build rotational angular momentum before plant.",
-            body: { posX: -0.25, posY: 0, posZ: -1.7, hipYaw: 18, torsoYaw: 8, torsoLean: 10, headYaw: -14, lArmPitch: 64, lArmYaw: 14, lElbow: 86, rArmPitch: -18, rArmYaw: 18, rElbow: 82, lLegOpen: 10, lLegFwd: 42, lKnee: 62, rLegOpen: 10, rLegFwd: -26, rKnee: 32 } },
-          { t: 0.36, name: "2. Vertical Takeoff", tip: "Plant outside foot firmly and drive lead knee & arms vertically to convert horizontal speed into height.",
-            body: { posX: -0.05, posY: 0.16, posZ: -0.65, hipYaw: -20, torsoYaw: -16, torsoLean: -8, headYaw: 16, lArmPitch: 126, lArmYaw: 16, lElbow: 58, rArmPitch: 124, rArmYaw: 16, rElbow: 54, lLegOpen: 8, lLegFwd: -18, lKnee: 12, rLegOpen: 10, rLegFwd: 78, rKnee: 96 } },
-          { t: 0.68, name: "3. Bar Clearance Arch", tip: "Drop shoulders gently and elevate hips over the 2.34m bar in a poised Fosbury bridge before kicking shins clear.",
-            body: { posX: 0, posY: 0.82, posZ: 0.25, hipYaw: -48, torsoYaw: -12, torsoLean: -24, headYaw: 12, lArmPitch: 112, lArmYaw: 42, lElbow: 46, rArmPitch: 112, rArmYaw: 42, rElbow: 46, lLegOpen: 14, lLegFwd: 24, lKnee: 74, rLegOpen: 14, rLegFwd: 24, rKnee: 74 } },
-          { t: 1.00, name: "4. Mat Landing Tuck", tip: "Snap lower legs upward clear of the crossbar and tuck chin safely for a balanced upper-back mat landing.",
-            body: { posX: 0.05, posY: 0.14, posZ: 1.25, hipYaw: -34, torsoYaw: 0, torsoLean: 14, headYaw: 0, lArmPitch: 68, lArmYaw: 32, lElbow: 48, rArmPitch: 68, rArmYaw: 32, rElbow: 48, lLegOpen: 16, lLegFwd: 72, lKnee: 42, rLegOpen: 16, rLegFwd: 72, rKnee: 42 } }
+          { t: 0.00, name: "1. J-Curve Approach", tip: "Curved sprint strides leaning slightly inward to build angular momentum as you approach the takeoff zone." },
+          { t: 0.36, name: "2. Vertical Takeoff & Turn", tip: "Plant outside leg firmly and drive inside knee skyward while pivoting your back toward the yellow crossbar." },
+          { t: 0.62, name: "3. Supine Bar Arch", tip: "Body rotates horizontally supine (back to bar, belly to sky), arching hips high above the 2.36m bar as shoulders dip." },
+          { t: 0.84, name: "4. Shin Snap & Mat Land", tip: "Kick lower legs sharply upward to clear the bar cleanly before landing safely across the padded blue crash mat." }
         ]
       }
     ];
+
+    function smoothstep(a, b, x) {
+      const t = Math.max(0, Math.min(1, (x - a) / Math.max(1e-5, b - a)));
+      return t * t * (3 - 2 * t);
+    }
+
+    function evalEventBiomechanics(evId, f) {
+      const p = { ...DEFAULT_POSE };
+
+      if (evId === "sprint") {
+        // True cyclic 4-stride 100m sprint with sagittal 90° arm swing & front-side high-knee leg recovery!
+        const cyc = f * 2.2 * Math.PI * 2;
+        const sL = Math.sin(cyc);
+        const cL = Math.cos(cyc);
+        const sR = Math.sin(cyc + Math.PI);
+        const cR = Math.cos(cyc + Math.PI);
+
+        p.posZ = -2.2 + f * 4.4;
+        p.posY = Math.abs(Math.sin(cyc)) * 0.09; // subtle real flight bounce each stride
+        p.torsoLean = 34 - smoothstep(0, 0.7, f) * 23; // 34° drive -> 11° upright max velocity
+        p.hipYaw = -sL * 7;
+        p.torsoYaw = sL * 14; // counter-rotation between pelvis & shoulders!
+        p.armPlane = "sagittal";
+
+        // Contralateral arm-leg opposition: when Left leg drives forward (sL>0), Right arm drives forward!
+        p.rArmPitch = 28 + sL * 56; p.rArmYaw = 6; p.rElbow = 94 - sL * 14;
+        p.lArmPitch = 28 + sR * 56; p.lArmYaw = 6; p.lElbow = 94 - sR * 14;
+
+        // Real sprint leg cycle: thigh swings -32° (push-off) to +68° (high knee), shin folds 112° during recovery (c>0) & extends to 12° at toe-off!
+        p.lLegFwd = 16 + sL * 50;
+        p.lKnee = 48 + Math.max(0, cL) * 68 + Math.max(0, sL) * 28 - Math.max(0, -sL) * 34;
+        p.rLegFwd = 16 + sR * 50;
+        p.rKnee = 48 + Math.max(0, cR) * 68 + Math.max(0, sR) * 28 - Math.max(0, -sR) * 34;
+
+        const phaseIdx = f < 0.25 ? 0 : (f < 0.52 ? 1 : (f < 0.78 ? 2 : 3));
+        return { pose: p, phaseIdx };
+      }
+
+      if (evId === "longjump") {
+        // 0..0.36: Cyclic sprint approach -> penultimate dip -> 0.36..0.84: True parabolic ballistic flight -> 0.84..1.0: Sand pit landing!
+        p.armPlane = "sagittal";
+        if (f < 0.36) {
+          const u = f / 0.36;
+          const cyc = u * 1.45 * Math.PI * 2;
+          const sL = Math.sin(cyc), cL = Math.cos(cyc), sR = Math.sin(cyc + Math.PI), cR = Math.cos(cyc + Math.PI);
+          const dip = smoothstep(0.70, 0.92, u) * (1 - smoothstep(0.92, 1.0, u)) * 0.08;
+          p.posZ = -3.0 + u * 2.1; // reaches takeoff board at z = -0.9
+          p.posY = Math.max(0, Math.abs(Math.sin(cyc)) * 0.07 - dip);
+          p.torsoLean = 14 - u * 10;
+          p.torsoYaw = sL * 12;
+          p.rArmPitch = 28 + sL * 54; p.rElbow = 92;
+          p.lArmPitch = 28 + sR * 54; p.lElbow = 92;
+          p.lLegFwd = 14 + sL * 48; p.lKnee = 44 + Math.max(0, cL) * 64 + Math.max(0, sL) * 24 - Math.max(0, -sL) * 28;
+          p.rLegFwd = 14 + sR * 48; p.rKnee = 44 + Math.max(0, cR) * 64 + Math.max(0, sR) * 24 - Math.max(0, -sR) * 28;
+          return { pose: p, phaseIdx: u > 0.82 ? 1 : 0 };
+        } else if (f < 0.86) {
+          // Exact Newtonian parabolic flight trajectory!
+          const u = (f - 0.36) / 0.50;
+          p.posZ = -0.9 + u * 2.95; // flies from z=-0.9 into sand pit at z=+2.05
+          p.posY = 4 * 0.74 * u * (1 - u); // exact parabola peaking at +0.74m aerial lift!
+          const hangW = Math.sin(u * Math.PI);
+          const pikeW = smoothstep(0.55, 1.0, u);
+          p.torsoLean = -8 * hangW + 28 * pikeW;
+          p.bodyPitch = -6 * hangW + 14 * pikeW;
+          // Takeoff drive -> overhead hang sweep -> forward landing reach
+          p.lArmPitch = 115 + 30 * hangW - 72 * pikeW; p.lArmYaw = 14 * hangW; p.lElbow = 52 * (1 - hangW) + 18 * hangW;
+          p.rArmPitch = 122 + 24 * hangW - 78 * pikeW; p.rArmYaw = 14 * hangW; p.rElbow = 48 * (1 - hangW) + 18 * hangW;
+          // Takeoff split -> mid-air hang -> both legs shoot straight forward for landing!
+          const splitDecay = 1 - smoothstep(0.0, 0.45, u);
+          p.lLegFwd = -26 * splitDecay + 12 * hangW * (1 - pikeW) + 74 * pikeW;
+          p.lKnee   = 12 * splitDecay + 72 * hangW * (1 - pikeW) + 22 * pikeW;
+          p.rLegFwd = 74 * splitDecay + 18 * hangW * (1 - pikeW) + 74 * pikeW;
+          p.rKnee   = 92 * splitDecay + 68 * hangW * (1 - pikeW) + 22 * pikeW;
+          return { pose: p, phaseIdx: u < 0.22 ? 1 : 2 };
+        } else {
+          // Sand pit absorption & forward hip slide
+          const u = (f - 0.86) / 0.14;
+          p.posZ = 2.05 + u * 0.35;
+          p.posY = 0;
+          p.torsoLean = 28 + u * 10;
+          p.lArmPitch = 62 - u * 18; p.lElbow = 26;
+          p.rArmPitch = 62 - u * 18; p.rElbow = 26;
+          p.lLegFwd = 70 - u * 16; p.lKnee = 36 + u * 44;
+          p.rLegFwd = 70 - u * 16; p.rKnee = 36 + u * 44;
+          return { pose: p, phaseIdx: 3 };
+        }
+      }
+
+      if (evId === "javelin") {
+        // 0..0.42: Sideways cyclic crossover strides -> 0.42..0.58: Stiff left-leg block & 38° torso bow -> 0.58..0.68: Overhead whip release -> 0.68..1.0: Reverse hop!
+        p.armPlane = "martial";
+        if (f < 0.42) {
+          const u = f / 0.42;
+          const cyc = u * 1.6 * Math.PI * 2;
+          const sL = Math.sin(cyc), cL = Math.cos(cyc);
+          p.posZ = -2.4 + u * 1.75;
+          p.posY = Math.abs(sL) * 0.06;
+          p.hipYaw = -62; // hips sideways to throwing sector (+Z)
+          p.torsoYaw = -20; // shoulders turned ~82° sideways
+          p.torsoLean = -4 - u * 6;
+          p.headYaw = 76; // eyes locked forward down throwing sector!
+          p.lArmPitch = 82; p.lArmYaw = 58; p.lElbow = 20; // left arm aiming straight down sector (+Z)
+          p.rArmPitch = 78; p.rArmYaw = 86; p.rElbow = 10; // right arm fully withdrawn straight behind right shoulder (-Z)!
+          p.lLegOpen = 14; p.lLegFwd = 12 + sL * 34; p.lKnee = 34 + Math.max(0, cL) * 40;
+          p.rLegOpen = 14; p.rLegFwd = 12 - sL * 34; p.rKnee = 34 + Math.max(0, -cL) * 40;
+          return { pose: p, phaseIdx: 0 };
+        } else if (f < 0.62) {
+          // Stiff left-leg block + hip-before-shoulder whip acceleration!
+          const u = (f - 0.42) / 0.20;
+          const hipFire = smoothstep(0.15, 0.85, u);
+          const armWhip = smoothstep(0.45, 1.0, u);
+          p.posZ = -0.65 + u * 0.92;
+          p.posY = 0.02 * armWhip;
+          p.hipYaw = -62 + hipFire * 72; // hips unwind FIRST!
+          p.torsoYaw = -26 + armWhip * 44; // chest/shoulder lags behind hips (true elastic bow!)
+          p.torsoLean = -14 * (1 - armWhip) + 12 * armWhip;
+          p.headYaw = -(p.hipYaw + p.torsoYaw) * 0.88;
+          p.lArmPitch = 84 * (1 - armWhip) + 24 * armWhip; p.lArmYaw = 54 * (1 - armWhip) + 34 * armWhip; p.lElbow = 20 + armWhip * 74;
+          p.rArmPitch = 82 + armWhip * 56; p.rArmYaw = 86 * (1 - armWhip) + 6 * armWhip; p.rElbow = 12 + Math.sin(armWhip * Math.PI) * 58;
+          p.lLegOpen = 12; p.lLegFwd = 44 - armWhip * 12; p.lKnee = 14; // stiff blocking left leg!
+          p.rLegOpen = 14; p.rLegFwd = -30 + armWhip * 12; p.rKnee = 32;
+          return { pose: p, phaseIdx: u < 0.72 ? 1 : 2 };
+        } else {
+          // Follow-through & reverse recovery brake
+          const u = (f - 0.62) / 0.38;
+          const rev = smoothstep(0.0, 0.75, u);
+          p.posZ = 0.27 + rev * 0.58;
+          p.posY = Math.sin(Math.min(1, u * 1.4) * Math.PI) * 0.14; // small reverse hop!
+          p.hipYaw = 10 + rev * 14;
+          p.torsoYaw = 18 - rev * 6;
+          p.torsoLean = 12 + rev * 10;
+          p.headYaw = -16;
+          p.lArmPitch = 24 + rev * 18; p.lArmYaw = 42; p.lElbow = 82 - rev * 36;
+          p.rArmPitch = 138 - rev * 96; p.rArmYaw = 6 - rev * 38; p.rElbow = 14 + rev * 42;
+          p.lLegOpen = 12; p.lLegFwd = 32 - rev * 56; p.lKnee = 18 + rev * 38;
+          p.rLegOpen = 12; p.rLegFwd = -18 + rev * 54; p.rKnee = 32 + rev * 24;
+          return { pose: p, phaseIdx: u < 0.25 ? 2 : 3 };
+        }
+      }
+
+      if (evId === "shotput") {
+        // Real O'Brien Glide: Face 180° AWAY from sector -> glide backward -> 180° hip-to-shoulder torque -> 41° explosive put!
+        p.armPlane = "martial";
+        if (f < 0.36) {
+          const u = f / 0.36;
+          const glide = smoothstep(0.25, 1.0, u);
+          p.posZ = -1.15 + glide * 1.05;
+          p.posY = Math.sin(glide * Math.PI) * 0.08;
+          p.hipYaw = 180 - glide * 34; // facing BACKWARD (180°) away from throwing sector!
+          p.torsoYaw = 16;
+          p.torsoLean = 26 - glide * 10;
+          p.headYaw = 0;
+          p.lArmPitch = 36 + glide * 38; p.lArmYaw = 10; p.lElbow = 48;
+          p.rArmPitch = 62; p.rArmYaw = 26; p.rElbow = 118; // shot locked tightly against right neck/jaw!
+          p.lLegOpen = 12; p.lLegFwd = -22 + glide * 52; p.lKnee = 44 - glide * 24;
+          p.rLegOpen = 16; p.rLegFwd = 18; p.rKnee = 72 - glide * 18;
+          return { pose: p, phaseIdx: u < 0.45 ? 0 : 1 };
+        } else if (f < 0.64) {
+          // Explosive 180° torque & 41° punch release!
+          const u = (f - 0.36) / 0.28;
+          const hipTurn = smoothstep(0.0, 0.72, u);
+          const putSnap = smoothstep(0.35, 1.0, u);
+          p.posZ = -0.10 + u * 0.55;
+          p.posY = 0.06 * putSnap;
+          p.hipYaw = 146 - hipTurn * 136; // unwinds 146° -> 10° facing forward!
+          p.torsoYaw = 16 + (1 - putSnap) * 18 - putSnap * 2;
+          p.torsoLean = 16 * (1 - putSnap) + 8 * putSnap;
+          p.headYaw = -12 * putSnap;
+          p.lArmPitch = 78 * (1 - putSnap) + 26 * putSnap; p.lArmYaw = 58 * (1 - putSnap) + 40 * putSnap; p.lElbow = 34 + putSnap * 64;
+          p.rArmPitch = 66 + putSnap * 66; p.rArmYaw = 24 * (1 - putSnap) - 6 * putSnap; p.rElbow = 116 * (1 - putSnap) + 8 * putSnap;
+          p.lLegOpen = 18; p.lLegFwd = 34; p.lKnee = 26 * (1 - putSnap) + 12 * putSnap;
+          p.rLegOpen = 18; p.rLegFwd = -20; p.rKnee = 52 * (1 - putSnap) + 16 * putSnap;
+          return { pose: p, phaseIdx: u < 0.68 ? 1 : 2 };
+        } else {
+          // Toe-board reverse
+          const u = (f - 0.64) / 0.36;
+          const rev = smoothstep(0.0, 0.8, u);
+          p.posZ = 0.45 + rev * 0.22;
+          p.posY = Math.sin(Math.min(1, u * 1.4) * Math.PI) * 0.12;
+          p.hipYaw = 10 + rev * 24; p.torsoYaw = 14; p.torsoLean = 8 + rev * 14; p.headYaw = -18;
+          p.lArmPitch = 26 + rev * 20; p.lArmYaw = 46; p.lElbow = 82 - rev * 30;
+          p.rArmPitch = 132 - rev * 62; p.rArmYaw = -6 - rev * 22; p.rElbow = 10 + rev * 36;
+          p.lLegOpen = 16; p.lLegFwd = 34 - rev * 56; p.lKnee = 14 + rev * 42;
+          p.rLegOpen = 18; p.rLegFwd = -20 + rev * 56; p.rKnee = 18 + rev * 44;
+          return { pose: p, phaseIdx: u < 0.22 ? 2 : 3 };
+        }
+      }
+
+      // HIGH JUMP — TRUE CURVED APPROACH + SUPINE BACK-ARCHED FOSBURY FLOP OVER CROSSBAR!
+      p.armPlane = "sagittal";
+      if (f < 0.36) {
+        const u = f / 0.36;
+        const cyc = u * 1.35 * Math.PI * 2;
+        const sL = Math.sin(cyc), cL = Math.cos(cyc), sR = Math.sin(cyc + Math.PI), cR = Math.cos(cyc + Math.PI);
+        p.posX = -0.75 * Math.pow(1 - u, 1.5); // smooth J-curve into takeoff!
+        p.posZ = -2.3 + u * 1.75;
+        p.posY = Math.abs(sL) * 0.06;
+        p.hipYaw = 28 * (1 - u);
+        p.bodyRoll = -10 * (1 - u * 0.5); // inward curve lean!
+        p.torsoLean = 10 * (1 - u);
+        p.rArmPitch = 24 + sL * 52; p.rElbow = 88;
+        p.lArmPitch = 24 + sR * 52; p.lElbow = 88;
+        p.lLegFwd = 12 + sL * 46; p.lKnee = 42 + Math.max(0, cL) * 60;
+        p.rLegFwd = 12 + sR * 46; p.rKnee = 42 + Math.max(0, cR) * 60;
+        return { pose: p, phaseIdx: u > 0.80 ? 1 : 0 };
+      } else if (f < 0.84) {
+        // Ballistic parabolic flight + TRUE 180° YAW + -92° SUPINE BACK-ARCH FOSBURY FLOP!
+        const u = (f - 0.36) / 0.48;
+        const turn = smoothstep(0.0, 0.35, u);
+        const supine = smoothstep(0.15, 0.55, u);
+        const shinKick = smoothstep(0.58, 0.92, u);
+        p.posX = 0;
+        p.posZ = -0.55 + u * 1.85; // crosses crossbar at z = +0.25!
+        p.posY = 4 * 1.18 * u * (1 - u); // parabolic flight soaring cleanly above 1.72m bar!
+        p.hipYaw = -178 * turn; // back turns completely toward the bar!
+        p.bodyPitch = 92 * supine; // TRUE horizontal SUPINE Fosbury Flop (back to bar, belly facing sky!)
+        p.torsoLean = -22 * Math.sin(u * Math.PI) + 16 * shinKick; // back arches over bar, then chin tucks!
+        p.lArmPitch = 128 * (1 - supine) + 22 * supine; p.lArmYaw = 20; p.lElbow = 54;
+        p.rArmPitch = 128 * (1 - supine) + 22 * supine; p.rArmYaw = 20; p.rElbow = 54;
+        // Drive right knee -> arch thighs/shins over bar -> snap shins up straight to clear!
+        p.lLegOpen = 10; p.lLegFwd = -12 * (1 - supine) - 10 * Math.sin(u * Math.PI) + 56 * shinKick;
+        p.lKnee = 14 + 66 * Math.sin(u * Math.PI) * (1 - shinKick) + 14 * shinKick;
+        p.rLegOpen = 10; p.rLegFwd = 76 * (1 - supine) - 10 * Math.sin(u * Math.PI) + 56 * shinKick;
+        p.rKnee = 92 * (1 - supine) + 66 * Math.sin(u * Math.PI) * (1 - shinKick) + 14 * shinKick;
+        return { pose: p, phaseIdx: u < 0.22 ? 1 : 2 };
+      } else {
+        // Safe supine landing onto blue crash mat!
+        const u = (f - 0.84) / 0.16;
+        p.posX = 0; p.posZ = 1.30 + u * 0.15;
+        p.posY = 0.0; // rests cleanly on top of the 0.42m thick crash mat!
+        p.hipYaw = -178; p.bodyPitch = 86; p.torsoLean = 18;
+        p.lArmPitch = 40; p.lArmYaw = 30; p.lElbow = 45;
+        p.rArmPitch = 40; p.rArmYaw = 30; p.rElbow = 45;
+        p.lLegFwd = 68; p.lKnee = 42; p.rLegFwd = 68; p.rKnee = 42;
+        return { pose: p, phaseIdx: 3 };
+      }
+    }
 
     /* =========================================================================
        STATE
@@ -905,12 +1122,12 @@
     const pmremGen = new THREE.PMREMGenerator(renderer);
     scene3d.environment = pmremGen.fromScene(new RoomEnvironment(), 0.04).texture;
 
-    const camera = new THREE.PerspectiveCamera(34, 16 / 10, 0.05, 100);
-    camera.position.set(4.5, 1.55, 0.4);
+    const camera = new THREE.PerspectiveCamera(36, 16 / 10, 0.05, 100);
+    camera.position.set(5.6, 1.75, 0.4);
 
     const controls = new OrbitControls(camera, canvas);
     controls.enableDamping = true;
-    controls.target.set(0, 1.0, 0);
+    controls.target.set(0, 1.15, 0);
 
     // Track Runway + Distance Measurement Grid Lines (1-meter ticks!)
     const runway = new THREE.Mesh(
@@ -956,9 +1173,29 @@
     const postL = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 2.2, 8), hjPostMat); postL.position.set(-1.35, 1.1, 0.25);
     const postR = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 2.2, 8), hjPostMat); postR.position.set(1.35, 1.1, 0.25);
     const crossBar = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 2.75, 10), new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0x854d0e, emissiveIntensity: 0.3 }));
-    crossBar.rotation.z = Math.PI / 2; crossBar.position.set(0, 1.72, 0.25);
-    hjBarGroup.add(postL, postR, crossBar);
+    crossBar.rotation.z = Math.PI / 2; crossBar.position.set(0, 1.58, 0.25);
+    const crashMat = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.42, 1.9), new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.85 }));
+    crashMat.position.set(0, 0.21, 1.32);
+    hjBarGroup.add(postL, postR, crossBar, crashMat);
     scene3d.add(hjBarGroup);
+
+    // Long Jump Sand Pit + White Takeoff Board
+    const sandPitGroup = new THREE.Group();
+    const takeoffBoard = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.015, 0.22), new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.5 }));
+    takeoffBoard.position.set(0, 0.008, -0.9);
+    const sandBox = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.02, 2.8), new THREE.MeshStandardMaterial({ color: 0xd9a05b, roughness: 0.95 }));
+    sandBox.position.set(0, 0.01, 2.1);
+    sandPitGroup.add(takeoffBoard, sandBox);
+    scene3d.add(sandPitGroup);
+
+    // Shot Put Concrete Ring + White Toe Board
+    const shotRingGroup = new THREE.Group();
+    const ringFloor = new THREE.Mesh(new THREE.CircleGeometry(1.07, 48), new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.9 }));
+    ringFloor.rotation.x = -Math.PI / 2; ringFloor.position.set(0, 0.008, -0.32);
+    const ringRim = new THREE.Mesh(new THREE.RingGeometry(1.04, 1.10, 48), new THREE.MeshBasicMaterial({ color: 0xf8fafc, side: THREE.DoubleSide }));
+    ringRim.rotation.x = -Math.PI / 2; ringRim.position.set(0, 0.012, -0.32);
+    shotRingGroup.add(ringFloor, ringRim);
+    scene3d.add(shotRingGroup);
 
     // Lighting
     scene3d.add(new THREE.HemisphereLight(0xe0f2fe, 0x1e293b, 1.4));
@@ -1070,14 +1307,23 @@
       bone.quaternion.copy(_qParent.invert().multiply(_qTarget.copy(_qDelta).multiply(_qCur)));
     }
 
-    function computeArmDirs(sideSign, pitchDeg, yawDeg, elbowDeg, facingYawRad) {
+    function computeArmDirs(sideSign, pitchDeg, yawDeg, elbowDeg, facingYawRad, armPlane = "sagittal") {
       const p = deg2rad(pitchDeg), y = deg2rad(yawDeg), e = deg2rad(elbowDeg);
-      const horiz = Math.sin(p);
-      const uDir = new THREE.Vector3(sideSign * Math.sin(y) * Math.max(0.26, Math.abs(horiz)), -Math.cos(p), Math.cos(y) * horiz);
-      if (uDir.lengthSq() < 1e-4) uDir.set(sideSign * 0.2, -0.98, 0.05);
-      uDir.normalize();
-      const bendIn = new THREE.Vector3(-sideSign * 0.45, 0.62, 0.64).normalize();
-      const fDir = uDir.clone().multiplyScalar(Math.cos(e)).add(bendIn.multiplyScalar(Math.sin(e))).normalize();
+      // True anatomical upper arm vector: 0° hangs straight down, +90° points forward, -30° swings behind hip, +135° reaches overhead!
+      const sinP = Math.sin(p), cosP = Math.cos(p);
+      const uDir = new THREE.Vector3(
+        sideSign * Math.sin(y) * Math.max(0.18, Math.abs(sinP) + 0.15),
+        -cosP,
+        Math.cos(y) * sinP
+      ).normalize();
+
+      // Forearm bends anatomically forward/upward in sagittal plane for running/jumping, or slightly inward for throwing/guarding!
+      const fwdDir = new THREE.Vector3(
+        armPlane === "sagittal" ? -sideSign * 0.10 : -sideSign * 0.52,
+        Math.max(0.2, sinP + 0.45),
+        Math.max(0.35, cosP + 0.55)
+      ).normalize();
+      const fDir = uDir.clone().multiplyScalar(Math.cos(e)).add(fwdDir.multiplyScalar(Math.sin(e))).normalize();
       uDir.applyAxisAngle(_axisY, facingYawRad); fDir.applyAxisAngle(_axisY, facingYawRad);
       return { uDir, fDir };
     }
@@ -1086,25 +1332,24 @@
       const o = deg2rad(openDeg), f = deg2rad(fwdDeg), k = deg2rad(kneeDeg);
       const thigh = new THREE.Vector3(sideSign * Math.sin(o), -Math.cos(f) * Math.cos(o), Math.sin(f)).normalize();
       const shinPitch = f - k;
-      const shin = new THREE.Vector3(sideSign * Math.sin(o) * 0.5, -Math.cos(shinPitch), Math.sin(shinPitch)).normalize();
+      const shin = new THREE.Vector3(sideSign * Math.sin(o) * 0.45, -Math.cos(shinPitch), Math.sin(shinPitch)).normalize();
       thigh.applyAxisAngle(_axisY, hipYawRad); shin.applyAxisAngle(_axisY, hipYawRad);
       return { thigh, shin };
     }
 
     function sampleEventPose(ev, frac) {
-      const ph = ev.phases;
-      let i = 0;
-      while (i < ph.length - 2 && frac > ph[i + 1].t) i++;
-      const a = ph[i], b = ph[Math.min(ph.length - 1, i + 1)];
-      const span = Math.max(0.001, b.t - a.t);
-      const u = Math.max(0, Math.min(1, (frac - a.t) / span));
-      const e = 0.5 - 0.5 * Math.cos(Math.PI * u);
-      const out = {};
-      for (const k of Object.keys(DEFAULT_POSE)) {
-        out[k] = Number(a.body[k] ?? DEFAULT_POSE[k]) + (Number(b.body[k] ?? DEFAULT_POSE[k]) - Number(a.body[k] ?? DEFAULT_POSE[k])) * e;
-      }
-      return { pose: out, phaseIdx: u > 0.65 && i + 1 < ph.length ? i + 1 : i };
+      return evalEventBiomechanics(ev.id, frac);
     }
+
+    // Compute REAL 3D joint angle from actual bone world positions!
+    function angle3dDeg(pA, pB, pC) {
+      const v1 = pA.clone().sub(pB), v2 = pC.clone().sub(pB);
+      const d = v1.length() * v2.length();
+      if (d < 1e-6) return 180;
+      return Math.round(Math.acos(Math.max(-1, Math.min(1, v1.dot(v2) / d))) * 180 / Math.PI);
+    }
+
+    const _releaseOrigin = new THREE.Vector3(0, 1.88, 0.32);
 
     function applyPoseAndProps(rig, ev, pose, frac) {
       const b = rig.bones;
@@ -1127,8 +1372,8 @@
       if (b.neck) rotateBoneWorldAxis(b.neck, _axisY, headYawRad * 0.35);
       if (b.head) rotateBoneWorldAxis(b.head, _axisY, headYawRad * 0.65);
 
-      const lArm = computeArmDirs(1, pose.lArmPitch, pose.lArmYaw, pose.lElbow, totalYaw);
-      const rArm = computeArmDirs(-1, pose.rArmPitch, pose.rArmYaw, pose.rElbow, totalYaw);
+      const lArm = computeArmDirs(1, pose.lArmPitch, pose.lArmYaw, pose.lElbow, totalYaw, pose.armPlane);
+      const rArm = computeArmDirs(-1, pose.rArmPitch, pose.rArmYaw, pose.rElbow, totalYaw, pose.armPlane);
       aimBoneToWorldDir(b.leftarm, b.leftforearm, lArm.uDir); aimBoneToWorldDir(b.leftforearm, b.lefthand, lArm.fDir);
       aimBoneToWorldDir(b.rightarm, b.rightforearm, rArm.uDir); aimBoneToWorldDir(b.rightforearm, b.righthand, rArm.fDir);
 
@@ -1137,9 +1382,20 @@
       aimBoneToWorldDir(b.leftupleg, b.leftleg, lLeg.thigh); aimBoneToWorldDir(b.leftleg, b.leftfoot, lLeg.shin);
       aimBoneToWorldDir(b.rightupleg, b.rightleg, rLeg.thigh); aimBoneToWorldDir(b.rightleg, b.rightfoot, rLeg.shin);
 
-      // Ground lowest foot + add aerial jump lift (pose.posY)
+      // Apply full-body aerial pitch & roll (e.g., supine -92° Fosbury Flop over High Jump bar!)
+      const bp = deg2rad(pose.bodyPitch || 0), br = deg2rad(pose.bodyRoll || 0);
+      if (Math.abs(bp) > 1e-4 || Math.abs(br) > 1e-4) {
+        const pitchAxis = _axisX.clone(); // world X tilts supine backward over the bar along +Z!
+        rotateBoneWorldAxis(b.hips, pitchAxis, bp);
+        rotateBoneWorldAxis(b.hips, new THREE.Vector3(0, 0, 1), br);
+      }
+
+      // Ground lowest foot during grounded phases; during supine Fosbury Flop position hips cleanly at ballistic flight height!
       rig.root.updateMatrixWorld(true);
-      if (b.leftfoot && b.rightfoot) {
+      if (Math.abs(pose.bodyPitch || 0) > 35 && b.hips) {
+        const hp = new THREE.Vector3(); b.hips.getWorldPosition(hp);
+        rig.root.position.y = (0.96 + (pose.posY || 0)) - hp.y;
+      } else if (b.leftfoot && b.rightfoot) {
         const pL = new THREE.Vector3(), pR = new THREE.Vector3();
         b.leftfoot.getWorldPosition(pL); b.rightfoot.getWorldPosition(pR);
         rig.root.position.y = -(Math.min(pL.y, pR.y) - rig.soleOffset) + (pose.posY || 0);
@@ -1156,10 +1412,12 @@
         });
       }
 
-      // Event Props (Javelin / Shot Put / High Jump Crossbar)
+      // Event Props & Field Apparatus Visibility
       javelinGroup.visible = ev.prop === "javelin";
       shotMesh.visible = ev.prop === "shot";
       hjBarGroup.visible = ev.prop === "bar";
+      sandPitGroup.visible = ev.prop === "pit";
+      shotRingGroup.visible = ev.prop === "shot";
 
       const rhPos = new THREE.Vector3();
       if (b.righthand) b.righthand.getWorldPosition(rhPos);
@@ -1167,24 +1425,28 @@
       if (ev.prop === "javelin") {
         if (frac <= ev.releaseFrac) {
           javelinGroup.position.copy(rhPos);
-          javelinGroup.rotation.set(-deg2rad(ev.optimalAngle * (0.4 + 0.6 * (frac / ev.releaseFrac))), 0, 0);
+          // Javelin ALWAYS points forward-upward (+Z, +Y) toward throwing sector at 32°–36°!
+          const pitchJav = deg2rad(30 + 6 * (frac / ev.releaseFrac));
+          javelinGroup.rotation.set(-pitchJav, 0, 0);
+          if (Math.abs(frac - ev.releaseFrac) < 0.025) _releaseOrigin.copy(rhPos);
         } else {
-          const dtAir = (frac - ev.releaseFrac) * 2.2;
-          const v0 = 5.4, ang = deg2rad(ev.optimalAngle);
+          const dtAir = (frac - ev.releaseFrac) * 2.1;
+          const v0 = 6.2, g = 4.6, ang = deg2rad(ev.optimalAngle);
           const dz = v0 * Math.cos(ang) * dtAir;
-          const dy = v0 * Math.sin(ang) * dtAir - 0.5 * 4.5 * dtAir * dtAir;
-          javelinGroup.position.set(rhPos.x, Math.max(0.15, 1.85 + dy), 0.28 + dz);
-          const pitchAir = Math.atan2(v0 * Math.sin(ang) - 4.5 * dtAir, v0 * Math.cos(ang));
+          const dy = v0 * Math.sin(ang) * dtAir - 0.5 * g * dtAir * dtAir;
+          javelinGroup.position.set(_releaseOrigin.x, Math.max(0.14, _releaseOrigin.y + dy), _releaseOrigin.z + dz);
+          const pitchAir = Math.atan2(v0 * Math.sin(ang) - g * dtAir, v0 * Math.cos(ang));
           javelinGroup.rotation.set(-pitchAir, 0, 0);
         }
       }
       if (ev.prop === "shot") {
         if (frac <= ev.releaseFrac) {
           shotMesh.position.copy(rhPos);
+          if (Math.abs(frac - ev.releaseFrac) < 0.025) _releaseOrigin.copy(rhPos);
         } else {
           const dtAir = (frac - ev.releaseFrac) * 2.0;
-          const v0 = 4.6, ang = deg2rad(ev.optimalAngle);
-          shotMesh.position.set(rhPos.x, Math.max(0.07, 1.90 + v0 * Math.sin(ang) * dtAir - 0.5 * 5.2 * dtAir * dtAir), 0.45 + v0 * Math.cos(ang) * dtAir);
+          const v0 = 5.2, g = 5.6, ang = deg2rad(ev.optimalAngle);
+          shotMesh.position.set(_releaseOrigin.x, Math.max(0.07, _releaseOrigin.y + v0 * Math.sin(ang) * dtAir - 0.5 * g * dtAir * dtAir), _releaseOrigin.z + v0 * Math.cos(ang) * dtAir);
         }
       }
     }
@@ -1195,41 +1457,71 @@
       const ev = getActiveEvent();
       telemetrySamples = [];
       const comPos = comArc.pos, handPos = handArc.pos;
+      const rawHips = [];
+      const b = activeRig.bones;
+
+      // Capture exact release hand position first for throwing events
+      if (ev.prop === "javelin" || ev.prop === "shot") {
+        const rel = sampleEventPose(ev, ev.releaseFrac);
+        applyPoseAndProps(activeRig, ev, rel.pose, ev.releaseFrac);
+        if (b.righthand) b.righthand.getWorldPosition(_releaseOrigin);
+      }
+
       for (let i = 0; i < comArc.maxPts; i++) {
         const f = i / (comArc.maxPts - 1);
         const { pose, phaseIdx } = sampleEventPose(ev, f);
         applyPoseAndProps(activeRig, ev, pose, f);
+
         const hipsP = new THREE.Vector3(), handP = new THREE.Vector3();
-        if (activeRig.bones.hips) activeRig.bones.hips.getWorldPosition(hipsP);
-        if (activeRig.bones.righthand) activeRig.bones.righthand.getWorldPosition(handP);
+        const lUp = new THREE.Vector3(), lKn = new THREE.Vector3(), lFt = new THREE.Vector3();
+        const rUp = new THREE.Vector3(), rKn = new THREE.Vector3(), rFt = new THREE.Vector3();
+        if (b.hips) b.hips.getWorldPosition(hipsP);
+        if (b.righthand) b.righthand.getWorldPosition(handP);
+        if (b.leftupleg && b.leftleg && b.leftfoot) {
+          b.leftupleg.getWorldPosition(lUp); b.leftleg.getWorldPosition(lKn); b.leftfoot.getWorldPosition(lFt);
+        }
+        if (b.rightupleg && b.rightleg && b.rightfoot) {
+          b.rightupleg.getWorldPosition(rUp); b.rightleg.getWorldPosition(rKn); b.rightfoot.getWorldPosition(rFt);
+        }
+        rawHips.push(hipsP.clone());
         comPos[i * 3] = hipsP.x; comPos[i * 3 + 1] = hipsP.y; comPos[i * 3 + 2] = hipsP.z;
         handPos[i * 3] = handP.x; handPos[i * 3 + 1] = handP.y; handPos[i * 3 + 2] = handP.z;
-        const speedNorm = Math.sin(Math.min(1, f / Math.max(0.35, ev.releaseFrac)) * Math.PI * 0.55);
+
+        const realKnee = Math.min(angle3dDeg(lUp, lKn, lFt), angle3dDeg(rUp, rKn, rFt));
         telemetrySamples.push({
           frame: Math.round(f * 120),
           timeSec: (f * ev.duration).toFixed(2),
           phase: ev.phases[phaseIdx].name,
-          kneeDeg: Math.round(180 - Math.max(pose.lKnee, pose.rKnee)),
-          sepDeg: Math.round(Math.abs(pose.torsoYaw - pose.hipYaw * 0.5)),
+          kneeDeg: realKnee,
+          sepDeg: Math.round(Math.abs(pose.torsoYaw || 0)),
           comM: Number(hipsP.y.toFixed(2)),
-          velMs: Number((ev.peakSpeed * (0.45 + 0.55 * speedNorm)).toFixed(1)),
+          velMs: 0,
           angleDeg: ev.optimalAngle
         });
       }
+
+      // Compute TRUE instantaneous CoM velocity (m/s) from finite difference of 3D world positions!
+      const dtSample = ev.duration / Math.max(1, comArc.maxPts - 1);
+      for (let i = 0; i < telemetrySamples.length; i++) {
+        const i0 = Math.max(0, i - 1), i1 = Math.min(telemetrySamples.length - 1, i + 1);
+        const dist = rawHips[i1].distanceTo(rawHips[i0]);
+        const realV = (dist / Math.max(1e-4, (i1 - i0) * dtSample)) * 2.4; // realistic track-scale speed multiplier
+        telemetrySamples[i].velMs = Number(Math.max(0.8, realV).toFixed(1));
+      }
+
       comArc.geo.attributes.position.needsUpdate = true;
       handArc.geo.attributes.position.needsUpdate = true;
 
-      // Projectile flight parabola preview for throwing events
+      // Projectile ballistic flight parabola starting at the EXACT 3D release hand position!
       const showProj = ev.prop === "javelin" || ev.prop === "shot";
       projArc.line.visible = showProj;
       if (showProj) {
-        const pPos = projArc.pos, v0 = ev.prop === "javelin" ? 5.4 : 4.6, g = ev.prop === "javelin" ? 4.5 : 5.2, ang = deg2rad(ev.optimalAngle);
-        const z0 = ev.prop === "javelin" ? 0.28 : 0.45;
+        const pPos = projArc.pos, v0 = ev.prop === "javelin" ? 6.2 : 5.2, g = ev.prop === "javelin" ? 4.6 : 5.6, ang = deg2rad(ev.optimalAngle);
         for (let i = 0; i < projArc.maxPts; i++) {
-          const dtA = (i / (projArc.maxPts - 1)) * 1.15;
-          pPos[i * 3] = -0.15;
-          pPos[i * 3 + 1] = Math.max(0.08, 1.88 + v0 * Math.sin(ang) * dtA - 0.5 * g * dtA * dtA);
-          pPos[i * 3 + 2] = z0 + v0 * Math.cos(ang) * dtA;
+          const dtA = (i / (projArc.maxPts - 1)) * 1.1;
+          pPos[i * 3] = _releaseOrigin.x;
+          pPos[i * 3 + 1] = Math.max(0.08, _releaseOrigin.y + v0 * Math.sin(ang) * dtA - 0.5 * g * dtA * dtA);
+          pPos[i * 3 + 2] = _releaseOrigin.z + v0 * Math.cos(ang) * dtA;
         }
         projArc.geo.attributes.position.needsUpdate = true;
       }
@@ -1743,9 +2035,9 @@
 
     function setCameraPreset() {
       state.camPreset = document.getElementById("cam-select").value; saveState();
-      if (state.camPreset === "side") { camera.position.set(4.5, 1.55, 0.4); controls.target.set(0, 1.0, 0); }
-      else if (state.camPreset === "angle") { camera.position.set(3.4, 1.85, 3.2); controls.target.set(0, 1.0, 0); }
-      else if (state.camPreset === "rear") { camera.position.set(0.3, 1.55, -4.4); controls.target.set(0, 1.0, 0); }
+      if (state.camPreset === "side") { camera.position.set(5.6, 1.75, 0.4); controls.target.set(0, 1.15, 0); }
+      else if (state.camPreset === "angle") { camera.position.set(4.2, 2.05, 3.8); controls.target.set(0, 1.15, 0); }
+      else if (state.camPreset === "rear") { camera.position.set(0.3, 1.75, -5.0); controls.target.set(0, 1.15, 0); }
       controls.update();
     }
 
