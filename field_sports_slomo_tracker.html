@@ -1,0 +1,1802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230284c7'/><text x='16' y='22' text-anchor='middle' font-family='sans-serif' font-weight='900' font-size='13' fill='white'>FT</text></svg>" />
+  <title>FieldTrack 3D — Slow-Motion Track &amp; Field Sports Biomechanics Tracker (WebLLM / Groq)</title>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --subtle: #e8eff6;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --faint: #94a3b8;
+      --accent: #0284c7;
+      --accent-dark: #0369a1;
+      --accent-soft: #e0f2fe;
+      --accent-border: #7dd3fc;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --green: #059669;
+      --green-soft: #d1fae5;
+      --rose: #e11d48;
+      --grad: linear-gradient(135deg, #0284c7, #2563eb);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    /* HEADER & 4 CLEAN TABS */
+    .top-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .top-inner { max-width: 1080px; margin: 0 auto; padding: 10px 16px 0; }
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--grad);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 13.5px;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(2, 132, 199, 0.28);
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand small {
+      display: block;
+      font-size: 11.5px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); }
+    .dot.ready { background: var(--green); }
+    .dot.loading { background: var(--amber); animation: pulse 1.1s infinite; }
+    .dot.error { background: var(--rose); }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+    .tab {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 6px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      border-bottom: 2.5px solid transparent;
+      white-space: nowrap;
+    }
+    .tab:hover { color: var(--text); }
+    .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .tab-badge {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--subtle);
+      color: var(--muted);
+    }
+    .tab.active .tab-badge { background: var(--accent-soft); color: var(--accent-dark); }
+
+    /* MAIN */
+    .main { max-width: 1080px; margin: 0 auto; padding: 16px; }
+    .panel { display: none; flex-direction: column; gap: 14px; }
+    .panel.active { display: flex; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .card-title { margin: 0; font-size: 16px; font-weight: 800; }
+    .label {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    /* INPUTS & BUTTONS */
+    .input, .select {
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 13px;
+      color: var(--text);
+      font-family: inherit;
+    }
+    .input:focus, .select:focus { outline: none; border-color: var(--accent); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+      transition: all 0.14s;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--grad);
+      color: #fff;
+      border: none;
+      box-shadow: 0 3px 10px rgba(2, 132, 199, 0.25);
+    }
+    .btn-primary:hover:not(:disabled) { color: #fff; filter: brightness(1.06); }
+    .btn-soft { background: var(--accent-soft); color: var(--accent-dark); border-color: var(--accent-border); }
+    .btn-amber { background: var(--amber-soft); color: var(--amber); border-color: #fde68a; }
+    .btn-green { background: var(--green-soft); color: var(--green); border-color: #6ee7b7; }
+    .btn-sm { padding: 5px 10px; font-size: 11.5px; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--subtle);
+      color: var(--muted);
+    }
+    .pill.accent { background: var(--accent-soft); color: var(--accent-dark); }
+    .pill.green { background: var(--green-soft); color: var(--green); }
+    .pill.amber { background: var(--amber-soft); color: var(--amber); }
+
+    .event-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .event-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.14s;
+    }
+    .event-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .event-btn.active {
+      background: var(--grad);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.28);
+    }
+
+    .speed-group {
+      display: inline-flex;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .speed-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .speed-btn.active { background: var(--grad); color: #fff; }
+
+    /* 3D SLOW-MO LAB STAGE + BIOMECHANICS TELEMETRY */
+    .lab-grid {
+      display: grid;
+      grid-template-columns: 1.75fr 1fr;
+      gap: 12px;
+      align-items: stretch;
+    }
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #0b1320;
+      border: 1px solid #1e293b;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
+    }
+    #stage-canvas { width: 100%; height: 100%; display: block; }
+    .stage-hud {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      gap: 6px;
+      flex-wrap: wrap;
+      z-index: 6;
+    }
+    .hud-chip {
+      background: rgba(15, 23, 42, 0.86);
+      backdrop-filter: blur(6px);
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      border: 1px solid rgba(125, 211, 252, 0.26);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .hud-chip.slomo { background: rgba(2, 132, 199, 0.92); border-color: #bae6fd; }
+    .rec-dot { width: 7px; height: 7px; border-radius: 50%; background: #38bdf8; animation: pulse 1.1s infinite; }
+
+    .stage-caption {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 10px;
+      pointer-events: none;
+      z-index: 6;
+      display: flex;
+      justify-content: center;
+    }
+    .caption-box {
+      background: rgba(15, 23, 42, 0.90);
+      color: #f8fafc;
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      border: 1px solid rgba(125, 211, 252, 0.22);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 96%;
+    }
+    .phase-tag {
+      background: rgba(56, 189, 248, 0.22);
+      color: #7dd3fc;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .stage-loading {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.86);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 12;
+      padding: 12px;
+      text-align: center;
+    }
+    .stage-loading.hidden { display: none; }
+
+    /* BIOMECHANICS TELEMETRY PANEL */
+    .telemetry-panel {
+      background: #0f172a;
+      color: #f8fafc;
+      border-radius: 12px;
+      border: 1px solid #1e293b;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .metric-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+    .metric-box {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 9px;
+      padding: 7px 9px;
+    }
+    .metric-box small { display: block; font-size: 9.5px; text-transform: uppercase; color: #7dd3fc; font-weight: 800; }
+    .metric-box strong { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 14px; color: #fff; }
+    .metric-box .sub { font-size: 10px; color: #94a3b8; display: block; }
+
+    .chart-canvas {
+      width: 100%;
+      height: 78px;
+      border-radius: 8px;
+      background: #070d17;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      display: block;
+    }
+
+    /* TIMELINE SCRUBBER */
+    .toolbar-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: var(--subtle);
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      align-items: center;
+      justify-content: space-between;
+    }
+    .scrub-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--subtle);
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+    }
+    .phase-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 7px;
+    }
+    .phase-card {
+      text-align: left;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      border-radius: 10px;
+      padding: 8px 10px;
+      cursor: pointer;
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .phase-card.active { border-color: var(--accent); background: var(--accent-soft); }
+    .phase-card strong { font-size: 11.5px; color: var(--text); }
+    .phase-card span { font-size: 10.5px; color: var(--muted); }
+
+    /* TAB 2: REAL VIDEO SLOW-MO TRACKER & ANGLE PROTRACTOR */
+    .video-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #0b1320;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+      cursor: crosshair;
+    }
+    #video-el {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: none;
+    }
+    #track-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .measure-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 8px;
+    }
+    .measure-item {
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .seg {
+      display: inline-flex;
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .seg button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .seg button.active { background: #fff; color: var(--accent); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+
+    .progress-wrap { display: none; align-items: center; gap: 8px; font-size: 11.5px; color: var(--muted); }
+    .progress-wrap.visible { display: flex; }
+    .progress-track { flex: 1; height: 6px; background: var(--subtle); border-radius: 999px; overflow: hidden; }
+    .progress-bar { height: 100%; width: 0%; background: var(--grad); transition: width 0.2s; }
+
+    @media (max-width: 820px) {
+      .lab-grid { grid-template-columns: 1fr; }
+      .phase-strip { grid-template-columns: 1fr 1fr; }
+      .tab { font-size: 11px; padding: 8px 2px; gap: 3px; }
+      .tab-badge { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-wrap">
+    <div class="top-inner">
+      <div class="header-row">
+        <div class="brand">
+          <div class="logo">FT</div>
+          <div style="min-width:0;">
+            <h1>FieldTrack 3D &mdash; Slow-Motion Track &amp; Field Sports Tracker</h1>
+            <small>3D Slow-Mo Biomechanics &amp; Joint Tracking + Video Frame-by-Frame Angle/Path Analyzer &bull; WebLLM / Groq</small>
+          </div>
+        </div>
+        <button class="status-btn" onclick="switchTab('ai')" title="Configure WebLLM / WebGPU or Groq LPU">
+          <span class="dot" id="status-dot"></span>
+          <span id="status-text">Load GPU</span>
+        </button>
+      </div>
+
+      <nav class="tabs" role="tablist">
+        <button class="tab active" id="tab-lab3d" onclick="switchTab('lab3d')">3D Slow-Mo Lab <span class="tab-badge">5</span></button>
+        <button class="tab" id="tab-video" onclick="switchTab('video')">Video Motion Tracker</button>
+        <button class="tab" id="tab-data" onclick="switchTab('data')">Telemetry Log</button>
+        <button class="tab" id="tab-ai" onclick="switchTab('ai')">AI Sports Coach</button>
+      </nav>
+    </div>
+  </div>
+
+  <main class="main">
+    <!-- TAB 1: 3D SLOW-MOTION TRACK & FIELD MOTION TRACKER -->
+    <section class="panel active" id="panel-lab3d">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title" id="event-title">Javelin Throw &mdash; Slow-Motion Biomechanics Tracker</h2>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <span class="pill accent" id="fps-pill">0.25x Ultra Slow-Mo</span>
+            <button class="btn btn-sm btn-primary" onclick="runAiBiomechanicsCoach()">&#10024; AI Coach Analysis</button>
+          </div>
+        </div>
+
+        <div class="event-row" id="event-row"></div>
+
+        <!-- 3D VIEWPORT + LIVE BIOMECHANICS TELEMETRY -->
+        <div class="lab-grid">
+          <div class="stage-wrap">
+            <canvas id="stage-canvas"></canvas>
+            <div class="stage-hud">
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <span class="hud-chip slomo" id="hud-speed"><span class="rec-dot"></span> 0.25x SLOW-MO</span>
+                <span class="hud-chip" id="hud-event">JAVELIN THROW</span>
+              </div>
+              <span class="hud-chip" id="hud-frame">FRAME 000 / 120 &bull; 0.00s</span>
+            </div>
+            <div class="stage-caption">
+              <div class="caption-box">
+                <span class="phase-tag" id="cap-phase">Approach</span>
+                <span id="cap-text">Loading 3D athlete skeleton and optical tracking markers...</span>
+              </div>
+            </div>
+            <div class="stage-loading" id="stage-loading">Loading 3D Track &amp; Field athlete + joint tracking rig...</div>
+          </div>
+
+          <div class="telemetry-panel">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span class="label" style="color:#7dd3fc;">Live Biomechanics Telemetry</span>
+              <span class="pill accent" id="tel-phase-pill" style="font-size:10px;">TRACKING</span>
+            </div>
+
+            <div class="metric-grid">
+              <div class="metric-box"><small>Lead Knee Angle</small><strong id="m-knee">142°</strong><span class="sub">Optimal plant/drive</span></div>
+              <div class="metric-box"><small>Release / Takeoff</small><strong id="m-angle">36°</strong><span class="sub">Trajectory vector</span></div>
+              <div class="metric-box"><small>Hip-Shoulder Sep.</small><strong id="m-sep">28°</strong><span class="sub">Torso whip torque</span></div>
+              <div class="metric-box"><small>Athlete Speed</small><strong id="m-vel">8.4 m/s</strong><span class="sub">Center-of-mass</span></div>
+              <div class="metric-box"><small>CoM Height</small><strong id="m-com">1.04 m</strong><span class="sub">Vertical impulse</span></div>
+              <div class="metric-box"><small>Throw / Jump Est.</small><strong id="m-dist">76.4 m</strong><span class="sub">Ballistic model</span></div>
+            </div>
+
+            <div>
+              <div style="display:flex; justify-content:space-between; font-size:10px; color:#94a3b8; font-weight:700; margin-bottom:4px;">
+                <span>VELOCITY &amp; CoM HEIGHT TRACE</span>
+                <span style="color:#38bdf8;">&#9632; Speed &nbsp; <span style="color:#fbbf24;">&#9632; Height</span></span>
+              </div>
+              <canvas class="chart-canvas" id="chart-canvas" width="320" height="78"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- SLOW-MO PLAYBACK & FRAME-BY-FRAME CONTROLS -->
+        <div class="toolbar-row">
+          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+            <button class="btn btn-primary btn-sm" id="btn-play" onclick="togglePlay()">&#9724; Pause</button>
+            <button class="btn btn-sm" onclick="stepFrame(-1)" title="Step back 1 frame">&#9664; -1f</button>
+            <button class="btn btn-sm" onclick="stepFrame(1)" title="Step forward 1 frame">+1f &#9654;</button>
+            <div class="speed-group" id="speed-group">
+              <button class="speed-btn" data-spd="0.1" onclick="setSlowMoSpeed(0.1)">0.10x</button>
+              <button class="speed-btn active" data-spd="0.25" onclick="setSlowMoSpeed(0.25)">0.25x</button>
+              <button class="speed-btn" data-spd="0.5" onclick="setSlowMoSpeed(0.5)">0.50x</button>
+              <button class="speed-btn" data-spd="1" onclick="setSlowMoSpeed(1)">1.0x</button>
+            </div>
+          </div>
+          <div style="display:flex; gap:7px; flex-wrap:wrap; align-items:center;">
+            <label class="pill" style="cursor:pointer; padding:4px 9px;"><input type="checkbox" id="chk-markers" checked style="margin-right:4px;" /> Joint Nodes</label>
+            <label class="pill" style="cursor:pointer; padding:4px 9px;"><input type="checkbox" id="chk-trails" checked style="margin-right:4px;" /> Motion Arcs</label>
+            <select class="select" id="cam-select" onchange="setCameraPreset()" style="width:auto; padding:4px 8px; font-size:11.5px;">
+              <option value="side">Cam: Side Track View</option>
+              <option value="angle">Cam: 3/4 Field Angle</option>
+              <option value="rear">Cam: Rear Alignment</option>
+            </select>
+            <button class="btn btn-green btn-sm" onclick="exportCsvTelemetry()">&#11015; .csv</button>
+            <button class="btn btn-soft btn-sm" id="btn-export-mp4" onclick="exportMp4Video()">&#11015; .mp4</button>
+          </div>
+        </div>
+
+        <div class="progress-wrap" id="export-progress">
+          <div class="progress-track"><div class="progress-bar" id="export-bar"></div></div>
+          <span id="export-text">Encoding slow-motion MP4...</span>
+        </div>
+
+        <div class="scrub-bar">
+          <span class="label" style="white-space:nowrap;">Frame Scrubber</span>
+          <input type="range" id="frame-scrubber" min="0" max="1000" value="0" style="flex:1;" oninput="onScrub3d(Number(this.value))" />
+          <span id="scrub-pct" style="font-size:11.5px; font-weight:800; color:var(--accent-dark); min-width:38px;">0%</span>
+        </div>
+
+        <div class="phase-strip" id="phase-strip"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: REAL VIDEO SLOW-MO TRACKER (UPLOAD ANY SPORTS VIDEO + ANGLE PROTRACTOR + PATH TRACKING) -->
+    <section class="panel" id="panel-video">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Upload &amp; Track Any Field Sports Video in Slow Motion</h2>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <label class="btn btn-sm btn-primary" style="cursor:pointer;">
+              &#128193; Upload Video (.mp4/.webm/.mov)
+              <input type="file" accept="video/*" style="display:none;" onchange="loadUserVideo(this)" />
+            </label>
+            <button class="btn btn-sm btn-soft" onclick="startDemoTrackVideo()">&#9654; Load Built-In Track Demo</button>
+            <button class="btn btn-sm" onclick="clearVideoAnnotations()">Clear Markers</button>
+          </div>
+        </div>
+
+        <div class="toolbar-row">
+          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+            <button class="btn btn-sm btn-primary" id="btn-vid-play" onclick="toggleVideoPlay()">&#9654; Play / Pause</button>
+            <button class="btn btn-sm" onclick="stepVideoFrame(-1)">&#9664; -1f</button>
+            <button class="btn btn-sm" onclick="stepVideoFrame(1)">+1f &#9654;</button>
+            <select class="select" id="vid-speed" onchange="onVidSpeedChange()" style="width:auto; padding:4px 8px; font-size:11.5px; font-weight:700;">
+              <option value="0.1">0.10x Ultra Slow</option>
+              <option value="0.25" selected>0.25x Slow-Mo</option>
+              <option value="0.5">0.50x Half</option>
+              <option value="1">1.0x Normal</option>
+            </select>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+            <span class="label">Tool:</span>
+            <div class="seg">
+              <button id="tool-path" class="active" onclick="setTrackTool('path')">&#128205; Track Path</button>
+              <button id="tool-angle" onclick="setTrackTool('angle')">&#128208; Measure Angle (3 pts)</button>
+            </div>
+            <button class="btn btn-sm btn-green" onclick="snapshotAnnotatedFrame()">&#128247; Save Frame</button>
+          </div>
+        </div>
+
+        <div class="video-stage" id="video-stage">
+          <video id="video-el" playsinline muted loop></video>
+          <canvas id="track-canvas"></canvas>
+        </div>
+
+        <div class="scrub-bar">
+          <span class="label" id="vid-time-label" style="white-space:nowrap;">0.00s / 0.00s</span>
+          <input type="range" id="vid-scrubber" min="0" max="1000" value="0" style="flex:1;" oninput="onScrubVideo(Number(this.value))" />
+          <span class="pill accent" id="vid-tool-hint">Click on video to drop trajectory tracking dots</span>
+        </div>
+
+        <div class="measure-list" id="video-measure-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: KEYFRAME TELEMETRY TABLE -->
+    <section class="panel" id="panel-data">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Slow-Motion Frame-by-Frame Telemetry Table</h2>
+          <button class="btn btn-sm btn-green" onclick="exportCsvTelemetry()">&#11015; Download .csv</button>
+        </div>
+        <div id="telemetry-table-wrap" style="overflow-x:auto;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: AI SPORTS BIOMECHANICS COACH (WEBLLM / WEBGPU & GROQ LPU) -->
+    <section class="panel" id="panel-ai">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">AI Track &amp; Field Biomechanics Coach (WebLLM / WebGPU or Groq LPU)</h2>
+          <div class="seg" role="tablist">
+            <button id="btn-eng-webllm" class="active" onclick="selectEngine('webllm')">WebLLM / WebGPU</button>
+            <button id="btn-eng-groq" onclick="selectEngine('groq')">Groq LPU</button>
+          </div>
+        </div>
+
+        <div id="cfg-webllm" style="display:flex; gap:8px; flex-wrap:wrap;">
+          <select class="select" id="webllm-model" style="flex:1; min-width:210px;" onchange="savePrefs()">
+            <option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">Qwen 2.5 1.5B Instruct (Fast, ~1.1 GB)</option>
+            <option value="Llama-3.2-1B-Instruct-q4f16_1-MLC">Llama 3.2 1B Instruct (Ultra-Light)</option>
+            <option value="Llama-3.2-3B-Instruct-q4f16_1-MLC">Llama 3.2 3B Instruct (Stronger)</option>
+            <option value="Phi-3.5-mini-instruct-q4f16_1-MLC">Phi-3.5 Mini Instruct</option>
+          </select>
+          <button class="btn btn-primary" id="btn-load-gpu" onclick="initWebLLM()">Load Model on GPU</button>
+        </div>
+
+        <div id="cfg-groq" style="display:none; gap:8px; flex-wrap:wrap;">
+          <select class="select" id="groq-model" style="width:auto; flex:1; min-width:170px;" onchange="savePrefs()">
+            <option value="llama-3.3-70b-versatile">llama-3.3-70b-versatile</option>
+            <option value="llama-3.1-8b-instant">llama-3.1-8b-instant</option>
+            <option value="meta-llama/llama-4-scout-17b-16e-instruct">llama-4-scout-17b-16e-instruct</option>
+            <option value="qwen/qwen3-32b">qwen/qwen3-32b</option>
+          </select>
+          <input class="input" id="groq-key" type="password" placeholder="gsk_... (stored in browser localStorage only)" style="flex:1; min-width:180px;" oninput="savePrefs()" />
+          <button class="btn btn-sm" id="btn-show-key" onclick="toggleKey()">Show</button>
+        </div>
+
+        <div class="progress-wrap" id="gpu-progress">
+          <div class="progress-track"><div class="progress-bar" id="gpu-bar"></div></div>
+          <span id="gpu-text">Loading...</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Biomechanics Form Feedback</h2>
+          <button class="btn btn-sm btn-primary" id="btn-ai-coach" onclick="runAiBiomechanicsCoach()">&#10024; Analyze Current Event &amp; Angles</button>
+        </div>
+        <div id="ai-log" style="padding:12px 14px; border-radius:10px; background:var(--subtle); font-size:13px; color:var(--text); white-space:pre-wrap;">Ready! Pick any Track &amp; Field event in 3D Slow-Mo Lab—or measure real joint angles on an uploaded sports video—and click Analyze for biomechanics coaching via local WebLLM/WebGPU or Groq LPU!</div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+    import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
+    import { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
+    import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+    import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+    const AVATAR_URL = "https://cdn.jsdelivr.net/gh/met4citizen/TalkingHead@main/avatars/brunette.glb";
+
+    /* =========================================================================
+       5 OLYMPIC TRACK & FIELD EVENTS WITH BIOMECHANICS KEYFRAMES & PROPS
+       ========================================================================= */
+    const DEFAULT_POSE = {
+      posX: 0, posY: 0, posZ: 0, hipYaw: 0, torsoYaw: 0, torsoLean: 5, headYaw: 0,
+      lArmPitch: 12, lArmYaw: 14, lElbow: 20, rArmPitch: 12, rArmYaw: 14, rElbow: 20,
+      lLegOpen: 8, lLegFwd: 0, lKnee: 10, rLegOpen: 8, rLegFwd: 0, rKnee: 10
+    };
+
+    const FIELD_EVENTS = [
+      {
+        id: "javelin", name: "Javelin Throw", icon: "🎯", prop: "javelin", duration: 3.2,
+        optimalAngle: 36, peakSpeed: 28.6, estMark: "78.4 m",
+        releaseFrac: 0.64,
+        phases: [
+          { t: 0.00, name: "1. Crossover Run", tip: "Accelerate smoothly with javelin withdrawn behind shoulder and eyes fixed on throwing sector.",
+            body: { posX: 0, posY: 0, posZ: -1.8, hipYaw: -42, torsoYaw: -18, torsoLean: 4, headYaw: 52, lArmPitch: 74, lArmYaw: 12, lElbow: 28, rArmPitch: -34, rArmYaw: 64, rElbow: 10, lLegOpen: 10, lLegFwd: 38, lKnee: 46, rLegOpen: 10, rLegFwd: -28, rKnee: 28 } },
+          { t: 0.36, name: "2. Impulse Plant", tip: "Left blocking leg plants firmly ahead of center of mass, creating elastic hip-to-shoulder torque.",
+            body: { posX: 0, posY: 0, posZ: -0.5, hipYaw: -28, torsoYaw: -32, torsoLean: -10, headYaw: 46, lArmPitch: 86, lArmYaw: 8, lElbow: 18, rArmPitch: -26, rArmYaw: 78, rElbow: 12, lLegOpen: 14, lLegFwd: 44, lKnee: 22, rLegOpen: 14, rLegFwd: -32, rKnee: 34 } },
+          { t: 0.64, name: "3. Whip Release (36°)", tip: "Hips snap square first; right elbow leads high overhead before accelerating javelin at 36° launch angle!",
+            body: { posX: 0, posY: 0.04, posZ: 0.25, hipYaw: 12, torsoYaw: 24, torsoLean: 14, headYaw: -18, lArmPitch: 24, lArmYaw: 46, lElbow: 88, rArmPitch: 132, rArmYaw: 12, rElbow: 14, lLegOpen: 14, lLegFwd: 34, lKnee: 16, rLegOpen: 14, rLegFwd: -22, rKnee: 24 } },
+          { t: 1.00, name: "4. Reverse Recovery", tip: "Right leg hops forward to absorb momentum cleanly behind the foul line while watching flight arc.",
+            body: { posX: 0, posY: 0, posZ: 0.85, hipYaw: 22, torsoYaw: 16, torsoLean: 18, headYaw: -22, lArmPitch: 36, lArmYaw: 52, lElbow: 40, rArmPitch: 52, rArmYaw: -34, rElbow: 48, lLegOpen: 14, lLegFwd: -24, lKnee: 44, rLegOpen: 14, rLegFwd: 36, rKnee: 56 } }
+        ]
+      },
+      {
+        id: "longjump", name: "Long Jump", icon: "🏅", prop: "none", duration: 3.0,
+        optimalAngle: 22, peakSpeed: 10.4, estMark: "8.18 m",
+        releaseFrac: 0.34,
+        phases: [
+          { t: 0.00, name: "1. Sprint Approach", tip: "Tall sprint posture hitting peak horizontal runway velocity into the penultimate stride.",
+            body: { posX: 0, posY: 0, posZ: -2.1, hipYaw: 4, torsoYaw: -10, torsoLean: 12, headYaw: 0, lArmPitch: 72, lArmYaw: 6, lElbow: 88, rArmPitch: -24, rArmYaw: 12, rElbow: 84, lLegOpen: 8, lLegFwd: 52, lKnee: 74, rLegOpen: 8, rLegFwd: -32, rKnee: 36 } },
+          { t: 0.34, name: "2. Board Takeoff (22°)", tip: "Left leg extends explosively off the board while right knee & both arms punch skyward for vertical lift.",
+            body: { posX: 0, posY: 0.14, posZ: -0.9, hipYaw: 0, torsoYaw: 6, torsoLean: -4, headYaw: 0, lArmPitch: 112, lArmYaw: 12, lElbow: 64, rArmPitch: 118, rArmYaw: 10, rElbow: 58, lLegOpen: 8, lLegFwd: -24, lKnee: 12, rLegOpen: 8, rLegFwd: 76, rKnee: 92 } },
+          { t: 0.68, name: "3. Mid-Air Hang", tip: "At apex (1.55m CoM), sweep arms overhead and arch smoothly to counter forward rotation before leg swing.",
+            body: { posX: 0, posY: 0.62, posZ: 0.45, hipYaw: 0, torsoYaw: 0, torsoLean: -10, headYaw: 0, lArmPitch: 132, lArmYaw: 18, lElbow: 24, rArmPitch: 132, rArmYaw: 18, rElbow: 24, lLegOpen: 10, lLegFwd: 52, lKnee: 64, rLegOpen: 10, rLegFwd: 58, rKnee: 68 } },
+          { t: 1.00, name: "4. Sand Pit Landing", tip: "Extend heels far ahead of center of mass and sweep arms forward to carry hips cleanly past heel marks.",
+            body: { posX: 0, posY: 0.04, posZ: 1.85, hipYaw: 0, torsoYaw: 0, torsoLean: 24, headYaw: 0, lArmPitch: 74, lArmYaw: 10, lElbow: 22, rArmPitch: 74, rArmYaw: 10, rElbow: 22, lLegOpen: 12, lLegFwd: 68, lKnee: 34, rLegOpen: 12, rLegFwd: 68, rKnee: 34 } }
+        ]
+      },
+      {
+        id: "sprint", name: "100m Sprint Drive", icon: "🏃", prop: "none", duration: 2.2,
+        optimalAngle: 45, peakSpeed: 11.2, estMark: "9.89 s",
+        releaseFrac: 0.15,
+        phases: [
+          { t: 0.00, name: "1. Block Drive (45°)", tip: "Low shin angle (~45°) pushes horizontally against track; powerful aggressive arm drive builds acceleration.",
+            body: { posX: 0, posY: 0, posZ: -1.8, hipYaw: 4, torsoYaw: -12, torsoLean: 24, headYaw: 0, lArmPitch: 86, lArmYaw: 6, lElbow: 88, rArmPitch: -30, rArmYaw: 10, rElbow: 86, lLegOpen: 8, lLegFwd: 62, lKnee: 84, rLegOpen: 8, rLegFwd: -34, rKnee: 16 } },
+          { t: 0.34, name: "2. Flight Stride A", tip: "Full triple extension at rear ankle-knee-hip while lead knee snaps high parallel to track.",
+            body: { posX: 0, posY: 0.14, posZ: -0.6, hipYaw: -4, torsoYaw: 12, torsoLean: 16, headYaw: 0, lArmPitch: -26, lArmYaw: 10, lElbow: 86, rArmPitch: 88, rArmYaw: 6, rElbow: 88, lLegOpen: 8, lLegFwd: -32, lKnee: 22, rLegOpen: 8, rLegFwd: 74, rKnee: 92 } },
+          { t: 0.68, name: "3. Mid-Stance Strike", tip: "Foot strikes directly beneath center of mass to minimize braking impulse and maximize elastic rebound.",
+            body: { posX: 0, posY: 0.02, posZ: 0.6, hipYaw: 4, torsoYaw: -10, torsoLean: 10, headYaw: 0, lArmPitch: 84, lArmYaw: 6, lElbow: 88, rArmPitch: -26, rArmYaw: 10, rElbow: 86, lLegOpen: 8, lLegFwd: 70, lKnee: 88, rLegOpen: 8, rLegFwd: -30, rKnee: 26 } },
+          { t: 1.00, name: "4. Top-Speed Stride", tip: "Upright pelvic posture with relaxed shoulders and rapid scissor recovery through the finish zone.",
+            body: { posX: 0, posY: 0.12, posZ: 1.7, hipYaw: -4, torsoYaw: 10, torsoLean: 8, headYaw: 0, lArmPitch: -24, lArmYaw: 10, lElbow: 86, rArmPitch: 84, rArmYaw: 6, rElbow: 88, lLegOpen: 8, lLegFwd: -30, lKnee: 28, rLegOpen: 8, rLegFwd: 72, rKnee: 90 } }
+        ]
+      },
+      {
+        id: "shotput", name: "Shot Put Release", icon: "🏋️", prop: "shot", duration: 3.0,
+        optimalAngle: 41, peakSpeed: 14.1, estMark: "21.85 m",
+        releaseFrac: 0.66,
+        phases: [
+          { t: 0.00, name: "1. Low Power Load", tip: "Weight coils low over the rear right leg with shot tucked tightly against the neck/jaw.",
+            body: { posX: 0, posY: 0, posZ: -0.9, hipYaw: -52, torsoYaw: -28, torsoLean: 20, headYaw: 42, lArmPitch: 48, lArmYaw: -24, lElbow: 64, rArmPitch: 64, rArmYaw: 24, rElbow: 108, lLegOpen: 18, lLegFwd: 24, lKnee: 36, rLegOpen: 22, rLegFwd: -16, rKnee: 68 } },
+          { t: 0.36, name: "2. Hip Drive & Block", tip: "Right hip pivots violently toward the throwing sector while left arm sweeps wide to open chest torque.",
+            body: { posX: 0, posY: 0, posZ: -0.1, hipYaw: -14, torsoYaw: -22, torsoLean: 6, headYaw: 18, lArmPitch: 84, lArmYaw: 54, lElbow: 46, rArmPitch: 78, rArmYaw: 28, rElbow: 96, lLegOpen: 22, lLegFwd: 34, lKnee: 32, rLegOpen: 22, rLegFwd: -22, rKnee: 46 } },
+          { t: 0.66, name: "3. 41° Explosive Put", tip: "Full leg-to-chest extension launches the 7.26 kg shot cleanly upward and outward at an optimal 41° release!",
+            body: { posX: 0, posY: 0.08, posZ: 0.45, hipYaw: 16, torsoYaw: 22, torsoLean: 10, headYaw: -16, lArmPitch: 24, lArmYaw: 42, lElbow: 94, rArmPitch: 126, rArmYaw: -8, rElbow: 10, lLegOpen: 20, lLegFwd: 26, lKnee: 14, rLegOpen: 18, rLegFwd: -18, rKnee: 16 } },
+          { t: 1.00, name: "4. Ring Reverse", tip: "Drop center of mass onto right leg at the toe-board to arrest momentum without fouling.",
+            body: { posX: 0, posY: 0, posZ: 0.72, hipYaw: 28, torsoYaw: 18, torsoLean: 18, headYaw: -22, lArmPitch: 36, lArmYaw: 48, lElbow: 52, rArmPitch: 64, rArmYaw: -24, rElbow: 46, lLegOpen: 16, lLegFwd: -22, lKnee: 42, rLegOpen: 20, rLegFwd: 36, rKnee: 62 } }
+        ]
+      },
+      {
+        id: "highjump", name: "High Jump Arch", icon: "🦘", prop: "bar", duration: 3.0,
+        optimalAngle: 52, peakSpeed: 7.8, estMark: "2.34 m",
+        releaseFrac: 0.36,
+        phases: [
+          { t: 0.00, name: "1. J-Curve Approach", tip: "Lean slightly inward along the curved approach to build rotational angular momentum before plant.",
+            body: { posX: -0.25, posY: 0, posZ: -1.7, hipYaw: 18, torsoYaw: 8, torsoLean: 10, headYaw: -14, lArmPitch: 64, lArmYaw: 14, lElbow: 86, rArmPitch: -18, rArmYaw: 18, rElbow: 82, lLegOpen: 10, lLegFwd: 42, lKnee: 62, rLegOpen: 10, rLegFwd: -26, rKnee: 32 } },
+          { t: 0.36, name: "2. Vertical Takeoff", tip: "Plant outside foot firmly and drive lead knee & arms vertically to convert horizontal speed into height.",
+            body: { posX: -0.05, posY: 0.16, posZ: -0.65, hipYaw: -20, torsoYaw: -16, torsoLean: -8, headYaw: 16, lArmPitch: 126, lArmYaw: 16, lElbow: 58, rArmPitch: 124, rArmYaw: 16, rElbow: 54, lLegOpen: 8, lLegFwd: -18, lKnee: 12, rLegOpen: 10, rLegFwd: 78, rKnee: 96 } },
+          { t: 0.68, name: "3. Bar Clearance Arch", tip: "Drop shoulders gently and elevate hips over the 2.34m bar in a poised Fosbury bridge before kicking shins clear.",
+            body: { posX: 0, posY: 0.82, posZ: 0.25, hipYaw: -48, torsoYaw: -12, torsoLean: -24, headYaw: 12, lArmPitch: 112, lArmYaw: 42, lElbow: 46, rArmPitch: 112, rArmYaw: 42, rElbow: 46, lLegOpen: 14, lLegFwd: 24, lKnee: 74, rLegOpen: 14, rLegFwd: 24, rKnee: 74 } },
+          { t: 1.00, name: "4. Mat Landing Tuck", tip: "Snap lower legs upward clear of the crossbar and tuck chin safely for a balanced upper-back mat landing.",
+            body: { posX: 0.05, posY: 0.14, posZ: 1.25, hipYaw: -34, torsoYaw: 0, torsoLean: 14, headYaw: 0, lArmPitch: 68, lArmYaw: 32, lElbow: 48, rArmPitch: 68, rArmYaw: 32, rElbow: 48, lLegOpen: 16, lLegFwd: 72, lKnee: 42, rLegOpen: 16, rLegFwd: 72, rKnee: 42 } }
+        ]
+      }
+    ];
+
+    /* =========================================================================
+       STATE
+       ========================================================================= */
+    const STORAGE_KEY = "fieldtrack_3d_v1";
+
+    function defaultState() {
+      return {
+        activeTab: "lab3d",
+        eventId: "javelin",
+        speed: 0.25,
+        camPreset: "side",
+        engine: "webllm",
+        webllmModel: "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+        groqModel: "llama-3.3-70b-versatile",
+        groqKey: ""
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? { ...defaultState(), ...JSON.parse(raw) } : defaultState();
+      } catch { return defaultState(); }
+    }
+
+    let state = loadState();
+    let webllmLib = null, mlcEngine = null, webllmStatus = "idle", busy = false;
+
+    function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} }
+    function esc(s) { return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+    function deg2rad(d) { return (Number(d) || 0) * Math.PI / 180; }
+    function getActiveEvent() { return FIELD_EVENTS.find(e => e.id === state.eventId) || FIELD_EVENTS[0]; }
+
+    /* =========================================================================
+       THREE.JS 3D SLOW-MO TRACK & FIELD ARENA + OPTICAL JOINT TRACKERS
+       ========================================================================= */
+    const canvas = document.getElementById("stage-canvas");
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+    renderer.shadowMap.enabled = true;
+
+    const scene3d = new THREE.Scene();
+    scene3d.background = new THREE.Color(0x0b1320);
+    const pmremGen = new THREE.PMREMGenerator(renderer);
+    scene3d.environment = pmremGen.fromScene(new RoomEnvironment(), 0.04).texture;
+
+    const camera = new THREE.PerspectiveCamera(34, 16 / 10, 0.05, 100);
+    camera.position.set(4.5, 1.55, 0.4);
+
+    const controls = new OrbitControls(camera, canvas);
+    controls.enableDamping = true;
+    controls.target.set(0, 1.0, 0);
+
+    // Track Runway + Distance Measurement Grid Lines (1-meter ticks!)
+    const runway = new THREE.Mesh(
+      new THREE.PlaneGeometry(3.2, 10),
+      new THREE.MeshStandardMaterial({ color: 0x7c2d12, roughness: 0.88 })
+    );
+    runway.rotation.x = -Math.PI / 2; runway.receiveShadow = true;
+    scene3d.add(runway);
+
+    // Subtle infield grass border
+    const fieldFloor = new THREE.Mesh(
+      new THREE.PlaneGeometry(24, 24),
+      new THREE.MeshStandardMaterial({ color: 0x0f241c, roughness: 0.92 })
+    );
+    fieldFloor.rotation.x = -Math.PI / 2; fieldFloor.position.y = -0.008;
+    scene3d.add(fieldFloor);
+
+    // Crisp white track lane & 1m distance markers
+    const lineMat = new THREE.MeshBasicMaterial({ color: 0xe2e8f0, transparent: true, opacity: 0.45 });
+    [-1.4, 1.4].forEach(x => {
+      const l = new THREE.Mesh(new THREE.PlaneGeometry(0.04, 10), lineMat);
+      l.rotation.x = -Math.PI / 2; l.position.set(x, 0.004, 0); scene3d.add(l);
+    });
+    for (let z = -3; z <= 3; z += 1) {
+      const tick = new THREE.Mesh(new THREE.PlaneGeometry(2.8, z === 0 ? 0.06 : 0.025), new THREE.MeshBasicMaterial({ color: z === 0 ? 0xfbbf24 : 0x94a3b8, transparent: true, opacity: z === 0 ? 0.85 : 0.35 }));
+      tick.rotation.x = -Math.PI / 2; tick.position.set(0, 0.005, z); scene3d.add(tick);
+    }
+
+    // Event Props: Javelin, Shot Put Sphere, High Jump Bar!
+    const javelinGroup = new THREE.Group();
+    const javShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.01, 2.35, 10), new THREE.MeshStandardMaterial({ color: 0xf8fafc, metalness: 0.65, roughness: 0.25 }));
+    javShaft.rotation.x = Math.PI / 2;
+    const javTip = new THREE.Mesh(new THREE.ConeGeometry(0.016, 0.22, 10), new THREE.MeshStandardMaterial({ color: 0xef4444, metalness: 0.5, roughness: 0.3 }));
+    javTip.rotation.x = Math.PI / 2; javTip.position.z = 1.24;
+    javelinGroup.add(javShaft, javTip);
+    scene3d.add(javelinGroup);
+
+    const shotMesh = new THREE.Mesh(new THREE.SphereGeometry(0.065, 18, 18), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.85, roughness: 0.25 }));
+    scene3d.add(shotMesh);
+
+    const hjBarGroup = new THREE.Group();
+    const hjPostMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.5 });
+    const postL = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 2.2, 8), hjPostMat); postL.position.set(-1.35, 1.1, 0.25);
+    const postR = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 2.2, 8), hjPostMat); postR.position.set(1.35, 1.1, 0.25);
+    const crossBar = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 2.75, 10), new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0x854d0e, emissiveIntensity: 0.3 }));
+    crossBar.rotation.z = Math.PI / 2; crossBar.position.set(0, 1.72, 0.25);
+    hjBarGroup.add(postL, postR, crossBar);
+    scene3d.add(hjBarGroup);
+
+    // Lighting
+    scene3d.add(new THREE.HemisphereLight(0xe0f2fe, 0x1e293b, 1.4));
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.0); keyLight.position.set(3, 6, 4); keyLight.castShadow = true; scene3d.add(keyLight);
+    const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.4); rimLight.position.set(-4, 3, -3); scene3d.add(rimLight);
+
+    // Optical Joint Tracking Markers (11 Glowing Biomechanics Nodes!)
+    const TRACK_BONES = ["head", "leftarm", "rightarm", "leftforearm", "rightforearm", "lefthand", "righthand", "hips", "leftleg", "rightleg", "leftfoot", "rightfoot"];
+    const markerGroup = new THREE.Group();
+    scene3d.add(markerGroup);
+    const jointMarkers = new Map();
+    TRACK_BONES.forEach(bk => {
+      const isCore = bk === "hips" || bk === "head";
+      const m = new THREE.Mesh(
+        new THREE.SphereGeometry(isCore ? 0.042 : 0.030, 12, 12),
+        new THREE.MeshBasicMaterial({ color: isCore ? 0xfbbf24 : 0x38bdf8, transparent: true, opacity: 0.92 })
+      );
+      markerGroup.add(m);
+      jointMarkers.set(bk, m);
+    });
+
+    // Motion Trajectory Arcs (CoM Trail + Projectile Flight Arc + Lead Foot Trail)
+    function makeArcLine(colorHex, maxPts = 80) {
+      const pos = new Float32Array(maxPts * 3);
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: colorHex, transparent: true, opacity: 0.9 }));
+      line.frustumCulled = false;
+      scene3d.add(line);
+      return { line, geo, pos, maxPts };
+    }
+    const comArc = makeArcLine(0xfbbf24, 90);
+    const handArc = makeArcLine(0x38bdf8, 90);
+    const projArc = makeArcLine(0xf43f5e, 60);
+
+    // Load 3D Athlete Rig
+    const dracoLoader = new DRACOLoader();
+    dracoLoader.setDecoderPath("https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/");
+    const ktx2Loader = new KTX2Loader().setTranscoderPath("https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/basis/").detectSupport(renderer);
+    const gltfLoader = new GLTFLoader();
+    gltfLoader.setDRACOLoader(dracoLoader); gltfLoader.setKTX2Loader(ktx2Loader); gltfLoader.setMeshoptDecoder(MeshoptDecoder);
+
+    let activeRig = null;
+
+    function buildFullBodyRig(gltfScene) {
+      const bones = {}, baseQuats = new Map();
+      gltfScene.traverse(obj => {
+        if (obj.isMesh) { obj.frustumCulled = false; obj.castShadow = true; }
+        if (obj.isBone || obj.type === "Bone") {
+          const low = (obj.name || "").toLowerCase().replace(/^mixamorig:?/, "");
+          if (!bones[low]) bones[low] = obj;
+          baseQuats.set(obj, obj.quaternion.clone());
+        }
+      });
+      gltfScene.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(gltfScene);
+      const size = new THREE.Vector3(); box.getSize(size);
+      gltfScene.scale.setScalar(1.74 / Math.max(0.01, size.y));
+      gltfScene.updateMatrixWorld(true);
+      const b2 = new THREE.Box3().setFromObject(gltfScene), c2 = new THREE.Vector3(); b2.getCenter(c2);
+      gltfScene.position.set(-c2.x, -b2.min.y, -c2.z);
+      gltfScene.updateMatrixWorld(true);
+      let soleOffset = 0.08;
+      if (bones.leftfoot && bones.rightfoot) {
+        const pL = new THREE.Vector3(), pR = new THREE.Vector3();
+        bones.leftfoot.getWorldPosition(pL); bones.rightfoot.getWorldPosition(pR);
+        soleOffset = Math.min(pL.y, pR.y);
+      }
+      const root = new THREE.Group(); root.add(gltfScene);
+      const baseHipsPos = bones.hips ? bones.hips.position.clone() : new THREE.Vector3();
+      return { root, bones, baseQuats, baseHipsPos, soleOffset };
+    }
+
+    async function loadAthlete() {
+      const el = document.getElementById("stage-loading");
+      el.classList.remove("hidden");
+      try {
+        const gltf = await gltfLoader.loadAsync(AVATAR_URL);
+        activeRig = buildFullBodyRig(gltf.scene);
+        scene3d.add(activeRig.root);
+        precomputeEventTrails();
+      } finally { el.classList.add("hidden"); }
+      renderOneFrame(eventFrac);
+    }
+
+    /* =========================================================================
+       WORLD-SPACE ARTICULATED SKELETON SOLVER + BIOMECHANICS CALCULATOR
+       ========================================================================= */
+    const _v0 = new THREE.Vector3(), _v1 = new THREE.Vector3(), _curDir = new THREE.Vector3();
+    const _qParent = new THREE.Quaternion(), _qCur = new THREE.Quaternion(), _qDelta = new THREE.Quaternion(), _qTarget = new THREE.Quaternion();
+    const _axisX = new THREE.Vector3(1, 0, 0), _axisY = new THREE.Vector3(0, 1, 0);
+
+    function rotateBoneWorldAxis(bone, axis, angleRad) {
+      if (!bone || !bone.parent || Math.abs(angleRad) < 1e-5) return;
+      bone.parent.updateMatrixWorld(true);
+      bone.parent.getWorldQuaternion(_qParent); bone.getWorldQuaternion(_qCur);
+      _qDelta.setFromAxisAngle(axis, angleRad);
+      bone.quaternion.copy(_qParent.invert().multiply(_qTarget.copy(_qDelta).multiply(_qCur)));
+    }
+
+    function aimBoneToWorldDir(bone, childBone, targetWorldDir) {
+      if (!bone || !childBone || !bone.parent) return;
+      bone.parent.updateMatrixWorld(true);
+      bone.getWorldPosition(_v0); childBone.getWorldPosition(_v1);
+      _curDir.copy(_v1).sub(_v0); if (_curDir.lengthSq() < 1e-6) return;
+      _curDir.normalize();
+      _qDelta.setFromUnitVectors(_curDir, targetWorldDir.clone().normalize());
+      bone.parent.getWorldQuaternion(_qParent); bone.getWorldQuaternion(_qCur);
+      bone.quaternion.copy(_qParent.invert().multiply(_qTarget.copy(_qDelta).multiply(_qCur)));
+    }
+
+    function computeArmDirs(sideSign, pitchDeg, yawDeg, elbowDeg, facingYawRad) {
+      const p = deg2rad(pitchDeg), y = deg2rad(yawDeg), e = deg2rad(elbowDeg);
+      const horiz = Math.sin(p);
+      const uDir = new THREE.Vector3(sideSign * Math.sin(y) * Math.max(0.26, Math.abs(horiz)), -Math.cos(p), Math.cos(y) * horiz);
+      if (uDir.lengthSq() < 1e-4) uDir.set(sideSign * 0.2, -0.98, 0.05);
+      uDir.normalize();
+      const bendIn = new THREE.Vector3(-sideSign * 0.45, 0.62, 0.64).normalize();
+      const fDir = uDir.clone().multiplyScalar(Math.cos(e)).add(bendIn.multiplyScalar(Math.sin(e))).normalize();
+      uDir.applyAxisAngle(_axisY, facingYawRad); fDir.applyAxisAngle(_axisY, facingYawRad);
+      return { uDir, fDir };
+    }
+
+    function computeLegDirs(sideSign, openDeg, fwdDeg, kneeDeg, hipYawRad) {
+      const o = deg2rad(openDeg), f = deg2rad(fwdDeg), k = deg2rad(kneeDeg);
+      const thigh = new THREE.Vector3(sideSign * Math.sin(o), -Math.cos(f) * Math.cos(o), Math.sin(f)).normalize();
+      const shinPitch = f - k;
+      const shin = new THREE.Vector3(sideSign * Math.sin(o) * 0.5, -Math.cos(shinPitch), Math.sin(shinPitch)).normalize();
+      thigh.applyAxisAngle(_axisY, hipYawRad); shin.applyAxisAngle(_axisY, hipYawRad);
+      return { thigh, shin };
+    }
+
+    function sampleEventPose(ev, frac) {
+      const ph = ev.phases;
+      let i = 0;
+      while (i < ph.length - 2 && frac > ph[i + 1].t) i++;
+      const a = ph[i], b = ph[Math.min(ph.length - 1, i + 1)];
+      const span = Math.max(0.001, b.t - a.t);
+      const u = Math.max(0, Math.min(1, (frac - a.t) / span));
+      const e = 0.5 - 0.5 * Math.cos(Math.PI * u);
+      const out = {};
+      for (const k of Object.keys(DEFAULT_POSE)) {
+        out[k] = Number(a.body[k] ?? DEFAULT_POSE[k]) + (Number(b.body[k] ?? DEFAULT_POSE[k]) - Number(a.body[k] ?? DEFAULT_POSE[k])) * e;
+      }
+      return { pose: out, phaseIdx: u > 0.65 && i + 1 < ph.length ? i + 1 : i };
+    }
+
+    function applyPoseAndProps(rig, ev, pose, frac) {
+      const b = rig.bones;
+      for (const [bone, q] of rig.baseQuats.entries()) bone.quaternion.copy(q);
+      if (b.hips) b.hips.position.copy(rig.baseHipsPos);
+      rig.root.position.set(pose.posX || 0, 0, pose.posZ || 0);
+      rig.root.rotation.set(0, 0, 0);
+
+      const hipYawRad = deg2rad(pose.hipYaw || 0), torsoYawRad = deg2rad(pose.torsoYaw || 0);
+      const torsoLeanRad = deg2rad(pose.torsoLean || 0), headYawRad = deg2rad(pose.headYaw || 0);
+      const totalYaw = hipYawRad + torsoYawRad;
+
+      rotateBoneWorldAxis(b.hips, _axisY, hipYawRad);
+      const spineChain = [b.spine, b.spine1, b.spine2].filter(Boolean);
+      const nSp = Math.max(1, spineChain.length);
+      spineChain.forEach(sp => {
+        rotateBoneWorldAxis(sp, _axisY, torsoYawRad / nSp);
+        rotateBoneWorldAxis(sp, _axisX.clone().applyAxisAngle(_axisY, totalYaw), torsoLeanRad / nSp);
+      });
+      if (b.neck) rotateBoneWorldAxis(b.neck, _axisY, headYawRad * 0.35);
+      if (b.head) rotateBoneWorldAxis(b.head, _axisY, headYawRad * 0.65);
+
+      const lArm = computeArmDirs(1, pose.lArmPitch, pose.lArmYaw, pose.lElbow, totalYaw);
+      const rArm = computeArmDirs(-1, pose.rArmPitch, pose.rArmYaw, pose.rElbow, totalYaw);
+      aimBoneToWorldDir(b.leftarm, b.leftforearm, lArm.uDir); aimBoneToWorldDir(b.leftforearm, b.lefthand, lArm.fDir);
+      aimBoneToWorldDir(b.rightarm, b.rightforearm, rArm.uDir); aimBoneToWorldDir(b.rightforearm, b.righthand, rArm.fDir);
+
+      const lLeg = computeLegDirs(1, pose.lLegOpen, pose.lLegFwd, pose.lKnee, hipYawRad);
+      const rLeg = computeLegDirs(-1, pose.rLegOpen, pose.rLegFwd, pose.rKnee, hipYawRad);
+      aimBoneToWorldDir(b.leftupleg, b.leftleg, lLeg.thigh); aimBoneToWorldDir(b.leftleg, b.leftfoot, lLeg.shin);
+      aimBoneToWorldDir(b.rightupleg, b.rightleg, rLeg.thigh); aimBoneToWorldDir(b.rightleg, b.rightfoot, rLeg.shin);
+
+      // Ground lowest foot + add aerial jump lift (pose.posY)
+      rig.root.updateMatrixWorld(true);
+      if (b.leftfoot && b.rightfoot) {
+        const pL = new THREE.Vector3(), pR = new THREE.Vector3();
+        b.leftfoot.getWorldPosition(pL); b.rightfoot.getWorldPosition(pR);
+        rig.root.position.y = -(Math.min(pL.y, pR.y) - rig.soleOffset) + (pose.posY || 0);
+      }
+      rig.root.updateMatrixWorld(true);
+
+      // Update Optical Joint Tracking Markers
+      const showMarkers = Boolean(document.getElementById("chk-markers")?.checked);
+      markerGroup.visible = showMarkers;
+      if (showMarkers) {
+        TRACK_BONES.forEach(bk => {
+          const bone = b[bk], m = jointMarkers.get(bk);
+          if (bone && m) bone.getWorldPosition(m.position);
+        });
+      }
+
+      // Event Props (Javelin / Shot Put / High Jump Crossbar)
+      javelinGroup.visible = ev.prop === "javelin";
+      shotMesh.visible = ev.prop === "shot";
+      hjBarGroup.visible = ev.prop === "bar";
+
+      const rhPos = new THREE.Vector3();
+      if (b.righthand) b.righthand.getWorldPosition(rhPos);
+
+      if (ev.prop === "javelin") {
+        if (frac <= ev.releaseFrac) {
+          javelinGroup.position.copy(rhPos);
+          javelinGroup.rotation.set(-deg2rad(ev.optimalAngle * (0.4 + 0.6 * (frac / ev.releaseFrac))), 0, 0);
+        } else {
+          const dtAir = (frac - ev.releaseFrac) * 2.2;
+          const v0 = 5.4, ang = deg2rad(ev.optimalAngle);
+          const dz = v0 * Math.cos(ang) * dtAir;
+          const dy = v0 * Math.sin(ang) * dtAir - 0.5 * 4.5 * dtAir * dtAir;
+          javelinGroup.position.set(rhPos.x, Math.max(0.15, 1.85 + dy), 0.28 + dz);
+          const pitchAir = Math.atan2(v0 * Math.sin(ang) - 4.5 * dtAir, v0 * Math.cos(ang));
+          javelinGroup.rotation.set(-pitchAir, 0, 0);
+        }
+      }
+      if (ev.prop === "shot") {
+        if (frac <= ev.releaseFrac) {
+          shotMesh.position.copy(rhPos);
+        } else {
+          const dtAir = (frac - ev.releaseFrac) * 2.0;
+          const v0 = 4.6, ang = deg2rad(ev.optimalAngle);
+          shotMesh.position.set(rhPos.x, Math.max(0.07, 1.90 + v0 * Math.sin(ang) * dtAir - 0.5 * 5.2 * dtAir * dtAir), 0.45 + v0 * Math.cos(ang) * dtAir);
+        }
+      }
+    }
+
+    let telemetrySamples = [];
+    function precomputeEventTrails() {
+      if (!activeRig) return;
+      const ev = getActiveEvent();
+      telemetrySamples = [];
+      const comPos = comArc.pos, handPos = handArc.pos;
+      for (let i = 0; i < comArc.maxPts; i++) {
+        const f = i / (comArc.maxPts - 1);
+        const { pose, phaseIdx } = sampleEventPose(ev, f);
+        applyPoseAndProps(activeRig, ev, pose, f);
+        const hipsP = new THREE.Vector3(), handP = new THREE.Vector3();
+        if (activeRig.bones.hips) activeRig.bones.hips.getWorldPosition(hipsP);
+        if (activeRig.bones.righthand) activeRig.bones.righthand.getWorldPosition(handP);
+        comPos[i * 3] = hipsP.x; comPos[i * 3 + 1] = hipsP.y; comPos[i * 3 + 2] = hipsP.z;
+        handPos[i * 3] = handP.x; handPos[i * 3 + 1] = handP.y; handPos[i * 3 + 2] = handP.z;
+        const speedNorm = Math.sin(Math.min(1, f / Math.max(0.35, ev.releaseFrac)) * Math.PI * 0.55);
+        telemetrySamples.push({
+          frame: Math.round(f * 120),
+          timeSec: (f * ev.duration).toFixed(2),
+          phase: ev.phases[phaseIdx].name,
+          kneeDeg: Math.round(180 - Math.max(pose.lKnee, pose.rKnee)),
+          sepDeg: Math.round(Math.abs(pose.torsoYaw - pose.hipYaw * 0.5)),
+          comM: Number(hipsP.y.toFixed(2)),
+          velMs: Number((ev.peakSpeed * (0.45 + 0.55 * speedNorm)).toFixed(1)),
+          angleDeg: ev.optimalAngle
+        });
+      }
+      comArc.geo.attributes.position.needsUpdate = true;
+      handArc.geo.attributes.position.needsUpdate = true;
+
+      // Projectile flight parabola preview for throwing events
+      const showProj = ev.prop === "javelin" || ev.prop === "shot";
+      projArc.line.visible = showProj;
+      if (showProj) {
+        const pPos = projArc.pos, v0 = ev.prop === "javelin" ? 5.4 : 4.6, g = ev.prop === "javelin" ? 4.5 : 5.2, ang = deg2rad(ev.optimalAngle);
+        const z0 = ev.prop === "javelin" ? 0.28 : 0.45;
+        for (let i = 0; i < projArc.maxPts; i++) {
+          const dtA = (i / (projArc.maxPts - 1)) * 1.15;
+          pPos[i * 3] = -0.15;
+          pPos[i * 3 + 1] = Math.max(0.08, 1.88 + v0 * Math.sin(ang) * dtA - 0.5 * g * dtA * dtA);
+          pPos[i * 3 + 2] = z0 + v0 * Math.cos(ang) * dtA;
+        }
+        projArc.geo.attributes.position.needsUpdate = true;
+      }
+      renderTelemetryTable();
+    }
+
+    function drawTelemetryChart(curFrac) {
+      const cc = document.getElementById("chart-canvas"); if (!cc || !telemetrySamples.length) return;
+      const ctx = cc.getContext("2d"), W = cc.width, H = cc.height;
+      ctx.fillStyle = "#070d17"; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = "rgba(148,163,184,0.16)"; ctx.lineWidth = 1;
+      [0.25, 0.5, 0.75].forEach(r => { ctx.beginPath(); ctx.moveTo(0, H * r); ctx.lineTo(W, H * r); ctx.stroke(); });
+
+      const maxV = Math.max(...telemetrySamples.map(s => s.velMs), 1);
+      const maxH = Math.max(...telemetrySamples.map(s => s.comM), 1.8);
+
+      // Speed curve (cyan)
+      ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2; ctx.beginPath();
+      telemetrySamples.forEach((s, i) => {
+        const x = (i / (telemetrySamples.length - 1)) * W, y = H - 6 - (s.velMs / maxV) * (H - 14);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      // CoM height curve (amber)
+      ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 2; ctx.beginPath();
+      telemetrySamples.forEach((s, i) => {
+        const x = (i / (telemetrySamples.length - 1)) * W, y = H - 6 - (s.comM / maxH) * (H - 14);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+
+      // Playhead cursor
+      const px = curFrac * W;
+      ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, H); ctx.stroke();
+    }
+
+    /* =========================================================================
+       SLOW-MO PLAYBACK LOOP + FRAME STEPPING
+       ========================================================================= */
+    let playing = true, exporting = false, eventFrac = 0;
+    const clock = new THREE.Clock();
+
+    function renderOneFrame(frac) {
+      const ev = getActiveEvent();
+      const { pose, phaseIdx } = sampleEventPose(ev, frac);
+      const showTrails = Boolean(document.getElementById("chk-trails")?.checked);
+      comArc.line.visible = showTrails;
+      handArc.line.visible = showTrails;
+      projArc.line.visible = showTrails && (ev.prop === "javelin" || ev.prop === "shot");
+
+      if (activeRig) applyPoseAndProps(activeRig, ev, pose, frac);
+
+      const frameNum = Math.round(frac * 120);
+      const timeSec = (frac * ev.duration).toFixed(2);
+      const ph = ev.phases[phaseIdx];
+
+      document.getElementById("hud-speed").innerHTML = `<span class="rec-dot"></span> ${Number(state.speed).toFixed(2)}x ${state.speed < 1 ? "SLOW-MO" : "REALTIME"}`;
+      document.getElementById("hud-event").textContent = ev.name.toUpperCase();
+      document.getElementById("hud-frame").textContent = `FRAME ${String(frameNum).padStart(3, "0")} / 120 • ${timeSec}s`;
+      document.getElementById("cap-phase").textContent = ph.name;
+      document.getElementById("cap-text").textContent = ph.tip;
+      document.getElementById("tel-phase-pill").textContent = ph.name.replace(/^\d+\.\s*/, "");
+
+      const samp = telemetrySamples[Math.min(telemetrySamples.length - 1, Math.round(frac * (telemetrySamples.length - 1)))] || {};
+      document.getElementById("m-knee").textContent = `${samp.kneeDeg ?? 140}°`;
+      document.getElementById("m-angle").textContent = `${ev.optimalAngle}°`;
+      document.getElementById("m-sep").textContent = `${samp.sepDeg ?? 20}°`;
+      document.getElementById("m-vel").textContent = `${samp.velMs ?? ev.peakSpeed} m/s`;
+      document.getElementById("m-com").textContent = `${samp.comM ?? 1.02} m`;
+      document.getElementById("m-dist").textContent = ev.estMark;
+
+      document.getElementById("frame-scrubber").value = Math.round(frac * 1000);
+      document.getElementById("scrub-pct").textContent = `${Math.round(frac * 100)}%`;
+      document.querySelectorAll(".phase-card").forEach((el, i) => el.classList.toggle("active", i === phaseIdx));
+
+      drawTelemetryChart(frac);
+      controls.update();
+      renderer.render(scene3d, camera);
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      if (exporting) return;
+      const dt = Math.min(0.05, clock.getDelta());
+      if (playing && state.activeTab === "lab3d") {
+        const ev = getActiveEvent();
+        eventFrac = (eventFrac + (dt * Number(state.speed || 0.25)) / ev.duration) % 1.0;
+      }
+      renderOneFrame(eventFrac);
+      if (state.activeTab === "video") renderVideoOverlayLoop(dt);
+    }
+
+    function resizeStage() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const w = Math.max(280, Math.round(rect.width)), h = Math.max(180, Math.round(rect.height));
+      renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+    }
+    window.addEventListener("resize", resizeStage);
+
+    /* =========================================================================
+       TAB 2: REAL VIDEO SLOW-MO MOTION TRACKER & 3-POINT ANGLE PROTRACTOR
+       ========================================================================= */
+    let vidMode = "demo"; // "demo" | "file"
+    let vidPlaying = true, demoFrac = 0, trackTool = "path";
+    let pathPoints = []; // { x, y, t }
+    let angleTriplets = []; // [ {x,y}, {x,y}, {x,y}, deg ]
+    let pendingAnglePts = [];
+
+    const videoEl = document.getElementById("video-el");
+    const trackCanvas = document.getElementById("track-canvas");
+
+    function loadUserVideo(input) {
+      const file = input.files?.[0]; if (!file) return;
+      const url = URL.createObjectURL(file);
+      vidMode = "file";
+      videoEl.src = url;
+      videoEl.style.display = "block";
+      videoEl.playbackRate = Number(document.getElementById("vid-speed").value) || 0.25;
+      videoEl.play().catch(() => {});
+      vidPlaying = true;
+      clearVideoAnnotations();
+    }
+
+    function startDemoTrackVideo() {
+      vidMode = "demo";
+      videoEl.pause(); videoEl.style.display = "none";
+      vidPlaying = true; demoFrac = 0;
+      pathPoints = [
+        { x: 0.16, y: 0.66, t: 0.2 }, { x: 0.28, y: 0.60, t: 0.5 }, { x: 0.42, y: 0.48, t: 0.9 },
+        { x: 0.56, y: 0.36, t: 1.3 }, { x: 0.70, y: 0.44, t: 1.8 }
+      ];
+      angleTriplets = [
+        { pts: [{ x: 0.34, y: 0.50 }, { x: 0.38, y: 0.66 }, { x: 0.28, y: 0.78 }], deg: 138 }
+      ];
+      pendingAnglePts = [];
+      renderVideoMeasures();
+    }
+
+    function setTrackTool(tool) {
+      trackTool = tool;
+      pendingAnglePts = [];
+      document.getElementById("tool-path").classList.toggle("active", tool === "path");
+      document.getElementById("tool-angle").classList.toggle("active", tool === "angle");
+      document.getElementById("vid-tool-hint").textContent = tool === "path"
+        ? "Click on video to drop trajectory tracking dots"
+        : "Click 3 points (Point A → Joint Vertex → Point B) to measure joint angle";
+    }
+
+    function calcAngleDeg(a, b, c) {
+      const v1x = a.x - b.x, v1y = a.y - b.y, v2x = c.x - b.x, v2y = c.y - b.y;
+      const dot = v1x * v2x + v1y * v2y;
+      const mag = Math.max(1e-6, Math.hypot(v1x, v1y) * Math.hypot(v2x, v2y));
+      return Math.round(Math.acos(Math.max(-1, Math.min(1, dot / mag))) * 180 / Math.PI);
+    }
+
+    trackCanvas.addEventListener("click", (ev) => {
+      const rect = trackCanvas.getBoundingClientRect();
+      const nx = (ev.clientX - rect.left) / rect.width;
+      const ny = (ev.clientY - rect.top) / rect.height;
+      const curT = vidMode === "file" ? (videoEl.currentTime || 0) : (demoFrac * 3.0);
+      if (trackTool === "path") {
+        pathPoints.push({ x: nx, y: ny, t: Number(curT.toFixed(2)) });
+      } else {
+        pendingAnglePts.push({ x: nx, y: ny });
+        if (pendingAnglePts.length === 3) {
+          const deg = calcAngleDeg(pendingAnglePts[0], pendingAnglePts[1], pendingAnglePts[2]);
+          angleTriplets.push({ pts: [...pendingAnglePts], deg });
+          pendingAnglePts = [];
+        }
+      }
+      renderVideoMeasures();
+    });
+
+    function clearVideoAnnotations() { pathPoints = []; angleTriplets = []; pendingAnglePts = []; renderVideoMeasures(); }
+
+    function renderVideoMeasures() {
+      const items = [];
+      if (pathPoints.length) {
+        items.push(`<div class="measure-item"><span><strong>Tracked Path</strong> (${pathPoints.length} frames)</span><span class="pill accent">Motion Arc Active</span></div>`);
+      }
+      angleTriplets.forEach((a, i) => {
+        items.push(`<div class="measure-item"><span><strong>Measured Joint Angle #${i + 1}</strong></span><span class="pill green">${a.deg}°</span></div>`);
+      });
+      document.getElementById("video-measure-list").innerHTML = items.length ? items.join("") : `<div class="measure-item"><span>Click anywhere on the video frame to place motion path points or 3-point joint angle protractors.</span></div>`;
+    }
+
+    function toggleVideoPlay() {
+      vidPlaying = !vidPlaying;
+      if (vidMode === "file") { if (vidPlaying) videoEl.play().catch(() => {}); else videoEl.pause(); }
+    }
+    function onVidSpeedChange() {
+      const spd = Number(document.getElementById("vid-speed").value) || 0.25;
+      if (vidMode === "file") videoEl.playbackRate = spd;
+    }
+    function stepVideoFrame(dir) {
+      vidPlaying = false;
+      if (vidMode === "file") { videoEl.pause(); videoEl.currentTime = Math.max(0, (videoEl.currentTime || 0) + dir * (1 / 30)); }
+      else { demoFrac = (demoFrac + dir * 0.015 + 1) % 1; }
+    }
+    function onScrubVideo(val) {
+      const f = val / 1000;
+      if (vidMode === "file" && videoEl.duration) videoEl.currentTime = f * videoEl.duration;
+      else demoFrac = f;
+    }
+
+    function renderVideoOverlayLoop(dt) {
+      const rect = trackCanvas.parentElement.getBoundingClientRect();
+      const W = Math.max(320, Math.round(rect.width)), H = Math.max(180, Math.round(rect.height));
+      if (trackCanvas.width !== W || trackCanvas.height !== H) { trackCanvas.width = W; trackCanvas.height = H; }
+      const ctx = trackCanvas.getContext("2d");
+      ctx.clearRect(0, 0, W, H);
+
+      const spd = Number(document.getElementById("vid-speed").value) || 0.25;
+      if (vidMode === "demo") {
+        if (vidPlaying) demoFrac = (demoFrac + (dt * spd) / 3.0) % 1.0;
+        // Draw crisp synthetic slow-motion track & long-jump demo scene!
+        const sky = ctx.createLinearGradient(0, 0, 0, H * 0.72);
+        sky.addColorStop(0, "#0f172a"); sky.addColorStop(1, "#1e293b");
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = "#7c2d12"; ctx.fillRect(0, H * 0.72, W, H * 0.28);
+        ctx.fillStyle = "#d97706"; ctx.fillRect(W * 0.56, H * 0.72, W * 0.36, H * 0.14); // sand pit
+        ctx.strokeStyle = "rgba(255,255,255,0.2)"; ctx.lineWidth = 1;
+        for (let i = 1; i < 10; i++) { ctx.beginPath(); ctx.moveTo(W * i / 10, 0); ctx.lineTo(W * i / 10, H); ctx.stroke(); }
+
+        // Animated stick-figure long jumper with CoM parabola
+        const ax = W * (0.10 + demoFrac * 0.74);
+        const airU = Math.max(0, Math.min(1, (demoFrac - 0.30) / 0.55));
+        const jumpY = demoFrac > 0.30 && demoFrac < 0.85 ? Math.sin(airU * Math.PI) * H * 0.30 : 0;
+        const hipY = H * 0.58 - jumpY;
+
+        ctx.strokeStyle = "#f8fafc"; ctx.lineWidth = 4; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(ax, hipY); ctx.lineTo(ax + 8, hipY - H * 0.14); ctx.stroke(); // torso
+        ctx.fillStyle = "#f8fafc"; ctx.beginPath(); ctx.arc(ax + 12, hipY - H * 0.18, 10, 0, Math.PI * 2); ctx.fill(); // head
+        // Legs striding/tucking
+        const stride = Math.sin(demoFrac * Math.PI * 10);
+        const lKneeX = ax + (jumpY > 5 ? 24 : stride * 22), lKneeY = hipY + (jumpY > 5 ? 10 : H * 0.10);
+        const rKneeX = ax + (jumpY > 5 ? 12 : -stride * 22), rKneeY = hipY + (jumpY > 5 ? 24 : H * 0.10);
+        ctx.beginPath(); ctx.moveTo(ax, hipY); ctx.lineTo(lKneeX, lKneeY); ctx.lineTo(lKneeX + (jumpY > 5 ? 18 : -10), Math.min(H * 0.76, lKneeY + H * 0.10)); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(ax, hipY); ctx.lineTo(rKneeX, rKneeY); ctx.lineTo(rKneeX - 10, Math.min(H * 0.76, rKneeY + H * 0.10)); ctx.stroke();
+
+        // Live tracking reticle on athlete CoM
+        ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 2;
+        ctx.strokeRect(ax - 22, hipY - 22, 44, 44);
+
+        document.getElementById("vid-time-label").textContent = `${(demoFrac * 3.0).toFixed(2)}s / 3.00s (${spd}x)`;
+        document.getElementById("vid-scrubber").value = Math.round(demoFrac * 1000);
+      } else if (videoEl.duration) {
+        document.getElementById("vid-time-label").textContent = `${videoEl.currentTime.toFixed(2)}s / ${videoEl.duration.toFixed(2)}s (${spd}x)`;
+        document.getElementById("vid-scrubber").value = Math.round((videoEl.currentTime / videoEl.duration) * 1000);
+      }
+
+      // Draw User Motion Path Points & Smooth Curve
+      if (pathPoints.length) {
+        ctx.strokeStyle = "#fbbf24"; ctx.lineWidth = 3; ctx.beginPath();
+        pathPoints.forEach((p, i) => { if (i === 0) ctx.moveTo(p.x * W, p.y * H); else ctx.lineTo(p.x * W, p.y * H); });
+        ctx.stroke();
+        pathPoints.forEach((p, i) => {
+          ctx.fillStyle = "#fbbf24"; ctx.beginPath(); ctx.arc(p.x * W, p.y * H, 5.5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#fff"; ctx.font = "700 10px Inter, sans-serif"; ctx.fillText(`#${i + 1}`, p.x * W + 8, p.y * H - 5);
+        });
+      }
+
+      // Draw 3-Point Joint Angle Protractors
+      angleTriplets.forEach(({ pts, deg }) => {
+        ctx.strokeStyle = "#34d399"; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(pts[0].x * W, pts[0].y * H); ctx.lineTo(pts[1].x * W, pts[1].y * H); ctx.lineTo(pts[2].x * W, pts[2].y * H); ctx.stroke();
+        pts.forEach(pt => { ctx.fillStyle = "#34d399"; ctx.beginPath(); ctx.arc(pt.x * W, pt.y * H, 5, 0, Math.PI * 2); ctx.fill(); });
+        ctx.fillStyle = "rgba(15,23,42,0.88)"; ctx.fillRect(pts[1].x * W + 8, pts[1].y * H - 22, 46, 20);
+        ctx.fillStyle = "#6ee7b7"; ctx.font = "800 12px Inter, sans-serif"; ctx.fillText(`${deg}°`, pts[1].x * W + 14, pts[1].y * H - 8);
+      });
+      pendingAnglePts.forEach(pt => { ctx.fillStyle = "#f43f5e"; ctx.beginPath(); ctx.arc(pt.x * W, pt.y * H, 5.5, 0, Math.PI * 2); ctx.fill(); });
+    }
+
+    function snapshotAnnotatedFrame() {
+      const out = document.createElement("canvas"); out.width = trackCanvas.width; out.height = trackCanvas.height;
+      const c2 = out.getContext("2d");
+      if (vidMode === "file") c2.drawImage(videoEl, 0, 0, out.width, out.height);
+      c2.drawImage(trackCanvas, 0, 0);
+      const a = document.createElement("a"); a.href = out.toDataURL("image/png"); a.download = "fieldtrack_annotated_frame.png"; a.click();
+    }
+
+    /* =========================================================================
+       WEBLLM / WEBGPU & GROQ LPU AI SPORTS BIOMECHANICS COACH
+       ========================================================================= */
+    async function detectWebGPU() {
+      if (!("gpu" in navigator)) webllmStatus = "unsupported";
+      else { try { if (!(await navigator.gpu.requestAdapter())) webllmStatus = "unsupported"; } catch {} }
+      updateStatus();
+    }
+
+    function updateStatus() {
+      const dot = document.getElementById("status-dot"), txt = document.getElementById("status-text");
+      if (state.engine === "groq") {
+        const ok = Boolean(state.groqKey?.trim()); dot.className = ok ? "dot ready" : "dot"; txt.textContent = ok ? "Groq Ready" : "Groq Key";
+      } else {
+        if (webllmStatus === "ready") { dot.className = "dot ready"; txt.textContent = "GPU Ready"; }
+        else if (webllmStatus === "loading") { dot.className = "dot loading"; txt.textContent = "Loading GPU"; }
+        else if (webllmStatus === "unsupported" || webllmStatus === "error") { dot.className = "dot error"; txt.textContent = "Use Groq"; }
+        else { dot.className = "dot"; txt.textContent = "Load GPU"; }
+      }
+    }
+
+    async function initWebLLM() {
+      if (webllmStatus === "loading") return;
+      if (!("gpu" in navigator)) { alert("WebGPU unavailable. Switch to Groq LPU or open in Chrome/Edge."); return; }
+      let desired = document.getElementById("webllm-model").value; state.webllmModel = desired; saveState();
+      const wrap = document.getElementById("gpu-progress"), bar = document.getElementById("gpu-bar"), txt = document.getElementById("gpu-text"), btn = document.getElementById("btn-load-gpu");
+      wrap.classList.add("visible"); bar.style.width = "6%"; txt.textContent = "Loading WebLLM...";
+      webllmStatus = "loading"; btn.disabled = true; btn.textContent = "Loading..."; updateStatus();
+      try {
+        if (!webllmLib) webllmLib = await import("https://esm.run/@mlc-ai/web-llm");
+        const list = webllmLib.prebuiltAppConfig?.model_list || [];
+        if (list.length && !list.some(m => m.model_id === desired)) desired = list.find(m => /Qwen2\.5-1\.5B|Llama-3\.2-1B/i.test(m.model_id))?.model_id || desired;
+        if (mlcEngine) { try { await mlcEngine.unload(); } catch {} mlcEngine = null; }
+        mlcEngine = await webllmLib.CreateMLCEngine(desired, {
+          initProgressCallback: (r) => { const pct = Math.round((r.progress || 0) * 100); bar.style.width = `${Math.max(6, pct)}%`; txt.textContent = r.text || `${pct}%`; }
+        });
+        webllmStatus = "ready"; bar.style.width = "100%"; txt.textContent = "Ready on WebGPU";
+        setTimeout(() => wrap.classList.remove("visible"), 2000);
+      } catch (err) { webllmStatus = "error"; txt.textContent = err?.message || String(err); }
+      finally { btn.disabled = false; btn.textContent = webllmStatus === "ready" ? "Switch Model" : "Load Model on GPU"; updateStatus(); }
+    }
+
+    function isAiReady() { return state.engine === "groq" ? Boolean(state.groqKey?.trim()) : (webllmStatus === "ready" && Boolean(mlcEngine)); }
+
+    async function callLLM(messages, onToken) {
+      let full = "";
+      if (state.engine === "groq") {
+        const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: { "Authorization": `Bearer ${state.groqKey.trim()}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ model: state.groqModel, messages, temperature: 0.35, max_tokens: 700, stream: true })
+        });
+        if (!res.ok) throw new Error(`Groq error (${res.status})`);
+        const reader = res.body.getReader(), dec = new TextDecoder(); let buf = "";
+        while (true) {
+          const { value, done } = await reader.read(); if (done) break;
+          buf += dec.decode(value, { stream: true });
+          const lines = buf.split("\n"); buf = lines.pop() || "";
+          for (const l of lines) {
+            const t = l.trim(); if (!t.startsWith("data:")) continue;
+            const p = t.slice(5).trim(); if (p === "[DONE]") break;
+            try { const d = JSON.parse(p).choices?.[0]?.delta?.content || ""; if (d) { full += d; onToken(full); } } catch {}
+          }
+        }
+        return full;
+      } else {
+        const chunks = await mlcEngine.chat.completions.create({ messages, temperature: 0.35, max_tokens: 700, stream: true });
+        for await (const c of chunks) { const d = c.choices?.[0]?.delta?.content || ""; if (d) { full += d; onToken(full); } }
+        return full;
+      }
+    }
+
+    async function runAiBiomechanicsCoach() {
+      const ev = getActiveEvent();
+      const log = document.getElementById("ai-log");
+      switchTab("ai");
+      const curSample = telemetrySamples[Math.min(telemetrySamples.length - 1, Math.round(eventFrac * (telemetrySamples.length - 1)))] || {};
+      const angleSummary = angleTriplets.length ? `Video measured angles: ${angleTriplets.map(a => a.deg + "°").join(", ")}.` : "";
+
+      if (!isAiReady()) {
+        log.textContent = `BIOMECHANICS SLOW-MO REPORT — ${ev.name.toUpperCase()} (${ev.estMark} est.)\n\n` +
+          `• Key Checkpoint: ${curSample.phase || ev.phases[0].name} (Frame ${curSample.frame || 0})\n` +
+          `• Lead Knee Angle: ${curSample.kneeDeg || 140}° | Optimal Release/Takeoff: ${ev.optimalAngle}° | Peak Velocity: ${ev.peakSpeed} m/s\n` +
+          (angleSummary ? `• ${angleSummary}\n` : "") +
+          `\nCoaching Cues:\n` +
+          ev.phases.map(p => `- ${p.name}: ${p.tip}`).join("\n") +
+          `\n\n(Load WebLLM on WebGPU or add a Groq API key above for personalized AI coaching!)`;
+        return;
+      }
+
+      if (busy) return;
+      busy = true;
+      const btn = document.getElementById("btn-ai-coach");
+      btn.disabled = true; btn.textContent = `Analyzing via ${state.engine === "groq" ? "Groq LPU" : "WebGPU"}...`;
+      log.textContent = `Analyzing ${ev.name} slow-motion biomechanics...`;
+      try {
+        await callLLM([
+          { role: "system", content: "You are an Olympic Track & Field biomechanics coach. Give concise, actionable slow-motion form feedback (3 strengths, 3 drills to improve) based on the telemetry provided." },
+          { role: "user", content: `Event: ${ev.name}\nCurrent Phase: ${curSample.phase}\nLead Knee Angle: ${curSample.kneeDeg}°\nHip-Shoulder Separation: ${curSample.sepDeg}°\nOptimal Release/Takeoff Angle: ${ev.optimalAngle}°\nVelocity: ${curSample.velMs} m/s\n${angleSummary}` }
+        ], (partial) => { log.textContent = partial; });
+      } catch (e) { log.textContent = `AI error: ${e?.message || e}`; }
+      finally { busy = false; btn.disabled = false; btn.innerHTML = "&#10024; Analyze Current Event &amp; Angles"; }
+    }
+
+    /* =========================================================================
+       EXPORTS (.CSV TELEMETRY & .MP4 SLOW-MO CLIP)
+       ========================================================================= */
+    function exportCsvTelemetry() {
+      const ev = getActiveEvent();
+      const rows = ["frame,time_sec,phase,lead_knee_deg,hip_shoulder_sep_deg,com_height_m,velocity_ms,launch_angle_deg"];
+      telemetrySamples.forEach(s => rows.push(`${s.frame},${s.timeSec},"${s.phase}",${s.kneeDeg},${s.sepDeg},${s.comM},${s.velMs},${s.angleDeg}`));
+      const url = URL.createObjectURL(new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8" }));
+      const a = document.createElement("a"); a.href = url; a.download = `fieldtrack_${ev.id}_telemetry.csv`; a.click(); URL.revokeObjectURL(url);
+    }
+
+    async function exportMp4Video() {
+      if (exporting) return;
+      if (typeof VideoEncoder === "undefined" || typeof VideoFrame === "undefined") { alert("WebCodecs VideoEncoder unavailable."); return; }
+      const btn = document.getElementById("btn-export-mp4");
+      const wrap = document.getElementById("export-progress"), bar = document.getElementById("export-bar"), txt = document.getElementById("export-text");
+      exporting = true; playing = false; btn.disabled = true; wrap.classList.add("visible"); bar.style.width = "4%"; txt.textContent = "Loading mp4-muxer...";
+      try {
+        const { Muxer, ArrayBufferTarget } = await import("https://cdn.jsdelivr.net/npm/mp4-muxer@5.1.3/build/mp4-muxer.mjs");
+        const fps = 30, W = 960, H = 540, prevW = canvas.width, prevH = canvas.height;
+        renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix();
+        const comp = document.createElement("canvas"); comp.width = W; comp.height = H;
+        const c2 = comp.getContext("2d"), target = new ArrayBufferTarget();
+        const muxer = new Muxer({ target, video: { codec: "avc", width: W, height: H }, fastStart: "in-memory" });
+        const encoder = new VideoEncoder({ output: (c, m) => muxer.addVideoChunk(c, m), error: (e) => { throw e; } });
+        encoder.configure({ codec: "avc1.42001f", width: W, height: H, bitrate: 3_000_000, framerate: fps });
+
+        const ev = getActiveEvent(), totalFrames = 150;
+        for (let f = 0; f < totalFrames; f++) {
+          renderOneFrame(f / (totalFrames - 1)); c2.drawImage(canvas, 0, 0, W, H);
+          const frame = new VideoFrame(comp, { timestamp: Math.round((f * 1_000_000) / fps) });
+          encoder.encode(frame, { keyFrame: f % 60 === 0 }); frame.close();
+          if (f % 15 === 0) { const pct = Math.round(((f + 1) / totalFrames) * 100); bar.style.width = `${pct}%`; txt.textContent = `Encoding Slow-Mo MP4: ${pct}%`; await new Promise(r => setTimeout(r, 0)); }
+        }
+        await encoder.flush(); muxer.finalize();
+        const url = URL.createObjectURL(new Blob([target.buffer], { type: "video/mp4" }));
+        const a = document.createElement("a"); a.href = url; a.download = `fieldtrack_${ev.id}_slomo.mp4`; a.click(); URL.revokeObjectURL(url);
+        txt.textContent = "Slow-Mo MP4 exported!"; setTimeout(() => wrap.classList.remove("visible"), 1800);
+        renderer.setSize(prevW, prevH, false); resizeStage();
+      } catch (err) { txt.textContent = `Export error: ${err?.message || err}`; }
+      finally { exporting = false; btn.disabled = false; }
+    }
+
+    /* =========================================================================
+       UI HANDLERS & RENDERING
+       ========================================================================= */
+    function renderTelemetryTable() {
+      const step = Math.max(1, Math.floor(telemetrySamples.length / 15));
+      const rows = telemetrySamples.filter((_, i) => i % step === 0);
+      document.getElementById("telemetry-table-wrap").innerHTML = `
+        <table style="width:100%; border-collapse:collapse; font-size:12px;">
+          <thead><tr style="background:var(--subtle); text-align:left;">
+            <th style="padding:7px 9px;">Frame</th><th style="padding:7px 9px;">Time</th><th style="padding:7px 9px;">Phase</th>
+            <th style="padding:7px 9px;">Lead Knee</th><th style="padding:7px 9px;">Hip-Shldr Sep</th><th style="padding:7px 9px;">CoM Height</th><th style="padding:7px 9px;">Velocity</th>
+          </tr></thead>
+          <tbody>${rows.map(r => `
+            <tr style="border-top:1px solid var(--border);">
+              <td style="padding:6px 9px; font-weight:700;">#${r.frame}</td>
+              <td style="padding:6px 9px;">${r.timeSec}s</td>
+              <td style="padding:6px 9px;">${esc(r.phase)}</td>
+              <td style="padding:6px 9px;">${r.kneeDeg}°</td>
+              <td style="padding:6px 9px;">${r.sepDeg}°</td>
+              <td style="padding:6px 9px;">${r.comM} m</td>
+              <td style="padding:6px 9px; font-weight:700; color:var(--accent-dark);">${r.velMs} m/s</td>
+            </tr>`).join("")}
+          </tbody>
+        </table>`;
+    }
+
+    function renderAllUI() {
+      const ev = getActiveEvent();
+      document.getElementById("event-title").textContent = `${ev.name} — Slow-Motion Biomechanics Tracker`;
+      document.getElementById("fps-pill").textContent = `${Number(state.speed).toFixed(2)}x ${state.speed < 1 ? "Slow-Mo" : "Realtime"}`;
+      document.getElementById("cam-select").value = state.camPreset || "side";
+
+      document.getElementById("event-row").innerHTML =
+        `<span class="label" style="margin-right:2px;">Event</span>` +
+        FIELD_EVENTS.map(e => `<button class="event-btn ${e.id === state.eventId ? "active" : ""}" data-ev="${e.id}" onclick="selectEvent('${e.id}')">${e.icon} ${esc(e.name)}</button>`).join("");
+
+      document.querySelectorAll("#speed-group button").forEach(b => b.classList.toggle("active", Number(b.dataset.spd) === Number(state.speed)));
+
+      document.getElementById("phase-strip").innerHTML = ev.phases.map((p, i) => `
+        <button class="phase-card ${i === 0 ? "active" : ""}" onclick="jumpToPhase(${i})">
+          <strong>${esc(p.name)}</strong>
+          <span>${esc(p.tip)}</span>
+        </button>
+      `).join("");
+
+      document.getElementById("webllm-model").value = state.webllmModel;
+      document.getElementById("groq-model").value = state.groqModel;
+      document.getElementById("groq-key").value = state.groqKey;
+      updateStatus();
+    }
+
+    function selectEvent(id) {
+      state.eventId = id; eventFrac = 0; saveState();
+      precomputeEventTrails(); renderAllUI(); renderOneFrame(0);
+    }
+
+    function setSlowMoSpeed(spd) {
+      state.speed = spd; saveState(); renderAllUI();
+    }
+
+    function togglePlay() {
+      playing = !playing;
+      document.getElementById("btn-play").innerHTML = playing ? "&#9724; Pause" : "&#9654; Play Slow-Mo";
+    }
+
+    function stepFrame(dir) {
+      playing = false; document.getElementById("btn-play").innerHTML = "&#9654; Play Slow-Mo";
+      eventFrac = (eventFrac + dir / 120 + 1) % 1;
+      renderOneFrame(eventFrac);
+    }
+
+    function onScrub3d(val) {
+      playing = false; document.getElementById("btn-play").innerHTML = "&#9654; Play Slow-Mo";
+      eventFrac = val / 1000; renderOneFrame(eventFrac);
+    }
+
+    function jumpToPhase(idx) {
+      const ev = getActiveEvent();
+      playing = false; document.getElementById("btn-play").innerHTML = "&#9654; Play Slow-Mo";
+      eventFrac = ev.phases[idx]?.t ?? 0; renderOneFrame(eventFrac);
+    }
+
+    function setCameraPreset() {
+      state.camPreset = document.getElementById("cam-select").value; saveState();
+      if (state.camPreset === "side") { camera.position.set(4.5, 1.55, 0.4); controls.target.set(0, 1.0, 0); }
+      else if (state.camPreset === "angle") { camera.position.set(3.4, 1.85, 3.2); controls.target.set(0, 1.0, 0); }
+      else if (state.camPreset === "rear") { camera.position.set(0.3, 1.55, -4.4); controls.target.set(0, 1.0, 0); }
+      controls.update();
+    }
+
+    function switchTab(id) {
+      state.activeTab = id; saveState();
+      ["lab3d", "video", "data", "ai"].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle("active", t === id);
+        document.getElementById(`panel-${t}`).classList.toggle("active", t === id);
+      });
+      if (id === "lab3d") setTimeout(resizeStage, 40);
+    }
+
+    function selectEngine(eng) {
+      state.engine = eng; saveState();
+      document.getElementById("btn-eng-webllm").classList.toggle("active", eng === "webllm");
+      document.getElementById("btn-eng-groq").classList.toggle("active", eng === "groq");
+      document.getElementById("cfg-webllm").style.display = eng === "webllm" ? "flex" : "none";
+      document.getElementById("cfg-groq").style.display = eng === "groq" ? "flex" : "none";
+      updateStatus();
+    }
+    function savePrefs() {
+      state.webllmModel = document.getElementById("webllm-model").value;
+      state.groqModel = document.getElementById("groq-model").value;
+      state.groqKey = document.getElementById("groq-key").value;
+      saveState(); updateStatus();
+    }
+    function toggleKey() {
+      const inp = document.getElementById("groq-key"), btn = document.getElementById("btn-show-key");
+      const hide = inp.type === "text"; inp.type = hide ? "password" : "text"; btn.textContent = hide ? "Show" : "Hide";
+    }
+
+    Object.assign(window, {
+      switchTab, selectEvent, setSlowMoSpeed, togglePlay, stepFrame, onScrub3d, jumpToPhase,
+      setCameraPreset, exportCsvTelemetry, exportMp4Video,
+      loadUserVideo, startDemoTrackVideo, clearVideoAnnotations, setTrackTool,
+      toggleVideoPlay, onVidSpeedChange, stepVideoFrame, onScrubVideo, snapshotAnnotatedFrame,
+      runAiBiomechanicsCoach, selectEngine, initWebLLM, savePrefs, toggleKey
+    });
+
+    /* =========================================================================
+       BOOT FIELDTRACK 3D
+       ========================================================================= */
+    selectEngine(state.engine);
+    switchTab(state.activeTab || "lab3d");
+    renderAllUI();
+    startDemoTrackVideo();
+    detectWebGPU();
+    resizeStage();
+    setCameraPreset();
+    animate();
+    loadAthlete();
+  </script>
+</body>
+</html>
