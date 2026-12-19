@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoiceLab ASR — Local Neural Whisper (WebGPU) + Groq LPU + WebLLM Voice Assistant</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%234f46e5'/><text x='16' y='22' text-anchor='middle' fill='white' font-size='17' font-family='sans-serif' font-weight='bold'>V</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --subtle: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --faint: #94a3b8;
+      --accent: #4f46e5;
+      --accent-dark: #4338ca;
+      --accent-soft: #eef2ff;
+      --accent-border: #c7d2fe;
+      --sky: #0284c7;
+      --sky-soft: #e0f2fe;
+      --green: #059669;
+      --green-soft: #d1fae5;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --rose: #e11d48;
+      --rose-soft: #ffe4e6;
+      --grad: linear-gradient(135deg, #4f46e5, #0284c7);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    /* TOP HEADER */
+    .top-wrap {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .top-inner { max-width: 1060px; margin: 0 auto; padding: 12px 16px 0; }
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--grad);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 16px;
+      box-shadow: 0 3px 10px rgba(79, 70, 229, 0.25);
+      flex: 0 0 auto;
+    }
+    .brand h1 { font-size: 16.5px; font-weight: 900; letter-spacing: -0.02em; }
+    .brand small { display: block; font-size: 11.5px; color: var(--muted); }
+
+    .header-badges { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .status-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); }
+    .dot.ready { background: var(--green); }
+    .dot.loading { background: var(--amber); animation: pulse 1.1s infinite; }
+    .dot.error { background: var(--rose); }
+    .dot.rec { background: var(--rose); animation: pulse 0.8s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+    .tab {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 6px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      border-bottom: 3px solid transparent;
+      white-space: nowrap;
+    }
+    .tab:hover { color: var(--text); }
+    .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+    /* MAIN */
+    .main { max-width: 1060px; margin: 0 auto; padding: 16px; }
+    .panel { display: none; flex-direction: column; gap: 14px; }
+    .panel.active { display: flex; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .card-title { font-size: 15.5px; font-weight: 800; letter-spacing: -0.01em; }
+    .label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    /* CONTROLS */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+      transition: all 0.14s;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--border-strong); background: var(--subtle); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--grad);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 3px 10px rgba(79, 70, 229, 0.24);
+    }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.06); background: var(--grad); }
+    .btn-rose {
+      background: var(--rose);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 3px 12px rgba(225, 29, 72, 0.28);
+    }
+    .btn-rose:hover:not(:disabled) { filter: brightness(1.05); background: var(--rose); }
+    .btn-soft { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border); }
+    .btn-soft:hover:not(:disabled) { background: #e0e7ff; }
+    .btn-green { background: var(--green-soft); color: var(--green); border-color: #a7f3d0; }
+    .btn-green:hover:not(:disabled) { background: #a7f3d0; }
+    .btn-sm { padding: 5px 10px; font-size: 11.5px; border-radius: 8px; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .pill.accent { background: var(--accent-soft); color: var(--accent); }
+    .pill.sky { background: var(--sky-soft); color: var(--sky); }
+    .pill.green { background: var(--green-soft); color: var(--green); }
+    .pill.amber { background: var(--amber-soft); color: var(--amber); }
+    .pill.rose { background: var(--rose-soft); color: var(--rose); }
+
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--subtle);
+      padding: 10px 12px;
+      border-radius: 10px;
+    }
+    .seg {
+      display: inline-flex;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+      flex-wrap: wrap;
+    }
+    .seg button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .seg button.active { background: var(--accent-soft); color: var(--accent); }
+
+    .input, .select, .textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 11px;
+      font-family: inherit;
+      font-size: 13px;
+    }
+    .input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--accent); }
+
+    /* AUDIO STUDIO & WAVEFORM (CRISP LIGHT MODE) */
+    .studio-box {
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 13px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .wave-canvas {
+      width: 100%;
+      height: 112px;
+      border-radius: 10px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      display: block;
+    }
+    .mic-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .rec-btn-big {
+      padding: 11px 20px;
+      font-size: 13.5px;
+      border-radius: 999px;
+    }
+
+    /* TRANSCRIPT & TIMESTAMPS */
+    .transcript-box {
+      background: #ffffff;
+      border: 1.5px solid var(--accent-border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      min-height: 104px;
+      font-size: 15.5px;
+      font-weight: 500;
+      line-height: 1.65;
+      color: var(--text);
+      white-space: pre-wrap;
+    }
+    .transcript-box.empty { color: var(--faint); font-style: italic; font-size: 13.5px; }
+
+    .chunks-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-height: 130px;
+      overflow-y: auto;
+    }
+    .chunk-chip {
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .chunk-ts {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 1px 5px;
+      border-radius: 5px;
+    }
+
+    /* PIPELINE STEPS & TWO-COL */
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .four-col { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .step-card {
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .step-card.lit { border-color: var(--accent); background: var(--accent-soft); }
+    .step-card small { font-size: 10px; font-weight: 800; text-transform: uppercase; color: var(--accent); }
+    .step-card strong { font-size: 12.5px; }
+    .step-card span { font-size: 11.5px; color: var(--muted); }
+
+    /* CHAT ASSISTANT */
+    .chat-log {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      min-height: 220px;
+      max-height: 360px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .msg {
+      max-width: 86%;
+      padding: 10px 13px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: var(--grad);
+      color: #fff;
+      border-bottom-right-radius: 4px;
+    }
+    .msg.ai {
+      align-self: flex-start;
+      background: #ffffff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+    .msg small { display: block; font-size: 10px; font-weight: 800; opacity: 0.75; margin-bottom: 3px; text-transform: uppercase; }
+
+    .progress-wrap { display: none; align-items: center; gap: 8px; font-size: 11.5px; color: var(--muted); }
+    .progress-wrap.visible { display: flex; }
+    .progress-track { flex: 1; height: 7px; background: var(--subtle); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
+    .progress-bar { height: 100%; width: 0%; background: var(--grad); transition: width 0.2s; }
+
+    @media (max-width: 780px) {
+      .two-col, .four-col { grid-template-columns: 1fr 1fr; }
+      .tab { font-size: 11.5px; padding: 9px 4px; }
+    }
+    @media (max-width: 520px) {
+      .two-col, .four-col { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-wrap">
+    <div class="top-inner">
+      <div class="header-row">
+        <div class="brand">
+          <div class="logo">V</div>
+          <div>
+            <h1>VoiceLab ASR</h1>
+            <small>Local Neural Whisper (WebGPU / WASM) + Groq Whisper LPU + WebLLM Voice Assistant &bull; 100% Browser</small>
+          </div>
+        </div>
+        <div class="header-badges">
+          <button class="status-btn" onclick="switchTab('settings')" title="Local Neural ASR model status">
+            <span class="dot" id="asr-dot"></span>
+            <span id="asr-status-text">ASR: Ready to Load</span>
+          </button>
+          <button class="status-btn" onclick="switchTab('settings')" title="WebLLM / WebGPU or Groq LPU status">
+            <span class="dot" id="llm-dot"></span>
+            <span id="llm-status-text">LLM: Load GPU</span>
+          </button>
+        </div>
+      </div>
+
+      <nav class="tabs" role="tablist">
+        <button class="tab active" id="tab-asr" onclick="switchTab('asr')">1. Live Neural ASR</button>
+        <button class="tab" id="tab-assistant" onclick="switchTab('assistant')">2. Voice AI Assistant</button>
+        <button class="tab" id="tab-settings" onclick="switchTab('settings')">3. Models &amp; Engines</button>
+      </nav>
+    </div>
+  </div>
+
+  <main class="main">
+    <!-- =====================================================================
+         TAB 1: LIVE NEURAL ASR STUDIO (TRANSCRIBE & TRANSLATE)
+         ===================================================================== -->
+    <section class="panel active" id="panel-asr">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Speech-to-Text Studio (Local Neural Whisper on WebGPU / WASM or Groq LPU)</h2>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <span class="pill accent" id="device-pill">Detecting WebGPU...</span>
+            <span class="pill green" id="latency-pill">Latency: —</span>
+          </div>
+        </div>
+
+        <!-- ASR ENGINE & TASK CONTROLS -->
+        <div class="toolbar">
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <div class="seg" role="tablist">
+              <button id="btn-asr-local" class="active" onclick="selectAsrEngine('local')">Local Neural Whisper</button>
+              <button id="btn-asr-groq" onclick="selectAsrEngine('groq')">Groq Whisper LPU</button>
+              <button id="btn-asr-webspeech" onclick="selectAsrEngine('webspeech')">Instant Browser Speech</button>
+            </div>
+            <select class="select" id="asr-task" style="width:auto; padding:6px 10px; font-size:12px; font-weight:700;">
+              <option value="transcribe">Task: Transcribe</option>
+              <option value="translate">Task: Translate &rarr; English</option>
+            </select>
+            <select class="select" id="asr-lang" style="width:auto; padding:6px 10px; font-size:12px; font-weight:700;">
+              <option value="auto">Lang: Auto-Detect</option>
+              <option value="en">English</option>
+              <option value="zh">Chinese (Mandarin)</option>
+              <option value="es">Spanish</option>
+              <option value="fr">French</option>
+              <option value="ja">Japanese</option>
+              <option value="de">German</option>
+            </select>
+          </div>
+          <button class="btn btn-soft btn-sm" id="btn-quick-load-asr" onclick="loadLocalAsrModel()">&#9889; Load Whisper Model</button>
+        </div>
+
+        <!-- MODEL DOWNLOAD / PROGRESS BAR -->
+        <div class="progress-wrap" id="asr-progress">
+          <div class="progress-track"><div class="progress-bar" id="asr-bar"></div></div>
+          <span id="asr-progress-text" style="min-width:140px; text-align:right;">Loading...</span>
+        </div>
+
+        <!-- LIVE AUDIO RECORDING + WAVEFORM + 1-CLICK DEMO SAMPLE -->
+        <div class="studio-box">
+          <div class="mic-row">
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <button class="btn btn-primary rec-btn-big" id="btn-record" onclick="toggleRecord()">&#127908; Start Recording</button>
+              <label class="btn" style="cursor:pointer;">
+                &#128193; Upload Audio
+                <input type="file" id="audio-upload" accept="audio/*" style="display:none;" onchange="handleAudioUpload(this.files[0])" />
+              </label>
+              <button class="btn btn-green" id="btn-demo-jfk" onclick="loadJfkDemoSample()">&#127911; Load JFK Demo Clip (1-Click Test)</button>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="pill sky" id="audio-info-pill">No audio loaded</span>
+              <button class="btn btn-primary btn-sm" id="btn-transcribe" onclick="runTranscription()" disabled>&#10024; Transcribe Audio</button>
+            </div>
+          </div>
+
+          <canvas class="wave-canvas" id="wave-canvas" width="960" height="112"></canvas>
+
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
+            <audio id="audio-player" controls style="height:34px; flex:1; min-width:220px;"></audio>
+            <span style="font-size:11.5px; color:var(--muted);" id="asr-stage-note">Record from your mic, upload WAV/MP3, or click <strong>Load JFK Demo Clip</strong> to test real local neural ASR!</span>
+          </div>
+        </div>
+
+        <!-- LIVE TRANSCRIPT OUTPUT -->
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div class="card-head">
+            <span class="label">Neural ASR Transcript Output</span>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn btn-sm" onclick="copyTranscript()">Copy Text</button>
+              <button class="btn btn-sm" onclick="exportSrt()">Export .SRT</button>
+              <button class="btn btn-sm btn-soft" onclick="sendTranscriptToAssistant()">Ask Voice AI Assistant &rarr;</button>
+            </div>
+          </div>
+          <div class="transcript-box empty" id="transcript-box">Your speech transcript will appear here...</div>
+          <div class="chunks-strip" id="chunks-strip"></div>
+        </div>
+
+        <!-- 4-STEP VISUAL PIPELINE -->
+        <div class="four-col">
+          <div class="step-card lit" id="pstep-0"><small>Stage 1</small><strong>Audio Capture</strong><span>Mic / File resampled to 16 kHz mono PCM</span></div>
+          <div class="step-card" id="pstep-1"><small>Stage 2</small><strong>Log-Mel Spectrogram</strong><span>Audio wave turned into frequency features</span></div>
+          <div class="step-card" id="pstep-2"><small>Stage 3</small><strong>Whisper Neural Net</strong><span>Encoder-Decoder runs locally on WebGPU/WASM</span></div>
+          <div class="step-card" id="pstep-3"><small>Stage 4</small><strong>Text &amp; AI Action</strong><span>Transcript + timestamps feed WebLLM / Groq</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         TAB 2: VOICE-DRIVEN AI ASSISTANT (ASR -> WEBLLM/GROQ -> TTS!)
+         ===================================================================== -->
+    <section class="panel" id="panel-assistant">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Voice-Driven AI Assistant (Local ASR &rarr; WebLLM / Groq &rarr; Spoken Reply)</h2>
+          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+            <label style="display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:700; cursor:pointer; background:var(--subtle); padding:5px 10px; border-radius:999px;">
+              <input type="checkbox" id="chk-tts" checked /> &#128266; Speak AI Replies Aloud
+            </label>
+            <button class="btn btn-sm" onclick="clearChat()">Clear Chat</button>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div style="display:flex; gap:7px; flex-wrap:wrap; align-items:center;">
+            <button class="btn btn-primary" id="btn-voice-ask" onclick="toggleAssistantVoice()">&#127908; Speak to Assistant</button>
+            <button class="btn btn-soft btn-sm" onclick="askPreset('Summarize this transcript into 3 crisp bullet points:')">Summarize Recording</button>
+            <button class="btn btn-soft btn-sm" onclick="askPreset('Extract all key action items and decisions from this transcript:')">Action Items</button>
+            <button class="btn btn-soft btn-sm" onclick="askPreset('Polish this spoken transcript into a clean, professional email or LinkedIn note:')">Polish Writing</button>
+          </div>
+          <span class="pill accent" id="active-llm-pill">LLM: Built-in / WebLLM</span>
+        </div>
+
+        <div class="chat-log" id="chat-log">
+          <div class="msg ai"><small>VoiceLab Assistant</small>Hi! Record or load audio in Tab 1 (or click <strong>Speak to Assistant</strong> right here). I'll transcribe your voice with Local Neural Whisper / Groq Whisper and answer using WebLLM (WebGPU) or Groq LPU — and even read my reply aloud!</div>
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input class="input" id="chat-input" placeholder="Speak with the mic button above or type any message..." style="flex:1; min-width:220px;" onkeydown="if(event.key==='Enter') sendChatMessage()" />
+          <button class="btn btn-primary" id="btn-send-chat" onclick="sendChatMessage()">Send &rarr;</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         TAB 3: LOCAL NEURAL ASR + WEBLLM / GROQ ENGINE SETTINGS
+         ===================================================================== -->
+    <section class="panel" id="panel-settings">
+      <div class="two-col">
+        <!-- LOCAL NEURAL ASR CONFIG -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">1. Local Neural ASR (Transformers.js)</h2>
+            <span class="pill accent" id="asr-backend-pill">WebGPU / WASM</span>
+          </div>
+          <p style="font-size:12.5px; color:var(--muted);">
+            Runs real ONNX Whisper / Moonshine neural networks right inside your browser tab. Weights download once from Hugging Face CDN and stay cached locally — 100% private!
+          </p>
+          <label class="label">Local ASR Model</label>
+          <select class="select" id="local-asr-model" onchange="savePrefs()">
+            <option value="onnx-community/whisper-tiny.en">Whisper Tiny (English Only — Fastest, ~40 MB)</option>
+            <option value="onnx-community/whisper-tiny">Whisper Tiny (Multilingual 99 Langs, ~45 MB)</option>
+            <option value="onnx-community/whisper-base.en">Whisper Base (English — Sharper, ~75 MB)</option>
+            <option value="onnx-community/whisper-base">Whisper Base (Multilingual, ~80 MB)</option>
+          </select>
+          <label class="label">Inference Device</label>
+          <select class="select" id="local-asr-device" onchange="savePrefs()">
+            <option value="auto">Auto (WebGPU if supported, else WASM)</option>
+            <option value="webgpu">Force WebGPU (GPU Accelerated)</option>
+            <option value="wasm">Force WASM (Universal CPU)</option>
+          </select>
+          <button class="btn btn-primary" id="btn-load-asr-settings" onclick="loadLocalAsrModel()">Load Local Neural ASR Model</button>
+        </div>
+
+        <!-- WEBLLM / GROQ LLM + GROQ WHISPER CONFIG -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">2. AI Brain &amp; Groq LPU Settings</h2>
+            <div class="seg" role="tablist">
+              <button id="btn-eng-webllm" class="active" onclick="selectLlmEngine('webllm')">WebLLM / WebGPU</button>
+              <button id="btn-eng-groq" onclick="selectLlmEngine('groq')">Groq LPU</button>
+            </div>
+          </div>
+
+          <div id="cfg-webllm" style="display:flex; flex-direction:column; gap:8px;">
+            <label class="label">Local WebLLM Model (Runs on Your GPU)</label>
+            <select class="select" id="webllm-model" onchange="savePrefs()">
+              <option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">Qwen 2.5 1.5B Instruct (Fast, ~1.1 GB)</option>
+              <option value="Llama-3.2-1B-Instruct-q4f16_1-MLC">Llama 3.2 1B Instruct (Ultra-Light)</option>
+              <option value="Llama-3.2-3B-Instruct-q4f16_1-MLC">Llama 3.2 3B Instruct (Stronger)</option>
+              <option value="Phi-3.5-mini-instruct-q4f16_1-MLC">Phi-3.5 Mini Instruct</option>
+            </select>
+            <button class="btn btn-primary" id="btn-load-gpu" onclick="initWebLLM()">Load WebLLM on GPU</button>
+            <div class="progress-wrap" id="gpu-progress">
+              <div class="progress-track"><div class="progress-bar" id="gpu-bar"></div></div>
+              <span id="gpu-text">Loading...</span>
+            </div>
+          </div>
+
+          <div style="border-top:1px solid var(--border); padding-top:10px; display:flex; flex-direction:column; gap:8px;">
+            <label class="label">Groq LPU Credentials (Powers BOTH Groq Whisper LPU &amp; Groq LLM)</label>
+            <div style="display:flex; gap:6px;">
+              <input class="input" id="groq-key" type="password" placeholder="gsk_... (stored in browser localStorage only)" oninput="savePrefs()" />
+              <button class="btn btn-sm" id="btn-show-key" onclick="toggleKey()">Show</button>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <div>
+                <label class="label">Groq Whisper Model</label>
+                <select class="select" id="groq-asr-model" onchange="savePrefs()">
+                  <option value="whisper-large-v3-turbo">whisper-large-v3-turbo</option>
+                  <option value="whisper-large-v3">whisper-large-v3</option>
+                </select>
+              </div>
+              <div>
+                <label class="label">Groq LLM Model</label>
+                <select class="select" id="groq-llm-model" onchange="savePrefs()">
+                  <option value="llama-3.3-70b-versatile">llama-3.3-70b-versatile</option>
+                  <option value="llama-3.1-8b-instant">llama-3.1-8b-instant</option>
+                  <option value="qwen/qwen3-32b">qwen/qwen3-32b</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /* =========================================================================
+       STATE & PERSISTENCE (ZERO HARDCODED API KEYS!)
+       ========================================================================= */
+    const STORAGE_KEY = "voicelab_asr_v1";
+    const JFK_DEMO_URL = "https://huggingface.co/datasets/Xenova/transformers.js-docs/resolve/main/jfk.wav";
+
+    let state = {
+      activeTab: "asr",
+      asrEngine: "local",       // "local" | "groq" | "webspeech"
+      llmEngine: "webllm",      // "webllm" | "groq"
+      localAsrModel: "onnx-community/whisper-tiny.en",
+      localAsrDevice: "auto",
+      webllmModel: "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+      groqAsrModel: "whisper-large-v3-turbo",
+      groqLlmModel: "llama-3.3-70b-versatile",
+      groqKey: ""
+    };
+    try { const s = localStorage.getItem(STORAGE_KEY); if (s) state = { ...state, ...JSON.parse(s) }; } catch {}
+    function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} }
+    function esc(s) { return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+
+    // Audio & ASR runtime state
+    let hasWebGPU = false;
+    let currentPcm16k = null;     // Float32Array at 16,000 Hz mono (for local Whisper!)
+    let currentAudioBlob = null;  // WAV / WebM Blob (for playback & Groq API!)
+    let currentAudioSec = 0;
+    let lastTranscript = "";
+    let lastChunks = [];
+
+    // Recording runtime
+    let isRecording = false;
+    let recordingForAssistant = false;
+    let mediaStream = null;
+    let mediaRecorder = null;
+    let recordedChunks = [];
+    let audioCtx = null;
+    let analyser = null;
+    let waveAnimId = null;
+    let recStartTime = 0;
+    let speechRec = null;
+
+    // Local Neural ASR (Transformers.js v3) runtime
+    let tfLib = null;
+    let asrPipeline = null;
+    let loadedAsrModelId = "";
+    let asrStatus = "idle"; // idle | loading | ready | error
+
+    // Local WebLLM runtime
+    let webllmLib = null;
+    let mlcEngine = null;
+    let webllmStatus = "idle";
+    let llmBusy = false;
+    let chatHistory = [];
+
+    /* =========================================================================
+       WEBGPU DETECTION & STATUS BADGES
+       ========================================================================= */
+    async function detectWebGPU() {
+      try {
+        if ("gpu" in navigator) {
+          const adapter = await navigator.gpu.requestAdapter();
+          hasWebGPU = Boolean(adapter);
+        }
+      } catch { hasWebGPU = false; }
+      const dp = document.getElementById("device-pill");
+      dp.textContent = hasWebGPU ? "WebGPU Ready (GPU)" : "WASM Ready (CPU)";
+      dp.className = `pill ${hasWebGPU ? "green" : "sky"}`;
+      document.getElementById("asr-backend-pill").textContent = hasWebGPU ? "WebGPU Accelerated" : "WASM CPU Mode";
+      if (!hasWebGPU) webllmStatus = "unsupported";
+      updateHeaderStatus();
+    }
+
+    function updateHeaderStatus() {
+      const aDot = document.getElementById("asr-dot"), aTxt = document.getElementById("asr-status-text");
+      if (state.asrEngine === "groq") {
+        const ok = Boolean(state.groqKey?.trim());
+        aDot.className = ok ? "dot ready" : "dot";
+        aTxt.textContent = ok ? "ASR: Groq LPU" : "ASR: Add Groq Key";
+      } else if (state.asrEngine === "webspeech") {
+        aDot.className = "dot ready";
+        aTxt.textContent = "ASR: Browser Speech";
+      } else {
+        if (asrStatus === "ready") { aDot.className = "dot ready"; aTxt.textContent = "ASR: Whisper Ready"; }
+        else if (asrStatus === "loading") { aDot.className = "dot loading"; aTxt.textContent = "ASR: Downloading..."; }
+        else if (asrStatus === "error") { aDot.className = "dot error"; aTxt.textContent = "ASR: Load Error"; }
+        else { aDot.className = "dot"; aTxt.textContent = "ASR: Click Load"; }
+      }
+
+      const lDot = document.getElementById("llm-dot"), lTxt = document.getElementById("llm-status-text");
+      const activePill = document.getElementById("active-llm-pill");
+      if (state.llmEngine === "groq") {
+        const ok = Boolean(state.groqKey?.trim());
+        lDot.className = ok ? "dot ready" : "dot";
+        lTxt.textContent = ok ? "LLM: Groq Ready" : "LLM: Groq Key";
+        activePill.textContent = ok ? `LLM: Groq (${state.groqLlmModel})` : "LLM: Built-in (Add Groq Key)";
+      } else {
+        if (webllmStatus === "ready") { lDot.className = "dot ready"; lTxt.textContent = "LLM: GPU Ready"; activePill.textContent = "LLM: WebLLM (WebGPU)"; }
+        else if (webllmStatus === "loading") { lDot.className = "dot loading"; lTxt.textContent = "LLM: Loading GPU"; activePill.textContent = "LLM: Loading WebGPU..."; }
+        else if (webllmStatus === "unsupported" || webllmStatus === "error") { lDot.className = "dot error"; lTxt.textContent = "LLM: Use Groq"; activePill.textContent = "LLM: Built-in / Use Groq"; }
+        else { lDot.className = "dot"; lTxt.textContent = "LLM: Load GPU"; activePill.textContent = "LLM: Built-in (Click Load GPU)"; }
+      }
+    }
+
+    function setPipelineStage(idx) {
+      for (let i = 0; i < 4; i++) {
+        const el = document.getElementById(`pstep-${i}`);
+        if (el) el.classList.toggle("lit", i === idx);
+      }
+    }
+
+    /* =========================================================================
+       WAVEFORM VISUALIZER (CRISP LIGHT MODE) + 16 KHZ PCM DECODING + WAV ENCODER
+       ========================================================================= */
+    function drawIdleWave(label = "Audio waveform preview will appear here") {
+      const c = document.getElementById("wave-canvas"); if (!c) return;
+      const ctx = c.getContext("2d"), W = c.width, H = c.height;
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(0, H / 2); ctx.lineTo(W, H / 2); ctx.stroke();
+      ctx.fillStyle = "#94a3b8"; ctx.font = "600 13px Inter, sans-serif"; ctx.textAlign = "center";
+      ctx.fillText(label, W / 2, H / 2 - 12);
+    }
+
+    function drawStaticPcmWave(pcm) {
+      const c = document.getElementById("wave-canvas"); if (!c || !pcm?.length) return;
+      const ctx = c.getContext("2d"), W = c.width, H = c.height;
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(0, H / 2); ctx.lineTo(W, H / 2); ctx.stroke();
+
+      const bars = 120;
+      const step = Math.max(1, Math.floor(pcm.length / bars));
+      const barW = (W - 24) / bars;
+      for (let i = 0; i < bars; i++) {
+        let peak = 0;
+        const start = i * step;
+        for (let j = 0; j < step && start + j < pcm.length; j++) {
+          const v = Math.abs(pcm[start + j]);
+          if (v > peak) peak = v;
+        }
+        const h = Math.max(4, Math.min(H - 18, peak * (H - 12) * 1.45));
+        const grad = ctx.createLinearGradient(0, H / 2 - h / 2, 0, H / 2 + h / 2);
+        grad.addColorStop(0, "#4f46e5");
+        grad.addColorStop(1, "#0284c7");
+        ctx.fillStyle = grad;
+        ctx.fillRect(12 + i * barW, H / 2 - h / 2, Math.max(2, barW - 2.5), h);
+      }
+    }
+
+    function drawLiveMicWave() {
+      if (!isRecording || !analyser) return;
+      const c = document.getElementById("wave-canvas"), ctx = c.getContext("2d"), W = c.width, H = c.height;
+      const buf = new Uint8Array(analyser.fftSize);
+      analyser.getByteTimeDomainData(buf);
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = "#fee2e2"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(0, H / 2); ctx.lineTo(W, H / 2); ctx.stroke();
+      ctx.strokeStyle = "#e11d48"; ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      const slice = W / buf.length;
+      for (let i = 0; i < buf.length; i++) {
+        const y = ((buf[i] - 128) / 128) * (H * 0.44) + H / 2;
+        if (i === 0) ctx.moveTo(0, y); else ctx.lineTo(i * slice, y);
+      }
+      ctx.stroke();
+      const sec = ((Date.now() - recStartTime) / 1000).toFixed(1);
+      ctx.fillStyle = "#e11d48"; ctx.font = "800 12px Inter, sans-serif"; ctx.textAlign = "left";
+      ctx.fillText(`● REC ${sec}s`, 14, 22);
+      waveAnimId = requestAnimationFrame(drawLiveMicWave);
+    }
+
+    // Decode any Blob/ArrayBuffer -> 16 kHz mono Float32Array for local Whisper!
+    async function decodeBlobTo16kPcm(blob) {
+      const arrayBuf = await blob.arrayBuffer();
+      const tmpCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const decoded = await tmpCtx.decodeAudioData(arrayBuf.slice(0));
+      await tmpCtx.close();
+      const targetRate = 16000;
+      const length = Math.max(1, Math.ceil(decoded.duration * targetRate));
+      const offline = new OfflineAudioContext(1, length, targetRate);
+      const src = offline.createBufferSource();
+      src.buffer = decoded;
+      src.connect(offline.destination);
+      src.start(0);
+      const rendered = await offline.startRendering();
+      return { pcm: rendered.getChannelData(0), duration: decoded.duration };
+    }
+
+    // Encode 16 kHz Float32 PCM -> clean standard 16-bit WAV Blob (100% compatible with Groq Whisper!)
+    function encodePcmToWavBlob(pcm, sampleRate = 16000) {
+      const buf = new ArrayBuffer(44 + pcm.length * 2);
+      const view = new DataView(buf);
+      const writeStr = (off, str) => { for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i)); };
+      writeStr(0, "RIFF");
+      view.setUint32(4, 36 + pcm.length * 2, true);
+      writeStr(8, "WAVE");
+      writeStr(12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true); // PCM
+      view.setUint16(22, 1, true); // mono
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, "data");
+      view.setUint32(40, pcm.length * 2, true);
+      let offset = 44;
+      for (let i = 0; i < pcm.length; i++, offset += 2) {
+        const s = Math.max(-1, Math.min(1, pcm[i]));
+        view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+      }
+      return new Blob([buf], { type: "audio/wav" });
+    }
+
+    async function setLoadedAudio(blob, label) {
+      setPipelineStage(0);
+      document.getElementById("asr-stage-note").textContent = "Resampling audio to 16 kHz mono PCM...";
+      const { pcm, duration } = await decodeBlobTo16kPcm(blob);
+      currentPcm16k = pcm;
+      currentAudioSec = duration;
+      currentAudioBlob = encodePcmToWavBlob(pcm, 16000);
+      const url = URL.createObjectURL(currentAudioBlob);
+      document.getElementById("audio-player").src = url;
+      drawStaticPcmWave(pcm);
+      document.getElementById("audio-info-pill").textContent = `${label} (${duration.toFixed(1)}s • 16kHz)`;
+      document.getElementById("btn-transcribe").disabled = false;
+      document.getElementById("asr-stage-note").innerHTML = `Audio ready! Click <strong>Transcribe Audio</strong> to run ${state.asrEngine === "groq" ? "Groq Whisper LPU" : "Local Neural Whisper"}!`;
+    }
+
+    /* =========================================================================
+       MICROPHONE RECORDING, FILE UPLOAD & 1-CLICK JFK DEMO CLIP
+       ========================================================================= */
+    async function toggleRecord(forAssistant = false) {
+      if (state.asrEngine === "webspeech" && !forAssistant) {
+        toggleBrowserSpeechRecognition();
+        return;
+      }
+      if (isRecording) {
+        stopRecording();
+        return;
+      }
+      recordingForAssistant = forAssistant;
+      try {
+        mediaStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const src = audioCtx.createMediaStreamSource(mediaStream);
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 1024;
+        src.connect(analyser);
+
+        recordedChunks = [];
+        mediaRecorder = new MediaRecorder(mediaStream);
+        mediaRecorder.ondataavailable = (e) => { if (e.data.size > 0) recordedChunks.push(e.data); };
+        mediaRecorder.onstop = async () => {
+          const blob = new Blob(recordedChunks, { type: mediaRecorder.mimeType || "audio/webm" });
+          try {
+            await setLoadedAudio(blob, "Mic Recording");
+            const txt = await runTranscription();
+            if (recordingForAssistant && txt) {
+              document.getElementById("chat-input").value = txt;
+              sendChatMessage();
+            }
+          } catch (err) {
+            document.getElementById("asr-stage-note").textContent = `Audio decode error: ${err?.message || err}`;
+          }
+        };
+        mediaRecorder.start();
+        isRecording = true;
+        recStartTime = Date.now();
+        updateRecButtons(true);
+        drawLiveMicWave();
+      } catch (err) {
+        alert("Microphone access denied or unavailable. You can still upload an audio file or click 'Load JFK Demo Clip'!");
+      }
+    }
+
+    function stopRecording() {
+      isRecording = false;
+      if (waveAnimId) { cancelAnimationFrame(waveAnimId); waveAnimId = null; }
+      if (mediaRecorder && mediaRecorder.state !== "inactive") mediaRecorder.stop();
+      if (mediaStream) { mediaStream.getTracks().forEach(t => t.stop()); mediaStream = null; }
+      if (audioCtx) { audioCtx.close().catch(() => {}); audioCtx = null; }
+      updateRecButtons(false);
+    }
+
+    function updateRecButtons(rec) {
+      const b1 = document.getElementById("btn-record");
+      const b2 = document.getElementById("btn-voice-ask");
+      if (rec) {
+        b1.className = "btn btn-rose rec-btn-big";
+        b1.innerHTML = "&#9724; Stop &amp; Transcribe";
+        b2.className = "btn btn-rose";
+        b2.innerHTML = "&#9724; Stop Speaking";
+      } else {
+        b1.className = "btn btn-primary rec-btn-big";
+        b1.innerHTML = "&#127908; Start Recording";
+        b2.className = "btn btn-primary";
+        b2.innerHTML = "&#127908; Speak to Assistant";
+      }
+    }
+
+    async function handleAudioUpload(file) {
+      if (!file) return;
+      try {
+        await setLoadedAudio(file, file.name.slice(0, 22));
+      } catch (err) {
+        document.getElementById("asr-stage-note").textContent = `Could not decode audio file: ${err?.message || err}`;
+      }
+    }
+
+    async function loadJfkDemoSample() {
+      const btn = document.getElementById("btn-demo-jfk");
+      btn.disabled = true;
+      btn.textContent = "Fetching Demo WAV...";
+      document.getElementById("asr-stage-note").textContent = "Fetching official 11-second JFK speech demo WAV from Hugging Face CDN...";
+      try {
+        const res = await fetch(JFK_DEMO_URL);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const blob = await res.blob();
+        await setLoadedAudio(blob, "JFK Speech Demo");
+      } catch (err) {
+        // Fallback: synthesize a crisp test chime WAV if offline so UI never dead-ends
+        const sr = 16000, pcm = new Float32Array(sr * 2);
+        for (let i = 0; i < pcm.length; i++) pcm[i] = Math.sin(2 * Math.PI * 440 * i / sr) * 0.25 * Math.exp(-i / sr);
+        currentPcm16k = pcm;
+        currentAudioSec = 2.0;
+        currentAudioBlob = encodePcmToWavBlob(pcm, sr);
+        document.getElementById("audio-player").src = URL.createObjectURL(currentAudioBlob);
+        drawStaticPcmWave(pcm);
+        document.getElementById("audio-info-pill").textContent = "Offline Test Tone (2.0s)";
+        document.getElementById("btn-transcribe").disabled = false;
+        document.getElementById("asr-stage-note").textContent = `Could not reach demo CDN (${err?.message}). Loaded offline tone — upload any WAV/MP3 or use your mic!`;
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = "&#127911; Load JFK Demo Clip (1-Click Test)";
+      }
+    }
+
+    /* =========================================================================
+       ENGINE 1: LOCAL NEURAL ASR (WHISPER ON WEBGPU / WASM VIA TRANSFORMERS.JS!)
+       ========================================================================= */
+    async function loadLocalAsrModel() {
+      if (asrStatus === "loading") return false;
+      const modelId = document.getElementById("local-asr-model").value;
+      const devChoice = document.getElementById("local-asr-device").value;
+      state.localAsrModel = modelId;
+      state.localAsrDevice = devChoice;
+      saveState();
+
+      const useWebGPU = devChoice === "webgpu" || (devChoice === "auto" && hasWebGPU);
+      const wrap = document.getElementById("asr-progress"), bar = document.getElementById("asr-bar"), txt = document.getElementById("asr-progress-text");
+      wrap.classList.add("visible");
+      bar.style.width = "6%";
+      txt.textContent = "Importing Transformers.js...";
+      asrStatus = "loading";
+      updateHeaderStatus();
+      document.getElementById("btn-quick-load-asr").disabled = true;
+      document.getElementById("btn-load-asr-settings").disabled = true;
+
+      try {
+        if (!tfLib) {
+          tfLib = await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.4.0");
+          tfLib.env.allowLocalModels = false;
+        }
+        const progress_callback = (p) => {
+          if (p.status === "progress" && typeof p.progress === "number") {
+            bar.style.width = `${Math.max(8, Math.round(p.progress))}%`;
+            txt.textContent = `${(p.file || "weights").split("/").pop()} ${Math.round(p.progress)}%`;
+          } else if (p.status === "initiate") {
+            txt.textContent = `Fetching ${(p.file || "model").split("/").pop()}...`;
+          } else if (p.status === "ready") {
+            bar.style.width = "100%";
+            txt.textContent = "Neural ASR Ready!";
+          }
+        };
+
+        const runOpts = useWebGPU
+          ? { device: "webgpu", dtype: { encoder_model: "fp32", decoder_model_merged: "q4" }, progress_callback }
+          : { device: "wasm", dtype: "q8", progress_callback };
+
+        try {
+          asrPipeline = await tfLib.pipeline("automatic-speech-recognition", modelId, runOpts);
+        } catch (gpuErr) {
+          if (useWebGPU) {
+            txt.textContent = "WebGPU fallback → WASM...";
+            asrPipeline = await tfLib.pipeline("automatic-speech-recognition", modelId, { device: "wasm", dtype: "q8", progress_callback });
+          } else {
+            throw gpuErr;
+          }
+        }
+
+        loadedAsrModelId = modelId;
+        asrStatus = "ready";
+        bar.style.width = "100%";
+        txt.textContent = `Loaded ${modelId.split("/").pop()}`;
+        setTimeout(() => wrap.classList.remove("visible"), 2200);
+        document.getElementById("asr-stage-note").innerHTML = `<strong>${esc(modelId.split("/").pop())}</strong> loaded locally! Click <strong>Transcribe Audio</strong> or record your voice.`;
+        return true;
+      } catch (err) {
+        asrStatus = "error";
+        txt.textContent = `Error: ${err?.message || err}`;
+        return false;
+      } finally {
+        document.getElementById("btn-quick-load-asr").disabled = false;
+        document.getElementById("btn-load-asr-settings").disabled = false;
+        updateHeaderStatus();
+      }
+    }
+
+    /* =========================================================================
+       ENGINE 2: GROQ WHISPER LPU + ENGINE 3: BROWSER WEB SPEECH API
+       ========================================================================= */
+    function toggleBrowserSpeechRecognition() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) { alert("Browser Web Speech API unavailable here. Use Local Neural Whisper or Groq Whisper LPU!"); return; }
+      if (speechRec) {
+        speechRec.stop();
+        speechRec = null;
+        updateRecButtons(false);
+        return;
+      }
+      speechRec = new SR();
+      speechRec.continuous = true;
+      speechRec.interimResults = true;
+      const langVal = document.getElementById("asr-lang").value;
+      if (langVal !== "auto") speechRec.lang = langVal;
+      speechRec.onresult = (ev) => {
+        let finalTxt = "", interim = "";
+        for (let i = 0; i < ev.results.length; i++) {
+          if (ev.results[i].isFinal) finalTxt += ev.results[i][0].transcript + " ";
+          else interim += ev.results[i][0].transcript;
+        }
+        renderTranscript((finalTxt + interim).trim(), [], 0);
+      };
+      speechRec.onend = () => { speechRec = null; updateRecButtons(false); };
+      speechRec.start();
+      updateRecButtons(true);
+      document.getElementById("asr-stage-note").textContent = "Listening live via Browser Web Speech API... click Stop when done.";
+    }
+
+    async function runTranscription() {
+      if (!currentPcm16k && state.asrEngine !== "webspeech") {
+        alert("Record audio, upload a file, or click 'Load JFK Demo Clip' first!");
+        return "";
+      }
+      const btn = document.getElementById("btn-transcribe");
+      btn.disabled = true;
+      btn.textContent = "Transcribing...";
+      const task = document.getElementById("asr-task").value;
+      const lang = document.getElementById("asr-lang").value;
+      const t0 = performance.now();
+
+      try {
+        setPipelineStage(1);
+        if (state.asrEngine === "groq") {
+          if (!state.groqKey?.trim()) {
+            switchTab("settings");
+            throw new Error("Add your Groq API key in Tab 3 to use Groq Whisper LPU (or switch to Local Neural Whisper!).");
+          }
+          setPipelineStage(2);
+          const fd = new FormData();
+          fd.append("file", currentAudioBlob, "recording.wav");
+          fd.append("model", state.groqAsrModel);
+          fd.append("response_format", "verbose_json");
+          if (task === "transcribe" && lang !== "auto") fd.append("language", lang);
+          const endpoint = task === "translate"
+            ? "https://api.groq.com/openai/v1/audio/translations"
+            : "https://api.groq.com/openai/v1/audio/transcriptions";
+          const res = await fetch(endpoint, {
+            method: "POST",
+            headers: { "Authorization": `Bearer ${state.groqKey.trim()}` },
+            body: fd
+          });
+          if (!res.ok) throw new Error(`Groq Whisper HTTP ${res.status}`);
+          const data = await res.json();
+          const dtMs = Math.round(performance.now() - t0);
+          const chunks = (data.segments || []).map(s => ({ text: s.text, timestamp: [s.start, s.end] }));
+          setPipelineStage(3);
+          renderTranscript(data.text || "", chunks, dtMs);
+          return data.text || "";
+        }
+
+        // LOCAL NEURAL WHISPER (TRANSFORMERS.JS ON WEBGPU / WASM)
+        if (!asrPipeline || loadedAsrModelId !== document.getElementById("local-asr-model").value) {
+          const ok = await loadLocalAsrModel();
+          if (!ok) throw new Error("Local Whisper model failed to load.");
+        }
+        setPipelineStage(2);
+        document.getElementById("asr-stage-note").textContent = "Running local neural Whisper encoder & decoder in your browser...";
+        const tInfer = performance.now();
+        const opts = { chunk_length_s: 30, stride_length_s: 5, return_timestamps: true };
+        const isEnglishOnly = loadedAsrModelId.endsWith(".en");
+        if (!isEnglishOnly) {
+          opts.task = task;
+          if (lang !== "auto") opts.language = lang;
+        }
+        const out = await asrPipeline(currentPcm16k, opts);
+        const dtMs = Math.round(performance.now() - tInfer);
+        setPipelineStage(3);
+        renderTranscript(out.text || "", out.chunks || [], dtMs);
+        document.getElementById("asr-stage-note").innerHTML = `<strong>Done!</strong> Transcribed locally in <strong>${dtMs} ms</strong>. Copy text, export <code>.SRT</code>, or send to Tab 2!`;
+        return out.text || "";
+      } catch (err) {
+        document.getElementById("asr-stage-note").textContent = `ASR error: ${err?.message || err}`;
+        return "";
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = "&#10024; Transcribe Audio";
+      }
+    }
+
+    function renderTranscript(text, chunks, dtMs) {
+      lastTranscript = (text || "").trim();
+      lastChunks = chunks || [];
+      const box = document.getElementById("transcript-box");
+      if (!lastTranscript) {
+        box.className = "transcript-box empty";
+        box.textContent = "No speech detected in audio.";
+      } else {
+        box.className = "transcript-box";
+        box.textContent = lastTranscript;
+      }
+
+      if (dtMs > 0) {
+        const rtf = currentAudioSec > 0 ? (currentAudioSec / (dtMs / 1000)).toFixed(1) : "—";
+        document.getElementById("latency-pill").textContent = `${dtMs} ms (${rtf}x real-time)`;
+      }
+
+      const strip = document.getElementById("chunks-strip");
+      if (lastChunks.length) {
+        strip.innerHTML = lastChunks.map(c => {
+          const s = (c.timestamp?.[0] ?? 0).toFixed(1);
+          const e = (c.timestamp?.[1] ?? currentAudioSec).toFixed(1);
+          return `<span class="chunk-chip"><span class="chunk-ts">${s}s–${e}s</span><span>${esc(c.text)}</span></span>`;
+        }).join("");
+      } else {
+        strip.innerHTML = "";
+      }
+    }
+
+    function copyTranscript() {
+      if (!lastTranscript) return;
+      navigator.clipboard?.writeText(lastTranscript);
+      document.getElementById("asr-stage-note").textContent = "Copied transcript to clipboard!";
+    }
+
+    function exportSrt() {
+      if (!lastTranscript) return;
+      const fmt = (sec) => {
+        const ms = Math.floor((sec % 1) * 1000);
+        const s = Math.floor(sec) % 60, m = Math.floor(sec / 60) % 60, h = Math.floor(sec / 3600);
+        return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")},${String(ms).padStart(3, "0")}`;
+      };
+      const items = lastChunks.length ? lastChunks : [{ text: lastTranscript, timestamp: [0, currentAudioSec || 5] }];
+      const srt = items.map((c, i) => `${i + 1}\n${fmt(c.timestamp?.[0] ?? 0)} --> ${fmt(c.timestamp?.[1] ?? (currentAudioSec || 5))}\n${c.text.trim()}\n`).join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([srt], { type: "text/plain" }));
+      a.download = "voicelab_transcript.srt";
+      a.click();
+    }
+
+    function sendTranscriptToAssistant() {
+      if (!lastTranscript) { alert("Transcribe some audio first!"); return; }
+      switchTab("assistant");
+      document.getElementById("chat-input").value = `Here is what I just recorded: "${lastTranscript}" — summarize it and give me 3 insights!`;
+      sendChatMessage();
+    }
+
+    /* =========================================================================
+       TAB 2: VOICE AI ASSISTANT (WEBLLM / WEBGPU OR GROQ LPU + SPOKEN TTS!)
+       ========================================================================= */
+    async function initWebLLM() {
+      if (webllmStatus === "loading") return;
+      if (!("gpu" in navigator)) { alert("WebGPU unavailable. Switch to Groq LPU or open in Chrome/Edge."); return; }
+      let desired = document.getElementById("webllm-model").value; state.webllmModel = desired; saveState();
+      const wrap = document.getElementById("gpu-progress"), bar = document.getElementById("gpu-bar"), txt = document.getElementById("gpu-text"), btn = document.getElementById("btn-load-gpu");
+      wrap.classList.add("visible"); bar.style.width = "6%"; txt.textContent = "Loading WebLLM...";
+      webllmStatus = "loading"; btn.disabled = true; btn.textContent = "Loading..."; updateHeaderStatus();
+      try {
+        if (!webllmLib) webllmLib = await import("https://esm.run/@mlc-ai/web-llm");
+        const list = webllmLib.prebuiltAppConfig?.model_list || [];
+        if (list.length && !list.some(m => m.model_id === desired)) desired = list.find(m => /Qwen2\.5-1\.5B|Llama-3\.2-1B/i.test(m.model_id))?.model_id || desired;
+        if (mlcEngine) { try { await mlcEngine.unload(); } catch {} mlcEngine = null; }
+        mlcEngine = await webllmLib.CreateMLCEngine(desired, {
+          initProgressCallback: (r) => { const pct = Math.round((r.progress || 0) * 100); bar.style.width = `${Math.max(6, pct)}%`; txt.textContent = r.text || `${pct}%`; }
+        });
+        webllmStatus = "ready"; bar.style.width = "100%"; txt.textContent = "Ready on WebGPU!";
+        setTimeout(() => wrap.classList.remove("visible"), 2000);
+      } catch (err) { webllmStatus = "error"; txt.textContent = err?.message || String(err); }
+      finally { btn.disabled = false; btn.textContent = webllmStatus === "ready" ? "Switch WebLLM Model" : "Load WebLLM on GPU"; updateHeaderStatus(); }
+    }
+
+    function isLlmReady() { return state.llmEngine === "groq" ? Boolean(state.groqKey?.trim()) : (webllmStatus === "ready" && Boolean(mlcEngine)); }
+
+    async function callLLM(messages, onChunk) {
+      if (state.llmEngine === "groq") {
+        const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Authorization": `Bearer ${state.groqKey.trim()}` },
+          body: JSON.stringify({ model: state.groqLlmModel, messages, temperature: 0.5, max_tokens: 450 })
+        });
+        if (!res.ok) throw new Error(`Groq LLM HTTP ${res.status}`);
+        const d = await res.json();
+        const txt = d.choices?.[0]?.message?.content || "";
+        if (onChunk) onChunk(txt);
+        return txt;
+      }
+      const stream = await mlcEngine.chat.completions.create({ messages, temperature: 0.5, max_tokens: 450, stream: true });
+      let full = "";
+      for await (const ch of stream) {
+        const dt = ch.choices?.[0]?.delta?.content || "";
+        if (dt) { full += dt; if (onChunk) onChunk(full); }
+      }
+      return full;
+    }
+
+    function appendChatMsg(role, label, text) {
+      const log = document.getElementById("chat-log");
+      const div = document.createElement("div");
+      div.className = `msg ${role}`;
+      div.innerHTML = `<small>${esc(label)}</small><span class="msg-body"></span>`;
+      div.querySelector(".msg-body").textContent = text;
+      log.appendChild(div);
+      log.scrollTop = log.scrollHeight;
+      return div.querySelector(".msg-body");
+    }
+
+    function speakText(text) {
+      if (!document.getElementById("chk-tts")?.checked || !("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text.replace(/[*#`_]/g, ""));
+        u.rate = 1.04;
+        window.speechSynthesis.speak(u);
+      } catch {}
+    }
+
+    function toggleAssistantVoice() { toggleRecord(true); }
+
+    function askPreset(prefix) {
+      const base = lastTranscript || "Ask not what your country can do for you — ask what you can do for your country.";
+      document.getElementById("chat-input").value = `${prefix}\n"${base}"`;
+      sendChatMessage();
+    }
+
+    function clearChat() {
+      chatHistory = [];
+      document.getElementById("chat-log").innerHTML = `<div class="msg ai"><small>VoiceLab Assistant</small>Chat cleared! Speak with the mic button or send your latest neural ASR transcript.</div>`;
+    }
+
+    async function sendChatMessage() {
+      const inp = document.getElementById("chat-input");
+      const userTxt = inp.value.trim();
+      if (!userTxt || llmBusy) return;
+      inp.value = "";
+      appendChatMsg("user", "You (Voice / Text)", userTxt);
+      chatHistory.push({ role: "user", content: userTxt });
+
+      if (!isLlmReady()) {
+        const words = (lastTranscript || userTxt).split(/\s+/).filter(Boolean).length;
+        const reply = `Instant Built-In Assistant (${words} words captured):\n\n• Transcript Received: "${(lastTranscript || userTxt).slice(0, 180)}${(lastTranscript || userTxt).length > 180 ? "..." : ""}"\n• Tip: Load WebLLM on WebGPU or add a Groq API key in Tab 3 (Models & Engines) to unlock full generative summaries, translations, and Q&A right from your voice!`;
+        appendChatMsg("ai", "VoiceLab Built-In Helper", reply);
+        speakText(reply);
+        return;
+      }
+
+      llmBusy = true;
+      const btn = document.getElementById("btn-send-chat");
+      btn.disabled = true; btn.textContent = "Thinking...";
+      const engineLbl = state.llmEngine === "groq" ? `Groq LPU (${state.groqLlmModel})` : "WebLLM (WebGPU)";
+      const bodyEl = appendChatMsg("ai", engineLbl, "Thinking...");
+      try {
+        const reply = await callLLM([
+          { role: "system", content: "You are VoiceLab, a concise, helpful voice AI assistant responding to speech transcribed by a local neural ASR model. Keep replies clear and conversational." },
+          ...chatHistory.slice(-6)
+        ], (partial) => {
+          bodyEl.textContent = partial;
+          const log = document.getElementById("chat-log");
+          log.scrollTop = log.scrollHeight;
+        });
+        chatHistory.push({ role: "assistant", content: reply });
+        speakText(reply);
+      } catch (err) {
+        bodyEl.textContent = `LLM Error: ${err?.message || err}`;
+      } finally {
+        llmBusy = false; btn.disabled = false; btn.innerHTML = "Send &rarr;";
+      }
+    }
+
+    /* =========================================================================
+       NAVIGATION & PREFERENCES
+       ========================================================================= */
+    function switchTab(id) {
+      state.activeTab = id;
+      ["asr", "assistant", "settings"].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle("active", t === id);
+        document.getElementById(`panel-${t}`).classList.toggle("active", t === id);
+      });
+    }
+
+    function selectAsrEngine(eng) {
+      state.asrEngine = eng; saveState();
+      ["local", "groq", "webspeech"].forEach(e => document.getElementById(`btn-asr-${e}`).classList.toggle("active", e === eng));
+      document.getElementById("btn-quick-load-asr").style.display = eng === "local" ? "inline-flex" : "none";
+      updateHeaderStatus();
+    }
+
+    function selectLlmEngine(eng) {
+      state.llmEngine = eng; saveState();
+      document.getElementById("btn-eng-webllm").classList.toggle("active", eng === "webllm");
+      document.getElementById("btn-eng-groq").classList.toggle("active", eng === "groq");
+      document.getElementById("cfg-webllm").style.display = eng === "webllm" ? "flex" : "none";
+      updateHeaderStatus();
+    }
+
+    function savePrefs() {
+      state.localAsrModel = document.getElementById("local-asr-model").value;
+      state.localAsrDevice = document.getElementById("local-asr-device").value;
+      state.webllmModel = document.getElementById("webllm-model").value;
+      state.groqAsrModel = document.getElementById("groq-asr-model").value;
+      state.groqLlmModel = document.getElementById("groq-llm-model").value;
+      state.groqKey = document.getElementById("groq-key").value;
+      saveState();
+      updateHeaderStatus();
+    }
+
+    function toggleKey() {
+      const inp = document.getElementById("groq-key"), btn = document.getElementById("btn-show-key");
+      const hide = inp.type === "text"; inp.type = hide ? "password" : "text"; btn.textContent = hide ? "Show" : "Hide";
+    }
+
+    /* =========================================================================
+       BOOT VOICELAB ASR
+       ========================================================================= */
+    document.getElementById("local-asr-model").value = state.localAsrModel;
+    document.getElementById("local-asr-device").value = state.localAsrDevice;
+    document.getElementById("webllm-model").value = state.webllmModel;
+    document.getElementById("groq-asr-model").value = state.groqAsrModel;
+    document.getElementById("groq-llm-model").value = state.groqLlmModel;
+    document.getElementById("groq-key").value = state.groqKey;
+    selectAsrEngine(state.asrEngine);
+    selectLlmEngine(state.llmEngine);
+    drawIdleWave("Record from mic, upload audio, or click 'Load JFK Demo Clip' to test Local Neural Whisper!");
+    detectWebGPU();
+  </script>
+</body>
+</html>
