@@ -253,21 +253,22 @@
     /* TWO-COLUMN VISUALIZATIONS */
     .two-col { display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; align-items: stretch; }
     .viz-box {
-      background: #0f172a;
-      color: #f8fafc;
+      background: #f8fafc;
+      color: var(--text);
       border-radius: 12px;
       padding: 13px;
       display: flex;
       flex-direction: column;
       gap: 10px;
-      border: 1px solid #1e293b;
+      border: 1px solid var(--border);
     }
     .viz-box-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
     .loss-canvas {
       width: 100%;
       height: 155px;
       border-radius: 8px;
-      background: #070c18;
+      background: #ffffff;
+      border: 1px solid var(--border);
       display: block;
     }
 
@@ -278,31 +279,32 @@
       font-weight: 800;
       padding: 3px 8px;
       border-radius: 7px;
-      background: rgba(255, 255, 255, 0.08);
-      color: #fff;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      color: var(--text);
       text-align: center;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-    .prob-word.target { background: rgba(16, 185, 129, 0.25); color: #6ee7b7; border: 1px solid rgba(110, 231, 183, 0.45); }
-    .prob-track { height: 14px; border-radius: 999px; background: rgba(255, 255, 255, 0.09); overflow: hidden; }
-    .prob-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #6366f1, #38bdf8); transition: width 0.22s ease; }
-    .prob-fill.win { background: linear-gradient(90deg, #10b981, #34d399); }
-    .prob-pct { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; font-weight: 800; color: #cbd5e1; text-align: right; }
+    .prob-word.target { background: var(--green-soft); color: var(--green); border: 1px solid #6ee7b7; }
+    .prob-track { height: 14px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
+    .prob-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #4f46e5, #0ea5e9); transition: width 0.22s ease; }
+    .prob-fill.win { background: linear-gradient(90deg, #059669, #10b981); }
+    .prob-pct { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; font-weight: 800; color: var(--text); text-align: right; }
 
     /* LIGHT-SURFACE PROBABILITY BARS (FOR INFERENCE TAB) */
     .light-probs .prob-word { background: var(--subtle); color: var(--text); }
     .light-probs .prob-word.target { background: var(--green-soft); color: var(--green); border-color: #6ee7b7; }
-    .light-probs .prob-track { background: var(--subtle); }
+    .light-probs .prob-track { background: #e2e8f0; }
     .light-probs .prob-pct { color: var(--text); }
 
     /* INTERACTIVE SELF-ATTENTION ARC DIAGRAM */
     .attn-stage {
-      background: #0f172a;
+      background: #f8fafc;
       border-radius: 12px;
       padding: 14px;
-      border: 1px solid #1e293b;
+      border: 1px solid var(--border);
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -319,9 +321,9 @@
     .tok-chip {
       padding: 6px 11px;
       border-radius: 9px;
-      border: 1.5px solid rgba(148, 163, 184, 0.30);
-      background: rgba(30, 41, 59, 0.9);
-      color: #f8fafc;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
       font-size: 12.5px;
       font-weight: 800;
       cursor: pointer;
@@ -332,12 +334,15 @@
       gap: 2px;
       min-width: 64px;
       transition: all 0.14s;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
     }
-    .tok-chip small { font-size: 9.5px; color: #94a3b8; font-weight: 700; }
+    .tok-chip:hover { border-color: var(--accent-border); background: var(--accent-soft); }
+    .tok-chip small { font-size: 9.5px; color: var(--muted); font-weight: 700; }
     .tok-chip.focus {
       background: var(--grad);
-      border-color: #a5b4fc;
-      box-shadow: 0 0 16px rgba(99, 102, 241, 0.55);
+      color: #ffffff;
+      border-color: #4f46e5;
+      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.28);
       transform: translateY(-2px);
     }
     .tok-chip.focus small { color: #e0e7ff; }
@@ -490,21 +495,21 @@
         <div class="two-col">
           <div class="viz-box">
             <div class="viz-box-head">
-              <strong style="font-size:13px;">Mistake Curve (Loss Goes Down = Learning!)</strong>
-              <span style="font-size:11px; color:#94a3b8;" id="params-label">Real Backprop • Q/K/V Attention</span>
+              <strong style="font-size:13px; color:var(--text);">Mistake Curve (Loss Goes Down = Learning!)</strong>
+              <span style="font-size:11px; color:var(--muted);" id="params-label">Real Backprop • Q/K/V Attention</span>
             </div>
             <canvas class="loss-canvas" id="loss-canvas" width="480" height="155"></canvas>
-            <div style="font-size:11.5px; color:#cbd5e1;" id="train-insight">
+            <div style="font-size:11.5px; color:var(--muted);" id="train-insight">
               Click <strong>Auto-Train Brain</strong>! Right now weights are random, so every word gets roughly equal chance.
             </div>
           </div>
 
           <div class="viz-box">
             <div class="viz-box-head">
-              <strong style="font-size:13px;">Live Check: What Comes Next?</strong>
-              <span class="pill green" id="check-target-pill" style="font-size:10.5px;">Answer: mat</span>
+              <strong style="font-size:13px; color:var(--text);">Live Check: What Comes Next?</strong>
+              <span class="pill green" id="check-target-pill" style="font-size:10.5px;">Answer: soft</span>
             </div>
-            <div style="font-size:12.5px; color:#e2e8f0; background:rgba(255,255,255,0.06); padding:7px 10px; border-radius:8px;" id="check-prompt-box">
+            <div style="font-size:12.5px; color:var(--text); background:#ffffff; border:1px solid var(--border); padding:7px 10px; border-radius:8px;" id="check-prompt-box">
               Prompt: <strong>the cat sat on the ___</strong>
             </div>
             <div class="prob-list" id="train-probs"></div>
@@ -514,8 +519,8 @@
         <!-- LIVE TRAINING ATTENTION ARCS -->
         <div class="attn-stage">
           <div class="viz-box-head">
-            <strong style="font-size:13px; color:#f8fafc;">Self-Attention Web (Brighter Arc = Stronger Focus on Earlier Word)</strong>
-            <span style="font-size:11px; color:#94a3b8;">Watch arcs sharpen as the Transformer trains!</span>
+            <strong style="font-size:13px; color:var(--text);">Self-Attention Web (Brighter Arc = Stronger Focus on Earlier Word)</strong>
+            <span style="font-size:11px; color:var(--muted);">Watch arcs sharpen as the Transformer trains!</span>
           </div>
           <svg id="train-attn-svg" viewBox="0 0 800 135" preserveAspectRatio="none"></svg>
           <div class="tok-strip" id="train-tok-strip"></div>
@@ -567,7 +572,7 @@
         <!-- STAGE 2: SELF-ATTENTION SPOTLIGHT -->
         <div class="attn-stage">
           <div class="viz-box-head">
-            <strong style="font-size:13px; color:#f8fafc;" id="infer-attn-title">Stage 2 &bull; Self-Attention Spotlight: Which Earlier Words Matter Most?</strong>
+            <strong style="font-size:13px; color:var(--text);" id="infer-attn-title">Stage 2 &bull; Self-Attention Spotlight: Which Earlier Words Matter Most?</strong>
             <span class="pill accent" id="infer-focus-pill" style="font-size:10.5px;">Click any word below</span>
           </div>
           <svg id="attn-svg" viewBox="0 0 800 145" preserveAspectRatio="none"></svg>
@@ -998,16 +1003,16 @@
     function drawLossChart() {
       const c = document.getElementById("loss-canvas"); if (!c) return;
       const ctx = c.getContext("2d"), W = c.width, H = c.height;
-      ctx.fillStyle = "#070c18"; ctx.fillRect(0, 0, W, H);
-      ctx.strokeStyle = "rgba(148,163,184,0.15)"; ctx.lineWidth = 1;
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 1;
       for (let i = 1; i <= 3; i++) { ctx.beginPath(); ctx.moveTo(0, H * i / 4); ctx.lineTo(W, H * i / 4); ctx.stroke(); }
 
       if (!lossHistory.length) return;
       const maxL = Math.max(3.2, lossHistory[0] * 1.05);
       // Area gradient
       const grad = ctx.createLinearGradient(0, 0, 0, H);
-      grad.addColorStop(0, "rgba(99,102,241,0.45)");
-      grad.addColorStop(1, "rgba(56,189,248,0.02)");
+      grad.addColorStop(0, "rgba(79,70,229,0.22)");
+      grad.addColorStop(1, "rgba(14,165,233,0.02)");
 
       ctx.beginPath();
       lossHistory.forEach((v, i) => {
@@ -1015,7 +1020,7 @@
         const y = H - 14 - Math.min(1, v / maxL) * (H - 28);
         if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       });
-      ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 3; ctx.stroke();
+      ctx.strokeStyle = "#4f46e5"; ctx.lineWidth = 3; ctx.stroke();
       ctx.lineTo(lossHistory.length === 1 ? W * 0.05 : W - 10, H - 10);
       ctx.lineTo(10, H - 10); ctx.closePath();
       ctx.fillStyle = grad; ctx.fill();
@@ -1024,11 +1029,11 @@
       const last = lossHistory[lossHistory.length - 1];
       const lx = lossHistory.length === 1 ? W * 0.05 : W - 10;
       const ly = H - 14 - Math.min(1, last / maxL) * (H - 28);
-      ctx.fillStyle = "#34d399"; ctx.beginPath(); ctx.arc(lx, ly, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#059669"; ctx.beginPath(); ctx.arc(lx, ly, 5, 0, Math.PI * 2); ctx.fill();
 
-      ctx.fillStyle = "#94a3b8"; ctx.font = "700 11px Inter, sans-serif";
+      ctx.fillStyle = "#475569"; ctx.font = "700 11px Inter, sans-serif";
       ctx.fillText(`Start: ${lossHistory[0].toFixed(2)}`, 12, 18);
-      ctx.fillStyle = "#6ee7b7";
+      ctx.fillStyle = "#059669";
       ctx.fillText(`Now: ${last.toFixed(2)}`, W - 82, 18);
     }
 
@@ -1048,9 +1053,9 @@
         const dist = Math.abs(x1 - x0);
         const midX = (x0 + x1) / 2;
         const arcH = j === focusIdx ? 38 : Math.min(115, 28 + dist * 0.28);
-        const strokeW = Math.max(1.2, w * 11);
-        const opacity = Math.max(0.14, Math.min(1, w * 1.45));
-        const col = w > 0.35 ? "#34d399" : (w > 0.18 ? "#38bdf8" : "#818cf8");
+        const strokeW = Math.max(1.4, w * 11);
+        const opacity = Math.max(0.18, Math.min(1, w * 1.55));
+        const col = w > 0.35 ? "#059669" : (w > 0.18 ? "#0284c7" : "#6366f1");
         if (j === focusIdx) {
           paths += `<path d="M ${fx - 12} ${H - 6} C ${fx - 26} ${H - 58}, ${fx + 26} ${H - 58}, ${fx + 12} ${H - 6}" fill="none" stroke="${col}" stroke-width="${strokeW.toFixed(1)}" stroke-opacity="${opacity.toFixed(2)}" />`;
         } else {
@@ -1058,7 +1063,7 @@
         }
         if (w >= 0.12) {
           const ly = j === focusIdx ? H - 50 : H - 10 - arcH * 0.55;
-          paths += `<text x="${midX}" y="${ly}" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="800">${Math.round(w * 100)}%</text>`;
+          paths += `<text x="${midX}" y="${ly}" text-anchor="middle" fill="#0f172a" stroke="#f8fafc" stroke-width="3" paint-order="stroke" font-size="11.5" font-weight="800">${Math.round(w * 100)}%</text>`;
         }
       }
       svg.innerHTML = paths;
