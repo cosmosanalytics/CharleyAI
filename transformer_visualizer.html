@@ -98,7 +98,7 @@
     .dot.error { background: var(--rose); }
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 
-    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
     .tab {
       display: flex;
       align-items: center;
@@ -423,10 +423,80 @@
     .progress-track { flex: 1; height: 6px; background: var(--subtle); border-radius: 999px; overflow: hidden; }
     .progress-bar { height: 100%; width: 0%; background: var(--grad); transition: width 0.2s; }
 
+    /* BRAIN ANALOGY VISUALIZER (LIGHT MODE) */
+    .brain-stage {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    #brain-svg { width: 100%; height: auto; max-height: 295px; display: block; }
+    .brain-explain {
+      background: #ffffff;
+      border: 1.5px solid var(--accent-border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .brain-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--grad);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 14px;
+      flex: 0 0 auto;
+    }
+    .brain-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .brain-card {
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: left;
+      font-family: inherit;
+    }
+    .brain-card:hover { border-color: var(--accent-border); transform: translateY(-1px); }
+    .brain-card.lit {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 4px 14px rgba(79, 70, 229, 0.14);
+    }
+    .brain-card small { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--accent); }
+    .brain-card strong { font-size: 12.5px; color: var(--text); }
+    .brain-card span { font-size: 11.5px; color: var(--muted); line-height: 1.4; }
+    .synapse-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .synapse-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .synapse-svg { width: 100%; height: 86px; display: block; border-radius: 8px; background: #f8fafc; border: 1px solid var(--border); }
+
     @media (max-width: 780px) {
-      .loop-steps { grid-template-columns: 1fr 1fr; }
-      .two-col { grid-template-columns: 1fr; }
+      .loop-steps, .brain-grid { grid-template-columns: 1fr 1fr; }
+      .two-col, .synapse-compare { grid-template-columns: 1fr; }
       .tab { font-size: 11.5px; padding: 9px 4px; }
+    }
+    @media (max-width: 520px) {
+      .tabs { grid-template-columns: repeat(2, 1fr); }
     }
   </style>
 </head>
@@ -448,9 +518,10 @@
       </div>
 
       <nav class="tabs" role="tablist">
-        <button class="tab active" id="tab-learn" onclick="switchTab('learn')">1. How It Learns (Training)</button>
-        <button class="tab" id="tab-infer" onclick="switchTab('infer')">2. How It Thinks (Inference)</button>
-        <button class="tab" id="tab-ai" onclick="switchTab('ai')">3. AI Tutor (WebLLM / Groq)</button>
+        <button class="tab active" id="tab-learn" onclick="switchTab('learn')">1. Learn (Train)</button>
+        <button class="tab" id="tab-infer" onclick="switchTab('infer')">2. Think (Infer)</button>
+        <button class="tab" id="tab-brain" onclick="switchTab('brain')">3. Brain Analogy</button>
+        <button class="tab" id="tab-ai" onclick="switchTab('ai')">4. AI Tutor</button>
       </nav>
     </div>
   </div>
@@ -596,7 +667,86 @@
       </div>
     </section>
 
-    <!-- TAB 3: AI TUTOR (WEBLLM / WEBGPU & GROQ LPU) -->
+    <!-- TAB 3: HUMAN BRAIN ANALOGY DEMO (INTERACTIVE & SYNCED WITH LIVE MODEL) -->
+    <section class="panel" id="panel-brain">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">How a Transformer Works — Compared to Your Own Brain</h2>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <span class="pill accent" id="brain-epoch-pill">Epoch 0</span>
+            <span class="pill green" id="brain-synapse-pill">Synapse Clarity: 0%</span>
+          </div>
+        </div>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between; background:var(--subtle); padding:10px 12px; border-radius:10px;">
+          <div style="display:flex; gap:7px; flex-wrap:wrap; align-items:center;">
+            <button class="btn btn-primary" id="btn-brain-fire" onclick="playBrainThoughtDemo()">&#9654; Fire a Thought Signal</button>
+            <button class="btn btn-green" onclick="brainPracticeTrain()">&#9889; Practice +20 Times (Rewire Synapses)</button>
+            <button class="btn" onclick="resetModel()">&#8635; Reset Baby Brain</button>
+          </div>
+          <span style="font-size:11.5px; color:var(--muted); font-weight:700;">Click any brain region or card below!</span>
+        </div>
+
+        <!-- INTERACTIVE HUMAN BRAIN <-> TRANSFORMER SVG BRIDGE -->
+        <div class="brain-stage">
+          <svg id="brain-svg" viewBox="0 0 860 285" role="img" aria-label="Interactive Human Brain to Transformer Analogy Diagram"></svg>
+          <div class="brain-explain" id="brain-explain">
+            <div class="brain-badge" id="brain-explain-num">1</div>
+            <div style="display:flex; flex-direction:column; gap:3px;">
+              <strong style="font-size:13.5px; color:var(--text);" id="brain-explain-title">Reading Words &harr; Token Embeddings</strong>
+              <span style="font-size:12.5px; color:var(--muted);" id="brain-explain-body">Loading analogy...</span>
+              <span style="font-size:12px; color:var(--accent); font-weight:700;" id="brain-explain-live"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- LIVE SYNAPSE REWIRING COMPARISON: BABY BRAIN VS PRACTICED BRAIN -->
+        <div class="synapse-compare">
+          <div class="synapse-box">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong style="font-size:12.5px;">Untrained "Baby Brain" (Epoch 0)</strong>
+              <span class="pill rose" style="font-size:10.5px;">Random Guesses</span>
+            </div>
+            <svg class="synapse-svg" id="synapse-baby-svg" viewBox="0 0 380 86"></svg>
+            <span style="font-size:11.5px; color:var(--muted);">Connections are weak &amp; tangled — every word fires equally, so the model guesses blindly.</span>
+          </div>
+          <div class="synapse-box">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong style="font-size:12.5px;">Your Live Transformer Brain (<span id="syn-live-epoch">Epoch 0</span>)</strong>
+              <span class="pill green" id="syn-live-pill" style="font-size:10.5px;">Untrained</span>
+            </div>
+            <svg class="synapse-svg" id="synapse-live-svg" viewBox="0 0 380 86"></svg>
+            <span style="font-size:11.5px; color:var(--muted);" id="syn-live-caption">Click <strong>Practice +20 Times</strong> above to watch synapses prune noise and lock onto the right pathway!</span>
+          </div>
+        </div>
+
+        <!-- 4-CARD INTERACTIVE CHEAT SHEET -->
+        <div class="brain-grid" id="brain-cards">
+          <button class="brain-card lit" id="bcard-0" onclick="selectBrainStage(0)">
+            <small>1. Sensory Cortex</small>
+            <strong>Reading &harr; Embeddings</strong>
+            <span>Just like your eyes turn letters into concepts, Embeddings turn words into number coordinates.</span>
+          </button>
+          <button class="brain-card" id="bcard-1" onclick="selectBrainStage(1)">
+            <small>2. Prefrontal Focus</small>
+            <strong>Spotlight &harr; Self-Attention</strong>
+            <span>Your brain glances back at earlier clues ("sat on") to understand what "the" refers to next.</span>
+          </button>
+          <button class="brain-card" id="bcard-2" onclick="selectBrainStage(2)">
+            <small>3. Synaptic Plasticity</small>
+            <strong>Practice &harr; Backprop</strong>
+            <span>"Neurons that fire together wire together" — mistakes weaken wrong links and strengthen right ones!</span>
+          </button>
+          <button class="brain-card" id="bcard-3" onclick="selectBrainStage(3)">
+            <small>4. Speech Center</small>
+            <strong>Choosing Words &harr; Softmax</strong>
+            <span>Calm focus (low Temp) speaks the safest word; playful curiosity (high Temp) picks creative words.</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: AI TUTOR (WEBLLM / WEBGPU & GROQ LPU) -->
     <section class="panel" id="panel-ai">
       <div class="card">
         <div class="card-head">
@@ -1186,6 +1336,7 @@
       setInferPrompt(ds.quickPrompts[0], false);
       renderTrainingView();
       renderInferenceView();
+      renderBrainAnalogy();
     }
 
     function applyCustomCorpus() {
@@ -1197,6 +1348,7 @@
       if (first) setInferPrompt(first, false);
       renderTrainingView();
       renderInferenceView();
+      renderBrainAnalogy();
     }
 
     function trainSteps(n) {
@@ -1205,6 +1357,7 @@
       document.querySelectorAll(".loop-box").forEach((el, i) => el.classList.toggle("lit", i === animStepIdx));
       renderTrainingView();
       renderInferenceView();
+      renderBrainAnalogy();
     }
 
     function toggleAutoTrain() {
@@ -1227,6 +1380,7 @@
       buildDatasetAndModel(lines.length ? lines : DATASETS.stories.sentences);
       renderTrainingView();
       renderInferenceView();
+      renderBrainAnalogy();
     }
 
     function setInferPrompt(txt, render = true) {
@@ -1407,14 +1561,276 @@
       finally { busy = false; btn.disabled = false; btn.innerHTML = "&#10024; Explain Simply"; }
     }
 
+    /* =========================================================================
+       HUMAN BRAIN ANALOGY VISUALIZER (SYNCED TO REAL MINI-TRANSFORMER STATE!)
+       ========================================================================= */
+    let brainStageIdx = 0;
+    let brainDemoTimer = null;
+
+    const BRAIN_STAGES = [
+      {
+        title: "1. Sensory Cortex (Reading) ↔ Token Embeddings",
+        color: "#4f46e5",
+        brainX: 112, brainY: 162,
+        tfY: 48,
+        tfName: "1. Token Embeddings",
+        body: "When your eyes see a word like 'cat', your brain activates a rich mental fingerprint (furry, animal, purrs). A Transformer does the same by mapping each word into a 12-number fingerprint."
+      },
+      {
+        title: "2. Prefrontal Spotlight (Focus) ↔ Self-Attention (Q/K/V)",
+        color: "#0284c7",
+        brainX: 256, brainY: 96,
+        tfY: 112,
+        tfName: "2. Self-Attention Spotlight",
+        body: "When reading 'the cat sat on the ___', your brain doesn't just look at 'the' — it mentally spotlights earlier clues ('sat', 'on') to remember what fits! Self-Attention computes those exact spotlight weights."
+      },
+      {
+        title: "3. Synaptic Plasticity (Practice) ↔ Backpropagation & Weights",
+        color: "#059669",
+        brainX: 184, brainY: 122,
+        tfY: 176,
+        tfName: "3. Weight Nudging (Learning)",
+        body: "In your brain, 'neurons that fire together wire together.' Every time you practice and fix a mistake, useful synapses grow thicker while noisy ones fade — just like Backprop nudging Transformer weights!"
+      },
+      {
+        title: "4. Speech Center (Broca's Area) ↔ Softmax + Temperature",
+        color: "#d97706",
+        brainX: 266, brainY: 176,
+        tfY: 240,
+        tfName: "4. Next-Word Choice (Softmax)",
+        body: "Finally, your speech center picks the best next word to say aloud. Calm focus (low Temperature) chooses the #1 safest word; playful imagination (high Temperature) tries surprising words."
+      }
+    ];
+
+    function drawSynapseMini(svgId, clarity01, topWord, targetWord) {
+      const svg = document.getElementById(svgId);
+      if (!svg) return;
+      const inNodes = [
+        { x: 46, y: 18, lbl: "cat" },
+        { x: 46, y: 43, lbl: "sat" },
+        { x: 46, y: 68, lbl: "on" }
+      ];
+      const midNodes = [
+        { x: 185, y: 20 },
+        { x: 185, y: 43 },
+        { x: 185, y: 66 }
+      ];
+      const outNodes = [
+        { x: 324, y: 22, lbl: targetWord, win: true },
+        { x: 324, y: 64, lbl: "other", win: false }
+      ];
+      let html = "";
+      // Input -> Mid synapses
+      inNodes.forEach((a, i) => {
+        midNodes.forEach((b, j) => {
+          const strong = (i === j) || (i === 2 && j === 1);
+          const w = strong ? (1.2 + clarity01 * 3.4) : Math.max(0.5, 1.8 * (1 - clarity01 * 0.85));
+          const op = strong ? (0.35 + clarity01 * 0.65) : Math.max(0.10, 0.45 * (1 - clarity01 * 0.8));
+          const col = strong ? (clarity01 > 0.35 ? "#059669" : "#64748b") : "#94a3b8";
+          html += `<line x1="${a.x + 14}" y1="${a.y}" x2="${b.x - 8}" y2="${b.y}" stroke="${col}" stroke-width="${w.toFixed(1)}" stroke-opacity="${op.toFixed(2)}" />`;
+        });
+      });
+      // Mid -> Output synapses
+      midNodes.forEach((a, i) => {
+        outNodes.forEach((b) => {
+          const isWinPath = b.win;
+          const w = isWinPath ? (1.1 + clarity01 * 4.2) : Math.max(0.5, 1.9 * (1 - clarity01 * 0.85));
+          const op = isWinPath ? (0.30 + clarity01 * 0.70) : Math.max(0.10, 0.50 * (1 - clarity01 * 0.82));
+          const col = isWinPath ? (clarity01 > 0.35 ? "#059669" : "#64748b") : "#cbd5e1";
+          html += `<line x1="${a.x + 8}" y1="${a.y}" x2="${b.x - 22}" y2="${b.y}" stroke="${col}" stroke-width="${w.toFixed(1)}" stroke-opacity="${op.toFixed(2)}" />`;
+        });
+      });
+      // Draw Nodes
+      inNodes.forEach(n => {
+        html += `<rect x="${n.x - 22}" y="${n.y - 10}" width="40" height="20" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.2" />`;
+        html += `<text x="${n.x - 2}" y="${n.y + 4}" text-anchor="middle" fill="#0f172a" font-size="10" font-weight="800">${esc(n.lbl)}</text>`;
+      });
+      midNodes.forEach(n => {
+        const fill = clarity01 > 0.35 ? "#d1fae5" : "#e2e8f0";
+        const stroke = clarity01 > 0.35 ? "#059669" : "#94a3b8";
+        html += `<circle cx="${n.x}" cy="${n.y}" r="8" fill="${fill}" stroke="${stroke}" stroke-width="1.8" />`;
+      });
+      outNodes.forEach(n => {
+        const activeWin = n.win && clarity01 > 0.35;
+        const fill = activeWin ? "#d1fae5" : "#ffffff";
+        const stroke = activeWin ? "#059669" : "#cbd5e1";
+        const txtCol = activeWin ? "#065f46" : "#64748b";
+        html += `<rect x="${n.x - 22}" y="${n.y - 11}" width="54" height="22" rx="7" fill="${fill}" stroke="${stroke}" stroke-width="1.5" />`;
+        html += `<text x="${n.x + 5}" y="${n.y + 4}" text-anchor="middle" fill="${txtCol}" font-size="10.5" font-weight="800">${esc(n.win ? (clarity01 > 0.25 ? topWord : n.lbl + "?") : "noise")}</text>`;
+      });
+      svg.innerHTML = html;
+    }
+
+    function renderBrainAnalogy() {
+      const svg = document.getElementById("brain-svg");
+      if (!svg || !model) return;
+      const ev = evaluateCorpus();
+      const ds = DATASETS[state.datasetId] || DATASETS.stories;
+      const chkWords = ds.checkPrompt;
+      const chkIds = chkWords.map(w => tok2id.get(w) ?? 0);
+      const fwd = forwardSeq(chkIds);
+      const lastAttn = fwd.attn[fwd.T - 1];
+      let bestAttnIdx = 0;
+      for (let i = 1; i < lastAttn.length; i++) if (lastAttn[i] > lastAttn[bestAttnIdx]) bestAttnIdx = i;
+      const lastProbs = softmaxArr(fwd.logits[fwd.T - 1], 1.0);
+      let topId = 0;
+      for (let i = 1; i < lastProbs.length; i++) if (lastProbs[i] > lastProbs[topId]) topId = i;
+      const topWord = vocab[topId] || ds.checkTarget;
+      const topPct = Math.round((lastProbs[topId] || 0) * 100);
+      const clarity01 = Math.max(0, Math.min(1, ev.acc / 85));
+
+      document.getElementById("brain-epoch-pill").textContent = epoch === 0 ? "Epoch 0 (Baby Brain)" : `Epoch ${epoch}`;
+      document.getElementById("brain-synapse-pill").textContent = `Synapse Clarity: ${Math.round(ev.acc)}%`;
+      document.getElementById("syn-live-epoch").textContent = `Epoch ${epoch}`;
+      const synPill = document.getElementById("syn-live-pill");
+      synPill.textContent = epoch === 0 ? "Untrained" : (ev.acc >= 70 ? "Strong Pathways!" : "Wiring Up...");
+      synPill.className = `pill ${ev.acc >= 70 ? "green" : (epoch > 0 ? "amber" : "rose")}`;
+      document.getElementById("syn-live-caption").innerHTML = epoch === 0
+        ? `Click <strong>Practice +20 Times</strong> above to watch synapses prune noise and lock onto "${esc(ds.checkTarget)}"!`
+        : `After <strong>${epoch}</strong> practice rounds, the pathway for <strong>"${esc(chkWords.join(" "))} &rarr; ${esc(topWord)}"</strong> is firing at <strong>${topPct}%</strong> confidence!`;
+
+      drawSynapseMini("synapse-baby-svg", 0.02, ds.checkTarget, ds.checkTarget);
+      drawSynapseMini("synapse-live-svg", clarity01, topWord, ds.checkTarget);
+
+      // Build Interactive Human Brain <-> Transformer SVG (Full Light Mode)
+      const tfSubs = [
+        `[${chkWords.slice(0, 4).join(", ")}...] → ${D} numbers each`,
+        `Spotlights "${chkWords[bestAttnIdx]}" (${Math.round((lastAttn[bestAttnIdx] || 0) * 100)}%)`,
+        `Epoch ${epoch} • Loss ${ev.loss.toFixed(2)} • Acc ${Math.round(ev.acc)}%`,
+        `Picks "${topWord}" (${topPct}%) • Temp ${state.temperature.toFixed(2)}`
+      ];
+
+      let out = `
+        <defs>
+          <linearGradient id="brainFill" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#eef2ff" />
+            <stop offset="55%" stop-color="#e0f2fe" />
+            <stop offset="100%" stop-color="#ecfdf5" />
+          </linearGradient>
+        </defs>
+        <!-- Titles -->
+        <text x="188" y="22" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="800">Human Brain</text>
+        <text x="678" y="22" text-anchor="middle" fill="#0f172a" font-size="13" font-weight="800">Transformer Layer (Live Model)</text>
+
+        <!-- Stylized Friendly Human Brain Silhouette -->
+        <g transform="translate(0, 8)">
+          <path d="M 105 205 C 62 198, 48 158, 62 122 C 66 86, 102 58, 148 56 C 176 42, 224 44, 254 64 C 296 72, 320 110, 312 152 C 308 186, 282 206, 248 206 C 232 214, 206 216, 188 206 C 178 228, 166 244, 152 246 C 138 244, 134 224, 138 206 C 124 210, 114 208, 105 205 Z"
+                fill="url(#brainFill)" stroke="#94a3b8" stroke-width="2.2" />
+          <!-- Gentle brain folds (gyri) -->
+          <path d="M 110 104 C 132 88, 162 96, 174 114" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round" />
+          <path d="M 188 78 C 218 72, 246 84, 258 104" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round" />
+          <path d="M 96 154 C 122 140, 152 146, 172 166" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round" />
+          <path d="M 196 156 C 222 142, 254 146, 276 164" fill="none" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round" />
+        </g>
+      `;
+
+      // Internal brain neural connections (thicken & brighten as clarity01 grows!)
+      const internalPairs = [[0, 2], [2, 1], [1, 3], [0, 1], [2, 3]];
+      internalPairs.forEach(([a, b]) => {
+        const A = BRAIN_STAGES[a], B = BRAIN_STAGES[b];
+        const w = 1.2 + clarity01 * 2.8;
+        const op = 0.25 + clarity01 * 0.6;
+        out += `<line x1="${A.brainX}" y1="${A.brainY}" x2="${B.brainX}" y2="${B.brainY}" stroke="${clarity01 > 0.35 ? "#059669" : "#94a3b8"}" stroke-width="${w.toFixed(1)}" stroke-opacity="${op.toFixed(2)}" stroke-dasharray="${clarity01 > 0.35 ? "" : "4 4"}" />`;
+      });
+
+      // Curved Analogy Bridges + Right-Side Transformer Blocks + Clickable Brain Nodes
+      BRAIN_STAGES.forEach((st, idx) => {
+        const isLit = idx === brainStageIdx;
+        const xStart = 316, yStart = st.brainY;
+        const xEnd = 516, yEnd = st.tfY;
+        const c1x = 398, c2x = 436;
+        const pathD = `M ${st.brainX + 18} ${st.brainY} C ${c1x} ${yStart}, ${c2x} ${yEnd}, ${xEnd} ${yEnd}`;
+
+        // Connection bridge
+        out += `<path d="${pathD}" fill="none" stroke="${isLit ? st.color : "#cbd5e1"}" stroke-width="${isLit ? 3.5 : 1.6}" stroke-opacity="${isLit ? 0.95 : 0.7}" />`;
+        if (isLit) {
+          // Animated traveling pulse dot along active pathway!
+          out += `<circle r="5.5" fill="${st.color}"><animateMotion dur="1.4s" repeatCount="indefinite" path="${pathD}" /></circle>`;
+        }
+
+        // Clickable Brain Region Node
+        out += `
+          <g style="cursor:pointer;" onclick="selectBrainStage(${idx})">
+            <circle cx="${st.brainX}" cy="${st.brainY}" r="${isLit ? 23 : 17}" fill="${isLit ? st.color : "#ffffff"}" fill-opacity="${isLit ? 0.16 : 0.9}" />
+            <circle cx="${st.brainX}" cy="${st.brainY}" r="14" fill="${isLit ? st.color : "#ffffff"}" stroke="${st.color}" stroke-width="${isLit ? 3 : 2}" />
+            <text x="${st.brainX}" y="${st.brainY + 4.5}" text-anchor="middle" fill="${isLit ? "#ffffff" : st.color}" font-size="12" font-weight="900">${idx + 1}</text>
+          </g>
+        `;
+
+        // Clickable Right-Side Transformer Block
+        out += `
+          <g style="cursor:pointer;" onclick="selectBrainStage(${idx})">
+            <rect x="518" y="${st.tfY - 24}" width="322" height="48" rx="11"
+                  fill="${isLit ? "#ffffff" : "#ffffff"}"
+                  stroke="${isLit ? st.color : "#e2e8f0"}"
+                  stroke-width="${isLit ? 2.5 : 1.4}" />
+            <rect x="518" y="${st.tfY - 24}" width="7" height="48" rx="3" fill="${st.color}" opacity="${isLit ? 1 : 0.45}" />
+            <text x="536" y="${st.tfY - 4}" fill="#0f172a" font-size="12.5" font-weight="800">${esc(st.tfName)}</text>
+            <text x="536" y="${st.tfY + 14}" fill="${isLit ? st.color : "#64748b"}" font-size="11" font-weight="700">${esc(tfSubs[idx])}</text>
+          </g>
+        `;
+      });
+
+      svg.innerHTML = out;
+
+      // Update explanation box & 4 cards
+      const cur = BRAIN_STAGES[brainStageIdx];
+      document.getElementById("brain-explain-num").textContent = brainStageIdx + 1;
+      document.getElementById("brain-explain-num").style.background = cur.color;
+      document.getElementById("brain-explain-title").textContent = cur.title;
+      document.getElementById("brain-explain-body").textContent = cur.body;
+      document.getElementById("brain-explain-live").textContent = `Live right now in your model: ${tfSubs[brainStageIdx]}`;
+      for (let i = 0; i < 4; i++) {
+        const card = document.getElementById(`bcard-${i}`);
+        if (card) card.classList.toggle("lit", i === brainStageIdx);
+      }
+    }
+
+    function selectBrainStage(idx) {
+      if (brainDemoTimer) { clearInterval(brainDemoTimer); brainDemoTimer = null; document.getElementById("btn-brain-fire").innerHTML = "&#9654; Fire a Thought Signal"; }
+      brainStageIdx = idx;
+      renderBrainAnalogy();
+    }
+
+    function playBrainThoughtDemo() {
+      const btn = document.getElementById("btn-brain-fire");
+      if (brainDemoTimer) {
+        clearInterval(brainDemoTimer);
+        brainDemoTimer = null;
+        btn.innerHTML = "&#9654; Fire a Thought Signal";
+        return;
+      }
+      brainStageIdx = 0;
+      renderBrainAnalogy();
+      btn.innerHTML = "&#9724; Stop Signal Demo";
+      let step = 0;
+      brainDemoTimer = setInterval(() => {
+        step++;
+        if (step >= 4) {
+          clearInterval(brainDemoTimer);
+          brainDemoTimer = null;
+          btn.innerHTML = "&#9654; Fire a Thought Signal";
+          return;
+        }
+        brainStageIdx = step;
+        renderBrainAnalogy();
+      }, 1500);
+    }
+
+    function brainPracticeTrain() {
+      brainStageIdx = 2; // highlight Synaptic Plasticity stage while training!
+      trainSteps(20);
+    }
+
     function switchTab(id) {
       state.activeTab = id;
-      ["learn", "infer", "ai"].forEach(t => {
+      ["learn", "infer", "brain", "ai"].forEach(t => {
         document.getElementById(`tab-${t}`).classList.toggle("active", t === id);
         document.getElementById(`panel-${t}`).classList.toggle("active", t === id);
       });
       if (id === "learn") renderTrainingView();
       if (id === "infer") renderInferenceView();
+      if (id === "brain") renderBrainAnalogy();
     }
 
     function selectEngine(eng) {
