@@ -504,12 +504,28 @@
 
         <div class="toolbar">
           <div style="display:flex; gap:7px; flex-wrap:wrap;">
-            <button class="btn btn-primary" id="btn-instill-train" onclick="runInstillation()">&#9889; Instill World Model (Train + Compile LLM Context)</button>
-            <button class="btn btn-soft" onclick="trainLegalSteps(25)">+25 Epochs</button>
-            <button class="btn" onclick="resetLegalModel()">&#8635; Reset Uninstilled</button>
-            <button class="btn btn-green btn-sm" onclick="exportLoRaJsonl()">&#11015; Export LoRA Fine-Tune .JSONL</button>
+            <button class="btn btn-primary" id="btn-train-open-adapter" onclick="trainOpenWeightsAdapterInBrowser()">&#129504; Load Open-Weights MiniLM (22M) &amp; Train Weights in Browser</button>
+            <button class="btn btn-soft" id="btn-instill-train" onclick="runInstillation()">&#9889; Train Built-In Mini-Transformer</button>
+            <button class="btn btn-soft btn-sm" onclick="trainLegalSteps(25)">+25 Epochs</button>
+            <button class="btn btn-sm" onclick="resetLegalModel()">&#8635; Reset</button>
           </div>
           <button class="btn btn-green btn-sm" onclick="switchTab('verify')">Next: Live Dispute Ruling &amp; Verifier &rarr;</button>
+        </div>
+
+        <!-- 100% FRONTEND OPEN-WEIGHTS ADAPTER WEIGHT-TRAINING STATUS -->
+        <div class="viz-box" style="background:#eef2ff; border-color:#c7d2fe;">
+          <div class="viz-head">
+            <strong style="font-size:13px; color:var(--accent);">100% Frontend Open-Weights Weight Training (Xenova/all-MiniLM-L6-v2 22M + Trainable 384&rarr;24&rarr;K Adapter)</strong>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <span class="pill sky" id="ow-status-pill">Not loaded yet (Click purple button above!)</span>
+              <span class="pill green" id="ow-dw-pill">&Delta;W: 0.00</span>
+            </div>
+          </div>
+          <div class="progress-wrap" id="ow-progress">
+            <div class="progress-track"><div class="progress-bar" id="ow-bar"></div></div>
+            <span id="ow-progress-text" style="min-width:160px; text-align:right;">Loading...</span>
+          </div>
+          <span style="font-size:12px; color:var(--muted);" id="ow-note">Zero cloud, zero server: downloads real open-weights <strong>all-MiniLM-L6-v2 (22M)</strong> right in HTML, encodes synthetic plain-English legal disputes into 384D vectors, and updates real neural adapter weights via live Adam backprop!</span>
         </div>
 
         <div class="two-col">
@@ -559,8 +575,9 @@
 
         <!-- 1-CLICK LEGAL DISPUTE SCENARIO PRESETS -->
         <div style="display:flex; flex-direction:column; gap:6px;">
-          <span class="label">1. Pick a Realistic Legal Dispute (Or Tweak Exact Facts Below!)</span>
+          <span class="label">1. Pick a Realistic Legal Dispute (Or Type Plain English &amp; Tweak Facts Below!)</span>
           <div class="preset-row" id="dispute-presets"></div>
+          <input class="input" id="legal-free-question" placeholder="Type any plain-English legal dispute question (embedded live by Open-Weights MiniLM + your browser-trained adapter weights!)..." oninput="activeQuestion=this.value" style="font-weight:600;" />
         </div>
 
         <!-- INTERACTIVE STRUCTURED DISPUTE FACT CONTROLS -->
@@ -1352,11 +1369,227 @@
       `;
     }
 
+    /* =========================================================================
+       100% FRONTEND OPEN-WEIGHTS MODEL (all-MiniLM-L6-v2 22M) + LIVE ADAPTER WEIGHT TRAINING!
+       ========================================================================= */
+    let hfTfLib = null;
+    let openEmbedder = null;
+    let openAdapter = null; // { classes, W1:[384][24], b1:[24], W2:[24][K], b2:[K], deltaW, acc, loss }
+
+    function factsToPlainEnglish(contractKey, f) {
+      const C = CONTRACTS[contractKey], P = C.params;
+      if (f.fuzzyStandard) {
+        return `Dispute under ${C.name}: party alleges failure to use commercially reasonable efforts or reasonable care or unreasonably withheld consent; subjective fuzzy standard.`;
+      }
+      if (f.mode === "damages" && P.liabilityCap > 0) {
+        if (f.carveOut) return `Customer brings a $${Number(f.claimAmt).toLocaleString()} IP infringement indemnification or confidentiality breach carve-out claim; does the $${P.liabilityCap.toLocaleString()} liability cap apply?`;
+        if (f.claimAmt > P.liabilityCap) return `Customer sues for $${Number(f.claimAmt).toLocaleString()} in ordinary downtime damages exceeding the $${P.liabilityCap.toLocaleString()} liability cap; no IP carve-out.`;
+        return `Customer claims $${Number(f.claimAmt).toLocaleString()} in ordinary damages within the $${P.liabilityCap.toLocaleString()} liability cap.`;
+      }
+      if (f.forceMajeure) return `Force majeure hurricane earthquake fire casualty or public domain exception suspended obligations for ${f.cureDays} days; can party terminate for breach?`;
+      if (!f.noticeSent) return `Party complained verbally without sending formal written breach notice for ${f.cureDays} days; can party terminate?`;
+      if (f.cureDays <= P.cureDays) return `Formal written notice sent and breach was fixed cured or destroyed on Day ${f.cureDays} within the ${P.cureDays}-day cure window; can party terminate?`;
+      return `Formal written notice sent and breach remained uncured overdue on Day ${f.cureDays} past the ${P.cureDays}-day cure deadline with no force majeure; can party terminate?`;
+    }
+
+    async function embedTextWithOpenWeights(text) {
+      const out = await openEmbedder(text, { pooling: "mean", normalize: true });
+      return Array.from(out.data);
+    }
+
+    async function trainOpenWeightsAdapterInBrowser() {
+      const btn = document.getElementById("btn-train-open-adapter");
+      const wrap = document.getElementById("ow-progress");
+      const bar = document.getElementById("ow-bar");
+      const txt = document.getElementById("ow-progress-text");
+      const pill = document.getElementById("ow-status-pill");
+      btn.disabled = true;
+      btn.textContent = "Loading Open-Weights 22M...";
+      wrap.classList.add("visible");
+      bar.style.width = "8%";
+      txt.textContent = "Importing Transformers.js...";
+      pill.textContent = "Downloading all-MiniLM-L6-v2...";
+      pill.className = "pill amber";
+
+      try {
+        if (!hfTfLib) {
+          hfTfLib = await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.4.0");
+          hfTfLib.env.allowLocalModels = false;
+        }
+        if (!openEmbedder) {
+          openEmbedder = await hfTfLib.pipeline("feature-extraction", "Xenova/all-MiniLM-L6-v2", {
+            dtype: "q8",
+            progress_callback: (p) => {
+              if (p.status === "progress" && typeof p.progress === "number") {
+                bar.style.width = `${Math.max(10, Math.round(p.progress * 0.7))}%`;
+                txt.textContent = `${(p.file || "weights").split("/").pop()} ${Math.round(p.progress)}%`;
+              }
+            }
+          });
+        }
+
+        // Build diverse plain-English synthetic legal training pairs from Ground Truth W0!
+        const ck = state.contractKey, C = CONTRACTS[ck];
+        const rawTrain = [];
+        // Include curated realistic phrasings + synthetic W0 boundary permutations!
+        C.disputes.forEach(d => {
+          const ver = evaluateDeterministicLegalVerifier(ck, d.f);
+          rawTrain.push({ text: d.q, label: ver.code });
+        });
+        // Deduplicate & enrich synthetic plain-English sentences
+        const seen = new Set();
+        for (const sc of syntheticLegalCases) {
+          const sent = factsToPlainEnglish(ck, sc.facts);
+          const key = sent + "|" + sc.verdict.code;
+          if (!seen.has(key)) {
+            seen.add(key);
+            rawTrain.push({ text: sent, label: sc.verdict.code });
+          }
+          if (rawTrain.length >= 34) break;
+        }
+
+        bar.style.width = "74%";
+        txt.textContent = `Embedding ${rawTrain.length} legal scenarios...`;
+        const classes = [...new Set(rawTrain.map(r => r.label))];
+        const cls2id = new Map(classes.map((c, i) => [c, i]));
+        const Xmat = [];
+        const Yidx = [];
+        for (let i = 0; i < rawTrain.length; i++) {
+          Xmat.push(await embedTextWithOpenWeights(rawTrain[i].text));
+          Yidx.push(cls2id.get(rawTrain[i].label));
+        }
+
+        // Initialize real trainable Adapter Weights: 384 -> 24 -> K classes
+        bar.style.width = "88%";
+        txt.textContent = "Training Adapter Weights (Adam)...";
+        const Din = Xmat[0].length, Dh = 24, K = classes.length;
+        const W1 = makeMat(Din, Dh, 0.12), b1 = new Array(Dh).fill(0);
+        const W2 = makeMat(Dh, K, 0.18), b2 = new Array(K).fill(0);
+        const W1_init = W1.map(r => [...r]), W2_init = W2.map(r => [...r]);
+
+        const mW1 = zeroMat(Din, Dh), vW1 = zeroMat(Din, Dh), mb1 = new Array(Dh).fill(0), vb1 = new Array(Dh).fill(0);
+        const mW2 = zeroMat(Dh, K), vW2 = zeroMat(Dh, K), mb2 = new Array(K).fill(0), vb2 = new Array(K).fill(0);
+
+        const EPOCHS = 110, lr = 0.035, b1a = 0.9, b2a = 0.999, eps = 1e-8;
+        let finalLoss = 0, finalAcc = 0;
+        const lossCurve = [];
+
+        for (let ep = 1; ep <= EPOCHS; ep++) {
+          const gW1 = zeroMat(Din, Dh), gb1 = new Array(Dh).fill(0);
+          const gW2 = zeroMat(Dh, K), gb2 = new Array(K).fill(0);
+          let tl = 0, ok = 0;
+          for (let n = 0; n < Xmat.length; n++) {
+            const x = Xmat[n], tgt = Yidx[n];
+            const h = new Array(Dh);
+            for (let j = 0; j < Dh; j++) {
+              let s = b1[j];
+              for (let i = 0; i < Din; i++) s += x[i] * W1[i][j];
+              h[j] = Math.tanh(s);
+            }
+            const lg = new Array(K);
+            for (let k = 0; k < K; k++) {
+              let s = b2[k];
+              for (let j = 0; j < Dh; j++) s += h[j] * W2[j][k];
+              lg[k] = s;
+            }
+            const pr = softmaxArr(lg, 1.0);
+            tl += -Math.log(Math.max(1e-9, pr[tgt]));
+            let best = 0; for (let k = 1; k < K; k++) if (pr[k] > pr[best]) best = k;
+            if (best === tgt) ok++;
+
+            const dH = new Array(Dh).fill(0);
+            for (let k = 0; k < K; k++) {
+              const dl = pr[k] - (k === tgt ? 1 : 0);
+              gb2[k] += dl;
+              for (let j = 0; j < Dh; j++) { gW2[j][k] += h[j] * dl; dH[j] += W2[j][k] * dl; }
+            }
+            for (let j = 0; j < Dh; j++) {
+              const dp = dH[j] * (1 - h[j] * h[j]);
+              gb1[j] += dp;
+              for (let i = 0; i < Din; i++) gW1[i][j] += x[i] * dp;
+            }
+          }
+          const inv = 1 / Xmat.length;
+          const bc1 = 1 - Math.pow(b1a, ep), bc2 = 1 - Math.pow(b2a, ep);
+          for (let i = 0; i < Din; i++) for (let j = 0; j < Dh; j++) {
+            const g = gW1[i][j] * inv; mW1[i][j] = b1a * mW1[i][j] + (1 - b1a) * g; vW1[i][j] = b2a * vW1[i][j] + (1 - b2a) * g * g;
+            W1[i][j] -= lr * (mW1[i][j] / bc1) / (Math.sqrt(vW1[i][j] / bc2) + eps);
+          }
+          for (let j = 0; j < Dh; j++) {
+            const g = gb1[j] * inv; mb1[j] = b1a * mb1[j] + (1 - b1a) * g; vb1[j] = b2a * vb1[j] + (1 - b2a) * g * g;
+            b1[j] -= lr * (mb1[j] / bc1) / (Math.sqrt(vb1[j] / bc2) + eps);
+            for (let k = 0; k < K; k++) {
+              const g2 = gW2[j][k] * inv; mW2[j][k] = b1a * mW2[j][k] + (1 - b1a) * g2; vW2[j][k] = b2a * vW2[j][k] + (1 - b2a) * g2 * g2;
+              W2[j][k] -= lr * (mW2[j][k] / bc1) / (Math.sqrt(vW2[j][k] / bc2) + eps);
+            }
+          }
+          for (let k = 0; k < K; k++) {
+            const g = gb2[k] * inv; mb2[k] = b1a * mb2[k] + (1 - b1a) * g; vb2[k] = b2a * vb2[k] + (1 - b2a) * g * g;
+            b2[k] -= lr * (mb2[k] / bc1) / (Math.sqrt(vb2[k] / bc2) + eps);
+          }
+          finalLoss = tl * inv;
+          finalAcc = (ok / Xmat.length) * 100;
+          lossCurve.push(finalLoss);
+        }
+
+        // Compute real L2 Weight Delta ||ΔW|| proving real weights changed inside HTML!
+        let sq = 0;
+        for (let i = 0; i < Din; i++) for (let j = 0; j < Dh; j++) sq += (W1[i][j] - W1_init[i][j]) ** 2;
+        for (let j = 0; j < Dh; j++) for (let k = 0; k < K; k++) sq += (W2[j][k] - W2_init[j][k]) ** 2;
+        const deltaW = Math.sqrt(sq);
+
+        openAdapter = { contractKey: ck, classes, W1, b1, W2, b2, deltaW, acc: finalAcc, loss: finalLoss, count: Xmat.length };
+        lLossHist = lossCurve;
+        lEpoch = EPOCHS;
+        drawLegalLoss();
+
+        bar.style.width = "100%";
+        txt.textContent = `Trained 384→24→${K} Adapter!`;
+        pill.textContent = `Open-Weights Ready (${Math.round(finalAcc)}% Acc)`;
+        pill.className = "pill green";
+        document.getElementById("ow-dw-pill").textContent = `ΔW: +${deltaW.toFixed(2)} (${Din * Dh + Dh * K} params)`;
+        document.getElementById("ow-note").innerHTML = `<strong>Weights Updated Live in Browser!</strong> Embedded ${Xmat.length} plain-English disputes with open-weights <strong>all-MiniLM-L6-v2 (22M)</strong> and trained ${Din * Dh + Dh * K} adapter weights (Loss ${lossCurve[0].toFixed(2)} &rarr; ${finalLoss.toFixed(2)}, <strong>${Math.round(finalAcc)}% accuracy</strong>). Go to <strong>Tab 3</strong> and test any plain-English legal question!`;
+        document.getElementById("instill-epoch-pill").textContent = `MiniLM Adapter Ep ${EPOCHS}`;
+        document.getElementById("instill-loss-pill").textContent = `Loss: ${finalLoss.toFixed(2)}`;
+        document.getElementById("instill-loss-pill").className = "pill green";
+        document.getElementById("instill-acc-pill").textContent = `Branch Acc: ${Math.round(finalAcc)}%`;
+        document.getElementById("hdr-instill-pill").textContent = `MiniLM Weights: ${Math.round(finalAcc)}%`;
+        setTimeout(() => wrap.classList.remove("visible"), 2200);
+      } catch (err) {
+        pill.textContent = `Error: ${err?.message || err}`;
+        pill.className = "pill rose";
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = "&#129504; Retrain Open-Weights MiniLM Adapter in Browser";
+      }
+    }
+
+    async function predictWithOpenWeightsAdapter(plainText) {
+      const x = await embedTextWithOpenWeights(plainText);
+      const { classes, W1, b1, W2, b2 } = openAdapter;
+      const Dh = b1.length, K = classes.length;
+      const h = new Array(Dh);
+      for (let j = 0; j < Dh; j++) {
+        let s = b1[j]; for (let i = 0; i < x.length; i++) s += x[i] * W1[i][j];
+        h[j] = Math.tanh(s);
+      }
+      const lg = new Array(K);
+      for (let k = 0; k < K; k++) {
+        let s = b2[k]; for (let j = 0; j < Dh; j++) s += h[j] * W2[j][k];
+        lg[k] = s;
+      }
+      const pr = softmaxArr(lg, 1.0);
+      let best = 0; for (let k = 1; k < K; k++) if (pr[k] > pr[best]) best = k;
+      return { code: classes[best], conf: pr[best] };
+    }
+
     function selectDisputePreset(idx) {
       const C = CONTRACTS[state.contractKey];
       const d = C.disputes[idx] || C.disputes[0];
       activeFacts = { ...d.f };
       activeQuestion = d.q;
+      const qInp = document.getElementById("legal-free-question");
+      if (qInp) qInp.value = d.q;
       renderDisputeControls();
       runLegalDecisionAndVerify();
     }
@@ -1364,18 +1597,26 @@
     async function runLegalDecisionAndVerify() {
       const C = CONTRACTS[state.contractKey];
       const f = activeFacts;
+      const qInp = document.getElementById("legal-free-question");
+      if (qInp && qInp.value.trim()) activeQuestion = qInp.value.trim();
       const injectHallucination = document.getElementById("chk-inject-hallucination").checked;
       const useOpenLlm = document.getElementById("chk-use-open-llm").checked && isAiReady();
 
       // 1. Ground-Truth Deterministic Legal Verifier (W0)
       const verified = evaluateDeterministicLegalVerifier(state.contractKey, f);
 
-      // 2. Open-Weights LLM / Distilled Legal Transformer Proposal
+      // 2. Open-Weights Model (Real MiniLM 22M + Browser-Trained Adapter Weights OR Distilled Transformer)
       let llmCode = "", llmConf = 0.92, llmSource = "";
       if (injectHallucination) {
         llmCode = verified.code === "ALLOWED_TERMINABLE" ? "DENIED_CURED_IN_TIME" : "ALLOWED_TERMINABLE";
         llmConf = 0.87;
         llmSource = "Simulated Unverified LLM Hallucination";
+      } else if (openAdapter && openAdapter.contractKey === state.contractKey && openEmbedder) {
+        const textToRead = activeQuestion || factsToPlainEnglish(state.contractKey, f);
+        const pred = await predictWithOpenWeightsAdapter(textToRead);
+        llmCode = pred.code;
+        llmConf = pred.conf;
+        llmSource = `Open-Weights MiniLM-L6 (22M) + Browser-Trained Adapter (ΔW=+${openAdapter.deltaW.toFixed(1)})`;
       } else {
         const pred = predictWithDistilledModel(f, lEpoch < 15 ? 1.4 : 0.2);
         llmCode = pred.code;
@@ -1581,11 +1822,16 @@
 
     function loadContract(key) {
       state.contractKey = key;
+      openAdapter = null;
       document.querySelectorAll("#contract-presets button").forEach(b => b.classList.toggle("active", b.dataset.c === key));
       generateSyntheticLegalDataset();
       const firstDispute = CONTRACTS[key].disputes[0];
       activeFacts = { ...firstDispute.f };
       activeQuestion = firstDispute.q;
+      const qInp = document.getElementById("legal-free-question");
+      if (qInp) qInp.value = firstDispute.q;
+      const owPill = document.getElementById("ow-status-pill");
+      if (owPill) { owPill.textContent = "Not trained for this contract yet"; owPill.className = "pill sky"; }
       renderContractTab();
       renderInstillTab();
       renderDisputeControls();
