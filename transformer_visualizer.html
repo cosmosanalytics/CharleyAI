@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%234f46e5'/><text x='16' y='22' text-anchor='middle' font-family='sans-serif' font-weight='900' font-size='14' fill='white'>T</text></svg>" />
+  <title>Transformer Visual Lab — How AI Learns &amp; Thinks (WebLLM / Groq)</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --subtle: #eef2f8;
+      --border: #d8e1ee;
+      --text: #0f172a;
+      --muted: #475569;
+      --faint: #94a3b8;
+      --accent: #4f46e5;
+      --accent-dark: #3730a3;
+      --accent-soft: #eef2ff;
+      --accent-border: #c7d2fe;
+      --cyan: #0284c7;
+      --cyan-soft: #e0f2fe;
+      --green: #059669;
+      --green-soft: #d1fae5;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --rose: #e11d48;
+      --rose-soft: #ffe4e6;
+      --grad: linear-gradient(135deg, #4f46e5, #0284c7);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    /* STICKY HEADER & 3 ULTRA-CLEAN TABS */
+    .top-wrap {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .top-inner { max-width: 1040px; margin: 0 auto; padding: 10px 16px 0; }
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--grad);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 16px;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(79, 70, 229, 0.28);
+    }
+    .brand h1 { margin: 0; font-size: 17px; font-weight: 800; line-height: 1.15; }
+    .brand small { display: block; font-size: 11.5px; color: var(--muted); }
+
+    .status-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); }
+    .dot.ready { background: var(--green); }
+    .dot.loading { background: var(--amber); animation: pulse 1.1s infinite; }
+    .dot.error { background: var(--rose); }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+    .tab {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 6px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      border-bottom: 3px solid transparent;
+      white-space: nowrap;
+    }
+    .tab:hover { color: var(--text); }
+    .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+    /* MAIN LAYOUT */
+    .main { max-width: 1040px; margin: 0 auto; padding: 16px; }
+    .panel { display: none; flex-direction: column; gap: 14px; }
+    .panel.active { display: flex; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .card-title { margin: 0; font-size: 16px; font-weight: 800; }
+    .label {
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    /* INPUTS & BUTTONS */
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 13px;
+      color: var(--text);
+      font-family: inherit;
+    }
+    .textarea { min-height: 92px; resize: vertical; line-height: 1.5; }
+    .input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--accent); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+      transition: all 0.14s;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--grad);
+      color: #fff;
+      border: none;
+      box-shadow: 0 3px 10px rgba(79, 70, 229, 0.26);
+    }
+    .btn-primary:hover:not(:disabled) { color: #fff; filter: brightness(1.06); }
+    .btn-soft { background: var(--accent-soft); color: var(--accent-dark); border-color: var(--accent-border); }
+    .btn-green { background: var(--green-soft); color: var(--green); border-color: #6ee7b7; }
+    .btn-amber { background: var(--amber-soft); color: var(--amber); border-color: #fde68a; }
+    .btn-sm { padding: 5px 10px; font-size: 11.5px; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: var(--subtle);
+      color: var(--muted);
+    }
+    .pill.accent { background: var(--accent-soft); color: var(--accent-dark); }
+    .pill.green { background: var(--green-soft); color: var(--green); }
+    .pill.amber { background: var(--amber-soft); color: var(--amber); }
+    .pill.rose { background: var(--rose-soft); color: var(--rose); }
+
+    .preset-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .preset-btn {
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .preset-btn.active { background: var(--grad); border-color: transparent; color: #fff; }
+
+    /* 4-STEP ANIMATED LEARNING LOOP BANNER */
+    .loop-steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .loop-box {
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 11px;
+      background: #fafbff;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: all 0.2s;
+    }
+    .loop-box.lit {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 3px 12px rgba(79, 70, 229, 0.14);
+      transform: translateY(-1px);
+    }
+    .loop-box small { font-size: 10px; font-weight: 800; text-transform: uppercase; color: var(--accent); }
+    .loop-box strong { font-size: 12.5px; color: var(--text); }
+    .loop-box span { font-size: 11px; color: var(--muted); }
+
+    /* TWO-COLUMN VISUALIZATIONS */
+    .two-col { display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; align-items: stretch; }
+    .viz-box {
+      background: #0f172a;
+      color: #f8fafc;
+      border-radius: 12px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      border: 1px solid #1e293b;
+    }
+    .viz-box-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .loss-canvas {
+      width: 100%;
+      height: 155px;
+      border-radius: 8px;
+      background: #070c18;
+      display: block;
+    }
+
+    /* PROBABILITY BARS */
+    .prob-list { display: flex; flex-direction: column; gap: 7px; }
+    .prob-row { display: grid; grid-template-columns: 92px 1fr 48px; gap: 8px; align-items: center; font-size: 12.5px; }
+    .prob-word {
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      text-align: center;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .prob-word.target { background: rgba(16, 185, 129, 0.25); color: #6ee7b7; border: 1px solid rgba(110, 231, 183, 0.45); }
+    .prob-track { height: 14px; border-radius: 999px; background: rgba(255, 255, 255, 0.09); overflow: hidden; }
+    .prob-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #6366f1, #38bdf8); transition: width 0.22s ease; }
+    .prob-fill.win { background: linear-gradient(90deg, #10b981, #34d399); }
+    .prob-pct { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; font-weight: 800; color: #cbd5e1; text-align: right; }
+
+    /* LIGHT-SURFACE PROBABILITY BARS (FOR INFERENCE TAB) */
+    .light-probs .prob-word { background: var(--subtle); color: var(--text); }
+    .light-probs .prob-word.target { background: var(--green-soft); color: var(--green); border-color: #6ee7b7; }
+    .light-probs .prob-track { background: var(--subtle); }
+    .light-probs .prob-pct { color: var(--text); }
+
+    /* INTERACTIVE SELF-ATTENTION ARC DIAGRAM */
+    .attn-stage {
+      background: #0f172a;
+      border-radius: 12px;
+      padding: 14px;
+      border: 1px solid #1e293b;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    #attn-svg, #train-attn-svg { width: 100%; height: 155px; display: block; overflow: visible; }
+    .tok-strip {
+      display: flex;
+      justify-content: space-around;
+      gap: 6px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      padding-top: 2px;
+    }
+    .tok-chip {
+      padding: 6px 11px;
+      border-radius: 9px;
+      border: 1.5px solid rgba(148, 163, 184, 0.30);
+      background: rgba(30, 41, 59, 0.9);
+      color: #f8fafc;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      min-width: 64px;
+      transition: all 0.14s;
+    }
+    .tok-chip small { font-size: 9.5px; color: #94a3b8; font-weight: 700; }
+    .tok-chip.focus {
+      background: var(--grad);
+      border-color: #a5b4fc;
+      box-shadow: 0 0 16px rgba(99, 102, 241, 0.55);
+      transform: translateY(-2px);
+    }
+    .tok-chip.focus small { color: #e0e7ff; }
+
+    /* EMBEDDING HEATMAP STRIP */
+    .embed-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+    .embed-card {
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      min-width: 108px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+    }
+    .embed-card.focus { border-color: var(--accent); background: var(--accent-soft); }
+    .vec-bars { display: grid; grid-template-columns: repeat(12, 1fr); gap: 2px; height: 22px; align-items: end; }
+    .vec-bar { border-radius: 2px; min-height: 3px; }
+
+    /* INFERENCE OUTPUT STREAM */
+    .gen-box {
+      background: #f8fafc;
+      border: 1.5px solid var(--accent-border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.7;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .gen-tok {
+      padding: 2px 8px;
+      border-radius: 7px;
+      background: #fff;
+      border: 1px solid var(--border);
+    }
+    .gen-tok.new {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent-dark);
+      animation: popIn 0.25s ease;
+    }
+    @keyframes popIn { from { transform: scale(0.84); opacity: 0.3; } to { transform: scale(1); opacity: 1; } }
+
+    .seg {
+      display: inline-flex;
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .seg button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .seg button.active { background: #fff; color: var(--accent); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+
+    .progress-wrap { display: none; align-items: center; gap: 8px; font-size: 11.5px; color: var(--muted); }
+    .progress-wrap.visible { display: flex; }
+    .progress-track { flex: 1; height: 6px; background: var(--subtle); border-radius: 999px; overflow: hidden; }
+    .progress-bar { height: 100%; width: 0%; background: var(--grad); transition: width 0.2s; }
+
+    @media (max-width: 780px) {
+      .loop-steps { grid-template-columns: 1fr 1fr; }
+      .two-col { grid-template-columns: 1fr; }
+      .tab { font-size: 11.5px; padding: 9px 4px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-wrap">
+    <div class="top-inner">
+      <div class="header-row">
+        <div class="brand">
+          <div class="logo">T</div>
+          <div>
+            <h1>Transformer Visual Lab</h1>
+            <small>See How a Real Transformer Learns (Training) &amp; Predicts Words (Inference) &bull; WebLLM / Groq Tutor</small>
+          </div>
+        </div>
+        <button class="status-btn" onclick="switchTab('ai')" title="Configure WebLLM / WebGPU or Groq LPU AI Tutor">
+          <span class="dot" id="status-dot"></span>
+          <span id="status-text">Load GPU</span>
+        </button>
+      </div>
+
+      <nav class="tabs" role="tablist">
+        <button class="tab active" id="tab-learn" onclick="switchTab('learn')">1. How It Learns (Training)</button>
+        <button class="tab" id="tab-infer" onclick="switchTab('infer')">2. How It Thinks (Inference)</button>
+        <button class="tab" id="tab-ai" onclick="switchTab('ai')">3. AI Tutor (WebLLM / Groq)</button>
+      </nav>
+    </div>
+  </div>
+
+  <main class="main">
+    <!-- TAB 1: HOW A TRANSFORMER LEARNS (REAL IN-BROWSER MINI-TRANSFORMER TRAINING) -->
+    <section class="panel active" id="panel-learn">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Watch a Real Mini-Transformer Learn from Scratch</h2>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <span class="pill accent" id="epoch-pill">Epoch 0 (Untrained)</span>
+            <span class="pill rose" id="loss-pill">Loss: —</span>
+            <span class="pill green" id="acc-pill">Accuracy: 0%</span>
+          </div>
+        </div>
+
+        <!-- SIMPLE 4-STEP INTUITIVE LEARNING LOOP -->
+        <div class="loop-steps">
+          <div class="loop-box lit" id="lstep-0"><small>Step 1</small><strong>Read &amp; Guess</strong><span>Predict the next word from earlier words</span></div>
+          <div class="loop-box" id="lstep-1"><small>Step 2</small><strong>Measure Mistake</strong><span>Loss is high when the guess is wrong</span></div>
+          <div class="loop-box" id="lstep-2"><small>Step 3</small><strong>Nudge Weights</strong><span>Backprop adjusts embeddings &amp; Q/K/V</span></div>
+          <div class="loop-box" id="lstep-3"><small>Step 4</small><strong>Smarter Attention</strong><span>Related words light up brighter arcs!</span></div>
+        </div>
+
+        <!-- CONTROLS -->
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:space-between; background:var(--subtle); padding:10px 12px; border-radius:10px;">
+          <div style="display:flex; gap:7px; flex-wrap:wrap; align-items:center;">
+            <button class="btn btn-primary" id="btn-train" onclick="toggleAutoTrain()">&#9654; Auto-Train Brain</button>
+            <button class="btn btn-soft" onclick="trainSteps(1)">+1 Step</button>
+            <button class="btn btn-soft" onclick="trainSteps(20)">+20 Steps</button>
+            <button class="btn" onclick="resetModel()">&#8635; Reset Untrained</button>
+          </div>
+          <div class="preset-row" id="dataset-presets">
+            <button class="preset-btn active" data-ds="stories" onclick="loadDataset('stories')">Animals &amp; Places</button>
+            <button class="preset-btn" data-ds="space" onclick="loadDataset('space')">Space Explorer</button>
+            <button class="preset-btn" data-ds="code" onclick="loadDataset('code')">Simple Code</button>
+          </div>
+        </div>
+
+        <!-- LOSS CURVE + LIVE NEXT-WORD GUESS COMPARISON -->
+        <div class="two-col">
+          <div class="viz-box">
+            <div class="viz-box-head">
+              <strong style="font-size:13px;">Mistake Curve (Loss Goes Down = Learning!)</strong>
+              <span style="font-size:11px; color:#94a3b8;" id="params-label">Real Backprop • Q/K/V Attention</span>
+            </div>
+            <canvas class="loss-canvas" id="loss-canvas" width="480" height="155"></canvas>
+            <div style="font-size:11.5px; color:#cbd5e1;" id="train-insight">
+              Click <strong>Auto-Train Brain</strong>! Right now weights are random, so every word gets roughly equal chance.
+            </div>
+          </div>
+
+          <div class="viz-box">
+            <div class="viz-box-head">
+              <strong style="font-size:13px;">Live Check: What Comes Next?</strong>
+              <span class="pill green" id="check-target-pill" style="font-size:10.5px;">Answer: mat</span>
+            </div>
+            <div style="font-size:12.5px; color:#e2e8f0; background:rgba(255,255,255,0.06); padding:7px 10px; border-radius:8px;" id="check-prompt-box">
+              Prompt: <strong>the cat sat on the ___</strong>
+            </div>
+            <div class="prob-list" id="train-probs"></div>
+          </div>
+        </div>
+
+        <!-- LIVE TRAINING ATTENTION ARCS -->
+        <div class="attn-stage">
+          <div class="viz-box-head">
+            <strong style="font-size:13px; color:#f8fafc;">Self-Attention Web (Brighter Arc = Stronger Focus on Earlier Word)</strong>
+            <span style="font-size:11px; color:#94a3b8;">Watch arcs sharpen as the Transformer trains!</span>
+          </div>
+          <svg id="train-attn-svg" viewBox="0 0 800 135" preserveAspectRatio="none"></svg>
+          <div class="tok-strip" id="train-tok-strip"></div>
+        </div>
+
+        <!-- EDITABLE TRAINING SENTENCES -->
+        <div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px; gap:8px; flex-wrap:wrap;">
+            <span class="label">Training Sentences (Edit &amp; Click Apply to Train on Your Own Words!)</span>
+            <button class="btn btn-sm btn-soft" onclick="applyCustomCorpus()">Apply Custom Sentences</button>
+          </div>
+          <textarea class="textarea" id="corpus-input" spellcheck="false"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: HOW A TRANSFORMER INFERS / GENERATES (STEP-BY-STEP VISUAL PIPELINE) -->
+    <section class="panel" id="panel-infer">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Step-by-Step Inference: How the Transformer Picks the Next Word</h2>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <span class="pill accent" id="infer-status-pill">Ready to Generate</span>
+            <button class="btn btn-sm btn-soft" onclick="askAiAboutCurrentState()">&#10024; Explain with AI Tutor</button>
+          </div>
+        </div>
+
+        <!-- PROMPT INPUT + QUICK PROMPTS -->
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input class="input" id="infer-prompt" value="the cat sat on" style="flex:1; min-width:210px; font-weight:700;" oninput="onPromptEdit()" />
+          <button class="btn btn-primary" onclick="generateOneToken()">+ Generate Next Word</button>
+          <button class="btn btn-green" id="btn-autogen" onclick="autoGenerateSentence()">&#9654; Auto-Finish</button>
+          <button class="btn" onclick="resetInferPrompt()">&#8635; Reset</button>
+        </div>
+        <div class="preset-row" id="quick-prompts"></div>
+
+        <!-- GENERATED SENTENCE LIVE STREAM -->
+        <div class="gen-box" id="gen-stream"></div>
+
+        <!-- STAGE 1: TOKENS & EMBEDDING VECTORS -->
+        <div style="display:flex; flex-direction:column; gap:6px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;">
+            <span class="label">Stage 1 &bull; Words Become Numbers (Token Embeddings — Click Any Word to Inspect Its Attention!)</span>
+            <span style="font-size:11.5px; color:var(--muted);">Blue = positive number, Pink = negative number</span>
+          </div>
+          <div class="embed-strip" id="embed-strip"></div>
+        </div>
+
+        <!-- STAGE 2: SELF-ATTENTION SPOTLIGHT -->
+        <div class="attn-stage">
+          <div class="viz-box-head">
+            <strong style="font-size:13px; color:#f8fafc;" id="infer-attn-title">Stage 2 &bull; Self-Attention Spotlight: Which Earlier Words Matter Most?</strong>
+            <span class="pill accent" id="infer-focus-pill" style="font-size:10.5px;">Click any word below</span>
+          </div>
+          <svg id="attn-svg" viewBox="0 0 800 145" preserveAspectRatio="none"></svg>
+          <div class="tok-strip" id="infer-tok-strip"></div>
+        </div>
+
+        <!-- STAGE 3: TEMPERATURE & NEXT-WORD PROBABILITY BARS -->
+        <div style="border:1px solid var(--border); border-radius:12px; padding:13px; display:flex; flex-direction:column; gap:10px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+            <div>
+              <span class="label">Stage 3 &bull; Next-Word Probability Scores (Softmax)</span>
+              <div style="font-size:12px; color:var(--muted);">Low temperature = safe &amp; predictable. High temperature = creative &amp; surprising!</div>
+            </div>
+            <label style="display:flex; align-items:center; gap:8px; font-size:12px; font-weight:800; background:var(--subtle); padding:6px 11px; border-radius:999px;">
+              Temperature: <span id="temp-val" style="color:var(--accent);">0.50</span>
+              <input type="range" id="temp-slider" min="0.2" max="1.8" step="0.05" value="0.5" oninput="onTempChange(Number(this.value))" style="width:110px;" />
+            </label>
+          </div>
+          <div class="prob-list light-probs" id="infer-probs"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: AI TUTOR (WEBLLM / WEBGPU & GROQ LPU) -->
+    <section class="panel" id="panel-ai">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Interactive Transformer Tutor (WebLLM / WebGPU or Groq LPU)</h2>
+          <div class="seg" role="tablist">
+            <button id="btn-eng-webllm" class="active" onclick="selectEngine('webllm')">WebLLM / WebGPU</button>
+            <button id="btn-eng-groq" onclick="selectEngine('groq')">Groq LPU</button>
+          </div>
+        </div>
+
+        <div id="cfg-webllm" style="display:flex; gap:8px; flex-wrap:wrap;">
+          <select class="select" id="webllm-model" style="flex:1; min-width:210px;" onchange="savePrefs()">
+            <option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">Qwen 2.5 1.5B Instruct (Fast, ~1.1 GB)</option>
+            <option value="Llama-3.2-1B-Instruct-q4f16_1-MLC">Llama 3.2 1B Instruct (Ultra-Light)</option>
+            <option value="Llama-3.2-3B-Instruct-q4f16_1-MLC">Llama 3.2 3B Instruct (Stronger)</option>
+            <option value="Phi-3.5-mini-instruct-q4f16_1-MLC">Phi-3.5 Mini Instruct</option>
+          </select>
+          <button class="btn btn-primary" id="btn-load-gpu" onclick="initWebLLM()">Load Model on GPU</button>
+        </div>
+
+        <div id="cfg-groq" style="display:none; gap:8px; flex-wrap:wrap;">
+          <select class="select" id="groq-model" style="width:auto; flex:1; min-width:170px;" onchange="savePrefs()">
+            <option value="llama-3.3-70b-versatile">llama-3.3-70b-versatile</option>
+            <option value="llama-3.1-8b-instant">llama-3.1-8b-instant</option>
+            <option value="meta-llama/llama-4-scout-17b-16e-instruct">llama-4-scout-17b-16e-instruct</option>
+            <option value="qwen/qwen3-32b">qwen/qwen3-32b</option>
+          </select>
+          <input class="input" id="groq-key" type="password" placeholder="gsk_... (stored in browser localStorage only)" style="flex:1; min-width:180px;" oninput="savePrefs()" />
+          <button class="btn btn-sm" id="btn-show-key" onclick="toggleKey()">Show</button>
+        </div>
+
+        <div class="progress-wrap" id="gpu-progress">
+          <div class="progress-track"><div class="progress-bar" id="gpu-bar"></div></div>
+          <span id="gpu-text">Loading...</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Ask Anything About Transformers</h2>
+          <button class="btn btn-sm btn-primary" id="btn-ask-ai" onclick="askAiTutor()">&#10024; Explain Simply</button>
+        </div>
+        <div class="preset-row">
+          <button class="btn btn-sm btn-soft" onclick="setAiQ('Explain what just happened in my live mini-Transformer training & attention arcs in 3 simple bullets!')">Explain My Live Model</button>
+          <button class="btn btn-sm btn-soft" onclick="setAiQ('What do Query, Key, and Value mean in self-attention using a super simple everyday analogy?')">Query / Key / Value Analogy</button>
+          <button class="btn btn-sm btn-soft" onclick="setAiQ('Why does Temperature change which next word a Transformer picks?')">How Temperature Works</button>
+          <button class="btn btn-sm btn-soft" onclick="setAiQ('What is the exact difference between Training and Inference in a Transformer?')">Training vs. Inference</button>
+        </div>
+        <input class="input" id="ai-question" value="Explain what just happened in my live mini-Transformer training & attention arcs in 3 simple bullets!" onkeydown="if(event.key==='Enter') askAiTutor()" />
+        <div id="ai-log" style="padding:12px 14px; border-radius:10px; background:var(--subtle); font-size:13px; color:var(--text); white-space:pre-wrap; line-height:1.6;">Ready! Train the mini-Transformer in Tab 1, inspect live attention &amp; temperature in Tab 2, or ask any question here for a simple, jargon-free explanation powered by local WebLLM/WebGPU or Groq LPU (with instant built-in explanations too!).</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /* =========================================================================
+       CURATED SIMPLE DATASETS (EASY FOR HUMANS TO VERIFY INSTANTLY!)
+       ========================================================================= */
+    const DATASETS = {
+      stories: {
+        name: "Animals & Places",
+        sentences: [
+          "the cat sat on the soft mat",
+          "the dog ran in the green park",
+          "the bird flew over the blue lake",
+          "the fish swam in the deep sea",
+          "the cat chased a tiny mouse",
+          "the dog barked at the bright moon"
+        ],
+        checkPrompt: ["the", "cat", "sat", "on", "the"],
+        checkTarget: "soft",
+        quickPrompts: ["the cat sat on the", "the dog ran in the", "the bird flew over the", "the fish swam in the"]
+      },
+      space: {
+        name: "Space Explorer",
+        sentences: [
+          "the rocket flew to the red mars",
+          "the rover drove on the dusty rock",
+          "the star shone in the dark sky",
+          "the moon orbits the blue earth",
+          "the rocket launched with bright fire",
+          "the telescope saw a distant galaxy"
+        ],
+        checkPrompt: ["the", "rocket", "flew", "to", "the"],
+        checkTarget: "red",
+        quickPrompts: ["the rocket flew to the", "the rover drove on the", "the star shone in the", "the moon orbits the"]
+      },
+      code: {
+        name: "Simple Code",
+        sentences: [
+          "let sum equal a plus b",
+          "if x bigger than zero return true",
+          "for each item in list print item",
+          "let name equal hello world",
+          "if score equal ten return win",
+          "for each user in team send ping"
+        ],
+        checkPrompt: ["if", "x", "bigger", "than", "zero", "return"],
+        checkTarget: "true",
+        quickPrompts: ["let sum equal a", "if x bigger than zero", "for each item in list", "if score equal ten"]
+      }
+    };
+
+    /* =========================================================================
+       REAL IN-BROWSER CAUSAL MINI-TRANSFORMER (EMBEDDINGS + Q/K/V ATTENTION + ADAM BACKPROP!)
+       ========================================================================= */
+    const D = 12;       // Embedding dimension (clean, expressive, visualizable!)
+    const MAX_LEN = 12; // Max sequence length
+    const SCALE = 1 / Math.sqrt(D);
+    const RESIDUAL_ALPHA = 0.5;
+
+    let model = null;
+    let vocab = [];
+    let tok2id = new Map();
+    let sequences = [];
+    let epoch = 0;
+    let lossHistory = [];
+    let autoTrainTimer = null;
+    let animStepIdx = 0;
+
+    function randn(scale = 0.25) {
+      let u = 0, v = 0;
+      while (u === 0) u = Math.random();
+      while (v === 0) v = Math.random();
+      return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v) * scale;
+    }
+
+    function makeMat(r, c, scale = 0.25) {
+      return Array.from({ length: r }, () => Array.from({ length: c }, () => randn(scale)));
+    }
+    function zeroMat(r, c) {
+      return Array.from({ length: r }, () => new Array(c).fill(0));
+    }
+
+    function tokenizeText(txt) {
+      return String(txt || "").toLowerCase().replace(/[^a-z0-9\s']/g, " ").trim().split(/\s+/).filter(Boolean);
+    }
+
+    function buildDatasetAndModel(lines) {
+      const cleanLines = lines.map(tokenizeText).filter(arr => arr.length >= 2);
+      const set = new Set(["<unk>"]);
+      cleanLines.forEach(arr => arr.forEach(w => set.add(w)));
+      vocab = [...set];
+      tok2id = new Map(vocab.map((w, i) => [w, i]));
+      sequences = cleanLines.map(arr => arr.slice(0, MAX_LEN).map(w => tok2id.get(w)));
+
+      const V = vocab.length;
+      model = {
+        V,
+        E: makeMat(V, D, 0.30),
+        P: makeMat(MAX_LEN, D, 0.20),
+        Wq: makeMat(D, D, 0.30),
+        Wk: makeMat(D, D, 0.30),
+        Wv: makeMat(D, D, 0.30),
+        Wout: makeMat(D, V, 0.22),
+        bout: new Array(V).fill(0),
+        opt: {
+          t: 0,
+          mE: zeroMat(V, D), vE: zeroMat(V, D),
+          mP: zeroMat(MAX_LEN, D), vP: zeroMat(MAX_LEN, D),
+          mWq: zeroMat(D, D), vWq: zeroMat(D, D),
+          mWk: zeroMat(D, D), vWk: zeroMat(D, D),
+          mWv: zeroMat(D, D), vWv: zeroMat(D, D),
+          mWout: zeroMat(D, V), vWout: zeroMat(D, V),
+          mbOut: new Array(V).fill(0), vbOut: new Array(V).fill(0)
+        }
+      };
+      epoch = 0;
+      lossHistory = [];
+      const eval0 = evaluateCorpus();
+      lossHistory.push(eval0.loss);
+    }
+
+    function matVec(v, M) {
+      // v: [R], M: [R][C] -> [C]
+      const R = M.length, C = M[0].length;
+      const out = new Array(C).fill(0);
+      for (let i = 0; i < R; i++) {
+        const vi = v[i];
+        const row = M[i];
+        for (let j = 0; j < C; j++) out[j] += vi * row[j];
+      }
+      return out;
+    }
+
+    function softmaxArr(arr, temp = 1.0) {
+      const invT = 1 / Math.max(0.05, temp);
+      let mx = -Infinity;
+      for (let i = 0; i < arr.length; i++) if (arr[i] * invT > mx) mx = arr[i] * invT;
+      const ex = arr.map(v => Math.exp(v * invT - mx));
+      const sum = ex.reduce((a, b) => a + b, 0) || 1;
+      return ex.map(v => v / sum);
+    }
+
+    // Forward pass on token IDs -> returns embeddings, Q, K, V, causal attention weights, hidden states, logits
+    function forwardSeq(ids) {
+      const T = Math.min(ids.length, MAX_LEN);
+      const X = [], Q = [], K = [], Vv = [];
+      for (let t = 0; t < T; t++) {
+        const id = ids[t] ?? 0;
+        const x = new Array(D);
+        for (let d = 0; d < D; d++) x[d] = model.E[id][d] + model.P[t][d];
+        X.push(x);
+        Q.push(matVec(x, model.Wq));
+        K.push(matVec(x, model.Wk));
+        Vv.push(matVec(x, model.Wv));
+      }
+
+      const attn = []; // attn[i][j] for j <= i
+      const H = [];
+      const logits = [];
+      for (let i = 0; i < T; i++) {
+        const scores = [];
+        for (let j = 0; j <= i; j++) {
+          let dot = 0;
+          for (let d = 0; d < D; d++) dot += Q[i][d] * K[j][d];
+          scores.push(dot * SCALE);
+        }
+        const w = softmaxArr(scores, 1.0);
+        attn.push(w);
+
+        const ctx = new Array(D).fill(0);
+        for (let j = 0; j <= i; j++) {
+          const wij = w[j];
+          for (let d = 0; d < D; d++) ctx[d] += wij * Vv[j][d];
+        }
+        // Residual + smooth tanh nonlinearity (gives attention strong leverage over shared tokens like "the")
+        const h = new Array(D);
+        for (let d = 0; d < D; d++) h[d] = Math.tanh(RESIDUAL_ALPHA * X[i][d] + ctx[d]);
+        H.push(h);
+
+        const lg = matVec(h, model.Wout);
+        for (let v = 0; v < model.V; v++) lg[v] += model.bout[v];
+        logits.push(lg);
+      }
+      return { T, ids: ids.slice(0, T), X, Q, K, Vv, attn, H, logits };
+    }
+
+    function evaluateCorpus() {
+      let totalLoss = 0, correct = 0, count = 0;
+      for (const seq of sequences) {
+        const fwd = forwardSeq(seq.slice(0, -1));
+        for (let t = 0; t < fwd.T; t++) {
+          const target = seq[t + 1];
+          const probs = softmaxArr(fwd.logits[t], 1.0);
+          totalLoss += -Math.log(Math.max(1e-9, probs[target]));
+          let best = 0;
+          for (let v = 1; v < probs.length; v++) if (probs[v] > probs[best]) best = v;
+          if (best === target) correct++;
+          count++;
+        }
+      }
+      return { loss: count ? totalLoss / count : 0, acc: count ? (correct / count) * 100 : 0 };
+    }
+
+    // REAL analytical backpropagation + Adam optimizer through Embeddings + Causal Q/K/V Attention + Residual + Softmax!
+    function trainOneEpoch(lr = 0.055) {
+      const V = model.V;
+      const gE = zeroMat(V, D), gP = zeroMat(MAX_LEN, D);
+      const gWq = zeroMat(D, D), gWk = zeroMat(D, D), gWv = zeroMat(D, D);
+      const gWout = zeroMat(D, V), gbOut = new Array(V).fill(0);
+      let totalLoss = 0, correct = 0, count = 0;
+
+      for (const seq of sequences) {
+        const inp = seq.slice(0, -1);
+        const fwd = forwardSeq(inp);
+        const T = fwd.T;
+        const dX = Array.from({ length: T }, () => new Array(D).fill(0));
+        const dQ = Array.from({ length: T }, () => new Array(D).fill(0));
+        const dK = Array.from({ length: T }, () => new Array(D).fill(0));
+        const dV = Array.from({ length: T }, () => new Array(D).fill(0));
+
+        for (let i = 0; i < T; i++) {
+          const target = seq[i + 1];
+          const probs = softmaxArr(fwd.logits[i], 1.0);
+          totalLoss += -Math.log(Math.max(1e-9, probs[target]));
+          let best = 0; for (let v = 1; v < V; v++) if (probs[v] > probs[best]) best = v;
+          if (best === target) correct++;
+          count++;
+
+          // dLogits = probs - one_hot(target)
+          const dH = new Array(D).fill(0);
+          for (let v = 0; v < V; v++) {
+            const dl = probs[v] - (v === target ? 1 : 0);
+            gbOut[v] += dl;
+            for (let d = 0; d < D; d++) {
+              gWout[d][v] += fwd.H[i][d] * dl;
+              dH[d] += model.Wout[d][v] * dl;
+            }
+          }
+
+          // Backprop through tanh(RESIDUAL_ALPHA * X[i] + ctx[i])
+          const dPre = new Array(D);
+          for (let d = 0; d < D; d++) {
+            const h = fwd.H[i][d];
+            dPre[d] = dH[d] * (1 - h * h);
+            dX[i][d] += RESIDUAL_ALPHA * dPre[d]; // residual branch!
+          }
+
+          // Backprop through causal self-attention ctx[i] = sum_j attn[i][j] * Vv[j]
+          const w = fwd.attn[i];
+          const dW = new Array(i + 1).fill(0);
+          for (let j = 0; j <= i; j++) {
+            let dot = 0;
+            for (let d = 0; d < D; d++) {
+              dot += dPre[d] * fwd.Vv[j][d];
+              dV[j][d] += w[j] * dPre[d];
+            }
+            dW[j] = dot;
+          }
+          // Softmax Jacobian: dScore[j] = w[j] * (dW[j] - sum_k w[k]*dW[k])
+          let sumWdW = 0;
+          for (let j = 0; j <= i; j++) sumWdW += w[j] * dW[j];
+          for (let j = 0; j <= i; j++) {
+            const dS = w[j] * (dW[j] - sumWdW) * SCALE;
+            for (let d = 0; d < D; d++) {
+              dQ[i][d] += dS * fwd.K[j][d];
+              dK[j][d] += dS * fwd.Q[i][d];
+            }
+          }
+        }
+
+        // Accumulate Wq, Wk, Wv & X gradients
+        for (let t = 0; t < T; t++) {
+          for (let r = 0; r < D; r++) {
+            const xt = fwd.X[t][r];
+            for (let c = 0; c < D; c++) {
+              gWq[r][c] += xt * dQ[t][c];
+              gWk[r][c] += xt * dK[t][c];
+              gWv[r][c] += xt * dV[t][c];
+              dX[t][r] += model.Wq[r][c] * dQ[t][c] + model.Wk[r][c] * dK[t][c] + model.Wv[r][c] * dV[t][c];
+            }
+          }
+          const id = fwd.ids[t];
+          for (let d = 0; d < D; d++) {
+            gE[id][d] += dX[t][d];
+            gP[t][d] += dX[t][d];
+          }
+        }
+      }
+
+      const invN = 1 / Math.max(1, count);
+      const opt = model.opt;
+      opt.t += 1;
+      const b1 = 0.9, b2 = 0.999, eps = 1e-8;
+      const b1c = 1 - Math.pow(b1, opt.t);
+      const b2c = 1 - Math.pow(b2, opt.t);
+
+      const adamMat = (M, G, mBuf, vBuf, rate) => {
+        for (let r = 0; r < M.length; r++) {
+          const mRow = mBuf[r], vRow = vBuf[r], gRow = G[r], wRow = M[r];
+          for (let c = 0; c < wRow.length; c++) {
+            const g = Math.max(-3.0, Math.min(3.0, gRow[c] * invN));
+            mRow[c] = b1 * mRow[c] + (1 - b1) * g;
+            vRow[c] = b2 * vRow[c] + (1 - b2) * g * g;
+            const mHat = mRow[c] / b1c;
+            const vHat = vRow[c] / b2c;
+            wRow[c] -= rate * mHat / (Math.sqrt(vHat) + eps);
+          }
+        }
+      };
+
+      adamMat(model.Wout, gWout, opt.mWout, opt.vWout, lr);
+      for (let v = 0; v < V; v++) {
+        const g = Math.max(-3.0, Math.min(3.0, gbOut[v] * invN));
+        opt.mbOut[v] = b1 * opt.mbOut[v] + (1 - b1) * g;
+        opt.vbOut[v] = b2 * opt.vbOut[v] + (1 - b2) * g * g;
+        model.bout[v] -= lr * (opt.mbOut[v] / b1c) / (Math.sqrt(opt.vbOut[v] / b2c) + eps);
+      }
+      adamMat(model.Wq, gWq, opt.mWq, opt.vWq, lr * 1.35);
+      adamMat(model.Wk, gWk, opt.mWk, opt.vWk, lr * 1.35);
+      adamMat(model.Wv, gWv, opt.mWv, opt.vWv, lr * 1.25);
+      adamMat(model.E, gE, opt.mE, opt.vE, lr * 1.0);
+      adamMat(model.P, gP, opt.mP, opt.vP, lr * 0.75);
+
+      epoch++;
+      const loss = count ? totalLoss / count : 0;
+      const acc = count ? (correct / count) * 100 : 0;
+      lossHistory.push(loss);
+      if (lossHistory.length > 140) lossHistory.shift();
+      return { loss, acc };
+    }
+
+    /* =========================================================================
+       STATE & UI
+       ========================================================================= */
+    const STORAGE_KEY = "transformer_vis_v1";
+    let state = {
+      activeTab: "learn",
+      datasetId: "stories",
+      temperature: 0.5,
+      inferTokens: ["the", "cat", "sat", "on", "the"],
+      newTokStartIdx: 5,
+      focusTokIdx: 4,
+      engine: "webllm",
+      webllmModel: "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+      groqModel: "llama-3.3-70b-versatile",
+      groqKey: ""
+    };
+    try { const s = localStorage.getItem(STORAGE_KEY); if (s) state = { ...state, ...JSON.parse(s) }; } catch {}
+    function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ engine: state.engine, webllmModel: state.webllmModel, groqModel: state.groqModel, groqKey: state.groqKey })); } catch {} }
+    function esc(s) { return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+
+    function drawLossChart() {
+      const c = document.getElementById("loss-canvas"); if (!c) return;
+      const ctx = c.getContext("2d"), W = c.width, H = c.height;
+      ctx.fillStyle = "#070c18"; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = "rgba(148,163,184,0.15)"; ctx.lineWidth = 1;
+      for (let i = 1; i <= 3; i++) { ctx.beginPath(); ctx.moveTo(0, H * i / 4); ctx.lineTo(W, H * i / 4); ctx.stroke(); }
+
+      if (!lossHistory.length) return;
+      const maxL = Math.max(3.2, lossHistory[0] * 1.05);
+      // Area gradient
+      const grad = ctx.createLinearGradient(0, 0, 0, H);
+      grad.addColorStop(0, "rgba(99,102,241,0.45)");
+      grad.addColorStop(1, "rgba(56,189,248,0.02)");
+
+      ctx.beginPath();
+      lossHistory.forEach((v, i) => {
+        const x = lossHistory.length === 1 ? W * 0.05 : (i / (lossHistory.length - 1)) * (W - 20) + 10;
+        const y = H - 14 - Math.min(1, v / maxL) * (H - 28);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 3; ctx.stroke();
+      ctx.lineTo(lossHistory.length === 1 ? W * 0.05 : W - 10, H - 10);
+      ctx.lineTo(10, H - 10); ctx.closePath();
+      ctx.fillStyle = grad; ctx.fill();
+
+      // Latest point dot
+      const last = lossHistory[lossHistory.length - 1];
+      const lx = lossHistory.length === 1 ? W * 0.05 : W - 10;
+      const ly = H - 14 - Math.min(1, last / maxL) * (H - 28);
+      ctx.fillStyle = "#34d399"; ctx.beginPath(); ctx.arc(lx, ly, 5, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = "#94a3b8"; ctx.font = "700 11px Inter, sans-serif";
+      ctx.fillText(`Start: ${lossHistory[0].toFixed(2)}`, 12, 18);
+      ctx.fillStyle = "#6ee7b7";
+      ctx.fillText(`Now: ${last.toFixed(2)}`, W - 82, 18);
+    }
+
+    function renderAttentionArcs(svgId, stripId, words, attnRow, focusIdx, clickable) {
+      const svg = document.getElementById(svgId);
+      const strip = document.getElementById(stripId);
+      if (!svg || !strip) return;
+      const n = words.length;
+      const W = 800, H = 135;
+      const xs = words.map((_, i) => ((i + 0.5) / Math.max(1, n)) * W);
+      const fx = xs[Math.min(focusIdx, n - 1)] || W / 2;
+
+      let paths = "";
+      for (let j = 0; j <= focusIdx && j < n; j++) {
+        const w = attnRow[j] ?? 0;
+        const x0 = xs[j], x1 = fx;
+        const dist = Math.abs(x1 - x0);
+        const midX = (x0 + x1) / 2;
+        const arcH = j === focusIdx ? 38 : Math.min(115, 28 + dist * 0.28);
+        const strokeW = Math.max(1.2, w * 11);
+        const opacity = Math.max(0.14, Math.min(1, w * 1.45));
+        const col = w > 0.35 ? "#34d399" : (w > 0.18 ? "#38bdf8" : "#818cf8");
+        if (j === focusIdx) {
+          paths += `<path d="M ${fx - 12} ${H - 6} C ${fx - 26} ${H - 58}, ${fx + 26} ${H - 58}, ${fx + 12} ${H - 6}" fill="none" stroke="${col}" stroke-width="${strokeW.toFixed(1)}" stroke-opacity="${opacity.toFixed(2)}" />`;
+        } else {
+          paths += `<path d="M ${x0} ${H - 6} Q ${midX} ${H - 6 - arcH} ${x1} ${H - 6}" fill="none" stroke="${col}" stroke-width="${strokeW.toFixed(1)}" stroke-opacity="${opacity.toFixed(2)}" />`;
+        }
+        if (w >= 0.12) {
+          const ly = j === focusIdx ? H - 50 : H - 10 - arcH * 0.55;
+          paths += `<text x="${midX}" y="${ly}" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="800">${Math.round(w * 100)}%</text>`;
+        }
+      }
+      svg.innerHTML = paths;
+
+      strip.innerHTML = words.map((wd, i) => {
+        const pct = i <= focusIdx ? `${Math.round((attnRow[i] || 0) * 100)}%` : "masked";
+        return `<button class="tok-chip ${i === focusIdx ? "focus" : ""}" ${clickable ? `onclick="focusInferToken(${i})"` : ""}>${esc(wd)}<small>${pct}</small></button>`;
+      }).join("");
+    }
+
+    function renderProbBars(containerId, probs, targetId = -1) {
+      const ranked = probs.map((p, i) => ({ id: i, word: vocab[i], p })).sort((a, b) => b.p - a.p).slice(0, 5);
+      document.getElementById(containerId).innerHTML = ranked.map((it, idx) => {
+        const isWin = targetId >= 0 ? it.id === targetId : idx === 0;
+        return `
+          <div class="prob-row">
+            <span class="prob-word ${isWin ? "target" : ""}">${esc(it.word)}</span>
+            <div class="prob-track"><div class="prob-fill ${isWin ? "win" : ""}" style="width:${Math.max(2, Math.round(it.p * 100))}%"></div></div>
+            <span class="prob-pct">${(it.p * 100).toFixed(0)}%</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderTrainingView() {
+      const ev = evaluateCorpus();
+      const ds = DATASETS[state.datasetId] || DATASETS.stories;
+      document.getElementById("epoch-pill").textContent = epoch === 0 ? "Epoch 0 (Untrained)" : `Epoch ${epoch}`;
+      document.getElementById("loss-pill").textContent = `Loss: ${ev.loss.toFixed(2)}`;
+      document.getElementById("loss-pill").className = `pill ${ev.loss < 0.4 ? "green" : (ev.loss < 1.2 ? "amber" : "rose")}`;
+      document.getElementById("acc-pill").textContent = `Accuracy: ${Math.round(ev.acc)}%`;
+      document.getElementById("params-label").textContent = `${vocab.length} words • ${D}D embeddings • Real Q/K/V Backprop`;
+
+      drawLossChart();
+
+      // Evaluate live check prompt (either preset checkPrompt or first training sentence!)
+      let chkWords = ds.checkPrompt, chkTarget = ds.checkTarget;
+      if (!tok2id.has(chkTarget) && sequences.length && sequences[0].length >= 2) {
+        const s0 = sequences[0];
+        chkWords = s0.slice(0, -1).map(i => vocab[i]);
+        chkTarget = vocab[s0[s0.length - 1]];
+      }
+      const chkIds = chkWords.map(w => tok2id.get(w) ?? 0);
+      const fwd = forwardSeq(chkIds);
+      const lastProbs = softmaxArr(fwd.logits[fwd.T - 1], 1.0);
+      const tgtId = tok2id.get(chkTarget) ?? -1;
+
+      document.getElementById("check-prompt-box").innerHTML = `Prompt: <strong>${esc(chkWords.join(" "))} ___</strong>`;
+      document.getElementById("check-target-pill").textContent = `Right Answer: "${chkTarget}"`;
+      renderProbBars("train-probs", lastProbs, tgtId);
+      renderAttentionArcs("train-attn-svg", "train-tok-strip", chkWords, fwd.attn[fwd.T - 1], fwd.T - 1, false);
+
+      const insight = document.getElementById("train-insight");
+      if (epoch === 0) insight.innerHTML = `Click <strong>Auto-Train Brain</strong>! Weights are random right now, so the model is guessing blindly (~${Math.round(100 / vocab.length)}% per word).`;
+      else if (ev.loss > 1.0) insight.innerHTML = `<strong>Learning fast!</strong> Backprop is nudging embeddings &amp; attention so "${chkTarget}" climbs toward #1.`;
+      else insight.innerHTML = `<strong>Trained!</strong> Loss fell from ${lossHistory[0].toFixed(2)} &rarr; ${ev.loss.toFixed(2)} (${Math.round(ev.acc)}% accuracy). Switch to <strong>Tab 2: How It Thinks</strong> to generate words!`;
+    }
+
+    function renderInferenceView() {
+      const words = state.inferTokens.length ? state.inferTokens.slice(-MAX_LEN) : ["the"];
+      const ids = words.map(w => tok2id.get(w) ?? 0);
+      const fwd = forwardSeq(ids);
+      const focusIdx = Math.max(0, Math.min(fwd.T - 1, state.focusTokIdx));
+      state.focusTokIdx = focusIdx;
+
+      document.getElementById("infer-status-pill").textContent = epoch === 0
+        ? "Untrained Brain (Train in Tab 1 for Smart Predictions!)"
+        : `Trained Brain (Epoch ${epoch})`;
+      document.getElementById("infer-status-pill").className = `pill ${epoch > 15 ? "green" : "amber"}`;
+
+      // Live Generated Stream
+      document.getElementById("gen-stream").innerHTML = words.map((w, i) =>
+        `<span class="gen-tok ${i >= state.newTokStartIdx ? "new" : ""}">${esc(w)}</span>`
+      ).join("") + `<span class="pill accent">?</span>`;
+
+      // Stage 1: Embeddings vector bars
+      document.getElementById("embed-strip").innerHTML = words.map((w, i) => {
+        const vec = fwd.X[i];
+        const bars = vec.map(v => {
+          const h = Math.max(3, Math.min(22, Math.round(Math.abs(v) * 20)));
+          const col = v >= 0 ? "#4f46e5" : "#e11d48";
+          return `<span class="vec-bar" style="height:${h}px; background:${col};"></span>`;
+        }).join("");
+        return `
+          <div class="embed-card ${i === focusIdx ? "focus" : ""}" onclick="focusInferToken(${i})">
+            <div style="display:flex; justify-content:space-between; font-size:11.5px; font-weight:800;">
+              <span>${esc(w)}</span><span style="color:var(--muted);">#${ids[i]}</span>
+            </div>
+            <div class="vec-bars">${bars}</div>
+          </div>
+        `;
+      }).join("");
+
+      // Stage 2: Self-Attention arcs for focused token
+      document.getElementById("infer-attn-title").textContent = `Stage 2 • Self-Attention Spotlight for "${words[focusIdx]}"`;
+      document.getElementById("infer-focus-pill").textContent = `Looking back at ${focusIdx + 1} word${focusIdx === 0 ? "" : "s"}`;
+      renderAttentionArcs("attn-svg", "infer-tok-strip", words, fwd.attn[focusIdx], focusIdx, true);
+
+      // Stage 3: Next-word probabilities at Temperature
+      const probs = softmaxArr(fwd.logits[fwd.T - 1], state.temperature);
+      renderProbBars("infer-probs", probs, -1);
+      document.getElementById("temp-val").textContent = Number(state.temperature).toFixed(2);
+      document.getElementById("temp-slider").value = state.temperature;
+    }
+
+    /* =========================================================================
+       INTERACTIVE CONTROLS (TRAINING & INFERENCE)
+       ========================================================================= */
+    function loadDataset(id) {
+      stopAutoTrain();
+      state.datasetId = id;
+      const ds = DATASETS[id] || DATASETS.stories;
+      document.getElementById("corpus-input").value = ds.sentences.join("\n");
+      document.querySelectorAll("#dataset-presets button").forEach(b => b.classList.toggle("active", b.dataset.ds === id));
+      buildDatasetAndModel(ds.sentences);
+
+      // Update quick prompts for inference tab
+      document.getElementById("quick-prompts").innerHTML = `<span class="label" style="margin-right:2px;">Try Prompt</span>` +
+        ds.quickPrompts.map(q => `<button class="btn btn-sm btn-soft" onclick="setInferPrompt('${esc(q)}')">${esc(q)}</button>`).join("");
+      setInferPrompt(ds.quickPrompts[0], false);
+      renderTrainingView();
+      renderInferenceView();
+    }
+
+    function applyCustomCorpus() {
+      stopAutoTrain();
+      const lines = document.getElementById("corpus-input").value.split("\n").map(s => s.trim()).filter(Boolean);
+      if (!lines.length) return;
+      buildDatasetAndModel(lines);
+      const first = tokenizeText(lines[0]).slice(0, 3).join(" ");
+      if (first) setInferPrompt(first, false);
+      renderTrainingView();
+      renderInferenceView();
+    }
+
+    function trainSteps(n) {
+      for (let i = 0; i < n; i++) trainOneEpoch(0.055);
+      animStepIdx = (animStepIdx + 1) % 4;
+      document.querySelectorAll(".loop-box").forEach((el, i) => el.classList.toggle("lit", i === animStepIdx));
+      renderTrainingView();
+      renderInferenceView();
+    }
+
+    function toggleAutoTrain() {
+      if (autoTrainTimer) { stopAutoTrain(); return; }
+      document.getElementById("btn-train").innerHTML = "&#9724; Pause Training";
+      autoTrainTimer = setInterval(() => {
+        trainSteps(2);
+        if ((epoch >= 70 && lossHistory[lossHistory.length - 1] < 0.08) || epoch >= 120) stopAutoTrain();
+      }, 75);
+    }
+
+    function stopAutoTrain() {
+      if (autoTrainTimer) { clearInterval(autoTrainTimer); autoTrainTimer = null; }
+      document.getElementById("btn-train").innerHTML = "&#9654; Auto-Train Brain";
+    }
+
+    function resetModel() {
+      stopAutoTrain();
+      const lines = document.getElementById("corpus-input").value.split("\n").map(s => s.trim()).filter(Boolean);
+      buildDatasetAndModel(lines.length ? lines : DATASETS.stories.sentences);
+      renderTrainingView();
+      renderInferenceView();
+    }
+
+    function setInferPrompt(txt, render = true) {
+      document.getElementById("infer-prompt").value = txt;
+      state.inferTokens = tokenizeText(txt);
+      state.newTokStartIdx = state.inferTokens.length;
+      state.focusTokIdx = Math.max(0, state.inferTokens.length - 1);
+      if (render) renderInferenceView();
+    }
+
+    function onPromptEdit() {
+      const words = tokenizeText(document.getElementById("infer-prompt").value);
+      state.inferTokens = words.length ? words : ["the"];
+      state.newTokStartIdx = state.inferTokens.length;
+      state.focusTokIdx = state.inferTokens.length - 1;
+      renderInferenceView();
+    }
+
+    function resetInferPrompt() {
+      const ds = DATASETS[state.datasetId] || DATASETS.stories;
+      setInferPrompt(ds.quickPrompts[0], true);
+    }
+
+    function focusInferToken(idx) {
+      state.focusTokIdx = idx;
+      renderInferenceView();
+    }
+
+    function onTempChange(v) {
+      state.temperature = v;
+      renderInferenceView();
+    }
+
+    function sampleFromProbs(probs) {
+      let r = Math.random(), acc = 0;
+      for (let i = 0; i < probs.length; i++) {
+        acc += probs[i];
+        if (r <= acc) return i;
+      }
+      return probs.length - 1;
+    }
+
+    function generateOneToken() {
+      if (state.inferTokens.length >= MAX_LEN) return false;
+      const ids = state.inferTokens.map(w => tok2id.get(w) ?? 0);
+      const fwd = forwardSeq(ids);
+      const probs = softmaxArr(fwd.logits[fwd.T - 1], state.temperature);
+      const nextId = state.temperature <= 0.25 ? probs.indexOf(Math.max(...probs)) : sampleFromProbs(probs);
+      const nextWord = vocab[nextId] || "the";
+      state.inferTokens.push(nextWord);
+      state.focusTokIdx = state.inferTokens.length - 1;
+      document.getElementById("infer-prompt").value = state.inferTokens.join(" ");
+      renderInferenceView();
+      return true;
+    }
+
+    let autoGenTimer = null;
+    function autoGenerateSentence() {
+      if (autoGenTimer) { clearInterval(autoGenTimer); autoGenTimer = null; return; }
+      let count = 0;
+      autoGenTimer = setInterval(() => {
+        if (count >= 4 || !generateOneToken()) { clearInterval(autoGenTimer); autoGenTimer = null; }
+        count++;
+      }, 420);
+    }
+
+    /* =========================================================================
+       WEBLLM / WEBGPU & GROQ LPU AI TUTOR
+       ========================================================================= */
+    let webllmLib = null, mlcEngine = null, webllmStatus = "idle", busy = false;
+
+    async function detectWebGPU() {
+      if (!("gpu" in navigator)) webllmStatus = "unsupported";
+      else { try { if (!(await navigator.gpu.requestAdapter())) webllmStatus = "unsupported"; } catch {} }
+      updateStatus();
+    }
+
+    function updateStatus() {
+      const dot = document.getElementById("status-dot"), txt = document.getElementById("status-text");
+      if (state.engine === "groq") {
+        const ok = Boolean(state.groqKey?.trim()); dot.className = ok ? "dot ready" : "dot"; txt.textContent = ok ? "Groq Ready" : "Groq Key";
+      } else {
+        if (webllmStatus === "ready") { dot.className = "dot ready"; txt.textContent = "GPU Ready"; }
+        else if (webllmStatus === "loading") { dot.className = "dot loading"; txt.textContent = "Loading GPU"; }
+        else if (webllmStatus === "unsupported" || webllmStatus === "error") { dot.className = "dot error"; txt.textContent = "Use Groq"; }
+        else { dot.className = "dot"; txt.textContent = "Load GPU"; }
+      }
+    }
+
+    async function initWebLLM() {
+      if (webllmStatus === "loading") return;
+      if (!("gpu" in navigator)) { alert("WebGPU unavailable. Switch to Groq LPU or open in Chrome/Edge."); return; }
+      let desired = document.getElementById("webllm-model").value; state.webllmModel = desired; saveState();
+      const wrap = document.getElementById("gpu-progress"), bar = document.getElementById("gpu-bar"), txt = document.getElementById("gpu-text"), btn = document.getElementById("btn-load-gpu");
+      wrap.classList.add("visible"); bar.style.width = "6%"; txt.textContent = "Loading WebLLM...";
+      webllmStatus = "loading"; btn.disabled = true; btn.textContent = "Loading..."; updateStatus();
+      try {
+        if (!webllmLib) webllmLib = await import("https://esm.run/@mlc-ai/web-llm");
+        const list = webllmLib.prebuiltAppConfig?.model_list || [];
+        if (list.length && !list.some(m => m.model_id === desired)) desired = list.find(m => /Qwen2\.5-1\.5B|Llama-3\.2-1B/i.test(m.model_id))?.model_id || desired;
+        if (mlcEngine) { try { await mlcEngine.unload(); } catch {} mlcEngine = null; }
+        mlcEngine = await webllmLib.CreateMLCEngine(desired, {
+          initProgressCallback: (r) => { const pct = Math.round((r.progress || 0) * 100); bar.style.width = `${Math.max(6, pct)}%`; txt.textContent = r.text || `${pct}%`; }
+        });
+        webllmStatus = "ready"; bar.style.width = "100%"; txt.textContent = "Ready on WebGPU";
+        setTimeout(() => wrap.classList.remove("visible"), 2000);
+      } catch (err) { webllmStatus = "error"; txt.textContent = err?.message || String(err); }
+      finally { btn.disabled = false; btn.textContent = webllmStatus === "ready" ? "Switch Model" : "Load Model on GPU"; updateStatus(); }
+    }
+
+    function isAiReady() { return state.engine === "groq" ? Boolean(state.groqKey?.trim()) : (webllmStatus === "ready" && Boolean(mlcEngine)); }
+
+    async function callLLM(messages, onToken) {
+      let full = "";
+      if (state.engine === "groq") {
+        const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: { "Authorization": `Bearer ${state.groqKey.trim()}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ model: state.groqModel, messages, temperature: 0.4, max_tokens: 600, stream: true })
+        });
+        if (!res.ok) throw new Error(`Groq error (${res.status})`);
+        const reader = res.body.getReader(), dec = new TextDecoder(); let buf = "";
+        while (true) {
+          const { value, done } = await reader.read(); if (done) break;
+          buf += dec.decode(value, { stream: true });
+          const lines = buf.split("\n"); buf = lines.pop() || "";
+          for (const l of lines) {
+            const t = l.trim(); if (!t.startsWith("data:")) continue;
+            const p = t.slice(5).trim(); if (p === "[DONE]") break;
+            try { const d = JSON.parse(p).choices?.[0]?.delta?.content || ""; if (d) { full += d; onToken(full); } } catch {}
+          }
+        }
+        return full;
+      } else {
+        const chunks = await mlcEngine.chat.completions.create({ messages, temperature: 0.4, max_tokens: 600, stream: true });
+        for await (const c of chunks) { const d = c.choices?.[0]?.delta?.content || ""; if (d) { full += d; onToken(full); } }
+        return full;
+      }
+    }
+
+    function setAiQ(q) { document.getElementById("ai-question").value = q; askAiTutor(); }
+    function askAiAboutCurrentState() {
+      switchTab("ai");
+      setAiQ("Explain what just happened in my live mini-Transformer training & attention arcs in 3 simple bullets!");
+    }
+
+    async function askAiTutor() {
+      const q = document.getElementById("ai-question").value.trim() || "Explain how a Transformer works simply.";
+      const log = document.getElementById("ai-log");
+      const ev = evaluateCorpus();
+      const promptStr = state.inferTokens.join(" ");
+
+      if (!isAiReady()) {
+        const low = q.toLowerCase();
+        if (/query|key|value/.test(low)) {
+          log.textContent = "Query / Key / Value — Library Analogy:\n\n• Query (Q) = What the current word is searching for (\"Who is doing this action?\").\n• Key (K) = The label on every earlier word (\"I am the animal/subject!\").\n• Value (V) = The actual meaning carried by each word.\n\nWhen a word's Query matches an earlier word's Key, the glowing Attention Arc gets thick and bright, pulling that word's Value into the prediction!";
+        } else if (/temperature/.test(low)) {
+          log.textContent = `How Temperature Works (Currently ${state.temperature.toFixed(2)}):\n\n• Low Temperature (0.2–0.5): Sharpens the winning bar—the Transformer almost always picks its #1 safest guess.\n• High Temperature (1.2–1.8): Flattens the probability bars—giving runner-up words a real chance to be picked for more creative, surprising sentences!`;
+        } else if (/difference|vs/.test(low)) {
+          log.textContent = "Training vs. Inference in 2 Simple Sentences:\n\n• Training (Tab 1): The Transformer guesses the next word, measures how wrong it was (Loss), and updates its internal numbers (Weights) so it makes fewer mistakes next time.\n• Inference (Tab 2): All weights are frozen—the Transformer reads your prompt, shines its Attention Spotlight on earlier words, and generates one new word at a time in a loop!";
+        } else {
+          log.textContent = `Live Snapshot of Your Mini-Transformer:\n\n• Training Progress: Epoch ${epoch} | Loss ${ev.loss.toFixed(2)} | Accuracy ${Math.round(ev.acc)}%\n• Current Prompt: "${promptStr}" (Temperature ${state.temperature.toFixed(2)})\n\n1. Embeddings turn each word into 8 numbers (the colored mini-bars in Tab 2).\n2. Self-Attention compares your current word against every earlier word so clues like "cat" vs "dog" brighten their arcs.\n3. Softmax converts the final score into next-word percentages—click Auto-Train in Tab 1 to watch accuracy climb toward 100%!\n\n(Load WebLLM on WebGPU or add a Groq API key above for open-ended AI tutoring!)`;
+        }
+        return;
+      }
+
+      if (busy) return;
+      busy = true;
+      const btn = document.getElementById("btn-ask-ai");
+      btn.disabled = true; btn.textContent = `Thinking via ${state.engine === "groq" ? "Groq LPU" : "WebGPU"}...`;
+      log.textContent = "Writing simple explanation...";
+      try {
+        await callLLM([
+          { role: "system", content: "You are a warm, crystal-clear AI teacher explaining Transformers to a curious beginner. Use short sentences, everyday analogies, and zero heavy math jargon." },
+          { role: "user", content: `Live Model State: Epoch ${epoch}, Loss ${ev.loss.toFixed(2)}, Accuracy ${Math.round(ev.acc)}%, Active Prompt "${promptStr}", Temperature ${state.temperature.toFixed(2)}.\n\nUser Question: ${q}` }
+        ], (partial) => { log.textContent = partial; });
+      } catch (e) { log.textContent = `AI error: ${e?.message || e}`; }
+      finally { busy = false; btn.disabled = false; btn.innerHTML = "&#10024; Explain Simply"; }
+    }
+
+    function switchTab(id) {
+      state.activeTab = id;
+      ["learn", "infer", "ai"].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle("active", t === id);
+        document.getElementById(`panel-${t}`).classList.toggle("active", t === id);
+      });
+      if (id === "learn") renderTrainingView();
+      if (id === "infer") renderInferenceView();
+    }
+
+    function selectEngine(eng) {
+      state.engine = eng; saveState();
+      document.getElementById("btn-eng-webllm").classList.toggle("active", eng === "webllm");
+      document.getElementById("btn-eng-groq").classList.toggle("active", eng === "groq");
+      document.getElementById("cfg-webllm").style.display = eng === "webllm" ? "flex" : "none";
+      document.getElementById("cfg-groq").style.display = eng === "groq" ? "flex" : "none";
+      updateStatus();
+    }
+    function savePrefs() {
+      state.webllmModel = document.getElementById("webllm-model").value;
+      state.groqModel = document.getElementById("groq-model").value;
+      state.groqKey = document.getElementById("groq-key").value;
+      saveState(); updateStatus();
+    }
+    function toggleKey() {
+      const inp = document.getElementById("groq-key"), btn = document.getElementById("btn-show-key");
+      const hide = inp.type === "text"; inp.type = hide ? "password" : "text"; btn.textContent = hide ? "Show" : "Hide";
+    }
+
+    /* =========================================================================
+       BOOT TRANSFORMER VISUAL LAB
+       ========================================================================= */
+    document.getElementById("webllm-model").value = state.webllmModel;
+    document.getElementById("groq-model").value = state.groqModel;
+    document.getElementById("groq-key").value = state.groqKey;
+    selectEngine(state.engine);
+    loadDataset("stories");
+    detectWebGPU();
+  </script>
+</body>
+</html>
