@@ -1,0 +1,2048 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WorldModel Dynamo — Symbolic World Model ↔ Transformer Closed-Loop Lab</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%234f46e5'/><text x='16' y='22' text-anchor='middle' fill='white' font-size='18' font-family='sans-serif' font-weight='bold'>W</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --subtle: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --faint: #94a3b8;
+      --accent: #4f46e5;
+      --accent-dark: #4338ca;
+      --accent-soft: #eef2ff;
+      --accent-border: #c7d2fe;
+      --sky: #0284c7;
+      --sky-soft: #e0f2fe;
+      --green: #059669;
+      --green-soft: #d1fae5;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --rose: #e11d48;
+      --rose-soft: #ffe4e6;
+      --grad: linear-gradient(135deg, #4f46e5, #0284c7);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 14px;
+      line-height: 1.48;
+      overflow-x: hidden;
+    }
+
+    /* TOP HEADER & NAVIGATION */
+    .top-wrap {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .top-inner { max-width: 1120px; margin: 0 auto; padding: 11px 16px 0; }
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--grad);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 16px;
+      box-shadow: 0 3px 10px rgba(79, 70, 229, 0.25);
+      flex: 0 0 auto;
+    }
+    .brand h1 { font-size: 16.5px; font-weight: 900; letter-spacing: -0.02em; }
+    .brand small { display: block; font-size: 11.5px; color: var(--muted); }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .status-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: inherit;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); }
+    .dot.ready { background: var(--green); }
+    .dot.loading { background: var(--amber); animation: pulse 1.1s infinite; }
+    .dot.error { background: var(--rose); }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+    /* CLOSED-LOOP DYNAMO STRIP */
+    .dynamo-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      padding: 8px 0 10px;
+    }
+    .dynamo-node {
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      border-radius: 11px;
+      padding: 7px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: left;
+      font-family: inherit;
+    }
+    .dynamo-node:hover { border-color: var(--accent-border); background: var(--accent-soft); }
+    .dynamo-node.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: 0 2px 10px rgba(79, 70, 229, 0.12);
+    }
+    .dynamo-node small { display: block; font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--accent); }
+    .dynamo-node strong { font-size: 12px; color: var(--text); display: block; }
+    .dynamo-stat {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .dynamo-stat.ok { background: var(--green-soft); color: var(--green); border-color: #a7f3d0; }
+
+    .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+    .tab {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 9px 5px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      border-bottom: 3px solid transparent;
+      white-space: nowrap;
+    }
+    .tab:hover { color: var(--text); }
+    .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+    /* MAIN CONTENT */
+    .main { max-width: 1120px; margin: 0 auto; padding: 16px; }
+    .panel { display: none; flex-direction: column; gap: 14px; }
+    .panel.active { display: flex; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .card-title { font-size: 15.5px; font-weight: 800; letter-spacing: -0.01em; }
+    .label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    /* CONTROLS */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      white-space: nowrap;
+      transition: all 0.14s;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--border-strong); background: var(--subtle); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--grad);
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 3px 10px rgba(79, 70, 229, 0.24);
+    }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.06); background: var(--grad); }
+    .btn-soft { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border); }
+    .btn-soft:hover:not(:disabled) { background: #e0e7ff; }
+    .btn-green { background: var(--green-soft); color: var(--green); border-color: #a7f3d0; }
+    .btn-green:hover:not(:disabled) { background: #a7f3d0; }
+    .btn-amber { background: var(--amber-soft); color: var(--amber); border-color: #fde68a; }
+    .btn-sm { padding: 5px 10px; font-size: 11.5px; border-radius: 8px; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .pill.accent { background: var(--accent-soft); color: var(--accent); }
+    .pill.sky { background: var(--sky-soft); color: var(--sky); }
+    .pill.green { background: var(--green-soft); color: var(--green); }
+    .pill.amber { background: var(--amber-soft); color: var(--amber); }
+    .pill.rose { background: var(--rose-soft); color: var(--rose); }
+
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--subtle);
+      padding: 10px 12px;
+      border-radius: 10px;
+    }
+    .preset-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .preset-btn {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .preset-btn.active { background: var(--grad); color: #fff; border-color: transparent; }
+
+    .input, .select, .textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--text);
+      padding: 8px 11px;
+      font-family: inherit;
+      font-size: 13px;
+    }
+    .input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--accent); }
+    .textarea { resize: vertical; min-height: 92px; line-height: 1.5; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+
+    /* GRIDS & LIGHT-MODE VISUALIZATION BOXES */
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: stretch; }
+    .four-col { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .viz-box {
+      background: #f8fafc;
+      color: var(--text);
+      border-radius: 12px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      border: 1px solid var(--border);
+    }
+    .viz-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .svg-stage {
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: block;
+    }
+
+    /* ONTOLOGY / KG / CONTEXT / FSM LIST ITEMS */
+    .mini-list { display: flex; flex-direction: column; gap: 6px; max-height: 220px; overflow-y: auto; }
+    .rule-item {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .rule-item.match { border-left: 4px solid var(--green); background: #f0fdf4; }
+    .rule-item.miss { border-left: 4px solid var(--amber); background: #fffbeb; }
+    .rule-item.wrong { border-left: 4px solid var(--rose); background: #fff1f2; }
+    .code-tok {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: var(--subtle);
+      color: var(--text);
+    }
+    .code-tok.accent { background: var(--accent-soft); color: var(--accent); }
+    .code-tok.sky { background: var(--sky-soft); color: var(--sky); }
+    .code-tok.green { background: var(--green-soft); color: var(--green); }
+    .code-tok.amber { background: var(--amber-soft); color: var(--amber); }
+    .code-tok.rose { background: var(--rose-soft); color: var(--rose); }
+
+    /* TRAINING CHARTS & PROBABILITY BARS */
+    .loss-canvas {
+      width: 100%;
+      height: 160px;
+      border-radius: 8px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      display: block;
+    }
+    .prob-list { display: flex; flex-direction: column; gap: 7px; }
+    .prob-row { display: grid; grid-template-columns: 100px 1fr 48px; gap: 8px; align-items: center; font-size: 12px; }
+    .prob-word {
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 7px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      color: var(--text);
+      text-align: center;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .prob-word.target { background: var(--green-soft); color: var(--green); border-color: #6ee7b7; }
+    .prob-track { height: 13px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
+    .prob-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #4f46e5, #0ea5e9); transition: width 0.2s ease; }
+    .prob-fill.win { background: linear-gradient(90deg, #059669, #10b981); }
+    .prob-pct { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; font-weight: 800; text-align: right; }
+
+    /* ATTENTION ARCS */
+    .tok-strip { display: flex; justify-content: space-around; gap: 5px; flex-wrap: nowrap; overflow-x: auto; padding-top: 2px; }
+    .tok-chip {
+      padding: 5px 9px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 800;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 58px;
+    }
+    .tok-chip small { font-size: 9.5px; color: var(--muted); font-weight: 700; }
+    .tok-chip.focus { background: var(--grad); color: #fff; border-color: var(--accent); }
+    .tok-chip.focus small { color: #e0e7ff; }
+
+    /* METRIC KPI CARDS */
+    .kpi-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .kpi-card small { font-size: 10.5px; font-weight: 800; color: var(--muted); text-transform: uppercase; }
+    .kpi-card strong { font-size: 21px; font-weight: 900; letter-spacing: -0.02em; }
+    .kpi-card span { font-size: 11px; color: var(--muted); }
+
+    /* SCENARIO LOG */
+    .scenario-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      max-height: 280px;
+      overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .sc-line { display: flex; align-items: center; gap: 8px; padding: 3px 6px; border-radius: 6px; background: #f8fafc; }
+
+    /* CYCLE HISTORY CHIPS */
+    .cycle-strip { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .cycle-chip {
+      background: #ffffff;
+      border: 1.5px solid var(--accent-border);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* SEGMENTED CONTROL & PROGRESS */
+    .seg {
+      display: inline-flex;
+      background: var(--subtle);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .seg button {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .seg button.active { background: #fff; color: var(--accent); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); }
+
+    .progress-wrap { display: none; align-items: center; gap: 8px; font-size: 11.5px; color: var(--muted); }
+    .progress-wrap.visible { display: flex; }
+    .progress-track { flex: 1; height: 6px; background: var(--subtle); border-radius: 999px; overflow: hidden; }
+    .progress-bar { height: 100%; width: 0%; background: var(--grad); transition: width 0.2s; }
+
+    @media (max-width: 820px) {
+      .two-col, .four-col, .dynamo-bar { grid-template-columns: 1fr 1fr; }
+      .tabs { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 540px) {
+      .two-col, .four-col, .dynamo-bar { grid-template-columns: 1fr; }
+      .tabs { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-wrap">
+    <div class="top-inner">
+      <div class="header-row">
+        <div class="brand">
+          <div class="logo">W</div>
+          <div>
+            <h1>WorldModel Dynamo</h1>
+            <small>World Model (Ontology + KG + Context + FSM) &rarr; Synthetic Scenarios &rarr; Train Transformer &rarr; Infer &amp; Regenerate World Model</small>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-primary btn-sm" id="btn-run-dynamo" onclick="runFullDynamoCycle()">&#9889; Run Full Closed-Loop Dynamo</button>
+          <button class="status-btn" onclick="switchTab('ai')" title="Configure WebLLM / WebGPU or Groq LPU">
+            <span class="dot" id="status-dot"></span>
+            <span id="status-text">Load GPU</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- CLOSED-LOOP DYNAMO STATUS STRIP (ELECTRICITY -> MOTION -> ELECTRICITY) -->
+      <div class="dynamo-bar">
+        <button class="dynamo-node active" id="dnode-world" onclick="switchTab('world')">
+          <div><small>1. World Model (W₀)</small><strong>Ontology &bull; KG &bull; Context &bull; FSM</strong></div>
+          <span class="dynamo-stat ok" id="dstat-world">Ready</span>
+        </button>
+        <button class="dynamo-node" id="dnode-synth" onclick="switchTab('synth')">
+          <div><small>2. Synthetic Data</small><strong>Generated Scenarios</strong></div>
+          <span class="dynamo-stat" id="dstat-synth">0 traces</span>
+        </button>
+        <button class="dynamo-node" id="dnode-train" onclick="switchTab('train')">
+          <div><small>3. Transformer Brain</small><strong>Real Q/K/V Backprop</strong></div>
+          <span class="dynamo-stat" id="dstat-train">Epoch 0</span>
+        </button>
+        <button class="dynamo-node" id="dnode-regen" onclick="switchTab('regen')">
+          <div><small>4. Regenerated (Ŵ)</small><strong>Inference Recovery</strong></div>
+          <span class="dynamo-stat" id="dstat-regen">Not run</span>
+        </button>
+      </div>
+
+      <nav class="tabs" role="tablist">
+        <button class="tab active" id="tab-world" onclick="switchTab('world')">1. World Model</button>
+        <button class="tab" id="tab-synth" onclick="switchTab('synth')">2. Synthetic Data</button>
+        <button class="tab" id="tab-train" onclick="switchTab('train')">3. Train Transformer</button>
+        <button class="tab" id="tab-regen" onclick="switchTab('regen')">4. Regenerate &amp; Loop</button>
+        <button class="tab" id="tab-ai" onclick="switchTab('ai')">5. AI Architect (WebLLM/Groq)</button>
+      </nav>
+    </div>
+  </div>
+
+  <main class="main">
+    <!-- =======================================================================
+         TAB 1: GROUND-TRUTH WORLD MODEL (ONTOLOGY, KG, CONTEXT GRAPH, FSM)
+         ======================================================================= -->
+    <section class="panel active" id="panel-world">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Step 1 &bull; Ground-Truth Symbolic World Model (<span id="world-title-name">Smart Grid Dynamo</span>)</h2>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <span class="pill accent" id="cycle-badge">Dynamo Cycle 1</span>
+            <span class="pill green" id="world-rules-pill">0 total facts</span>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="preset-row" id="world-presets">
+            <button class="preset-btn active" data-w="dynamo" onclick="loadWorld('dynamo')">&#9889; Smart Grid Dynamo</button>
+            <button class="preset-btn" data-w="hospital" onclick="loadWorld('hospital')">&#127973; Hospital Triage</button>
+            <button class="preset-btn" data-w="warehouse" onclick="loadWorld('warehouse')">&#129302; Warehouse Robot</button>
+          </div>
+          <div style="display:flex; gap:7px; flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm" onclick="generateAndGoSynth()">Generate Synthetic Scenarios &rarr;</button>
+          </div>
+        </div>
+
+        <!-- LIVE SVG WORLD GRAPH (KG + CONTEXT + FSM STATE MACHINE) -->
+        <div class="viz-box">
+          <div class="viz-head">
+            <strong style="font-size:13px;">Interactive World Model Map: Knowledge Graph + Context Modulators + Finite State Machine</strong>
+            <span style="font-size:11px; color:var(--muted);">Blue = Knowledge Graph &bull; Amber = Context Rules &bull; Green = FSM State Transitions</span>
+          </div>
+          <svg class="svg-stage" id="world-svg" viewBox="0 0 1040 270" style="height:265px;"></svg>
+        </div>
+
+        <!-- 4 FORMAL PILLARS OF THE WORLD MODEL -->
+        <div class="two-col">
+          <div class="viz-box">
+            <div class="viz-head">
+              <strong style="font-size:13px;">1. Ontology (Entity &rarr; Class Taxonomy)</strong>
+              <span class="pill accent" id="cnt-onto">0</span>
+            </div>
+            <div class="mini-list" id="list-onto"></div>
+          </div>
+
+          <div class="viz-box">
+            <div class="viz-head">
+              <strong style="font-size:13px;">2. Knowledge Graph (Subject &rarr; Relation &rarr; Object)</strong>
+              <span class="pill sky" id="cnt-kg">0</span>
+            </div>
+            <div class="mini-list" id="list-kg"></div>
+          </div>
+
+          <div class="viz-box">
+            <div class="viz-head">
+              <strong style="font-size:13px;">3. Context Graph (Situation &rarr; Effect &rarr; Target)</strong>
+              <span class="pill amber" id="cnt-ctx">0</span>
+            </div>
+            <div class="mini-list" id="list-ctx"></div>
+          </div>
+
+          <div class="viz-box">
+            <div class="viz-head">
+              <strong style="font-size:13px;">4. Finite State Machine (State + Action + Context &rarr; Next)</strong>
+              <span class="pill green" id="cnt-fsm">0</span>
+            </div>
+            <div class="mini-list" id="list-fsm"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 2: SYNTHETIC SCENARIO GENERATOR
+         ======================================================================= -->
+    <section class="panel" id="panel-synth">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Step 2 &bull; Generate Synthetic Scenarios from the World Model</h2>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <span class="pill sky" id="synth-count-pill">0 Scenarios</span>
+            <span class="pill accent" id="synth-vocab-pill">0 Vocab Tokens</span>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
+            <label style="display:flex; align-items:center; gap:7px; font-size:12px; font-weight:700;">
+              Scenarios to Sample: <span id="lbl-samples" style="color:var(--accent);">80</span>
+              <input type="range" id="slider-samples" min="24" max="160" step="8" value="80" oninput="document.getElementById('lbl-samples').textContent=this.value" style="width:110px;" />
+            </label>
+            <label style="display:flex; align-items:center; gap:7px; font-size:12px; font-weight:700;">
+              Noise Rate: <span id="lbl-noise" style="color:var(--rose);">0%</span>
+              <input type="range" id="slider-noise" min="0" max="25" step="5" value="0" oninput="document.getElementById('lbl-noise').textContent=this.value+'%'" style="width:90px;" />
+            </label>
+            <button class="btn btn-primary btn-sm" onclick="generateSyntheticDataset()">&#9881; Regenerate Scenarios</button>
+          </div>
+          <button class="btn btn-green btn-sm" onclick="switchTab('train')">Next: Train Transformer &rarr;</button>
+        </div>
+
+        <div class="four-col" id="synth-kpis">
+          <div class="kpi-card"><small>Ontology Facts</small><strong id="kpi-s-onto" style="color:var(--accent);">0</strong><span>type &lt;e&gt; is &lt;class&gt;</span></div>
+          <div class="kpi-card"><small>KG Triples</small><strong id="kpi-s-kg" style="color:var(--sky);">0</strong><span>kg &lt;s&gt; &lt;r&gt; &lt;o&gt;</span></div>
+          <div class="kpi-card"><small>Context Rules</small><strong id="kpi-s-ctx" style="color:var(--amber);">0</strong><span>ctx &lt;c&gt; &lt;eff&gt; &lt;t&gt;</span></div>
+          <div class="kpi-card"><small>FSM Transitions</small><strong id="kpi-s-fsm" style="color:var(--green);">0</strong><span>fsm &lt;s&gt; act &lt;a&gt; when &lt;c&gt; next &lt;s'&gt;</span></div>
+        </div>
+
+        <div class="viz-box">
+          <div class="viz-head">
+            <strong style="font-size:13px;">Sampled Synthetic Training Corpus (What the Transformer Reads — Never Sees the Raw Graph!)</strong>
+            <span style="font-size:11px; color:var(--muted);">Tip: Try increasing Noise Rate to see how noisy data affects World Model recovery!</span>
+          </div>
+          <div class="scenario-box" id="scenario-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 3: REAL IN-BROWSER TRANSFORMER TRAINING
+         ======================================================================= -->
+    <section class="panel" id="panel-train">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Step 3 &bull; Train a Real Causal Mini-Transformer on Synthetic Scenarios</h2>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <span class="pill accent" id="epoch-pill">Epoch 0</span>
+            <span class="pill rose" id="loss-pill">Loss: —</span>
+            <span class="pill green" id="acc-pill">Target Acc: 0%</span>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div style="display:flex; gap:7px; flex-wrap:wrap;">
+            <button class="btn btn-primary" id="btn-autotrain" onclick="toggleAutoTrain()">&#9654; Auto-Train Transformer</button>
+            <button class="btn btn-soft" onclick="trainSteps(15)">+15 Epochs</button>
+            <button class="btn btn-soft" onclick="trainSteps(40)">+40 Epochs</button>
+            <button class="btn" onclick="resetTransformer()">&#8635; Reset Weights</button>
+          </div>
+          <button class="btn btn-green btn-sm" onclick="inferAndGoRegen()">Next: Infer &amp; Regenerate World Model &rarr;</button>
+        </div>
+
+        <div class="two-col">
+          <div class="viz-box">
+            <div class="viz-head">
+              <strong style="font-size:13px;">Training Loss Curve (Real Adam Backprop)</strong>
+              <span style="font-size:11px; color:var(--muted);" id="model-spec-lbl">16D • Q/K/V Causal Attention</span>
+            </div>
+            <canvas class="loss-canvas" id="loss-canvas" width="500" height="160"></canvas>
+            <span style="font-size:11.5px; color:var(--muted);" id="train-note">Click <strong>Auto-Train Transformer</strong> to absorb the World Model purely from synthetic scenario sequences!</span>
+          </div>
+
+          <div class="viz-box">
+            <div class="viz-head">
+              <strong style="font-size:13px;">Live Neural Probe (FSM State Prediction)</strong>
+              <span class="pill green" id="probe-target-pill">Expected: —</span>
+            </div>
+            <div style="font-size:12px; background:#fff; border:1px solid var(--border); padding:7px 10px; border-radius:8px;" id="probe-prompt-box">Prompt: —</div>
+            <div class="prob-list" id="probe-probs"></div>
+          </div>
+        </div>
+
+        <div class="viz-box">
+          <div class="viz-head">
+            <strong style="font-size:13px;">Live Self-Attention Arcs on FSM Probe (Watch the Transformer Attend to State, Action &amp; Context!)</strong>
+            <span style="font-size:11px; color:var(--muted);">Brighter green arc = stronger Q/K attention weight</span>
+          </div>
+          <svg class="svg-stage" id="attn-svg" viewBox="0 0 920 135" style="height:135px;"></svg>
+          <div class="tok-strip" id="attn-tok-strip"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 4: REGENERATE WORLD MODEL VIA INFERENCE + CLOSED-LOOP DYNAMO!
+         ======================================================================= -->
+    <section class="panel" id="panel-regen">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Step 4 &bull; Regenerated World Model (Ŵ) via Pure Transformer Inference</h2>
+          <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+            <span class="pill accent" id="regen-cycle-pill">Cycle 1</span>
+            <span class="pill green" id="regen-fidelity-pill">Overall Fidelity: —</span>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <button class="btn btn-primary" onclick="runInferenceRegeneration()">&#128269; Infer &amp; Regenerate World Model (Ŵ)</button>
+            <button class="btn btn-amber" id="btn-next-cycle" onclick="feedRegeneratedIntoNextCycle()" disabled>&#128257; Feed Ŵ into Next Dynamo Cycle (W&#8321; &rarr; Data &rarr; T&#8322; &rarr; W&#8322;)</button>
+            <label style="display:flex; align-items:center; gap:6px; font-size:12px; font-weight:700; background:#fff; border:1px solid var(--border); padding:4px 10px; border-radius:999px;">
+              Min Conf: <span id="lbl-conf" style="color:var(--accent);">40%</span>
+              <input type="range" id="slider-conf" min="15" max="85" step="5" value="40" oninput="document.getElementById('lbl-conf').textContent=this.value+'%'; if(regeneratedWorld) runInferenceRegeneration();" style="width:76px;" />
+            </label>
+          </div>
+          <button class="btn btn-soft btn-sm" onclick="askAiAboutDynamo()">&#10024; Explain with AI Architect</button>
+        </div>
+
+        <!-- 4 RECOVERY FIDELITY KPIS -->
+        <div class="four-col">
+          <div class="kpi-card"><small>Ontology Recovery</small><strong id="kpi-r-onto" style="color:var(--accent);">—</strong><span id="sub-r-onto">0 / 0 matched</span></div>
+          <div class="kpi-card"><small>Knowledge Graph</small><strong id="kpi-r-kg" style="color:var(--sky);">—</strong><span id="sub-r-kg">0 / 0 matched</span></div>
+          <div class="kpi-card"><small>Context Graph</small><strong id="kpi-r-ctx" style="color:var(--amber);">—</strong><span id="sub-r-ctx">0 / 0 matched</span></div>
+          <div class="kpi-card"><small>FSM Transitions</small><strong id="kpi-r-fsm" style="color:var(--green);">—</strong><span id="sub-r-fsm">0 / 0 matched</span></div>
+        </div>
+
+        <!-- SIDE-BY-SIDE GROUND TRUTH VS REGENERATED WORLD GRAPH DIFF -->
+        <div class="viz-box">
+          <div class="viz-head">
+            <strong style="font-size:13px;">Closed-Loop Graph Diff: Ground Truth (W₀) vs. Neural Regenerated World Model (Ŵ)</strong>
+            <span style="font-size:11px; color:var(--muted);">Solid Green = Recovered &bull; Dashed Amber = Low-Conf / Missed &bull; Red = Hallucinated / Wrong</span>
+          </div>
+          <svg class="svg-stage" id="diff-svg" viewBox="0 0 1040 275" style="height:270px;"></svg>
+        </div>
+
+        <!-- MULTI-CYCLE DYNAMO HISTORY (ELECTRICITY -> MOTION -> ELECTRICITY!) -->
+        <div class="viz-box" id="cycle-history-box">
+          <div class="viz-head">
+            <strong style="font-size:13px;">Closed-Loop Dynamo History (W₀ &rarr; Synthetic &rarr; Transformer &rarr; Ŵ₁ &rarr; Synthetic &rarr; Transformer &rarr; Ŵ₂ ...)</strong>
+            <span style="font-size:11px; color:var(--muted);">Watch self-consistency hold at high training — or watch model drift if undertrained / noisy!</span>
+          </div>
+          <div class="cycle-strip" id="cycle-history-strip">
+            <span style="font-size:12px; color:var(--muted);">Run inference to record Cycle 1, then click <strong>Feed Ŵ into Next Dynamo Cycle</strong> to spin the generator again!</span>
+          </div>
+        </div>
+
+        <!-- DETAILED DIFF AUDIT LISTS -->
+        <div class="two-col">
+          <div class="viz-box">
+            <div class="viz-head">
+              <strong style="font-size:13px;">Regenerated FSM Transitions (Neural Inference Audit)</strong>
+              <span class="pill green" id="diff-fsm-pill">—</span>
+            </div>
+            <div class="mini-list" id="diff-fsm-list"></div>
+          </div>
+          <div class="viz-box">
+            <div class="viz-head">
+              <strong style="font-size:13px;">Regenerated Ontology, KG &amp; Context Audit</strong>
+              <span class="pill sky" id="diff-struct-pill">—</span>
+            </div>
+            <div class="mini-list" id="diff-struct-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =======================================================================
+         TAB 5: AI ARCHITECT (WEBLLM / WEBGPU & GROQ LPU)
+         ======================================================================= -->
+    <section class="panel" id="panel-ai">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">AI World-Model Architect (WebLLM / WebGPU or Groq LPU)</h2>
+          <div class="seg" role="tablist">
+            <button id="btn-eng-webllm" class="active" onclick="selectEngine('webllm')">WebLLM / WebGPU</button>
+            <button id="btn-eng-groq" onclick="selectEngine('groq')">Groq LPU</button>
+          </div>
+        </div>
+
+        <div id="cfg-webllm" style="display:flex; gap:8px; flex-wrap:wrap;">
+          <select class="select" id="webllm-model" style="flex:1; min-width:210px;" onchange="savePrefs()">
+            <option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">Qwen 2.5 1.5B Instruct (Fast, ~1.1 GB)</option>
+            <option value="Llama-3.2-1B-Instruct-q4f16_1-MLC">Llama 3.2 1B Instruct (Ultra-Light)</option>
+            <option value="Llama-3.2-3B-Instruct-q4f16_1-MLC">Llama 3.2 3B Instruct (Stronger)</option>
+            <option value="Phi-3.5-mini-instruct-q4f16_1-MLC">Phi-3.5 Mini Instruct</option>
+          </select>
+          <button class="btn btn-primary" id="btn-load-gpu" onclick="initWebLLM()">Load Model on GPU</button>
+        </div>
+
+        <div id="cfg-groq" style="display:none; gap:8px; flex-wrap:wrap;">
+          <select class="select" id="groq-model" style="width:auto; flex:1; min-width:170px;" onchange="savePrefs()">
+            <option value="llama-3.3-70b-versatile">llama-3.3-70b-versatile</option>
+            <option value="llama-3.1-8b-instant">llama-3.1-8b-instant</option>
+            <option value="meta-llama/llama-4-scout-17b-16e-instruct">llama-4-scout-17b-16e-instruct</option>
+            <option value="qwen/qwen3-32b">qwen/qwen3-32b</option>
+          </select>
+          <input class="input" id="groq-key" type="password" placeholder="gsk_... (stored in browser localStorage only)" style="flex:1; min-width:180px;" oninput="savePrefs()" />
+          <button class="btn btn-sm" id="btn-show-key" onclick="toggleKey()">Show</button>
+        </div>
+
+        <div class="progress-wrap" id="gpu-progress">
+          <div class="progress-track"><div class="progress-bar" id="gpu-bar"></div></div>
+          <span id="gpu-text">Loading...</span>
+        </div>
+      </div>
+
+      <!-- SYNTHESIZE A BRAND-NEW CUSTOM WORLD MODEL VIA AI -->
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Synthesize a Custom World Model (Ontology + KG + Context + FSM)</h2>
+          <button class="btn btn-green btn-sm" id="btn-gen-world" onclick="synthesizeCustomWorld()">&#10024; Generate &amp; Load World Model</button>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <input class="input" id="custom-world-topic" value="Water Cycle & Hydroelectric Dam" placeholder="e.g., Coffee Shop, Rocket Launch, Ecosystem Food Web..." style="flex:1; min-width:220px;" />
+          <button class="btn btn-sm btn-soft" onclick="document.getElementById('custom-world-topic').value='Coffee Shop Barista Workflow'">Coffee Shop</button>
+          <button class="btn btn-sm btn-soft" onclick="document.getElementById('custom-world-topic').value='Water Cycle & Hydroelectric Dam'">Water Cycle</button>
+          <button class="btn btn-sm btn-soft" onclick="document.getElementById('custom-world-topic').value='Airport Flight Control'">Airport Control</button>
+        </div>
+        <div style="font-size:12px; color:var(--muted);">Uses WebLLM / Groq LPU (or an instant built-in generator if no GPU/key is loaded) to build a valid Ontology + KG + Context Graph + FSM and load it straight into Tab 1!</div>
+      </div>
+
+      <!-- ASK AI ARCHITECT TO ANALYZE LIVE CLOSED-LOOP RESULTS -->
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Analyze Your Live Dynamo Loop</h2>
+          <button class="btn btn-primary btn-sm" id="btn-ask-ai" onclick="askAiArchitect()">&#10024; Analyze Loop</button>
+        </div>
+        <div class="preset-row">
+          <button class="btn btn-sm btn-soft" onclick="setAiQ('Explain my live World Model → Synthetic Data → Transformer → Regenerated World Model results!')">Explain My Live Results</button>
+          <button class="btn btn-sm btn-soft" onclick="setAiQ('How is this symbolic-to-neural-to-symbolic loop like electricity generating motion which generates electricity again?')">Dynamo Analogy</button>
+          <button class="btn btn-sm btn-soft" onclick="setAiQ('What happens when you feed a regenerated world model back into Cycle 2 with noisy data or undertraining?')">Drift &amp; Model Collapse</button>
+        </div>
+        <input class="input" id="ai-question" value="Explain my live World Model → Synthetic Data → Transformer → Regenerated World Model results!" onkeydown="if(event.key==='Enter') askAiArchitect()" />
+        <div id="ai-log" style="padding:12px 14px; border-radius:10px; background:var(--subtle); font-size:13px; color:var(--text); white-space:pre-wrap; line-height:1.6;">Ready! Click "Run Full Closed-Loop Dynamo" at the top (or step through Tabs 1–4), then click "Analyze Loop" for a live scientific &amp; intuitive breakdown.</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /* =========================================================================
+       CURATED FORMAL WORLD MODELS (ONTOLOGY + KG + CONTEXT GRAPH + FSM)
+       ========================================================================= */
+    const WORLD_PRESETS = {
+      dynamo: {
+        name: "Smart Grid Dynamo",
+        desc: "Electricity → Motion → Electricity: Solar & battery drive a motor that spins a generator to recharge the grid.",
+        ontology: [
+          { entity: "solar", cls: "source" },
+          { entity: "battery", cls: "storage" },
+          { entity: "motor", cls: "actuator" },
+          { entity: "generator", cls: "dynamo" },
+          { entity: "grid", cls: "network" },
+          { entity: "cooler", cls: "safety" }
+        ],
+        kg: [
+          { s: "solar", r: "feeds", o: "battery" },
+          { s: "battery", r: "powers", o: "motor" },
+          { s: "motor", r: "spins", o: "generator" },
+          { s: "generator", r: "recharges", o: "battery" },
+          { s: "cooler", r: "protects", o: "motor" }
+        ],
+        context: [
+          { ctx: "sunny", effect: "boosts", target: "solar" },
+          { ctx: "peak", effect: "strains", target: "motor" },
+          { ctx: "safe", effect: "stabilizes", target: "generator" },
+          { ctx: "cloudy", effect: "drains", target: "battery" }
+        ],
+        fsm: [
+          { from: "idle", act: "charge", ctx: "sunny", to: "charged" },
+          { from: "charged", act: "drive", ctx: "safe", to: "spinning" },
+          { from: "spinning", act: "generate", ctx: "safe", to: "recharging" },
+          { from: "recharging", act: "store", ctx: "safe", to: "charged" },
+          { from: "spinning", act: "drive", ctx: "peak", to: "overload" },
+          { from: "overload", act: "cool", ctx: "safe", to: "idle" }
+        ]
+      },
+      hospital: {
+        name: "Hospital Triage",
+        desc: "Patient states evolve through nursing triage, lab diagnostics, treatment, and ICU escalation based on clinical context.",
+        ontology: [
+          { entity: "nurse", cls: "clinician" },
+          { entity: "doctor", cls: "physician" },
+          { entity: "lab", cls: "diagnostic" },
+          { entity: "pharmacy", cls: "supply" },
+          { entity: "monitor", cls: "sensor" }
+        ],
+        kg: [
+          { s: "nurse", r: "triages", o: "waiting" },
+          { s: "doctor", r: "orders", o: "lab" },
+          { s: "lab", r: "informs", o: "doctor" },
+          { s: "pharmacy", r: "supplies", o: "doctor" },
+          { s: "monitor", r: "tracks", o: "icu" }
+        ],
+        context: [
+          { ctx: "critical", effect: "triggers", target: "icu" },
+          { ctx: "urgent", effect: "prioritizes", target: "lab" },
+          { ctx: "clear", effect: "enables", target: "discharged" },
+          { ctx: "mild", effect: "allows", target: "triaged" }
+        ],
+        fsm: [
+          { from: "waiting", act: "assess", ctx: "mild", to: "triaged" },
+          { from: "waiting", act: "escalate", ctx: "critical", to: "icu" },
+          { from: "triaged", act: "test", ctx: "urgent", to: "testing" },
+          { from: "testing", act: "medicate", ctx: "urgent", to: "treating" },
+          { from: "treating", act: "release", ctx: "clear", to: "discharged" },
+          { from: "icu", act: "stabilize", ctx: "urgent", to: "treating" }
+        ]
+      },
+      warehouse: {
+        name: "Warehouse Robot",
+        desc: "Autonomous fulfillment robot navigating aisles, picking parcels, avoiding congestion, and recharging.",
+        ontology: [
+          { entity: "bot", cls: "vehicle" },
+          { entity: "arm", cls: "actuator" },
+          { entity: "charger", cls: "station" },
+          { entity: "shelf", cls: "storage" },
+          { entity: "lidar", cls: "sensor" }
+        ],
+        kg: [
+          { s: "charger", r: "powers", o: "bot" },
+          { s: "bot", r: "carries", o: "arm" },
+          { s: "arm", r: "picks", o: "shelf" },
+          { s: "lidar", r: "guides", o: "bot" }
+        ],
+        context: [
+          { ctx: "crowded", effect: "causes", target: "blocked" },
+          { ctx: "heavy", effect: "drains", target: "lowbat" },
+          { ctx: "clear", effect: "speeds", target: "moving" },
+          { ctx: "low", effect: "requires", target: "charger" }
+        ],
+        fsm: [
+          { from: "docked", act: "undock", ctx: "clear", to: "moving" },
+          { from: "moving", act: "grab", ctx: "clear", to: "picking" },
+          { from: "picking", act: "carry", ctx: "clear", to: "carrying" },
+          { from: "carrying", act: "deliver", ctx: "clear", to: "docked" },
+          { from: "moving", act: "reroute", ctx: "crowded", to: "blocked" },
+          { from: "blocked", act: "reroute", ctx: "clear", to: "moving" },
+          { from: "carrying", act: "dock", ctx: "low", to: "lowbat" },
+          { from: "lowbat", act: "recharge", ctx: "clear", to: "docked" }
+        ]
+      }
+    };
+
+    // Built-in instant custom world templates when AI engine isn't loaded yet
+    const BUILTIN_CUSTOM_WORLDS = {
+      water: {
+        name: "Water Cycle & Hydroelectric Dam",
+        desc: "Sun evaporates water into clouds, rain fills the reservoir, falling water spins turbines to generate electricity!",
+        ontology: [
+          { entity: "sun", cls: "energy" }, { entity: "cloud", cls: "vapor" },
+          { entity: "river", cls: "flow" }, { entity: "dam", cls: "reservoir" }, { entity: "turbine", cls: "dynamo" }
+        ],
+        kg: [
+          { s: "sun", r: "heats", o: "river" }, { s: "cloud", r: "fills", o: "dam" },
+          { s: "dam", r: "spins", o: "turbine" }, { s: "turbine", r: "powers", o: "grid" }
+        ],
+        context: [
+          { ctx: "hot", effect: "accelerates", target: "cloud" },
+          { ctx: "storm", effect: "overflows", target: "dam" },
+          { ctx: "steady", effect: "stabilizes", target: "turbine" }
+        ],
+        fsm: [
+          { from: "ocean", act: "evaporate", ctx: "hot", to: "vapor" },
+          { from: "vapor", act: "condense", ctx: "cool", to: "rain" },
+          { from: "rain", act: "collect", ctx: "storm", to: "reservoir" },
+          { from: "reservoir", act: "release", ctx: "steady", to: "spinning" },
+          { from: "spinning", act: "generate", ctx: "steady", to: "powering" },
+          { from: "powering", act: "drain", ctx: "steady", to: "ocean" }
+        ]
+      },
+      coffee: {
+        name: "Coffee Shop Barista Workflow",
+        desc: "Orders move from queue to grinding, brewing, steaming, and serving depending on rush-hour context.",
+        ontology: [
+          { entity: "grinder", cls: "tool" }, { entity: "espresso", cls: "machine" },
+          { entity: "barista", cls: "staff" }, { entity: "beans", cls: "supply" }, { entity: "cup", cls: "vessel" }
+        ],
+        kg: [
+          { s: "beans", r: "enter", o: "grinder" }, { s: "barista", r: "operates", o: "espresso" },
+          { s: "espresso", r: "fills", o: "cup" }
+        ],
+        context: [
+          { ctx: "rush", effect: "delays", target: "queued" },
+          { ctx: "calm", effect: "speeds", target: "brewing" },
+          { ctx: "empty", effect: "pauses", target: "grinder" }
+        ],
+        fsm: [
+          { from: "ordered", act: "grind", ctx: "calm", to: "ground" },
+          { from: "ground", act: "brew", ctx: "calm", to: "brewing" },
+          { from: "brewing", act: "steam", ctx: "calm", to: "foamed" },
+          { from: "foamed", act: "serve", ctx: "calm", to: "served" },
+          { from: "ordered", act: "wait", ctx: "rush", to: "queued" },
+          { from: "queued", act: "grind", ctx: "calm", to: "ground" }
+        ]
+      },
+      airport: {
+        name: "Airport Flight Control",
+        desc: "Aircraft progress from gate boarding to taxiing, takeoff, cruising, and landing under weather context.",
+        ontology: [
+          { entity: "tower", cls: "control" }, { entity: "plane", cls: "aircraft" },
+          { entity: "runway", cls: "strip" }, { entity: "radar", cls: "sensor" }
+        ],
+        kg: [
+          { s: "tower", r: "directs", o: "plane" }, { s: "radar", r: "guides", o: "tower" },
+          { s: "plane", r: "uses", o: "runway" }
+        ],
+        context: [
+          { ctx: "fog", effect: "holds", target: "holding" },
+          { ctx: "clear", effect: "clears", target: "runway" },
+          { ctx: "storm", effect: "reroutes", target: "plane" }
+        ],
+        fsm: [
+          { from: "boarding", act: "pushback", ctx: "clear", to: "taxiing" },
+          { from: "taxiing", act: "takeoff", ctx: "clear", to: "airborne" },
+          { from: "airborne", act: "cruise", ctx: "clear", to: "cruising" },
+          { from: "cruising", act: "descend", ctx: "clear", to: "landed" },
+          { from: "cruising", act: "circle", ctx: "fog", to: "holding" },
+          { from: "holding", act: "descend", ctx: "clear", to: "landed" }
+        ]
+      }
+    };
+
+    /* =========================================================================
+       STATE & REAL IN-BROWSER CAUSAL MINI-TRANSFORMER (D = 16, ADAM BACKPROP)
+       ========================================================================= */
+    const STORAGE_KEY = "world_model_dynamo_v1";
+    const D = 16;
+    const MAX_LEN = 10;
+    const SCALE = 1 / Math.sqrt(D);
+    const RESIDUAL_ALPHA = 0.45;
+
+    let groundTruthWorld = null;  // Original W0 for scoring fidelity across cycles!
+    let activeWorld = null;       // Generator world for current cycle (W0 in Cycle 1, W_hat in Cycle 2+)
+    let regeneratedWorld = null;  // Extracted W_hat from pure neural inference
+    let lastDiff = null;
+    let cycleNum = 1;
+    let cycleHistory = [];
+
+    let syntheticScenarios = [];  // Array of { kind, tokens, targetIdx }
+    let model = null;
+    let vocab = [];
+    let tok2id = new Map();
+    let sequences = [];           // Token ID arrays
+    let epoch = 0;
+    let lossHistory = [];
+    let autoTrainTimer = null;
+
+    let state = {
+      activeTab: "world",
+      worldKey: "dynamo",
+      engine: "webllm",
+      webllmModel: "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+      groqModel: "llama-3.3-70b-versatile",
+      groqKey: ""
+    };
+    try { const s = localStorage.getItem(STORAGE_KEY); if (s) state = { ...state, ...JSON.parse(s) }; } catch {}
+    function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ engine: state.engine, webllmModel: state.webllmModel, groqModel: state.groqModel, groqKey: state.groqKey })); } catch {} }
+    function esc(s) { return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+    function cleanTok(s) { return String(s || "item").toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 14) || "item"; }
+
+    function randn(scale = 0.25) {
+      let u = 0, v = 0;
+      while (u === 0) u = Math.random();
+      while (v === 0) v = Math.random();
+      return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v) * scale;
+    }
+    function makeMat(r, c, scale = 0.25) { return Array.from({ length: r }, () => Array.from({ length: c }, () => randn(scale))); }
+    function zeroMat(r, c) { return Array.from({ length: r }, () => new Array(c).fill(0)); }
+    function matVec(v, M) {
+      const R = M.length, C = M[0].length, out = new Array(C).fill(0);
+      for (let i = 0; i < R; i++) {
+        const vi = v[i], row = M[i];
+        for (let j = 0; j < C; j++) out[j] += vi * row[j];
+      }
+      return out;
+    }
+    function softmaxArr(arr, temp = 1.0) {
+      const invT = 1 / Math.max(0.05, temp);
+      let mx = -Infinity;
+      for (let i = 0; i < arr.length; i++) if (arr[i] * invT > mx) mx = arr[i] * invT;
+      const ex = arr.map(v => Math.exp(v * invT - mx));
+      const sum = ex.reduce((a, b) => a + b, 0) || 1;
+      return ex.map(v => v / sum);
+    }
+
+    function initTransformerFromScenarios() {
+      stopAutoTrain();
+      const set = new Set(["<unk>"]);
+      // Include all tokens from synthetic scenarios
+      syntheticScenarios.forEach(sc => sc.tokens.forEach(t => set.add(t)));
+      vocab = [...set];
+      tok2id = new Map(vocab.map((w, i) => [w, i]));
+      sequences = syntheticScenarios.map(sc => sc.tokens.slice(0, MAX_LEN).map(w => tok2id.get(w) ?? 0));
+
+      const V = vocab.length;
+      model = {
+        V,
+        E: makeMat(V, D, 0.28),
+        P: makeMat(MAX_LEN, D, 0.18),
+        Wq: makeMat(D, D, 0.28),
+        Wk: makeMat(D, D, 0.28),
+        Wv: makeMat(D, D, 0.28),
+        Wout: makeMat(D, V, 0.22),
+        bout: new Array(V).fill(0),
+        opt: {
+          t: 0,
+          mE: zeroMat(V, D), vE: zeroMat(V, D),
+          mP: zeroMat(MAX_LEN, D), vP: zeroMat(MAX_LEN, D),
+          mWq: zeroMat(D, D), vWq: zeroMat(D, D),
+          mWk: zeroMat(D, D), vWk: zeroMat(D, D),
+          mWv: zeroMat(D, D), vWv: zeroMat(D, D),
+          mWout: zeroMat(D, V), vWout: zeroMat(D, V),
+          mbOut: new Array(V).fill(0), vbOut: new Array(V).fill(0)
+        }
+      };
+      epoch = 0;
+      lossHistory = [];
+      const ev0 = evaluateModel();
+      lossHistory.push(ev0.loss);
+      regeneratedWorld = null;
+      lastDiff = null;
+      document.getElementById("btn-next-cycle").disabled = true;
+    }
+
+    function forwardSeq(ids) {
+      const T = Math.min(ids.length, MAX_LEN);
+      const X = [], Q = [], K = [], Vv = [];
+      for (let t = 0; t < T; t++) {
+        const id = ids[t] ?? 0;
+        const x = new Array(D);
+        for (let d = 0; d < D; d++) x[d] = model.E[id][d] + model.P[t][d];
+        X.push(x);
+        Q.push(matVec(x, model.Wq));
+        K.push(matVec(x, model.Wk));
+        Vv.push(matVec(x, model.Wv));
+      }
+      const attn = [], H = [], logits = [];
+      for (let i = 0; i < T; i++) {
+        const scores = [];
+        for (let j = 0; j <= i; j++) {
+          let dot = 0;
+          for (let d = 0; d < D; d++) dot += Q[i][d] * K[j][d];
+          scores.push(dot * SCALE);
+        }
+        const w = softmaxArr(scores, 1.0);
+        attn.push(w);
+        const ctx = new Array(D).fill(0);
+        for (let j = 0; j <= i; j++) {
+          const wij = w[j];
+          for (let d = 0; d < D; d++) ctx[d] += wij * Vv[j][d];
+        }
+        const h = new Array(D);
+        for (let d = 0; d < D; d++) h[d] = Math.tanh(RESIDUAL_ALPHA * X[i][d] + ctx[d]);
+        H.push(h);
+        const lg = matVec(h, model.Wout);
+        for (let v = 0; v < model.V; v++) lg[v] += model.bout[v];
+        logits.push(lg);
+      }
+      return { T, ids: ids.slice(0, T), X, Q, K, Vv, attn, H, logits };
+    }
+
+    // Evaluate specifically on the final target token of each synthetic scenario (the causal conclusion!)
+    function evaluateModel() {
+      if (!model || !sequences.length) return { loss: 0, acc: 0 };
+      let totalLoss = 0, correct = 0, count = 0;
+      for (const seq of sequences) {
+        if (seq.length < 2) continue;
+        const inp = seq.slice(0, -1);
+        const target = seq[seq.length - 1];
+        const fwd = forwardSeq(inp);
+        const probs = softmaxArr(fwd.logits[fwd.T - 1], 1.0);
+        totalLoss += -Math.log(Math.max(1e-9, probs[target]));
+        let best = 0;
+        for (let v = 1; v < probs.length; v++) if (probs[v] > probs[best]) best = v;
+        if (best === target) correct++;
+        count++;
+      }
+      return { loss: count ? totalLoss / count : 0, acc: count ? (correct / count) * 100 : 0 };
+    }
+
+    // Real analytical backpropagation + Adam through causal Q/K/V attention on synthetic scenario conclusions!
+    function trainOneEpoch(lr = 0.055) {
+      const V = model.V;
+      const gE = zeroMat(V, D), gP = zeroMat(MAX_LEN, D);
+      const gWq = zeroMat(D, D), gWk = zeroMat(D, D), gWv = zeroMat(D, D);
+      const gWout = zeroMat(D, V), gbOut = new Array(V).fill(0);
+      let totalLoss = 0, correct = 0, count = 0;
+
+      for (const seq of sequences) {
+        if (seq.length < 2) continue;
+        const inp = seq.slice(0, -1);
+        const target = seq[seq.length - 1];
+        const fwd = forwardSeq(inp);
+        const T = fwd.T;
+        const i = T - 1; // Focus backprop cleanly on predicting the rule/transition conclusion!
+
+        const probs = softmaxArr(fwd.logits[i], 1.0);
+        totalLoss += -Math.log(Math.max(1e-9, probs[target]));
+        let best = 0; for (let v = 1; v < V; v++) if (probs[v] > probs[best]) best = v;
+        if (best === target) correct++;
+        count++;
+
+        const dX = Array.from({ length: T }, () => new Array(D).fill(0));
+        const dQ = Array.from({ length: T }, () => new Array(D).fill(0));
+        const dK = Array.from({ length: T }, () => new Array(D).fill(0));
+        const dV = Array.from({ length: T }, () => new Array(D).fill(0));
+
+        const dH = new Array(D).fill(0);
+        for (let v = 0; v < V; v++) {
+          const dl = probs[v] - (v === target ? 1 : 0);
+          gbOut[v] += dl;
+          for (let d = 0; d < D; d++) {
+            gWout[d][v] += fwd.H[i][d] * dl;
+            dH[d] += model.Wout[d][v] * dl;
+          }
+        }
+
+        const dPre = new Array(D);
+        for (let d = 0; d < D; d++) {
+          const h = fwd.H[i][d];
+          dPre[d] = dH[d] * (1 - h * h);
+          dX[i][d] += RESIDUAL_ALPHA * dPre[d];
+        }
+
+        const w = fwd.attn[i];
+        const dW = new Array(i + 1).fill(0);
+        for (let j = 0; j <= i; j++) {
+          let dot = 0;
+          for (let d = 0; d < D; d++) {
+            dot += dPre[d] * fwd.Vv[j][d];
+            dV[j][d] += w[j] * dPre[d];
+          }
+          dW[j] = dot;
+        }
+        let sumWdW = 0;
+        for (let j = 0; j <= i; j++) sumWdW += w[j] * dW[j];
+        for (let j = 0; j <= i; j++) {
+          const dS = w[j] * (dW[j] - sumWdW) * SCALE;
+          for (let d = 0; d < D; d++) {
+            dQ[i][d] += dS * fwd.K[j][d];
+            dK[j][d] += dS * fwd.Q[i][d];
+          }
+        }
+
+        for (let t = 0; t < T; t++) {
+          for (let r = 0; r < D; r++) {
+            const xt = fwd.X[t][r];
+            for (let c = 0; c < D; c++) {
+              gWq[r][c] += xt * dQ[t][c];
+              gWk[r][c] += xt * dK[t][c];
+              gWv[r][c] += xt * dV[t][c];
+              dX[t][r] += model.Wq[r][c] * dQ[t][c] + model.Wk[r][c] * dK[t][c] + model.Wv[r][c] * dV[t][c];
+            }
+          }
+          const id = fwd.ids[t];
+          for (let d = 0; d < D; d++) {
+            gE[id][d] += dX[t][d];
+            gP[t][d] += dX[t][d];
+          }
+        }
+      }
+
+      const invN = 1 / Math.max(1, count);
+      const opt = model.opt;
+      opt.t += 1;
+      const b1 = 0.9, b2 = 0.999, eps = 1e-8;
+      const b1c = 1 - Math.pow(b1, opt.t), b2c = 1 - Math.pow(b2, opt.t);
+
+      const adamMat = (M, G, mBuf, vBuf, rate) => {
+        for (let r = 0; r < M.length; r++) {
+          const mRow = mBuf[r], vRow = vBuf[r], gRow = G[r], wRow = M[r];
+          for (let c = 0; c < wRow.length; c++) {
+            const g = Math.max(-3.0, Math.min(3.0, gRow[c] * invN));
+            mRow[c] = b1 * mRow[c] + (1 - b1) * g;
+            vRow[c] = b2 * vRow[c] + (1 - b2) * g * g;
+            wRow[c] -= rate * (mRow[c] / b1c) / (Math.sqrt(vRow[c] / b2c) + eps);
+          }
+        }
+      };
+
+      adamMat(model.Wout, gWout, opt.mWout, opt.vWout, lr);
+      for (let v = 0; v < V; v++) {
+        const g = Math.max(-3.0, Math.min(3.0, gbOut[v] * invN));
+        opt.mbOut[v] = b1 * opt.mbOut[v] + (1 - b1) * g;
+        opt.vbOut[v] = b2 * opt.vbOut[v] + (1 - b2) * g * g;
+        model.bout[v] -= lr * (opt.mbOut[v] / b1c) / (Math.sqrt(opt.vbOut[v] / b2c) + eps);
+      }
+      adamMat(model.Wq, gWq, opt.mWq, opt.vWq, lr * 1.3);
+      adamMat(model.Wk, gWk, opt.mWk, opt.vWk, lr * 1.3);
+      adamMat(model.Wv, gWv, opt.mWv, opt.vWv, lr * 1.2);
+      adamMat(model.E, gE, opt.mE, opt.vE, lr * 1.0);
+      adamMat(model.P, gP, opt.mP, opt.vP, lr * 0.7);
+
+      epoch++;
+      const loss = count ? totalLoss / count : 0;
+      const acc = count ? (correct / count) * 100 : 0;
+      lossHistory.push(loss);
+      if (lossHistory.length > 140) lossHistory.shift();
+      return { loss, acc };
+    }
+
+    /* =========================================================================
+       STEP 1 & 2: WORLD MODEL LOADING & SYNTHETIC SCENARIO GENERATION
+       ========================================================================= */
+    function deepCopyWorld(w) { return JSON.parse(JSON.stringify(w)); }
+
+    function loadWorld(key) {
+      stopAutoTrain();
+      state.worldKey = key;
+      groundTruthWorld = deepCopyWorld(WORLD_PRESETS[key] || WORLD_PRESETS.dynamo);
+      activeWorld = deepCopyWorld(groundTruthWorld);
+      cycleNum = 1;
+      cycleHistory = [];
+      regeneratedWorld = null;
+      lastDiff = null;
+      document.querySelectorAll("#world-presets button").forEach(b => b.classList.toggle("active", b.dataset.w === key));
+      generateSyntheticDataset();
+      renderAll();
+    }
+
+    function loadCustomWorldObject(wObj) {
+      stopAutoTrain();
+      groundTruthWorld = deepCopyWorld(wObj);
+      activeWorld = deepCopyWorld(wObj);
+      cycleNum = 1;
+      cycleHistory = [];
+      regeneratedWorld = null;
+      lastDiff = null;
+      document.querySelectorAll("#world-presets button").forEach(b => b.classList.remove("active"));
+      generateSyntheticDataset();
+      switchTab("world");
+      renderAll();
+    }
+
+    function generateSyntheticDataset() {
+      const W = activeWorld;
+      if (!W) return;
+      const totalTarget = Number(document.getElementById("slider-samples")?.value || 80);
+      const noisePct = Number(document.getElementById("slider-noise")?.value || 0);
+
+      // Build canonical rule pools from the active generator World Model
+      const ontoPool = W.ontology.map(x => ({ kind: "ONTO", tokens: ["type", cleanTok(x.entity), "is", cleanTok(x.cls)] }));
+      const kgPool   = W.kg.map(x => ({ kind: "KG", tokens: ["kg", cleanTok(x.s), cleanTok(x.r), cleanTok(x.o)] }));
+      const ctxPool  = W.context.map(x => ({ kind: "CTX", tokens: ["ctx", cleanTok(x.ctx), cleanTok(x.effect), cleanTok(x.target)] }));
+      const fsmPool  = W.fsm.map(x => ({ kind: "FSM", tokens: ["fsm", cleanTok(x.from), "act", cleanTok(x.act), "when", cleanTok(x.ctx), "next", cleanTok(x.to)] }));
+
+      const baseAll = [...ontoPool, ...kgPool, ...ctxPool, ...fsmPool];
+      const allTargets = {
+        ONTO: [...new Set(ontoPool.map(x => x.tokens[x.tokens.length - 1]))],
+        KG:   [...new Set(kgPool.map(x => x.tokens[x.tokens.length - 1]))],
+        CTX:  [...new Set(ctxPool.map(x => x.tokens[x.tokens.length - 1]))],
+        FSM:  [...new Set(fsmPool.map(x => x.tokens[x.tokens.length - 1]))]
+      };
+
+      syntheticScenarios = [];
+      // Ensure every rule appears at least once cleanly before random sampling + noise
+      const copies = Math.max(1, Math.ceil(totalTarget / Math.max(1, baseAll.length)));
+      for (let c = 0; c < copies; c++) {
+        for (const item of baseAll) {
+          if (syntheticScenarios.length >= totalTarget) break;
+          const toks = [...item.tokens];
+          // Optional synthetic noise injection (corrupts target token with probability noisePct)
+          if (noisePct > 0 && Math.random() * 100 < noisePct) {
+            const cand = allTargets[item.kind];
+            if (cand.length > 1) toks[toks.length - 1] = cand[Math.floor(Math.random() * cand.length)];
+          }
+          syntheticScenarios.push({ kind: item.kind, tokens: toks });
+        }
+      }
+      // Shuffle deterministically-friendly
+      for (let i = syntheticScenarios.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [syntheticScenarios[i], syntheticScenarios[j]] = [syntheticScenarios[j], syntheticScenarios[i]];
+      }
+
+      initTransformerFromScenarios();
+      renderAll();
+    }
+
+    function generateAndGoSynth() {
+      generateSyntheticDataset();
+      switchTab("synth");
+    }
+
+    /* =========================================================================
+       STEP 4: PURE NEURAL INFERENCE -> REGENERATE WORLD MODEL (W_hat) & DIFF!
+       ========================================================================= */
+    function inferTopToken(promptWords) {
+      const ids = promptWords.map(w => tok2id.get(cleanTok(w)) ?? 0);
+      const fwd = forwardSeq(ids);
+      const probs = softmaxArr(fwd.logits[fwd.T - 1], 1.0);
+      let bestId = 0;
+      for (let i = 1; i < probs.length; i++) if (probs[i] > probs[bestId]) bestId = i;
+      return { word: vocab[bestId] || "?", conf: probs[bestId] || 0, probs, attn: fwd.attn[fwd.T - 1] };
+    }
+
+    function runInferenceRegeneration() {
+      if (!model || !groundTruthWorld) return;
+      const minConf = Number(document.getElementById("slider-conf")?.value || 40) / 100;
+      const G = groundTruthWorld;
+
+      const regOnto = [], regKg = [], regCtx = [], regFsm = [];
+      const auditOnto = [], auditKg = [], auditCtx = [], auditFsm = [];
+
+      // 1. Probe Ontology purely via neural forward pass
+      for (const o of G.ontology) {
+        const res = inferTopToken(["type", o.entity, "is"]);
+        const ok = res.conf >= minConf && res.word === cleanTok(o.cls);
+        const status = res.conf < minConf ? "miss" : (res.word === cleanTok(o.cls) ? "match" : "wrong");
+        if (res.conf >= minConf) regOnto.push({ entity: o.entity, cls: res.word });
+        auditOnto.push({ ...o, pred: res.word, conf: res.conf, status });
+      }
+
+      // 2. Probe Knowledge Graph purely via neural forward pass
+      for (const k of G.kg) {
+        const res = inferTopToken(["kg", k.s, k.r]);
+        const status = res.conf < minConf ? "miss" : (res.word === cleanTok(k.o) ? "match" : "wrong");
+        if (res.conf >= minConf) regKg.push({ s: k.s, r: k.r, o: res.word });
+        auditKg.push({ ...k, pred: res.word, conf: res.conf, status });
+      }
+
+      // 3. Probe Context Graph purely via neural forward pass
+      for (const c of G.context) {
+        const res = inferTopToken(["ctx", c.ctx, c.effect]);
+        const status = res.conf < minConf ? "miss" : (res.word === cleanTok(c.target) ? "match" : "wrong");
+        if (res.conf >= minConf) regCtx.push({ ctx: c.ctx, effect: c.effect, target: res.word });
+        auditCtx.push({ ...c, pred: res.word, conf: res.conf, status });
+      }
+
+      // 4. Probe Finite State Machine transitions purely via neural forward pass!
+      for (const f of G.fsm) {
+        const res = inferTopToken(["fsm", f.from, "act", f.act, "when", f.ctx, "next"]);
+        const status = res.conf < minConf ? "miss" : (res.word === cleanTok(f.to) ? "match" : "wrong");
+        if (res.conf >= minConf) regFsm.push({ from: f.from, act: f.act, ctx: f.ctx, to: res.word });
+        auditFsm.push({ ...f, pred: res.word, conf: res.conf, status });
+      }
+
+      regeneratedWorld = {
+        name: `${G.name} (Regenerated Ŵ Cycle ${cycleNum})`,
+        desc: G.desc,
+        ontology: regOnto.length ? regOnto : G.ontology.slice(0, 1),
+        kg: regKg.length ? regKg : G.kg.slice(0, 1),
+        context: regCtx.length ? regCtx : G.context.slice(0, 1),
+        fsm: regFsm.length ? regFsm : G.fsm.slice(0, 1)
+      };
+
+      const score = (arr) => ({
+        matched: arr.filter(x => x.status === "match").length,
+        missed: arr.filter(x => x.status === "miss").length,
+        wrong: arr.filter(x => x.status === "wrong").length,
+        total: arr.length,
+        pct: arr.length ? Math.round((arr.filter(x => x.status === "match").length / arr.length) * 100) : 0
+      });
+
+      const sO = score(auditOnto), sK = score(auditKg), sC = score(auditCtx), sF = score(auditFsm);
+      const totM = sO.matched + sK.matched + sC.matched + sF.matched;
+      const totN = sO.total + sK.total + sC.total + sF.total;
+      const overall = totN ? Math.round((totM / totN) * 100) : 0;
+
+      lastDiff = { auditOnto, auditKg, auditCtx, auditFsm, sO, sK, sC, sF, overall, totM, totN };
+
+      // Record in Cycle History (replace current cycle entry if re-probed)
+      const ev = evaluateModel();
+      const rec = { cycle: cycleNum, epoch, loss: ev.loss, overall, fsmPct: sF.pct };
+      const idx = cycleHistory.findIndex(h => h.cycle === cycleNum);
+      if (idx >= 0) cycleHistory[idx] = rec; else cycleHistory.push(rec);
+
+      document.getElementById("btn-next-cycle").disabled = false;
+      renderAll();
+    }
+
+    function inferAndGoRegen() {
+      runInferenceRegeneration();
+      switchTab("regen");
+    }
+
+    // CLOSED-LOOP DYNAMO: FEED REGENERATED WORLD MODEL W_hat BACK IN AS NEXT CYCLE'S GENERATOR!
+    function feedRegeneratedIntoNextCycle() {
+      if (!regeneratedWorld) return;
+      cycleNum += 1;
+      activeWorld = deepCopyWorld(regeneratedWorld);
+      generateSyntheticDataset();
+      // Auto-train next cycle cleanly so user sees the dynamo spin live!
+      switchTab("train");
+      toggleAutoTrain(() => {
+        runInferenceRegeneration();
+        switchTab("regen");
+      });
+    }
+
+    // ONE-CLICK FULL END-TO-END DYNAMO RUN!
+    function runFullDynamoCycle() {
+      const btn = document.getElementById("btn-run-dynamo");
+      btn.disabled = true;
+      btn.innerHTML = "&#9889; Spinning Dynamo...";
+      if (!syntheticScenarios.length) generateSyntheticDataset();
+      else initTransformerFromScenarios();
+      switchTab("train");
+      toggleAutoTrain(() => {
+        runInferenceRegeneration();
+        switchTab("regen");
+        btn.disabled = false;
+        btn.innerHTML = "&#9889; Run Full Closed-Loop Dynamo";
+      });
+    }
+
+    /* =========================================================================
+       TRAINING LOOP CONTROLS
+       ========================================================================= */
+    function trainSteps(n) {
+      if (!model) return;
+      for (let i = 0; i < n; i++) trainOneEpoch(0.055);
+      renderAll();
+    }
+
+    let autoTrainDoneCb = null;
+    function toggleAutoTrain(onDone = null) {
+      if (autoTrainTimer) { stopAutoTrain(); return; }
+      autoTrainDoneCb = typeof onDone === "function" ? onDone : null;
+      document.getElementById("btn-autotrain").innerHTML = "&#9724; Pause Training";
+      autoTrainTimer = setInterval(() => {
+        trainSteps(3);
+        const lastL = lossHistory[lossHistory.length - 1] ?? 9;
+        if ((epoch >= 55 && lastL < 0.08) || epoch >= 90) {
+          const cb = autoTrainDoneCb;
+          stopAutoTrain();
+          if (cb) cb();
+        }
+      }, 65);
+    }
+
+    function stopAutoTrain() {
+      if (autoTrainTimer) { clearInterval(autoTrainTimer); autoTrainTimer = null; }
+      autoTrainDoneCb = null;
+      const b = document.getElementById("btn-autotrain");
+      if (b) b.innerHTML = "&#9654; Auto-Train Transformer";
+    }
+
+    function resetTransformer() {
+      initTransformerFromScenarios();
+      renderAll();
+    }
+
+    /* =========================================================================
+       RENDERERS (100% CRISP LIGHT MODE SVG GRAPHS, CHARTS & LISTS)
+       ========================================================================= */
+    function renderWorldGraphSvg(svgId, W, diffObj = null) {
+      const svg = document.getElementById(svgId);
+      if (!svg || !W) return;
+
+      // Layout: Left panel = KG & Context Graph | Right panel = Finite State Machine!
+      let out = `
+        <defs>
+          <marker id="arr-sky-${svgId}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7" />
+          </marker>
+          <marker id="arr-green-${svgId}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669" />
+          </marker>
+          <marker id="arr-amber-${svgId}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706" />
+          </marker>
+          <marker id="arr-rose-${svgId}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="#e11d48" />
+          </marker>
+        </defs>
+        <rect x="10" y="10" width="460" height="250" rx="12" fill="#f8fafc" stroke="#e2e8f0" />
+        <rect x="486" y="10" width="544" height="250" rx="12" fill="#f8fafc" stroke="#e2e8f0" />
+        <text x="26" y="31" fill="#0f172a" font-size="12" font-weight="800">${diffObj ? "Regenerated Knowledge & Context Graph" : "Knowledge Graph + Context Modulators"}</text>
+        <text x="502" y="31" fill="#0f172a" font-size="12" font-weight="800">${diffObj ? "Regenerated Finite State Machine (Diff vs W₀)" : "Finite State Machine (Contextual Transitions)"}</text>
+      `;
+
+      // --- LEFT: Knowledge Graph Nodes in a clean circle ---
+      const kgList = diffObj ? diffObj.auditKg : W.kg;
+      const kgNodes = [...new Set(kgList.flatMap(e => [e.s, e.o]))].slice(0, 7);
+      const kgPos = {};
+      const cxL = 240, cyL = 152, rxL = 155, ryL = 82;
+      kgNodes.forEach((nd, i) => {
+        const ang = (i / Math.max(1, kgNodes.length)) * Math.PI * 2 - Math.PI / 2;
+        kgPos[nd] = { x: cxL + Math.cos(ang) * rxL, y: cyL + Math.sin(ang) * ryL };
+      });
+      kgList.forEach(e => {
+        const A = kgPos[e.s], B = kgPos[e.o];
+        if (!A || !B) return;
+        const dx = B.x - A.x, dy = B.y - A.y, len = Math.hypot(dx, dy) || 1;
+        const x1 = A.x + (dx / len) * 36, y1 = A.y + (dy / len) * 16;
+        const x2 = B.x - (dx / len) * 38, y2 = B.y - (dy / len) * 18;
+        const col = diffObj ? (e.status === "match" ? "#059669" : (e.status === "miss" ? "#d97706" : "#e11d48")) : "#0284c7";
+        const mk = diffObj ? (e.status === "match" ? `arr-green-${svgId}` : (e.status === "miss" ? `arr-amber-${svgId}` : `arr-rose-${svgId}`)) : `arr-sky-${svgId}`;
+        const dash = diffObj && e.status === "miss" ? 'stroke-dasharray="5 4"' : "";
+        out += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${col}" stroke-width="2" ${dash} marker-end="url(#${mk})" />`;
+        const mx = (x1 + x2) / 2, my = (y1 + y2) / 2 - 5;
+        const lbl = diffObj && e.status === "wrong" ? `${e.r}→${e.pred}?` : e.r;
+        out += `<text x="${mx.toFixed(1)}" y="${my.toFixed(1)}" text-anchor="middle" fill="${col}" stroke="#f8fafc" stroke-width="3" paint-order="stroke" font-size="10" font-weight="800">${esc(lbl)}</text>`;
+      });
+      kgNodes.forEach(nd => {
+        const p = kgPos[nd];
+        out += `<rect x="${(p.x - 38).toFixed(1)}" y="${(p.y - 14).toFixed(1)}" width="76" height="28" rx="9" fill="#ffffff" stroke="#0284c7" stroke-width="1.6" />`;
+        out += `<text x="${p.x.toFixed(1)}" y="${(p.y + 4).toFixed(1)}" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="800">${esc(nd)}</text>`;
+      });
+
+      // --- RIGHT: FSM States in a clean oval ---
+      const fsmList = diffObj ? diffObj.auditFsm : W.fsm;
+      const fsmNodes = [...new Set(fsmList.flatMap(e => [e.from, e.to]))].slice(0, 7);
+      const fsmPos = {};
+      const cxR = 758, cyR = 152, rxR = 205, ryR = 82;
+      fsmNodes.forEach((st, i) => {
+        const ang = (i / Math.max(1, fsmNodes.length)) * Math.PI * 2 - Math.PI / 2;
+        fsmPos[st] = { x: cxR + Math.cos(ang) * rxR, y: cyR + Math.sin(ang) * ryR };
+      });
+      fsmList.forEach((e, idx) => {
+        const A = fsmPos[e.from], B = fsmPos[e.to];
+        if (!A || !B) return;
+        const dx = B.x - A.x, dy = B.y - A.y, len = Math.hypot(dx, dy) || 1;
+        const nx = -dy / len, ny = dx / len;
+        const bend = (idx % 2 === 0 ? 1 : -1) * 18;
+        const x1 = A.x + (dx / len) * 40, y1 = A.y + (dy / len) * 16;
+        const x2 = B.x - (dx / len) * 42, y2 = B.y - (dy / len) * 18;
+        const qx = (x1 + x2) / 2 + nx * bend, qy = (y1 + y2) / 2 + ny * bend;
+        const col = diffObj ? (e.status === "match" ? "#059669" : (e.status === "miss" ? "#d97706" : "#e11d48")) : "#059669";
+        const mk = diffObj ? (e.status === "match" ? `arr-green-${svgId}` : (e.status === "miss" ? `arr-amber-${svgId}` : `arr-rose-${svgId}`)) : `arr-green-${svgId}`;
+        const dash = diffObj && e.status === "miss" ? 'stroke-dasharray="5 4"' : "";
+        out += `<path d="M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${qx.toFixed(1)} ${qy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="${col}" stroke-width="2.1" ${dash} marker-end="url(#${mk})" />`;
+        const lbl = diffObj && e.status === "wrong" ? `${e.act}[${e.ctx}]→${e.pred}?` : `${e.act}[${e.ctx}]`;
+        out += `<text x="${qx.toFixed(1)}" y="${(qy - 4).toFixed(1)}" text-anchor="middle" fill="${col}" stroke="#f8fafc" stroke-width="3" paint-order="stroke" font-size="9.5" font-weight="800">${esc(lbl)}</text>`;
+      });
+      fsmNodes.forEach(st => {
+        const p = fsmPos[st];
+        out += `<rect x="${(p.x - 42).toFixed(1)}" y="${(p.y - 14).toFixed(1)}" width="84" height="28" rx="14" fill="#ffffff" stroke="#059669" stroke-width="1.8" />`;
+        out += `<text x="${p.x.toFixed(1)}" y="${(p.y + 4).toFixed(1)}" text-anchor="middle" fill="#0f172a" font-size="11" font-weight="800">${esc(st)}</text>`;
+      });
+
+      svg.innerHTML = out;
+    }
+
+    function renderWorldTab() {
+      const W = activeWorld;
+      if (!W) return;
+      document.getElementById("world-title-name").textContent = W.name;
+      document.getElementById("cycle-badge").textContent = `Dynamo Cycle ${cycleNum}`;
+      const tot = W.ontology.length + W.kg.length + W.context.length + W.fsm.length;
+      document.getElementById("world-rules-pill").textContent = `${tot} formal rules`;
+      document.getElementById("dstat-world").textContent = `${tot} rules`;
+
+      document.getElementById("cnt-onto").textContent = W.ontology.length;
+      document.getElementById("cnt-kg").textContent = W.kg.length;
+      document.getElementById("cnt-ctx").textContent = W.context.length;
+      document.getElementById("cnt-fsm").textContent = W.fsm.length;
+
+      document.getElementById("list-onto").innerHTML = W.ontology.map(o =>
+        `<div class="rule-item"><span><span class="code-tok">${esc(o.entity)}</span> is-a <span class="code-tok accent">${esc(o.cls)}</span></span></div>`
+      ).join("");
+      document.getElementById("list-kg").innerHTML = W.kg.map(k =>
+        `<div class="rule-item"><span><span class="code-tok">${esc(k.s)}</span> &rarr; <strong>${esc(k.r)}</strong> &rarr; <span class="code-tok sky">${esc(k.o)}</span></span></div>`
+      ).join("");
+      document.getElementById("list-ctx").innerHTML = W.context.map(c =>
+        `<div class="rule-item"><span>When <span class="code-tok amber">${esc(c.ctx)}</span> &rarr; <strong>${esc(c.effect)}</strong> &rarr; <span class="code-tok">${esc(c.target)}</span></span></div>`
+      ).join("");
+      document.getElementById("list-fsm").innerHTML = W.fsm.map(f =>
+        `<div class="rule-item"><span><span class="code-tok">${esc(f.from)}</span> + <strong>${esc(f.act)}</strong> (<span class="code-tok amber">${esc(f.ctx)}</span>) &rarr; <span class="code-tok green">${esc(f.to)}</span></span></div>`
+      ).join("");
+
+      renderWorldGraphSvg("world-svg", W, null);
+    }
+
+    function renderSynthTab() {
+      const cO = syntheticScenarios.filter(x => x.kind === "ONTO").length;
+      const cK = syntheticScenarios.filter(x => x.kind === "KG").length;
+      const cC = syntheticScenarios.filter(x => x.kind === "CTX").length;
+      const cF = syntheticScenarios.filter(x => x.kind === "FSM").length;
+      document.getElementById("synth-count-pill").textContent = `${syntheticScenarios.length} Scenarios`;
+      document.getElementById("synth-vocab-pill").textContent = `${vocab.length} Vocab Tokens`;
+      document.getElementById("dstat-synth").textContent = `${syntheticScenarios.length} traces`;
+      document.getElementById("dstat-synth").className = "dynamo-stat ok";
+      document.getElementById("kpi-s-onto").textContent = cO;
+      document.getElementById("kpi-s-kg").textContent = cK;
+      document.getElementById("kpi-s-ctx").textContent = cC;
+      document.getElementById("kpi-s-fsm").textContent = cF;
+
+      const kindPill = { ONTO: "accent", KG: "sky", CTX: "amber", FSM: "green" };
+      document.getElementById("scenario-list").innerHTML = syntheticScenarios.slice(0, 60).map((sc, i) => {
+        const body = sc.tokens.slice(0, -1).join(" ");
+        const tgt = sc.tokens[sc.tokens.length - 1];
+        return `<div class="sc-line"><span style="color:var(--faint); width:26px;">#${i + 1}</span><span class="pill ${kindPill[sc.kind]}" style="font-size:9.5px; padding:1px 6px;">${sc.kind}</span><span>${esc(body)} &rarr; <strong style="color:var(--green);">${esc(tgt)}</strong></span></div>`;
+      }).join("");
+    }
+
+    function drawLossChart() {
+      const c = document.getElementById("loss-canvas"); if (!c) return;
+      const ctx = c.getContext("2d"), W = c.width, H = c.height;
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 1;
+      for (let i = 1; i <= 3; i++) { ctx.beginPath(); ctx.moveTo(0, H * i / 4); ctx.lineTo(W, H * i / 4); ctx.stroke(); }
+      if (!lossHistory.length) return;
+      const maxL = Math.max(3.2, lossHistory[0] * 1.05);
+      const grad = ctx.createLinearGradient(0, 0, 0, H);
+      grad.addColorStop(0, "rgba(79,70,229,0.22)");
+      grad.addColorStop(1, "rgba(2,132,199,0.02)");
+      ctx.beginPath();
+      lossHistory.forEach((v, i) => {
+        const x = lossHistory.length === 1 ? W * 0.05 : (i / (lossHistory.length - 1)) * (W - 20) + 10;
+        const y = H - 14 - Math.min(1, v / maxL) * (H - 28);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = "#4f46e5"; ctx.lineWidth = 3; ctx.stroke();
+      ctx.lineTo(lossHistory.length === 1 ? W * 0.05 : W - 10, H - 10);
+      ctx.lineTo(10, H - 10); ctx.closePath();
+      ctx.fillStyle = grad; ctx.fill();
+      const last = lossHistory[lossHistory.length - 1];
+      const lx = lossHistory.length === 1 ? W * 0.05 : W - 10;
+      const ly = H - 14 - Math.min(1, last / maxL) * (H - 28);
+      ctx.fillStyle = "#059669"; ctx.beginPath(); ctx.arc(lx, ly, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#475569"; ctx.font = "700 11px Inter, sans-serif";
+      ctx.fillText(`Start: ${lossHistory[0].toFixed(2)}`, 12, 18);
+      ctx.fillStyle = "#059669";
+      ctx.fillText(`Now: ${last.toFixed(2)}`, W - 82, 18);
+    }
+
+    function renderTrainTab() {
+      if (!model || !activeWorld) return;
+      const ev = evaluateModel();
+      document.getElementById("epoch-pill").textContent = epoch === 0 ? "Epoch 0 (Untrained)" : `Epoch ${epoch}`;
+      document.getElementById("loss-pill").textContent = `Loss: ${ev.loss.toFixed(2)}`;
+      document.getElementById("loss-pill").className = `pill ${ev.loss < 0.25 ? "green" : (ev.loss < 1.2 ? "amber" : "rose")}`;
+      document.getElementById("acc-pill").textContent = `Target Acc: ${Math.round(ev.acc)}%`;
+      document.getElementById("model-spec-lbl").textContent = `${vocab.length} tokens • ${D}D embeddings • Adam Q/K/V`;
+
+      const ds = document.getElementById("dstat-train");
+      ds.textContent = epoch === 0 ? "Epoch 0" : `Ep ${epoch} (${Math.round(ev.acc)}%)`;
+      ds.className = `dynamo-stat ${ev.acc >= 80 ? "ok" : ""}`;
+
+      drawLossChart();
+
+      // Live FSM neural probe
+      const sampleFsm = activeWorld.fsm[Math.min(2, activeWorld.fsm.length - 1)] || activeWorld.fsm[0];
+      if (!sampleFsm) return;
+      const pWords = ["fsm", cleanTok(sampleFsm.from), "act", cleanTok(sampleFsm.act), "when", cleanTok(sampleFsm.ctx), "next"];
+      const expected = cleanTok(sampleFsm.to);
+      const res = inferTopToken(pWords);
+
+      document.getElementById("probe-prompt-box").innerHTML = `Probe: <strong>${esc(pWords.join(" "))} ___</strong>`;
+      document.getElementById("probe-target-pill").textContent = `Expected: "${expected}"`;
+
+      const ranked = res.probs.map((p, i) => ({ word: vocab[i], p })).sort((a, b) => b.p - a.p).slice(0, 5);
+      document.getElementById("probe-probs").innerHTML = ranked.map(it => {
+        const win = it.word === expected;
+        return `<div class="prob-row"><span class="prob-word ${win ? "target" : ""}">${esc(it.word)}</span><div class="prob-track"><div class="prob-fill ${win ? "win" : ""}" style="width:${Math.max(2, Math.round(it.p * 100))}%"></div></div><span class="prob-pct">${Math.round(it.p * 100)}%</span></div>`;
+      }).join("");
+
+      // Attention Arcs SVG
+      const svg = document.getElementById("attn-svg");
+      const n = pWords.length, W = 920, H = 135;
+      const xs = pWords.map((_, i) => ((i + 0.5) / n) * W);
+      const fx = xs[n - 1];
+      let paths = "";
+      for (let j = 0; j < n; j++) {
+        const w = res.attn[j] ?? 0;
+        const x0 = xs[j], midX = (x0 + fx) / 2;
+        const arcH = j === n - 1 ? 36 : Math.min(110, 26 + Math.abs(fx - x0) * 0.22);
+        const col = w > 0.30 ? "#059669" : (w > 0.16 ? "#0284c7" : "#6366f1");
+        const sw = Math.max(1.3, w * 10);
+        const op = Math.max(0.18, Math.min(1, w * 1.6));
+        if (j === n - 1) paths += `<path d="M ${fx - 10} ${H - 6} C ${fx - 24} ${H - 52}, ${fx + 24} ${H - 52}, ${fx + 10} ${H - 6}" fill="none" stroke="${col}" stroke-width="${sw.toFixed(1)}" stroke-opacity="${op.toFixed(2)}" />`;
+        else paths += `<path d="M ${x0} ${H - 6} Q ${midX} ${H - 6 - arcH} ${fx} ${H - 6}" fill="none" stroke="${col}" stroke-width="${sw.toFixed(1)}" stroke-opacity="${op.toFixed(2)}" />`;
+        if (w >= 0.12) paths += `<text x="${midX}" y="${j === n - 1 ? H - 46 : H - 10 - arcH * 0.55}" text-anchor="middle" fill="#0f172a" stroke="#ffffff" stroke-width="3" paint-order="stroke" font-size="11" font-weight="800">${Math.round(w * 100)}%</text>`;
+      }
+      svg.innerHTML = paths;
+      document.getElementById("attn-tok-strip").innerHTML = pWords.map((wd, i) =>
+        `<div class="tok-chip ${i === n - 1 ? "focus" : ""}">${esc(wd)}<small>${Math.round((res.attn[i] || 0) * 100)}%</small></div>`
+      ).join("");
+
+      document.getElementById("train-note").innerHTML = epoch === 0
+        ? `Click <strong>Auto-Train Transformer</strong> to train purely from the ${syntheticScenarios.length} synthetic scenarios.`
+        : (ev.acc >= 85
+          ? `<strong>Converged!</strong> Loss dropped ${lossHistory[0].toFixed(2)} &rarr; ${ev.loss.toFixed(2)} (${Math.round(ev.acc)}% accuracy). Ready to <strong>Infer &amp; Regenerate World Model</strong>!`
+          : `<strong>Learning in progress...</strong> Keep training or inspect early partial recovery in Tab 4!`);
+    }
+
+    function renderRegenTab() {
+      document.getElementById("regen-cycle-pill").textContent = `Dynamo Cycle ${cycleNum}`;
+      if (!lastDiff) {
+        document.getElementById("regen-fidelity-pill").textContent = "Click 'Infer & Regenerate'";
+        document.getElementById("dstat-regen").textContent = "Not run";
+        document.getElementById("dstat-regen").className = "dynamo-stat";
+        document.getElementById("diff-svg").innerHTML = `<text x="520" y="140" text-anchor="middle" fill="#64748b" font-size="14" font-weight="700">Train the Transformer in Tab 3, then click "Infer & Regenerate World Model (Ŵ)" above!</text>`;
+        return;
+      }
+
+      const d = lastDiff;
+      document.getElementById("regen-fidelity-pill").textContent = `Overall Fidelity: ${d.overall}% (${d.totM}/${d.totN})`;
+      document.getElementById("regen-fidelity-pill").className = `pill ${d.overall >= 85 ? "green" : (d.overall >= 50 ? "amber" : "rose")}`;
+      document.getElementById("dstat-regen").textContent = `${d.overall}% Fidelity`;
+      document.getElementById("dstat-regen").className = `dynamo-stat ${d.overall >= 80 ? "ok" : ""}`;
+
+      document.getElementById("kpi-r-onto").textContent = `${d.sO.pct}%`;
+      document.getElementById("sub-r-onto").textContent = `${d.sO.matched}/${d.sO.total} matched`;
+      document.getElementById("kpi-r-kg").textContent = `${d.sK.pct}%`;
+      document.getElementById("sub-r-kg").textContent = `${d.sK.matched}/${d.sK.total} matched`;
+      document.getElementById("kpi-r-ctx").textContent = `${d.sC.pct}%`;
+      document.getElementById("sub-r-ctx").textContent = `${d.sC.matched}/${d.sC.total} matched`;
+      document.getElementById("kpi-r-fsm").textContent = `${d.sF.pct}%`;
+      document.getElementById("sub-r-fsm").textContent = `${d.sF.matched}/${d.sF.total} matched`;
+
+      renderWorldGraphSvg("diff-svg", groundTruthWorld, d);
+
+      // Cycle History Strip
+      if (cycleHistory.length) {
+        document.getElementById("cycle-history-strip").innerHTML = cycleHistory.map((h, idx) =>
+          `${idx > 0 ? '<span style="font-weight:900; color:var(--accent);">&rarr;</span>' : ''}<div class="cycle-chip"><span class="pill accent">Cycle ${h.cycle}</span> <span>Ep ${h.epoch}</span> <span class="pill ${h.overall >= 85 ? "green" : (h.overall >= 50 ? "amber" : "rose")}">${h.overall}% Fidelity</span></div>`
+        ).join("");
+      }
+
+      // Detailed Audit Lists
+      document.getElementById("diff-fsm-pill").textContent = `${d.sF.matched}/${d.sF.total} exact`;
+      document.getElementById("diff-fsm-list").innerHTML = d.auditFsm.map(f => {
+        const badge = f.status === "match" ? `<span class="pill green">MATCH ${Math.round(f.conf * 100)}%</span>` :
+                      f.status === "miss" ? `<span class="pill amber">LOW CONF ${Math.round(f.conf * 100)}%</span>` :
+                      `<span class="pill rose">GOT "${esc(f.pred)}" (want ${esc(f.to)})</span>`;
+        return `<div class="rule-item ${f.status}"><span><span class="code-tok">${esc(f.from)}</span> + <strong>${esc(f.act)}</strong> (<span class="code-tok amber">${esc(f.ctx)}</span>) &rarr; <span class="code-tok ${f.status === "match" ? "green" : "rose"}">${esc(f.pred)}</span></span>${badge}</div>`;
+      }).join("");
+
+      const allStruct = [
+        ...d.auditOnto.map(o => ({ lbl: `ONTO: ${o.entity} is-a`, pred: o.pred, want: o.cls, conf: o.conf, status: o.status })),
+        ...d.auditKg.map(k => ({ lbl: `KG: ${k.s} → ${k.r} →`, pred: k.pred, want: k.o, conf: k.conf, status: k.status })),
+        ...d.auditCtx.map(c => ({ lbl: `CTX: ${c.ctx} → ${c.effect} →`, pred: c.pred, want: c.target, conf: c.conf, status: c.status }))
+      ];
+      document.getElementById("diff-struct-pill").textContent = `${d.sO.matched + d.sK.matched + d.sC.matched}/${allStruct.length} exact`;
+      document.getElementById("diff-struct-list").innerHTML = allStruct.map(x => {
+        const badge = x.status === "match" ? `<span class="pill green">${Math.round(x.conf * 100)}%</span>` :
+                      x.status === "miss" ? `<span class="pill amber">LOW ${Math.round(x.conf * 100)}%</span>` :
+                      `<span class="pill rose">want ${esc(x.want)}</span>`;
+        return `<div class="rule-item ${x.status}"><span>${esc(x.lbl)} <span class="code-tok ${x.status === "match" ? "green" : "rose"}">${esc(x.pred)}</span></span>${badge}</div>`;
+      }).join("");
+    }
+
+    function renderAll() {
+      renderWorldTab();
+      renderSynthTab();
+      renderTrainTab();
+      renderRegenTab();
+    }
+
+    function switchTab(id) {
+      state.activeTab = id;
+      ["world", "synth", "train", "regen", "ai"].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle("active", t === id);
+        document.getElementById(`panel-${t}`).classList.toggle("active", t === id);
+        const dn = document.getElementById(`dnode-${t}`);
+        if (dn) dn.classList.toggle("active", t === id);
+      });
+      renderAll();
+    }
+
+    /* =========================================================================
+       WEBLLM / WEBGPU & GROQ LPU AI ARCHITECT (ZERO HARDCODED KEYS!)
+       ========================================================================= */
+    let webllmLib = null, mlcEngine = null, webllmStatus = "idle", busy = false;
+
+    async function detectWebGPU() {
+      if (!("gpu" in navigator)) webllmStatus = "unsupported";
+      else { try { if (!(await navigator.gpu.requestAdapter())) webllmStatus = "unsupported"; } catch {} }
+      updateStatus();
+    }
+
+    function updateStatus() {
+      const dot = document.getElementById("status-dot"), txt = document.getElementById("status-text");
+      if (state.engine === "groq") {
+        const ok = Boolean(state.groqKey?.trim());
+        dot.className = ok ? "dot ready" : "dot";
+        txt.textContent = ok ? "Groq Ready" : "Groq Key";
+      } else {
+        if (webllmStatus === "ready") { dot.className = "dot ready"; txt.textContent = "GPU Ready"; }
+        else if (webllmStatus === "loading") { dot.className = "dot loading"; txt.textContent = "Loading GPU"; }
+        else if (webllmStatus === "unsupported" || webllmStatus === "error") { dot.className = "dot error"; txt.textContent = "Use Groq"; }
+        else { dot.className = "dot"; txt.textContent = "Load GPU"; }
+      }
+    }
+
+    async function initWebLLM() {
+      if (webllmStatus === "loading") return;
+      if (!("gpu" in navigator)) { alert("WebGPU unavailable. Switch to Groq LPU or open in Chrome/Edge."); return; }
+      let desired = document.getElementById("webllm-model").value; state.webllmModel = desired; saveState();
+      const wrap = document.getElementById("gpu-progress"), bar = document.getElementById("gpu-bar"), txt = document.getElementById("gpu-text"), btn = document.getElementById("btn-load-gpu");
+      wrap.classList.add("visible"); bar.style.width = "6%"; txt.textContent = "Loading WebLLM...";
+      webllmStatus = "loading"; btn.disabled = true; btn.textContent = "Loading..."; updateStatus();
+      try {
+        if (!webllmLib) webllmLib = await import("https://esm.run/@mlc-ai/web-llm");
+        const list = webllmLib.prebuiltAppConfig?.model_list || [];
+        if (list.length && !list.some(m => m.model_id === desired)) desired = list.find(m => /Qwen2\.5-1\.5B|Llama-3\.2-1B/i.test(m.model_id))?.model_id || desired;
+        if (mlcEngine) { try { await mlcEngine.unload(); } catch {} mlcEngine = null; }
+        mlcEngine = await webllmLib.CreateMLCEngine(desired, {
+          initProgressCallback: (r) => { const pct = Math.round((r.progress || 0) * 100); bar.style.width = `${Math.max(6, pct)}%`; txt.textContent = r.text || `${pct}%`; }
+        });
+        webllmStatus = "ready"; bar.style.width = "100%"; txt.textContent = "Ready on WebGPU";
+        setTimeout(() => wrap.classList.remove("visible"), 2000);
+      } catch (err) { webllmStatus = "error"; txt.textContent = err?.message || String(err); }
+      finally { btn.disabled = false; btn.textContent = webllmStatus === "ready" ? "Switch Model" : "Load Model on GPU"; updateStatus(); }
+    }
+
+    function isAiReady() { return state.engine === "groq" ? Boolean(state.groqKey?.trim()) : (webllmStatus === "ready" && Boolean(mlcEngine)); }
+
+    async function callLLM(messages, onChunk) {
+      if (state.engine === "groq") {
+        const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Authorization": `Bearer ${state.groqKey.trim()}` },
+          body: JSON.stringify({ model: state.groqModel, messages, temperature: 0.4, max_tokens: 550 })
+        });
+        if (!res.ok) throw new Error(`Groq HTTP ${res.status}`);
+        const d = await res.json();
+        const txt = d.choices?.[0]?.message?.content || "";
+        if (onChunk) onChunk(txt);
+        return txt;
+      }
+      const stream = await mlcEngine.chat.completions.create({ messages, temperature: 0.4, max_tokens: 550, stream: true });
+      let full = "";
+      for await (const ch of stream) {
+        const dt = ch.choices?.[0]?.delta?.content || "";
+        if (dt) { full += dt; if (onChunk) onChunk(full); }
+      }
+      return full;
+    }
+
+    async function synthesizeCustomWorld() {
+      const topic = document.getElementById("custom-world-topic").value.trim() || "Water Cycle";
+      const log = document.getElementById("ai-log");
+      if (!isAiReady()) {
+        // Instant deterministic custom world builder!
+        const tl = topic.toLowerCase();
+        if (tl.includes("coffee") || tl.includes("barista")) loadCustomWorldObject(BUILTIN_CUSTOM_WORLDS.coffee);
+        else if (tl.includes("airport") || tl.includes("flight")) loadCustomWorldObject(BUILTIN_CUSTOM_WORLDS.airport);
+        else if (tl.includes("water") || tl.includes("hydro") || tl.includes("dam")) loadCustomWorldObject(BUILTIN_CUSTOM_WORLDS.water);
+        else {
+          const slug = cleanTok(topic.split(/\s+/)[0] || "system");
+          loadCustomWorldObject({
+            name: topic,
+            desc: `Auto-generated symbolic world model for ${topic}.`,
+            ontology: [
+              { entity: slug, cls: "core" }, { entity: "sensor", cls: "input" },
+              { entity: "engine", cls: "processor" }, { entity: "output", cls: "result" }
+            ],
+            kg: [
+              { s: "sensor", r: "feeds", o: slug }, { s: slug, r: "drives", o: "engine" },
+              { s: "engine", r: "produces", o: "output" }, { s: "output", r: "informs", o: "sensor" }
+            ],
+            context: [
+              { ctx: "high", effect: "strains", target: "engine" },
+              { ctx: "normal", effect: "stabilizes", target: slug },
+              { ctx: "low", effect: "slows", target: "output" }
+            ],
+            fsm: [
+              { from: "ready", act: "start", ctx: "normal", to: "active" },
+              { from: "active", act: "process", ctx: "normal", to: "producing" },
+              { from: "producing", act: "finish", ctx: "normal", to: "ready" },
+              { from: "active", act: "push", ctx: "high", to: "stressed" },
+              { from: "stressed", act: "reset", ctx: "normal", to: "ready" }
+            ]
+          });
+        }
+        return;
+      }
+
+      if (busy) return;
+      busy = true;
+      const btn = document.getElementById("btn-gen-world");
+      btn.disabled = true; btn.textContent = "Synthesizing JSON...";
+      log.textContent = `Synthesizing a fresh World Model for "${topic}" via ${state.engine === "groq" ? "Groq LPU" : "WebGPU"}...`;
+      try {
+        const prompt = `Create a compact formal World Model JSON for "${topic}". Use ONLY single lowercase alphanumeric words for every value (no spaces!). Return ONLY valid JSON with exact keys:
+{"name":"${topic}","desc":"1 sentence","ontology":[{"entity":"word","cls":"word"}],"kg":[{"s":"word","r":"word","o":"word"}],"context":[{"ctx":"word","effect":"word","target":"word"}],"fsm":[{"from":"word","act":"word","ctx":"word","to":"word"}]}
+Include 4-5 ontology items, 4 kg items, 3 context items, and 5-6 fsm transitions forming a cycle.`;
+        const raw = await callLLM([
+          { role: "system", content: "Return strictly valid compact JSON and nothing else." },
+          { role: "user", content: prompt }
+        ]);
+        const m = raw.match(/\{[\s\S]*\}/);
+        if (!m) throw new Error("No JSON returned");
+        const parsed = JSON.parse(m[0]);
+        if (!parsed.ontology?.length || !parsed.kg?.length || !parsed.context?.length || !parsed.fsm?.length) throw new Error("Incomplete world model");
+        loadCustomWorldObject(parsed);
+        log.textContent = `Loaded custom AI-generated World Model "${parsed.name}"! Ready to run the Closed-Loop Dynamo.`;
+      } catch (e) {
+        log.textContent = `Could not parse custom AI JSON (${e?.message || e}). Loaded built-in Water Cycle world instead.`;
+        loadCustomWorldObject(BUILTIN_CUSTOM_WORLDS.water);
+      } finally {
+        busy = false; btn.disabled = false; btn.innerHTML = "&#10024; Generate &amp; Load World Model";
+      }
+    }
+
+    function setAiQ(q) { document.getElementById("ai-question").value = q; askAiArchitect(); }
+    function askAiAboutDynamo() { switchTab("ai"); askAiArchitect(); }
+
+    async function askAiArchitect() {
+      const q = document.getElementById("ai-question").value.trim() || "Explain my live Dynamo results.";
+      const log = document.getElementById("ai-log");
+      const ev = evaluateModel();
+      const summary = `World: ${groundTruthWorld?.name} | Cycle ${cycleNum} | Scenarios: ${syntheticScenarios.length} | Epoch: ${epoch} | Loss: ${ev.loss.toFixed(2)} | Train Acc: ${Math.round(ev.acc)}% | Regenerated Fidelity: ${lastDiff ? lastDiff.overall + "% (FSM " + lastDiff.sF.pct + "%)" : "Not inferred yet"}`;
+
+      if (!isAiReady()) {
+        if (/dynamo|electric|motion/i.test(q)) {
+          log.textContent = `The WorldModel Dynamo Analogy (Electricity → Motion → Electricity):\n\n1. Symbolic World Model (Electricity) = explicit laws (Ontology, KG, Context Graph, FSM).\n2. Synthetic Scenarios & Neural Training (Motion) = turning laws into hundreds of lived trajectories and absorbing them into continuous Transformer weights.\n3. Pure Inference Regeneration (Electricity Again!) = probing the neural network—without showing it the original rules—to rediscover the explicit World Model.\n\nLive Status: ${summary}`;
+        } else if (/drift|collapse|noise|cycle/i.test(q)) {
+          log.textContent = `Closed-Loop Drift & Model Collapse:\n\n• When the Transformer trains cleanly to low loss (< 0.15) with 0% noise, Cycle 1 → Cycle 2 → Cycle 3 preserves ~100% of the World Model (a lossless self-consistent dynamo!).\n• Try setting Noise Rate to 20% in Tab 2 or stopping training early at Epoch 15, then feeding Ŵ into Cycle 2: small hallucinations compound across cycles — demonstrating real synthetic-data model collapse live in your browser!\n\nLive Status: ${summary}`;
+        } else {
+          log.textContent = `Live Dynamo Analysis:\n\n• ${summary}\n• Cycle History: ${cycleHistory.length ? cycleHistory.map(h => `Cycle ${h.cycle}: ${h.overall}%`).join(" → ") : "Run Inference in Tab 4 to record Cycle 1!"}\n\nWhat happened: Your symbolic World Model generated ${syntheticScenarios.length} synthetic traces across Ontology, KG, Context, and FSM rules. The in-browser ${D}D Q/K/V Transformer trained via Adam backprop solely on token sequences, then reconstructed the formal graph back via pure forward inference!\n\n(Load WebLLM on WebGPU or add a Groq API key above for open-ended AI analysis & custom JSON world synthesis.)`;
+        }
+        return;
+      }
+
+      if (busy) return;
+      busy = true;
+      const btn = document.getElementById("btn-ask-ai");
+      btn.disabled = true; btn.textContent = `Thinking via ${state.engine === "groq" ? "Groq LPU" : "WebGPU"}...`;
+      log.textContent = "Analyzing live WorldModel Dynamo loop...";
+      try {
+        await callLLM([
+          { role: "system", content: "You are a clear, insightful AI systems architect explaining symbolic world models (ontology, KG, context graph, FSM) paired with Transformers in closed-loop synthetic training & neural-to-symbolic regeneration." },
+          { role: "user", content: `Live Telemetry: ${summary}\nCycle History: ${JSON.stringify(cycleHistory)}\n\nQuestion: ${q}` }
+        ], (partial) => { log.textContent = partial; });
+      } catch (e) { log.textContent = `AI error: ${e?.message || e}`; }
+      finally { busy = false; btn.disabled = false; btn.innerHTML = "&#10024; Analyze Loop"; }
+    }
+
+    function selectEngine(eng) {
+      state.engine = eng; saveState();
+      document.getElementById("btn-eng-webllm").classList.toggle("active", eng === "webllm");
+      document.getElementById("btn-eng-groq").classList.toggle("active", eng === "groq");
+      document.getElementById("cfg-webllm").style.display = eng === "webllm" ? "flex" : "none";
+      document.getElementById("cfg-groq").style.display = eng === "groq" ? "flex" : "none";
+      updateStatus();
+    }
+    function savePrefs() {
+      state.webllmModel = document.getElementById("webllm-model").value;
+      state.groqModel = document.getElementById("groq-model").value;
+      state.groqKey = document.getElementById("groq-key").value;
+      saveState(); updateStatus();
+    }
+    function toggleKey() {
+      const inp = document.getElementById("groq-key"), btn = document.getElementById("btn-show-key");
+      const hide = inp.type === "text"; inp.type = hide ? "password" : "text"; btn.textContent = hide ? "Show" : "Hide";
+    }
+
+    /* =========================================================================
+       BOOT WORLDMODEL DYNAMO
+       ========================================================================= */
+    document.getElementById("webllm-model").value = state.webllmModel;
+    document.getElementById("groq-model").value = state.groqModel;
+    document.getElementById("groq-key").value = state.groqKey;
+    selectEngine(state.engine);
+    loadWorld("dynamo");
+    detectWebGPU();
+  </script>
+</body>
+</html>
