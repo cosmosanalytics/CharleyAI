@@ -570,16 +570,16 @@
           </p>
           <label class="label">Local ASR Model</label>
           <select class="select" id="local-asr-model" onchange="savePrefs()">
+            <option value="onnx-community/whisper-tiny">Whisper Tiny (Multilingual 99 Langs — EN, 中文, ES..., ~45 MB)</option>
             <option value="onnx-community/whisper-tiny.en">Whisper Tiny (English Only — Fastest, ~40 MB)</option>
-            <option value="onnx-community/whisper-tiny">Whisper Tiny (Multilingual 99 Langs, ~45 MB)</option>
+            <option value="onnx-community/whisper-base">Whisper Base (Multilingual — Sharper, ~80 MB)</option>
             <option value="onnx-community/whisper-base.en">Whisper Base (English — Sharper, ~75 MB)</option>
-            <option value="onnx-community/whisper-base">Whisper Base (Multilingual, ~80 MB)</option>
           </select>
           <label class="label">Inference Device</label>
           <select class="select" id="local-asr-device" onchange="savePrefs()">
-            <option value="auto">Auto (WebGPU if supported, else WASM)</option>
+            <option value="auto">Auto (Desktop WebGPU / Mobile Safe WASM)</option>
             <option value="webgpu">Force WebGPU (GPU Accelerated)</option>
-            <option value="wasm">Force WASM (Universal CPU)</option>
+            <option value="wasm">Force WASM (Universal CPU — Most Reliable)</option>
           </select>
           <button class="btn btn-primary" id="btn-load-asr-settings" onclick="loadLocalAsrModel()">Load Local Neural ASR Model</button>
         </div>
@@ -642,14 +642,15 @@
     /* =========================================================================
        STATE & PERSISTENCE (ZERO HARDCODED API KEYS!)
        ========================================================================= */
-    const STORAGE_KEY = "voicelab_asr_v1";
+    const STORAGE_KEY = "voicelab_asr_v2";
     const JFK_DEMO_URL = "https://huggingface.co/datasets/Xenova/transformers.js-docs/resolve/main/jfk.wav";
+    const IS_MOBILE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 
     let state = {
       activeTab: "asr",
       asrEngine: "local",       // "local" | "groq" | "webspeech"
       llmEngine: "webllm",      // "webllm" | "groq"
-      localAsrModel: "onnx-community/whisper-tiny.en",
+      localAsrModel: "onnx-community/whisper-tiny",
       localAsrDevice: "auto",
       webllmModel: "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
       groqAsrModel: "whisper-large-v3-turbo",
@@ -665,6 +666,7 @@
     let currentPcm16k = null;     // Float32Array at 16,000 Hz mono (for local Whisper!)
     let currentAudioBlob = null;  // WAV / WebM Blob (for playback & Groq API!)
     let currentAudioSec = 0;
+    let currentAudioPeak = 0;
     let lastTranscript = "";
     let lastChunks = [];
 
@@ -684,6 +686,7 @@
     let tfLib = null;
     let asrPipeline = null;
     let loadedAsrModelId = "";
+    let loadedAsrDevice = "";
     let asrStatus = "idle"; // idle | loading | ready | error
 
     // Local WebLLM runtime
@@ -721,7 +724,7 @@
         aDot.className = "dot ready";
         aTxt.textContent = "ASR: Browser Speech";
       } else {
-        if (asrStatus === "ready") { aDot.className = "dot ready"; aTxt.textContent = "ASR: Whisper Ready"; }
+        if (asrStatus === "ready") { aDot.className = "dot ready"; aTxt.textContent = `ASR: Whisper (${(loadedAsrDevice || "local").toUpperCase()})`; }
         else if (asrStatus === "loading") { aDot.className = "dot loading"; aTxt.textContent = "ASR: Downloading..."; }
         else if (asrStatus === "error") { aDot.className = "dot error"; aTxt.textContent = "ASR: Load Error"; }
         else { aDot.className = "dot"; aTxt.textContent = "ASR: Click Load"; }
@@ -810,7 +813,7 @@
       waveAnimId = requestAnimationFrame(drawLiveMicWave);
     }
 
-    // Decode any Blob/ArrayBuffer -> 16 kHz mono Float32Array for local Whisper!
+    // Decode any Blob/ArrayBuffer -> clean, DC-free, peak-normalized 16 kHz mono Float32Array for local Whisper!
     async function decodeBlobTo16kPcm(blob) {
       const arrayBuf = await blob.arrayBuffer();
       const tmpCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -824,7 +827,25 @@
       src.connect(offline.destination);
       src.start(0);
       const rendered = await offline.startRendering();
-      return { pcm: rendered.getChannelData(0), duration: decoded.duration };
+      const raw = rendered.getChannelData(0);
+      const pcm = new Float32Array(raw.length);
+
+      // Remove DC offset and compute peak amplitude
+      let mean = 0;
+      for (let i = 0; i < raw.length; i++) mean += raw[i];
+      mean /= Math.max(1, raw.length);
+      let peak = 0;
+      for (let i = 0; i < raw.length; i++) {
+        const v = raw[i] - mean;
+        pcm[i] = v;
+        if (Math.abs(v) > peak) peak = Math.abs(v);
+      }
+      // Normalize quiet mobile mic recordings cleanly to 0.85 peak (without amplifying pure silence)
+      if (peak > 0.008 && peak < 0.75) {
+        const gain = 0.85 / peak;
+        for (let i = 0; i < pcm.length; i++) pcm[i] = Math.max(-1, Math.min(1, pcm[i] * gain));
+      }
+      return { pcm, duration: decoded.duration, peak };
     }
 
     // Encode 16 kHz Float32 PCM -> clean standard 16-bit WAV Blob (100% compatible with Groq Whisper!)
@@ -855,10 +876,11 @@
 
     async function setLoadedAudio(blob, label) {
       setPipelineStage(0);
-      document.getElementById("asr-stage-note").textContent = "Resampling audio to 16 kHz mono PCM...";
-      const { pcm, duration } = await decodeBlobTo16kPcm(blob);
+      document.getElementById("asr-stage-note").textContent = "Resampling & normalizing audio to 16 kHz mono PCM...";
+      const { pcm, duration, peak } = await decodeBlobTo16kPcm(blob);
       currentPcm16k = pcm;
       currentAudioSec = duration;
+      currentAudioPeak = peak;
       currentAudioBlob = encodePcmToWavBlob(pcm, 16000);
       const url = URL.createObjectURL(currentAudioBlob);
       document.getElementById("audio-player").src = url;
@@ -980,15 +1002,17 @@
     /* =========================================================================
        ENGINE 1: LOCAL NEURAL ASR (WHISPER ON WEBGPU / WASM VIA TRANSFORMERS.JS!)
        ========================================================================= */
-    async function loadLocalAsrModel() {
+    async function loadLocalAsrModel(forceDevice = null) {
       if (asrStatus === "loading") return false;
       const modelId = document.getElementById("local-asr-model").value;
-      const devChoice = document.getElementById("local-asr-device").value;
+      const devChoice = forceDevice || document.getElementById("local-asr-device").value;
       state.localAsrModel = modelId;
-      state.localAsrDevice = devChoice;
+      if (!forceDevice) state.localAsrDevice = devChoice;
       saveState();
 
-      const useWebGPU = devChoice === "webgpu" || (devChoice === "auto" && hasWebGPU);
+      // Mobile WebGPU drivers (Android Adreno/Mali) frequently hit shader NaN bugs in Whisper q4/fp16 decoders;
+      // use reliable WASM q8 automatically on mobile, and full FP32 WebGPU on desktop!
+      const useWebGPU = devChoice === "webgpu" || (devChoice === "auto" && hasWebGPU && !IS_MOBILE);
       const wrap = document.getElementById("asr-progress"), bar = document.getElementById("asr-bar"), txt = document.getElementById("asr-progress-text");
       wrap.classList.add("visible");
       bar.style.width = "6%";
@@ -1016,13 +1040,15 @@
         };
 
         const runOpts = useWebGPU
-          ? { device: "webgpu", dtype: { encoder_model: "fp32", decoder_model_merged: "q4" }, progress_callback }
+          ? { device: "webgpu", dtype: { encoder_model: "fp32", decoder_model_merged: "fp32" }, progress_callback }
           : { device: "wasm", dtype: "q8", progress_callback };
 
+        let actualDev = useWebGPU ? "webgpu" : "wasm";
         try {
           asrPipeline = await tfLib.pipeline("automatic-speech-recognition", modelId, runOpts);
         } catch (gpuErr) {
           if (useWebGPU) {
+            actualDev = "wasm";
             txt.textContent = "WebGPU fallback → WASM...";
             asrPipeline = await tfLib.pipeline("automatic-speech-recognition", modelId, { device: "wasm", dtype: "q8", progress_callback });
           } else {
@@ -1031,11 +1057,12 @@
         }
 
         loadedAsrModelId = modelId;
+        loadedAsrDevice = actualDev;
         asrStatus = "ready";
         bar.style.width = "100%";
-        txt.textContent = `Loaded ${modelId.split("/").pop()}`;
+        txt.textContent = `Loaded ${modelId.split("/").pop()} (${actualDev.toUpperCase()})`;
         setTimeout(() => wrap.classList.remove("visible"), 2200);
-        document.getElementById("asr-stage-note").innerHTML = `<strong>${esc(modelId.split("/").pop())}</strong> loaded locally! Click <strong>Transcribe Audio</strong> or record your voice.`;
+        document.getElementById("asr-stage-note").innerHTML = `<strong>${esc(modelId.split("/").pop())}</strong> loaded on <strong>${actualDev.toUpperCase()}</strong>! Click <strong>Transcribe Audio</strong> or record your voice.`;
         return true;
       } catch (err) {
         asrStatus = "error";
@@ -1127,20 +1154,37 @@
           if (!ok) throw new Error("Local Whisper model failed to load.");
         }
         setPipelineStage(2);
-        document.getElementById("asr-stage-note").textContent = "Running local neural Whisper encoder & decoder in your browser...";
+        document.getElementById("asr-stage-note").textContent = `Running local Whisper on ${loadedAsrDevice.toUpperCase()}...`;
+        const buildOpts = (withTimestamps) => {
+          const o = { return_timestamps: withTimestamps };
+          if (currentAudioSec > 28) { o.chunk_length_s = 30; o.stride_length_s = 5; }
+          if (!loadedAsrModelId.endsWith(".en")) {
+            o.task = task;
+            if (lang !== "auto") o.language = lang;
+          }
+          return o;
+        };
+
         const tInfer = performance.now();
-        const opts = { chunk_length_s: 30, stride_length_s: 5, return_timestamps: true };
-        const isEnglishOnly = loadedAsrModelId.endsWith(".en");
-        if (!isEnglishOnly) {
-          opts.task = task;
-          if (lang !== "auto") opts.language = lang;
+        let out = await asrPipeline(currentPcm16k, buildOpts(true));
+        // Auto-retry 1: If timestamps returned blank on audible speech, retry clean decode without timestamps!
+        if (!out?.text?.trim() && currentAudioPeak > 0.015) {
+          document.getElementById("asr-stage-note").textContent = "Retrying clean decode without timestamps...";
+          out = await asrPipeline(currentPcm16k, buildOpts(false));
         }
-        const out = await asrPipeline(currentPcm16k, opts);
+        // Auto-retry 2: If WebGPU driver emitted blank EOS on audible speech, auto-fallback to WASM q8!
+        if (!out?.text?.trim() && currentAudioPeak > 0.015 && loadedAsrDevice === "webgpu") {
+          document.getElementById("asr-stage-note").textContent = "GPU driver returned blank — auto-switching to WASM CPU for reliable decode...";
+          const okWasm = await loadLocalAsrModel("wasm");
+          if (okWasm) out = await asrPipeline(currentPcm16k, buildOpts(false));
+        }
         const dtMs = Math.round(performance.now() - tInfer);
         setPipelineStage(3);
-        renderTranscript(out.text || "", out.chunks || [], dtMs);
-        document.getElementById("asr-stage-note").innerHTML = `<strong>Done!</strong> Transcribed locally in <strong>${dtMs} ms</strong>. Copy text, export <code>.SRT</code>, or send to Tab 2!`;
-        return out.text || "";
+        renderTranscript(out?.text || "", out?.chunks || [], dtMs);
+        document.getElementById("asr-stage-note").innerHTML = out?.text?.trim()
+          ? `<strong>Done!</strong> Transcribed locally on <strong>${loadedAsrDevice.toUpperCase()}</strong> in <strong>${dtMs} ms</strong>. Copy text, export <code>.SRT</code>, or send to Tab 2!`
+          : `No speech recognized (peak level ${(currentAudioPeak * 100).toFixed(0)}%). Try speaking louder, selecting your language above, or switching to <strong>Groq Whisper LPU</strong> / <strong>Instant Browser Speech</strong>.`;
+        return out?.text || "";
       } catch (err) {
         document.getElementById("asr-stage-note").textContent = `ASR error: ${err?.message || err}`;
         return "";
