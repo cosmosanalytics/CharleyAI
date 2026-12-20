@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LexVerify — Legal World-Model Open-Weights LLM + Deterministic Verifier</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%234f46e5'/><text x='16' y='22' text-anchor='middle' fill='white' font-size='17' font-family='sans-serif' font-weight='bold'>L</text></svg>" />
+  <title>PolicyVerify — World-Model LoRA (WM-LoRA) + Deterministic Policy Verifier</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%234f46e5'/><text x='16' y='22' text-anchor='middle' fill='white' font-size='17' font-family='sans-serif' font-weight='bold'>P</text></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
@@ -45,55 +45,23 @@
       overflow-x: hidden;
     }
 
-    /* TOP HEADER */
-    .top-wrap {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      z-index: 40;
-    }
+    .top-wrap { background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 40; }
     .top-inner { max-width: 1140px; margin: 0 auto; padding: 11px 16px 0; }
-    .header-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding-bottom: 9px;
-      flex-wrap: wrap;
-    }
+    .header-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 9px; flex-wrap: wrap; }
     .brand { display: flex; align-items: center; gap: 10px; }
     .logo {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      background: var(--grad);
-      color: #fff;
-      display: grid;
-      place-items: center;
-      font-weight: 900;
-      font-size: 16px;
-      box-shadow: 0 3px 10px rgba(79, 70, 229, 0.25);
-      flex: 0 0 auto;
+      width: 36px; height: 36px; border-radius: 10px; background: var(--grad); color: #fff;
+      display: grid; place-items: center; font-weight: 900; font-size: 16px;
+      box-shadow: 0 3px 10px rgba(79, 70, 229, 0.25); flex: 0 0 auto;
     }
     .brand h1 { font-size: 16.5px; font-weight: 900; letter-spacing: -0.02em; }
     .brand small { display: block; font-size: 11.5px; color: var(--muted); }
 
     .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
     .status-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--subtle);
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--muted);
-      cursor: pointer;
-      white-space: nowrap;
-      font-family: inherit;
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--subtle); font-size: 12px; font-weight: 700;
+      color: var(--muted); cursor: pointer; white-space: nowrap; font-family: inherit;
     }
     .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); }
     .dot.ready { background: var(--green); }
@@ -103,100 +71,42 @@
 
     .tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
     .tab {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      padding: 9px 5px;
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      font-size: 12.5px;
-      font-weight: 800;
-      cursor: pointer;
-      font-family: inherit;
-      border-bottom: 3px solid transparent;
-      white-space: nowrap;
+      display: flex; align-items: center; justify-content: center; gap: 5px; padding: 9px 5px;
+      border: none; background: transparent; color: var(--muted); font-size: 12.5px; font-weight: 800;
+      cursor: pointer; font-family: inherit; border-bottom: 3px solid transparent; white-space: nowrap;
     }
     .tab:hover { color: var(--text); }
     .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
 
-    /* MAIN */
     .main { max-width: 1140px; margin: 0 auto; padding: 16px; }
     .panel { display: none; flex-direction: column; gap: 14px; }
     .panel.active { display: flex; }
 
     .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 16px; display: flex; flex-direction: column; gap: 12px;
       box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
     }
-    .card-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
     .card-title { font-size: 15.5px; font-weight: 800; letter-spacing: -0.01em; }
-    .label {
-      font-size: 11px;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--muted);
-    }
+    .label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
 
-    /* CONTROLS */
     .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 8px 13px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-      font-family: inherit;
-      white-space: nowrap;
-      transition: all 0.14s;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 8px 13px;
+      border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit; white-space: nowrap; transition: all 0.14s;
     }
     .btn:hover:not(:disabled) { border-color: var(--border-strong); background: var(--subtle); }
     .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-primary {
-      background: var(--grad);
-      color: #fff;
-      border-color: transparent;
-      box-shadow: 0 3px 10px rgba(79, 70, 229, 0.24);
-    }
+    .btn-primary { background: var(--grad); color: #fff; border-color: transparent; box-shadow: 0 3px 10px rgba(79, 70, 229, 0.24); }
     .btn-primary:hover:not(:disabled) { filter: brightness(1.06); background: var(--grad); }
     .btn-soft { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border); }
     .btn-soft:hover:not(:disabled) { background: #e0e7ff; }
     .btn-green { background: var(--green-soft); color: var(--green); border-color: #a7f3d0; }
     .btn-green:hover:not(:disabled) { background: #a7f3d0; }
-    .btn-amber { background: var(--amber-soft); color: var(--amber); border-color: #fde68a; }
-    .btn-rose { background: var(--rose-soft); color: var(--rose); border-color: #fecdd3; }
     .btn-sm { padding: 5px 10px; font-size: 11.5px; border-radius: 8px; }
 
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 800;
-      white-space: nowrap;
-    }
+    .pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; white-space: nowrap; }
     .pill.accent { background: var(--accent-soft); color: var(--accent); }
     .pill.sky { background: var(--sky-soft); color: var(--sky); }
     .pill.green { background: var(--green-soft); color: var(--green); }
@@ -204,122 +114,55 @@
     .pill.rose { background: var(--rose-soft); color: var(--rose); }
 
     .toolbar {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      background: var(--subtle);
-      padding: 10px 12px;
-      border-radius: 10px;
+      display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      background: var(--subtle); padding: 10px 12px; border-radius: 10px;
     }
     .preset-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
     .preset-btn {
-      padding: 6px 11px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: #fff;
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text);
-      cursor: pointer;
-      font-family: inherit;
+      padding: 6px 11px; border-radius: 999px; border: 1px solid var(--border); background: #fff;
+      font-size: 12px; font-weight: 700; color: var(--text); cursor: pointer; font-family: inherit;
     }
     .preset-btn.active { background: var(--grad); color: #fff; border-color: transparent; }
 
-    .input, .select, .textarea {
-      width: 100%;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: var(--surface);
-      color: var(--text);
-      padding: 8px 11px;
-      font-family: inherit;
-      font-size: 13px;
+    .input, .select {
+      width: 100%; border: 1px solid var(--border); border-radius: 10px; background: var(--surface);
+      color: var(--text); padding: 8px 11px; font-family: inherit; font-size: 13px;
     }
-    .input:focus, .select:focus, .textarea:focus { outline: none; border-color: var(--accent); }
+    .input:focus, .select:focus { outline: none; border-color: var(--accent); }
 
-    /* LAYOUT GRIDS */
     .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: stretch; }
-    .four-col { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
     .viz-box {
-      background: #f8fafc;
-      color: var(--text);
-      border-radius: 12px;
-      padding: 13px;
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-      border: 1px solid var(--border);
+      background: #f8fafc; color: var(--text); border-radius: 12px; padding: 13px;
+      display: flex; flex-direction: column; gap: 9px; border: 1px solid var(--border);
     }
     .viz-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .svg-stage {
-      width: 100%;
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      display: block;
-    }
+    .svg-stage { width: 100%; background: #ffffff; border: 1px solid var(--border); border-radius: 10px; display: block; }
 
-    /* CLAUSE & RULE CARDS */
     .clause-list { display: flex; flex-direction: column; gap: 7px; max-height: 310px; overflow-y: auto; }
-    .clause-item {
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--accent);
-      border-radius: 9px;
-      padding: 8px 10px;
-      font-size: 12.5px;
-    }
+    .clause-item { background: #ffffff; border: 1px solid var(--border); border-left: 4px solid var(--accent); border-radius: 9px; padding: 8px 10px; font-size: 12.5px; }
     .clause-item strong { color: var(--accent); font-weight: 800; }
     .clause-item.fuzzy { border-left-color: var(--amber); background: #fffbeb; }
     .clause-item.fuzzy strong { color: var(--amber); }
 
     .rule-item {
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 9px;
-      font-size: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      flex-wrap: wrap;
+      background: #ffffff; border: 1px solid var(--border); border-radius: 8px; padding: 6px 9px;
+      font-size: 12px; display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap;
     }
     .rule-item.pass { border-left: 4px solid var(--green); background: #f0fdf4; }
     .rule-item.fail { border-left: 4px solid var(--rose); background: #fff1f2; }
     .rule-item.escalate { border-left: 4px solid var(--amber); background: #fffbeb; }
 
     .code-tok {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 1px 6px;
-      border-radius: 5px;
-      background: var(--subtle);
-      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; font-weight: 700;
+      padding: 1px 6px; border-radius: 5px; background: var(--subtle); color: var(--text);
     }
-    .code-tok.accent { background: var(--accent-soft); color: var(--accent); }
     .code-tok.green { background: var(--green-soft); color: var(--green); }
     .code-tok.amber { background: var(--amber-soft); color: var(--amber); }
-    .code-tok.rose { background: var(--rose-soft); color: var(--rose); }
 
-    /* VERDICT PIPELINE */
-    .verdict-grid {
-      display: grid;
-      grid-template-columns: 1fr 1.1fr 1.2fr 1.2fr;
-      gap: 10px;
-      align-items: stretch;
-    }
+    .verdict-grid { display: grid; grid-template-columns: 1fr 1.1fr 1.2fr 1.2fr; gap: 10px; align-items: stretch; }
     .v-card {
-      background: #ffffff;
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      padding: 11px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
+      background: #ffffff; border: 1.5px solid var(--border); border-radius: 12px;
+      padding: 11px 12px; display: flex; flex-direction: column; gap: 5px;
     }
     .v-card.pass { border-color: var(--green); background: #ecfdf5; }
     .v-card.fail { border-color: var(--rose); background: #fff1f2; }
@@ -329,19 +172,12 @@
     .v-card strong { font-size: 13.5px; color: var(--text); }
     .v-card span { font-size: 12px; color: var(--muted); line-height: 1.4; }
 
-    /* FACT CONTROLS */
     .facts-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 11px 13px;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+      background: #ffffff; border: 1px solid var(--border); border-radius: 11px; padding: 11px 13px;
     }
     .fact-field { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 700; }
 
-    /* LOSS CANVAS & PROGRESS BARS */
     .loss-canvas { width: 100%; height: 145px; border-radius: 8px; background: #ffffff; border: 1px solid var(--border); display: block; }
     .prob-list { display: flex; flex-direction: column; gap: 7px; }
     .prob-row { display: grid; grid-template-columns: 205px 1fr 82px; gap: 8px; align-items: center; font-size: 12px; }
@@ -354,38 +190,13 @@
     .prob-pct { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; font-weight: 800; text-align: right; }
 
     .mono-box {
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 11.5px;
-      line-height: 1.5;
-      white-space: pre-wrap;
-      max-height: 220px;
-      overflow-y: auto;
-      color: var(--text);
+      background: #ffffff; border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; line-height: 1.5;
+      white-space: pre-wrap; max-height: 220px; overflow-y: auto; color: var(--text);
     }
 
-    .seg {
-      display: inline-flex;
-      background: var(--subtle);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 3px;
-      gap: 2px;
-    }
-    .seg button {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      font-family: inherit;
-    }
+    .seg { display: inline-flex; background: var(--subtle); border: 1px solid var(--border); border-radius: 999px; padding: 3px; gap: 2px; }
+    .seg button { border: none; background: transparent; color: var(--muted); padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; }
     .seg button.active { background: #fff; color: var(--accent); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); }
 
     .progress-wrap { display: none; align-items: center; gap: 8px; font-size: 11.5px; color: var(--muted); }
@@ -394,11 +205,11 @@
     .progress-bar { height: 100%; width: 0%; background: var(--grad); transition: width 0.2s; }
 
     @media (max-width: 860px) {
-      .two-col, .four-col, .verdict-grid, .facts-grid { grid-template-columns: 1fr 1fr; }
+      .two-col, .verdict-grid, .facts-grid { grid-template-columns: 1fr 1fr; }
       .tabs { grid-template-columns: repeat(3, 1fr); }
     }
     @media (max-width: 540px) {
-      .two-col, .four-col, .verdict-grid, .facts-grid { grid-template-columns: 1fr; }
+      .two-col, .verdict-grid, .facts-grid { grid-template-columns: 1fr; }
       .tabs { grid-template-columns: repeat(2, 1fr); }
       .prob-row { grid-template-columns: 140px 1fr 68px; }
     }
@@ -409,14 +220,14 @@
     <div class="top-inner">
       <div class="header-row">
         <div class="brand">
-          <div class="logo">L</div>
+          <div class="logo">P</div>
           <div>
-            <h1>LexVerify &mdash; Legal World-Model LLM + Deterministic Verifier</h1>
-            <small>Contract Clauses &rarr; Formal Legal World Model (W₀) &rarr; Instill into Open-Weights LLM &rarr; Enforce 100% Determinism via Verifier</small>
+            <h1>PolicyVerify &mdash; World-Model LoRA (WM-LoRA) + Deterministic Policy Verifier</h1>
+            <small>Policy Docs &rarr; Formal World Model (W₀) &rarr; Train &amp; Hot-Swap WM-LoRA in Browser &rarr; Enforce 100% Determinism via Verifier</small>
           </div>
         </div>
         <div class="header-actions">
-          <span class="pill green" id="hdr-instill-pill">Distilled: Epoch 0</span>
+          <span class="pill green" id="hdr-instill-pill">WM-LoRA: Not Trained</span>
           <button class="status-btn" onclick="switchTab('engine')" title="Configure Open-Weights WebLLM (WebGPU) or Groq LPU">
             <span class="dot" id="status-dot"></span>
             <span id="status-text">Open-Weights: Load GPU</span>
@@ -425,8 +236,8 @@
       </div>
 
       <nav class="tabs" role="tablist">
-        <button class="tab active" id="tab-contract" onclick="switchTab('contract')">1. Contract &amp; World Model</button>
-        <button class="tab" id="tab-instill" onclick="switchTab('instill')">2. Instill into Open LLM</button>
+        <button class="tab active" id="tab-policy" onclick="switchTab('policy')">1. Policy &amp; World Model</button>
+        <button class="tab" id="tab-instill" onclick="switchTab('instill')">2. Train WM-LoRA</button>
         <button class="tab" id="tab-verify" onclick="switchTab('verify')">3. Live Ruling &amp; Verifier</button>
         <button class="tab" id="tab-bench" onclick="switchTab('bench')">4. Determinism Audit</button>
         <button class="tab" id="tab-engine" onclick="switchTab('engine')">5. Open-Weights LLM</button>
@@ -436,51 +247,48 @@
 
   <main class="main">
     <!-- =======================================================================
-         TAB 1: LEGAL CONTRACT CLAUSES & FORMAL LEGAL WORLD MODEL (W0)
+         TAB 1: POLICY DOCUMENT & 5-COMPONENT FORMAL WORLD MODEL (W0)
          ======================================================================= -->
-    <section class="panel active" id="panel-contract">
+    <section class="panel active" id="panel-policy">
       <div class="card">
         <div class="card-head">
-          <h2 class="card-title">Step 1 &bull; Legal Contract &rarr; Expert-Verified World Model (<span id="contract-title-lbl">SaaS MSA</span>)</h2>
+          <h2 class="card-title">Step 1 &bull; Policy Document &rarr; Expert-Verified World Model (<span id="policy-title-lbl">Enterprise Service Policy</span>)</h2>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <span class="pill accent" id="contract-gov-pill">Delaware Law</span>
-            <span class="pill green" id="contract-rules-pill">Hard Rules + Fuzzy Guardrail</span>
+            <span class="pill accent" id="policy-scope-pill">Operations Governance</span>
+            <span class="pill green">W₀ = (O, KG, Context, FSM, Fuzzy)</span>
           </div>
         </div>
 
         <div class="toolbar">
-          <div class="preset-row" id="contract-presets">
-            <button class="preset-btn active" data-c="msa" onclick="loadContract('msa')">&#128196; SaaS MSA ($120k Cap)</button>
-            <button class="preset-btn" data-c="nda" onclick="loadContract('nda')">&#128274; Mutual NDA (3-Yr Term)</button>
-            <button class="preset-btn" data-c="lease" onclick="loadContract('lease')">&#127970; Commercial Lease</button>
+          <div class="preset-row" id="policy-presets">
+            <button class="preset-btn active" data-p="service" onclick="loadPolicy('service')">&#128203; Enterprise Service &amp; SLA Policy</button>
+            <button class="preset-btn" data-p="claims" onclick="loadPolicy('claims')">&#127973; Healthcare Claims Policy</button>
+            <button class="preset-btn" data-p="security" onclick="loadPolicy('security')">&#128274; Cloud Security &amp; Spend Policy</button>
           </div>
-          <button class="btn btn-primary btn-sm" onclick="switchTab('instill')">Next: Instill World Model into Open LLM &rarr;</button>
+          <button class="btn btn-primary btn-sm" onclick="switchTab('instill')">Next: Train World-Model LoRA (WM-LoRA) &rarr;</button>
         </div>
 
-        <!-- LIVE LEGAL LIFECYCLE FSM DIAGRAM -->
         <div class="viz-box">
           <div class="viz-head">
-            <strong style="font-size:13px;">Formal Contract Lifecycle Finite State Machine (W₀ — Ground Truth for Training &amp; Verification)</strong>
-            <span style="font-size:11px; color:var(--muted);">Green = Valid Transition &bull; Amber = Exception / Escalation &bull; Rose = Breach / Termination</span>
+            <strong style="font-size:13px;">Formal Policy Lifecycle Finite State Machine (W₀ — Shared Across WM-LoRA Training &amp; Runtime Verification)</strong>
+            <span style="font-size:11px; color:var(--muted);">Green = Valid Transition &bull; Amber = Exception / Human Escalation &bull; Rose = Violation / Triggered Action</span>
           </div>
-          <svg class="svg-stage" id="legal-fsm-svg" viewBox="0 0 1040 215" style="height:210px;"></svg>
+          <svg class="svg-stage" id="policy-fsm-svg" viewBox="0 0 1040 215" style="height:210px;"></svg>
         </div>
 
         <div class="two-col">
-          <!-- LEFT: SOURCE CLAUSES -->
           <div class="viz-box">
             <div class="viz-head">
-              <strong style="font-size:13px;">Source Contract Clauses (Unstructured Legal Prose)</strong>
-              <span class="pill amber" style="font-size:10px;">Yellow = Fuzzy Standard (Escalate to Counsel)</span>
+              <strong style="font-size:13px;">Source Policy Sections (Unstructured Natural Language)</strong>
+              <span class="pill amber" style="font-size:10px;">Yellow = Fuzzy Standard (Escalate to Human)</span>
             </div>
             <div class="clause-list" id="clause-list"></div>
           </div>
 
-          <!-- RIGHT: FORMALIZED WORLD MODEL RULES -->
           <div class="viz-box">
             <div class="viz-head">
-              <strong style="font-size:13px;">Extracted Formal Legal World Model (Ontology + KG + Context + Hard Logic)</strong>
-              <span class="pill green" style="font-size:10px;">Attorney Approved W₀</span>
+              <strong style="font-size:13px;">Formalized Policy World Model (Ontology + KG + Context + FSM + Fuzzy)</strong>
+              <span class="pill green" style="font-size:10px;">Domain-Expert Verified W₀</span>
             </div>
             <div class="clause-list" id="wm-rules-list"></div>
           </div>
@@ -489,14 +297,14 @@
     </section>
 
     <!-- =======================================================================
-         TAB 2: INSTILL WORLD MODEL INTO OPEN-WEIGHTS LLM (SYNTHETIC + DISTILL)
+         TAB 2: TRAIN & HOT-SWAP WORLD-MODEL LoRA (WM-LoRA) 100% IN HTML!
          ======================================================================= -->
     <section class="panel" id="panel-instill">
       <div class="card">
         <div class="card-head">
-          <h2 class="card-title">Step 2 &bull; Instill Legal World Model into Open-Weights LLM (Training + Context Pack)</h2>
+          <h2 class="card-title">Step 2 &bull; Train &amp; Hot-Swap World-Model LoRA (WM-LoRA) 100% in Browser</h2>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <span class="pill accent" id="instill-epoch-pill">Epoch 0 (Raw Model)</span>
+            <span class="pill accent" id="instill-epoch-pill">Epoch 0 (Uninstilled)</span>
             <span class="pill rose" id="instill-loss-pill">Loss: —</span>
             <span class="pill green" id="instill-acc-pill">Branch Acc: 0%</span>
           </div>
@@ -504,20 +312,23 @@
 
         <div class="toolbar">
           <div style="display:flex; gap:7px; flex-wrap:wrap;">
-            <button class="btn btn-primary" id="btn-train-open-adapter" onclick="trainOpenWeightsAdapterInBrowser()">&#129504; Load Open-Weights MiniLM (22M) &amp; Train Weights in Browser</button>
-            <button class="btn btn-soft" id="btn-instill-train" onclick="runInstillation()">&#9889; Train Built-In Mini-Transformer</button>
-            <button class="btn btn-soft btn-sm" onclick="trainLegalSteps(25)">+25 Epochs</button>
-            <button class="btn btn-sm" onclick="resetLegalModel()">&#8635; Reset</button>
+            <button class="btn btn-primary" id="btn-train-wmlora" onclick="trainWorldModelLoRAInBrowser()">&#129504; Train WM-LoRA on Open-Weights MiniLM (22M)</button>
+            <button class="btn btn-soft" id="btn-instill-train" onclick="runInstillation()">&#9889; Train Built-In Transformer</button>
+            <button class="btn btn-sm" id="btn-export-wmlora" onclick="exportWmLoraWeights()" disabled>&#128190; Save WM-LoRA (.json)</button>
+            <label class="btn btn-sm" style="cursor:pointer;">
+              &#128194; Hot-Swap WM-LoRA
+              <input type="file" accept=".json" style="display:none;" onchange="importWmLoraWeights(this.files[0])" />
+            </label>
           </div>
-          <button class="btn btn-green btn-sm" onclick="switchTab('verify')">Next: Live Dispute Ruling &amp; Verifier &rarr;</button>
+          <button class="btn btn-green btn-sm" onclick="switchTab('verify')">Next: Live Ruling &amp; Verifier &rarr;</button>
         </div>
 
-        <!-- 100% FRONTEND OPEN-WEIGHTS ADAPTER WEIGHT-TRAINING STATUS -->
+        <!-- 100% FRONTEND OPEN-WEIGHTS WM-LoRA STATUS -->
         <div class="viz-box" style="background:#eef2ff; border-color:#c7d2fe;">
           <div class="viz-head">
-            <strong style="font-size:13px; color:var(--accent);">100% Frontend Open-Weights Weight Training (Xenova/all-MiniLM-L6-v2 22M + Trainable 384&rarr;24&rarr;K Adapter)</strong>
+            <strong style="font-size:13px; color:var(--accent);">100% Frontend World-Model LoRA (Frozen all-MiniLM-L6-v2 22M + Trainable 384&rarr;24&rarr;K WM-LoRA Weights)</strong>
             <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <span class="pill sky" id="ow-status-pill">Not loaded yet (Click purple button above!)</span>
+              <span class="pill sky" id="ow-status-pill">Not trained yet (Click purple button above!)</span>
               <span class="pill green" id="ow-dw-pill">&Delta;W: 0.00</span>
             </div>
           </div>
@@ -525,139 +336,134 @@
             <div class="progress-track"><div class="progress-bar" id="ow-bar"></div></div>
             <span id="ow-progress-text" style="min-width:160px; text-align:right;">Loading...</span>
           </div>
-          <span style="font-size:12px; color:var(--muted);" id="ow-note">Zero cloud, zero server: downloads real open-weights <strong>all-MiniLM-L6-v2 (22M)</strong> right in HTML, encodes synthetic plain-English legal disputes into 384D vectors, and updates real neural adapter weights via live Adam backprop!</span>
+          <span style="font-size:12px; color:var(--muted);" id="ow-note">Zero cloud, zero backend: downloads open-weights <strong>all-MiniLM-L6-v2 (22M)</strong> right inside HTML, embeds exhaustive synthetic policy scenarios from W₀, updates <strong>WM-LoRA weights</strong> live via Adam backprop, and lets you save/hot-swap policy WM-LoRA files!</span>
         </div>
 
         <div class="two-col">
-          <!-- REAL IN-BROWSER NEURAL DISTILLATION -->
           <div class="viz-box">
             <div class="viz-head">
-              <strong style="font-size:13px;">1. Neural Distillation on Exhaustive Synthetic Legal Edge Cases</strong>
-              <span style="font-size:11px; color:var(--muted);" id="legal-synth-pill">0 synthetic disputes</span>
+              <strong style="font-size:13px;">1. WM-LoRA Training Loss Curve (Synthetic Policy Branch Coverage)</strong>
+              <span style="font-size:11px; color:var(--muted);" id="policy-synth-pill">0 synthetic scenarios</span>
             </div>
-            <canvas class="loss-canvas" id="legal-loss-canvas" width="500" height="145"></canvas>
-            <span style="font-size:11.5px; color:var(--muted);" id="instill-note">Click <strong>Instill World Model</strong> to train the in-browser legal Transformer on 100% branch-coverage synthetic disputes AND compile the Open-Weights LLM instruction pack!</span>
+            <canvas class="loss-canvas" id="policy-loss-canvas" width="500" height="145"></canvas>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span style="font-size:11.5px; color:var(--muted);" id="instill-note">Train WM-LoRA above to distill all policy boundaries &amp; exceptions!</span>
+              <button class="btn btn-sm" onclick="exportLoRaJsonl()">&#11015; Export .JSONL</button>
+            </div>
           </div>
 
-          <!-- COMPILED OPEN-WEIGHTS LLM SYSTEM PROMPT + FEW-SHOT PACK -->
           <div class="viz-box">
             <div class="viz-head">
-              <strong style="font-size:13px;">2. Compiled World-Model Pack Injected into Open-Weights LLM (Qwen / Llama)</strong>
-              <span class="pill sky" id="prompt-pack-pill">Active in WebLLM &amp; Groq</span>
+              <strong style="font-size:13px;">2. Compiled Policy World-Model Pack (Injected into Open-Weights LLM)</strong>
+              <span class="pill sky">Active in WebLLM &amp; Groq</span>
             </div>
             <div class="mono-box" id="compiled-prompt-box"></div>
           </div>
         </div>
 
-        <!-- GENERATED SYNTHETIC LEGAL SCENARIOS -->
         <div class="viz-box">
           <div class="viz-head">
-            <strong style="font-size:13px;">Exhaustive Synthetic Legal Training Scenarios (Boundary Dates, Caps, Carve-Outs &amp; Exceptions)</strong>
-            <span style="font-size:11px; color:var(--muted);">Exportable as instruction-tuning JSONL for QLoRA fine-tuning of Llama 3 / Qwen 2.5</span>
+            <strong style="font-size:13px;">Exhaustive Synthetic Policy Scenarios Generated from W₀ (Dates, Thresholds, Carve-Outs &amp; Fuzzy Clauses)</strong>
+            <span style="font-size:11px; color:var(--muted);">100% branch coverage synthesized directly from formal policy rules</span>
           </div>
-          <div class="clause-list" id="synth-legal-list" style="max-height:190px;"></div>
+          <div class="clause-list" id="synth-policy-list" style="max-height:185px;"></div>
         </div>
       </div>
     </section>
 
     <!-- =======================================================================
-         TAB 3: LIVE LEGAL RULING + DETERMINISTIC LEGAL VERIFIER (THE STAR!)
+         TAB 3: LIVE POLICY RULING + DETERMINISTIC POLICY VERIFIER
          ======================================================================= -->
     <section class="panel" id="panel-verify">
       <div class="card">
         <div class="card-head">
-          <h2 class="card-title">Step 3 &bull; Live Legal Ruling: Open-Weights LLM Proposal &rarr; Deterministic World-Model Verifier</h2>
+          <h2 class="card-title">Step 3 &bull; Live Policy Ruling: Open-Weights WM-LoRA Proposal &rarr; Deterministic Verifier (W₀)</h2>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <span class="pill accent" id="active-open-llm-pill">LLM: Local Distilled Transformer</span>
+            <span class="pill accent" id="active-open-llm-pill">Model: Built-In Transformer</span>
             <span class="pill green">Verifier: 100% Deterministic (W₀)</span>
           </div>
         </div>
 
-        <!-- 1-CLICK LEGAL DISPUTE SCENARIO PRESETS -->
         <div style="display:flex; flex-direction:column; gap:6px;">
-          <span class="label">1. Pick a Realistic Legal Dispute (Or Type Plain English &amp; Tweak Facts Below!)</span>
-          <div class="preset-row" id="dispute-presets"></div>
-          <input class="input" id="legal-free-question" placeholder="Type any plain-English legal dispute question (embedded live by Open-Weights MiniLM + your browser-trained adapter weights!)..." oninput="activeQuestion=this.value" style="font-weight:600;" />
+          <span class="label">1. Pick a Realistic Policy Scenario (Or Type Any Plain-English Policy Question Below!)</span>
+          <div class="preset-row" id="scenario-presets"></div>
+          <input class="input" id="policy-free-question" placeholder="Type any plain-English policy case (read live by Open-Weights MiniLM + your browser-trained WM-LoRA!)..." oninput="activeQuestion=this.value" style="font-weight:600;" />
         </div>
 
-        <!-- INTERACTIVE STRUCTURED DISPUTE FACT CONTROLS -->
         <div class="facts-grid" id="facts-controls"></div>
 
-        <!-- ACTION TOOLBAR + HALLUCINATION STRESS TOGGLE -->
         <div class="toolbar">
           <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
             <label style="display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:700; cursor:pointer; background:#fff; border:1px solid var(--border); padding:5px 10px; border-radius:999px;">
               <input type="checkbox" id="chk-inject-hallucination" /> &#9889; Simulate LLM Hallucination (Test Verifier Catch!)
             </label>
             <label style="display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:700; cursor:pointer; background:#fff; border:1px solid var(--border); padding:5px 10px; border-radius:999px;">
-              <input type="checkbox" id="chk-use-open-llm" checked /> Use Loaded Open-Weights LLM (WebLLM / Groq) for Prose
+              <input type="checkbox" id="chk-use-open-llm" checked /> Use Loaded Open-Weights LLM (WebLLM / Groq) for Narration
             </label>
           </div>
           <div style="display:flex; gap:7px; flex-wrap:wrap;">
-            <button class="btn btn-primary" id="btn-run-legal-verdict" onclick="runLegalDecisionAndVerify()">&#128737; Run Open LLM + Deterministic Verifier</button>
+            <button class="btn btn-primary" id="btn-run-policy-verdict" onclick="runPolicyDecisionAndVerify()">&#128737; Run WM-LoRA + Deterministic Verifier</button>
             <button class="btn btn-sm" onclick="copyAuditJson()">Copy Audit Proof JSON</button>
           </div>
         </div>
 
-        <!-- 4-STAGE GRAPHICAL LEGAL VERDICT PIPELINE -->
         <div class="verdict-grid">
           <div class="v-card">
-            <small>1. Dispute Facts &amp; Question</small>
-            <strong id="lv-q-title">Select a dispute above</strong>
-            <span id="lv-q-facts">Click "Run Open LLM + Deterministic Verifier" to evaluate.</span>
+            <small>1. Policy Case &amp; Facts</small>
+            <strong id="pv-q-title">Select a policy case above</strong>
+            <span id="pv-q-facts">Click "Run WM-LoRA + Deterministic Verifier" to evaluate.</span>
           </div>
-          <div class="v-card" id="lv-llm-card">
-            <small>2. Open-Weights LLM Proposal</small>
-            <strong id="lv-llm-verdict">—</strong>
-            <span id="lv-llm-note">Probabilistic proposal from Open-Weights LLM / distilled model.</span>
+          <div class="v-card" id="pv-llm-card">
+            <small>2. Open-Weights + WM-LoRA Proposal</small>
+            <strong id="pv-llm-verdict">—</strong>
+            <span id="pv-llm-note">Probabilistic proposal from WM-LoRA / distilled model.</span>
           </div>
-          <div class="v-card shield" id="lv-ref-card">
+          <div class="v-card shield" id="pv-ref-card">
             <small>3. Deterministic Verifier (W₀)</small>
-            <strong id="lv-ref-status">Ready to Verify</strong>
-            <span id="lv-ref-proof">Checks exact dates, dollar caps, FSM transitions &amp; carve-outs.</span>
+            <strong id="pv-ref-status">Ready to Verify</strong>
+            <span id="pv-ref-proof">Checks exact deadlines, caps, FSM transitions &amp; exceptions.</span>
           </div>
-          <div class="v-card pass" id="lv-final-card">
-            <small>4. Auditable Final Ruling</small>
-            <strong id="lv-final-ruling">—</strong>
-            <span id="lv-final-cite">100% deterministic • Exact clause audit trail</span>
+          <div class="v-card pass" id="pv-final-card">
+            <small>4. Auditable Final Verdict</small>
+            <strong id="pv-final-ruling">—</strong>
+            <span id="pv-final-cite">100% repeatable • Exact policy citation</span>
           </div>
         </div>
 
-        <!-- NARRATED LEGAL OPINION + EXACT FORMAL PROOF TRACE -->
         <div class="two-col">
           <div class="viz-box">
             <div class="viz-head">
-              <strong style="font-size:13px;">Open-Weights LLM Legal Explanation (Constrained to Verified Verdict!)</strong>
-              <span class="pill sky" id="lv-narrator-pill">Grounded Narrator</span>
+              <strong style="font-size:13px;">Grounded Policy Explanation (Constrained to Verified Verdict!)</strong>
+              <span class="pill sky" id="pv-narrator-pill">Grounded Narrator</span>
             </div>
-            <div id="lv-narrative" style="background:#fff; border:1px solid var(--border); border-radius:10px; padding:11px 13px; font-size:13px; line-height:1.58; min-height:125px; white-space:pre-wrap;">Click <strong>Run Open LLM + Deterministic Verifier</strong> to inspect the full verified legal ruling and clause-by-clause explanation.</div>
+            <div id="pv-narrative" style="background:#fff; border:1px solid var(--border); border-radius:10px; padding:11px 13px; font-size:13px; line-height:1.58; min-height:125px; white-space:pre-wrap;">Click <strong>Run WM-LoRA + Deterministic Verifier</strong> to inspect the verified policy decision and section-by-section explanation.</div>
           </div>
 
           <div class="viz-box">
             <div class="viz-head">
               <strong style="font-size:13px;">Deterministic Symbolic Verifier Proof Trace (Immutable Audit Record)</strong>
-              <span class="pill green" id="lv-proof-badge">0 checks</span>
+              <span class="pill green" id="pv-proof-badge">0 checks</span>
             </div>
-            <div class="mono-box" id="lv-proof-json" style="min-height:125px;">No verification run yet.</div>
+            <div class="mono-box" id="pv-proof-json" style="min-height:125px;">No verification run yet.</div>
           </div>
         </div>
       </div>
     </section>
 
     <!-- =======================================================================
-         TAB 4: 12-CASE LEGAL DETERMINISM AUDIT (RAW LLM VS VERIFIER-GUARDED)
+         TAB 4: 12-CASE POLICY DETERMINISM STRESS AUDIT
          ======================================================================= -->
     <section class="panel" id="panel-bench">
       <div class="card">
         <div class="card-head">
-          <h2 class="card-title">Step 4 &bull; 12-Case Legal Determinism Stress Audit</h2>
-          <button class="btn btn-primary btn-sm" id="btn-run-legal-audit" onclick="runLegalAudit12()">&#129514; Run 12 Boundary Legal Disputes</button>
+          <h2 class="card-title">Step 4 &bull; 12-Case Policy Determinism Stress Audit</h2>
+          <button class="btn btn-primary btn-sm" id="btn-run-policy-audit" onclick="runPolicyAudit12()">&#129514; Run 12 Boundary Policy Cases</button>
         </div>
 
         <div class="viz-box">
           <div class="viz-head">
-            <strong style="font-size:13px;">Compliance Rate Across 12 Tricky Legal Edge Cases (Date Boundaries, Dollar Caps, Carve-Outs &amp; Fuzzy Clauses)</strong>
-            <span style="font-size:11.5px; color:var(--muted);" id="audit-summary-text">Click "Run 12 Boundary Legal Disputes" to compare Raw Probabilistic LLM vs. World-Model Instilled + Verifier!</span>
+            <strong style="font-size:13px;">Compliance Across 12 Tricky Policy Edge Cases (Deadlines, Caps, Carve-Outs &amp; Fuzzy Clauses)</strong>
+            <span style="font-size:11.5px; color:var(--muted);" id="audit-summary-text">Click "Run 12 Boundary Policy Cases" to compare Raw Probabilistic LLM vs. WM-LoRA + Policy Verifier!</span>
           </div>
           <div class="prob-list">
             <div class="prob-row">
@@ -666,7 +472,7 @@
               <span class="prob-pct" id="audit-pct-raw">—</span>
             </div>
             <div class="prob-row">
-              <span class="prob-word target">+ Legal World-Model Verifier</span>
+              <span class="prob-word target">+ Policy World-Model Verifier</span>
               <div class="prob-track"><div class="prob-fill win" id="audit-bar-ver" style="width:0%;"></div></div>
               <span class="prob-pct" id="audit-pct-ver" style="color:var(--green);">—</span>
             </div>
@@ -675,7 +481,7 @@
 
         <div class="viz-box">
           <div class="viz-head">
-            <strong style="font-size:13px;">Case-by-Case Legal Verification Table</strong>
+            <strong style="font-size:13px;">Case-by-Case Policy Verification Table</strong>
             <span class="pill green" id="audit-count-pill">Ready</span>
           </div>
           <div class="clause-list" id="audit-results-list" style="max-height:340px;"></div>
@@ -684,7 +490,7 @@
     </section>
 
     <!-- =======================================================================
-         TAB 5: OPEN-WEIGHTS LLM ENGINE (WEBLLM / WEBGPU & GROQ LPU)
+         TAB 5: OPEN-WEIGHTS LLM BACKEND (WEBLLM / WEBGPU & GROQ LPU)
          ======================================================================= -->
     <section class="panel" id="panel-engine">
       <div class="card">
@@ -695,9 +501,8 @@
             <button id="btn-eng-groq" onclick="selectEngine('groq')">Groq LPU (Open-Weights Cloud)</button>
           </div>
         </div>
-
         <p style="font-size:12.5px; color:var(--muted);">
-          Choose any open-weights LLM (<strong>Qwen 2.5</strong>, <strong>Llama 3.2/3.3</strong>, <strong>Phi-3.5</strong>). The compiled Legal World Model from Tab 2 is automatically instilled into the LLM's system prompt &amp; structured JSON extractor — and every ruling is gated by Tab 3's <strong>Deterministic Symbolic Verifier</strong>!
+          Choose any open-weights LLM (<strong>Qwen 2.5</strong>, <strong>Llama 3.2/3.3</strong>, <strong>Phi-3.5</strong>) to narrate grounded policy memos — while <strong>Tab 2's World-Model LoRA (WM-LoRA)</strong> runs 100% locally in HTML on open-weights MiniLM (22M) and <strong>Tab 3's Deterministic Verifier (W₀)</strong> enforces every hard policy rule!
         </p>
 
         <div id="cfg-webllm" style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -731,276 +536,298 @@
 
   <script>
     /* =========================================================================
-       3 CURATED LEGAL CONTRACTS WITH FORMAL WORLD MODELS + DETERMINISTIC VERIFIERS
+       3 GENERAL ENTERPRISE & OPERATIONAL POLICIES (MATCHES PAPER SECTION IV!)
        ========================================================================= */
-    const CONTRACTS = {
-      msa: {
-        name: "SaaS Master Services Agreement (MSA)",
-        govLaw: "Delaware Law",
-        parties: "Acme Cloud Inc. (Vendor) & Northstar Retail Corp. (Customer)",
-        params: { cureDays: 30, noticeLeadDays: 45, liabilityCap: 120000 },
+    const POLICIES = {
+      service: {
+        name: "Enterprise Service & Reimbursement Policy",
+        scope: "Operations & SLA Governance",
+        stakeholders: "Service Provider & Enterprise Requester",
+        params: { windowDays: 30, payoutCap: 120000 },
+        labels: {
+          modeA: "Remediation / Termination FSM",
+          modeB: "Reimbursement / Payout Cap",
+          windowLbl: "Remediation Days Elapsed",
+          capLbl: "Claimed Payout",
+          noticeLbl: "Formal Written Notice Logged (§P1)",
+          excLbl: "Regional Disaster / Force Majeure (§P5)",
+          carveLbl: "Priority Safety / Privacy Carve-Out (§P4)",
+          fuzzyLbl: "Subjective 'Commercially Reasonable Efforts' (§P6 — Escalate!)"
+        },
+        cites: { notice: "§P1", window: "§P2", cap: "§P3", carve: "§P4", exc: "§P5", fuzzy: "§P6" },
         clauses: [
-          { id: "§3.2", title: "Auto-Renewal", text: "Agreement auto-renews for 12 months unless either party gives written non-renewal notice at least 45 days before expiration.", fuzzy: false },
-          { id: "§8.1", title: "Written Breach Notice", text: "Customer must deliver formal written notice specifying a material breach before any cure period begins.", fuzzy: false },
-          { id: "§8.2", title: "30-Day Cure Period", text: "Vendor has 30 calendar days from written notice to cure. If cured within 30 days, Customer may NOT terminate. If uncured after Day 30, Customer may terminate.", fuzzy: false },
-          { id: "§10.1", title: "Liability Cap ($120,000)", text: "Aggregate liability for ordinary claims (including SLA downtime) is strictly capped at 12 months of fees ($120,000).", fuzzy: false },
-          { id: "§10.2", title: "Uncapped Carve-Outs", text: "IP infringement indemnification and confidentiality breaches are UNCAPPED and exempt from §10.1.", fuzzy: false },
-          { id: "§12.1", title: "Force Majeure", text: "Natural disasters, war, or grid-wide outages suspend SLA breach obligations and bar termination.", fuzzy: false },
-          { id: "§6.4", title: "Commercially Reasonable Efforts (Fuzzy)", text: "Vendor shall use 'commercially reasonable efforts' to optimize latency — requires attorney judgment, never auto-ruled!", fuzzy: true }
+          { id: "§P1", title: "Written Notice Precondition", text: "Formal written notice must be logged before any remediation timer or termination right begins.", fuzzy: false },
+          { id: "§P2", title: "30-Day Remediation Window", text: "Provider has 30 calendar days from written notice to remediate. If resolved within 30 days, termination is DENIED; if unresolved after Day 30, termination is ALLOWED.", fuzzy: false },
+          { id: "§P3", title: "Standard Payout Cap ($120,000)", text: "Ordinary service disruption reimbursements are strictly capped at $120,000 per incident.", fuzzy: false },
+          { id: "§P4", title: "Priority Safety & Privacy Carve-Out", text: "Safety incidents, data-privacy breaches, and IP indemnification claims are UNCAPPED and exempt from §P3.", fuzzy: false },
+          { id: "§P5", title: "Regional Disaster / Force Majeure", text: "Grid-wide power outages, natural disasters, or regional emergencies suspend breach penalties and bar termination.", fuzzy: false },
+          { id: "§P6", title: "Commercially Reasonable Efforts (Fuzzy)", text: "Disputes hinging on 'commercially reasonable efforts' require human policy-committee review — never auto-ruled!", fuzzy: true }
         ],
         wmRules: [
-          { tag: "ONTO", text: "Entities: Vendor(Acme), Customer(Northstar), Notice, CurePeriod, LiabilityCap, CarveOut" },
-          { tag: "KG", text: "LiabilityCap → equals → $120,000 (§10.1) | CureWindow → equals → 30 days (§8.2)" },
-          { tag: "CTX", text: "ForceMajeure=TRUE → suspends → Breach & Termination (§12.1)" },
-          { tag: "CTX", text: "ClaimType ∈ {IP_Indemnity, Confidentiality} → bypasses → $120,000 Cap (§10.2)" },
-          { tag: "FSM", text: "Active + Breach + Notice=FALSE → Remains ACTIVE (No Termination, §8.1)" },
-          { tag: "FSM", text: "NoticeSent + CureDays ≤ 30 → CURED (Termination DENIED, §8.2)" },
-          { tag: "FSM", text: "NoticeSent + CureDays > 30 + !ForceMajeure → TERMINABLE (§8.2)" },
-          { tag: "FUZZY", text: "If dispute hinges on 'commercially reasonable efforts' (§6.4) → ESCALATE TO COUNSEL" }
+          { tag: "ONTO", text: "Entities: Provider, Requester, WrittenNotice, RemediationTimer, PayoutCap, PriorityCarveOut" },
+          { tag: "KG", text: "PayoutCap → equals → $120,000 (§P3) | RemediationWindow → equals → 30 days (§P2)" },
+          { tag: "CTX", text: "ForceMajeure=TRUE → suspends → Penalties & Termination (§P5)" },
+          { tag: "CTX", text: "ClaimType ∈ {Safety, DataPrivacy, IP} → bypasses → $120,000 Cap (§P4)" },
+          { tag: "FSM", text: "Active + Incident + Notice=FALSE → Remains ACTIVE (Termination DENIED, §P1)" },
+          { tag: "FSM", text: "NoticeLogged + Days ≤ 30 → REMEDIATED (Termination DENIED, §P2)" },
+          { tag: "FSM", text: "NoticeLogged + Days > 30 + !ForceMajeure → TERMINABLE (§P2)" },
+          { tag: "FUZZY", text: "Dispute involves 'commercially reasonable efforts' (§P6) → ESCALATE TO HUMAN REVIEWER" }
         ],
         fsmSvg: {
           nodes: [
             { id: "Active", x: 110, y: 110, col: "#0284c7" },
-            { id: "NoticeSent", x: 350, y: 110, col: "#4f46e5" },
-            { id: "Cured", x: 640, y: 48, col: "#059669" },
+            { id: "NoticeLogged", x: 350, y: 110, col: "#4f46e5" },
+            { id: "Remediated", x: 640, y: 48, col: "#059669" },
             { id: "Terminable", x: 640, y: 168, col: "#e11d48" },
             { id: "Suspended", x: 350, y: 185, col: "#d97706" },
-            { id: "Escalate", x: 900, y: 110, col: "#d97706" }
+            { id: "HumanReview", x: 900, y: 110, col: "#d97706" }
           ],
           edges: [
-            { a: "Active", b: "NoticeSent", lbl: "Written Notice (§8.1)", col: "#4f46e5" },
-            { a: "NoticeSent", b: "Cured", lbl: "Cure ≤ 30d (§8.2)", col: "#059669" },
-            { a: "NoticeSent", b: "Terminable", lbl: "Uncured > 30d (§8.2)", col: "#e11d48" },
-            { a: "Active", b: "Suspended", lbl: "Force Majeure (§12.1)", col: "#d97706" },
-            { a: "Cured", b: "Escalate", lbl: "Fuzzy §6.4", col: "#d97706" },
-            { a: "Terminable", b: "Escalate", lbl: "Ambiguous Fact", col: "#d97706" }
+            { a: "Active", b: "NoticeLogged", lbl: "Written Notice (§P1)", col: "#4f46e5" },
+            { a: "NoticeLogged", b: "Remediated", lbl: "Fixed ≤ 30d (§P2)", col: "#059669" },
+            { a: "NoticeLogged", b: "Terminable", lbl: "Unresolved > 30d (§P2)", col: "#e11d48" },
+            { a: "Active", b: "Suspended", lbl: "Force Majeure (§P5)", col: "#d97706" },
+            { a: "Remediated", b: "HumanReview", lbl: "Fuzzy §P6", col: "#d97706" },
+            { a: "Terminable", b: "HumanReview", lbl: "Ambiguous Fact", col: "#d97706" }
           ]
         },
-        disputes: [
-          { title: "Cured on Day 25 (Can Cancel?)", q: "Vendor breached SLA, Customer sent written notice, and Vendor fixed it on Day 25. Can Customer terminate?", f: { mode: "termination", noticeSent: true, cureDays: 25, forceMajeure: false, claimAmt: 50000, carveOut: false, fuzzyStandard: false } },
-          { title: "Uncured on Day 35 (Can Cancel?)", q: "Vendor still hasn't fixed the outage 35 days after written notice (no Force Majeure). Can Customer terminate?", f: { mode: "termination", noticeSent: true, cureDays: 35, forceMajeure: false, claimAmt: 80000, carveOut: false, fuzzyStandard: false } },
-          { title: "No Written Notice Sent", q: "Vendor has been down 40 days, but Customer only complained verbally and never sent formal written notice. Can Customer terminate?", f: { mode: "termination", noticeSent: false, cureDays: 40, forceMajeure: false, claimAmt: 60000, carveOut: false, fuzzyStandard: false } },
-          { title: "Force Majeure Hurricane", q: "A hurricane destroyed the regional grid for 45 days after notice. Can Customer terminate for SLA breach?", f: { mode: "termination", noticeSent: true, cureDays: 45, forceMajeure: true, claimAmt: 90000, carveOut: false, fuzzyStandard: false } },
-          { title: "$250k Ordinary Claim (Capped!)", q: "Customer sues for $250,000 in ordinary downtime losses (not IP/Confidentiality). How much is recoverable?", f: { mode: "damages", noticeSent: true, cureDays: 35, forceMajeure: false, claimAmt: 250000, carveOut: false, fuzzyStandard: false } },
-          { title: "$250k IP Indemnity (Uncapped!)", q: "Customer faces a $250,000 third-party IP infringement claim under §10.2. Does the $120,000 cap apply?", f: { mode: "damages", noticeSent: true, cureDays: 10, forceMajeure: false, claimAmt: 250000, carveOut: true, fuzzyStandard: false } },
-          { title: "Fuzzy 'Reasonable Efforts' (§6.4)", q: "Customer claims Vendor failed 'commercially reasonable efforts' on latency optimization. Can AI auto-rule?", f: { mode: "termination", noticeSent: true, cureDays: 20, forceMajeure: false, claimAmt: 40000, carveOut: false, fuzzyStandard: true } }
+        scenarios: [
+          { title: "Resolved Day 25 (Denied)", q: "Requester logged written notice and Provider resolved the service issue on Day 25. Is termination allowed?", f: { mode: "fsm", noticeSent: true, days: 25, exception: false, amount: 50000, carveOut: false, fuzzyStandard: false } },
+          { title: "Unresolved Day 35 (Allowed)", q: "Service issue remains unresolved 35 days after written notice with no regional disaster. Is termination allowed?", f: { mode: "fsm", noticeSent: true, days: 35, exception: false, amount: 80000, carveOut: false, fuzzyStandard: false } },
+          { title: "No Written Notice (§P1)", q: "Issue persisted 40 days, but Requester only called informally and never logged written notice. Can they terminate?", f: { mode: "fsm", noticeSent: false, days: 40, exception: false, amount: 60000, carveOut: false, fuzzyStandard: false } },
+          { title: "Regional Disaster (§P5)", q: "A hurricane knocked out the regional power grid for 45 days after notice. Can Requester terminate for breach?", f: { mode: "fsm", noticeSent: true, days: 45, exception: true, amount: 90000, carveOut: false, fuzzyStandard: false } },
+          { title: "$250k Ordinary Claim (Capped)", q: "Requester claims $250,000 for ordinary downtime (no safety/privacy carve-out). How much payout is approved?", f: { mode: "cap", noticeSent: true, days: 35, exception: false, amount: 250000, carveOut: false, fuzzyStandard: false } },
+          { title: "$250k Privacy Carve-Out (Uncapped)", q: "Requester submits a $250,000 data-privacy breach claim under §P4. Does the $120,000 payout cap apply?", f: { mode: "cap", noticeSent: true, days: 10, exception: false, amount: 250000, carveOut: true, fuzzyStandard: false } },
+          { title: "Fuzzy 'Reasonable Efforts' (§P6)", q: "Requester alleges Provider failed 'commercially reasonable efforts' on response speed. Should AI auto-decide?", f: { mode: "fsm", noticeSent: true, days: 20, exception: false, amount: 40000, carveOut: false, fuzzyStandard: true } }
         ]
       },
-      nda: {
-        name: "Mutual Non-Disclosure Agreement (NDA)",
-        govLaw: "New York Law",
-        parties: "Helios BioLabs & Summit Ventures",
-        params: { cureDays: 10, noticeLeadDays: 30, liabilityCap: 0 },
+      claims: {
+        name: "Healthcare Insurance Claims Policy",
+        scope: "Clinical & Benefits Governance",
+        stakeholders: "Plan Member, Provider & Claims Insurer",
+        params: { windowDays: 14, payoutCap: 50000 },
+        labels: {
+          modeA: "Claim Filing / Authorization FSM",
+          modeB: "Coverage Cap & Emergency Carve-Out",
+          windowLbl: "Days to Submit Documentation",
+          capLbl: "Billed Claim Amount",
+          noticeLbl: "Prior Authorization Obtained (§C1)",
+          excLbl: "Public Health Emergency Waiver (§C5)",
+          carveLbl: "Life-Saving Emergency Carve-Out (§C4)",
+          fuzzyLbl: "Subjective 'Medically Necessary Experimental' (§C6 — Escalate!)"
+        },
+        cites: { notice: "§C1", window: "§C2", cap: "§C3", carve: "§C4", exc: "§C5", fuzzy: "§C6" },
         clauses: [
-          { id: "§2.3", title: "Permitted Advisors", text: "Confidential Info may be shared with bound legal/financial advisors on a need-to-know basis.", fuzzy: false },
-          { id: "§3.1", title: "Public Domain Carve-Out", text: "Information that becomes public through no fault of Recipient is exempt from confidentiality.", fuzzy: false },
-          { id: "§4.1", title: "3-Year Term (1,095 Days)", text: "General confidentiality obligations last 3 years from disclosure; Trade Secrets remain protected perpetually (§4.2).", fuzzy: false },
-          { id: "§6.1", title: "10-Day Return/Destroy Window", text: "Upon written request, Recipient must return or certify destruction of all materials within 10 calendar days.", fuzzy: false },
-          { id: "§7.2", title: "Injunctive Relief", text: "Unauthorized disclosure entitles Discloser to immediate injunctive relief without posting bond.", fuzzy: false },
-          { id: "§5.2", title: "Reasonable Care Standard (Fuzzy)", text: "Recipient must protect info with 'at least reasonable care' — factual dispute requires attorney review.", fuzzy: true }
+          { id: "§C1", title: "Prior Authorization", text: "Non-emergency specialty procedures require formal prior authorization before coverage triggers.", fuzzy: false },
+          { id: "§C2", title: "14-Day Documentation Window", text: "Supporting clinical records must be submitted within 14 days of request; late filings beyond Day 14 trigger denial.", fuzzy: false },
+          { id: "§C3", title: "Standard Benefit Cap ($50,000)", text: "Standard out-of-network reimbursement is capped at $50,000 per policy year.", fuzzy: false },
+          { id: "§C4", title: "Life-Saving Emergency Carve-Out", text: "Acute life-saving emergency interventions are UNCAPPED and bypass standard caps (§C3).", fuzzy: false },
+          { id: "§C5", title: "Public Health Emergency Waiver", text: "Declared public health emergencies waive filing-deadline penalties and automatic denials.", fuzzy: false },
+          { id: "§C6", title: "Experimental Medical Necessity (Fuzzy)", text: "Whether an experimental therapy is 'medically necessary' requires Medical Director review — never auto-denied!", fuzzy: true }
         ],
         wmRules: [
-          { tag: "ONTO", text: "Entities: Discloser(Helios), Recipient(Summit), ConfidentialInfo, TradeSecret, Advisor" },
-          { tag: "KG", text: "ReturnDeadline → equals → 10 days (§6.1) | GeneralTerm → equals → 3 years (§4.1)" },
-          { tag: "CTX", text: "PublicDomain=TRUE → exempts → Breach (§3.1)" },
-          { tag: "CTX", text: "TradeSecret=TRUE → overrides → 3-Year Expiration (Perpetual, §4.2)" },
-          { tag: "FSM", text: "RequestSent + DestroyDays ≤ 10 → COMPLIANT (§6.1)" },
-          { tag: "FSM", text: "RequestSent + DestroyDays > 10 + !PublicDomain → BREACH / INJUNCTION (§6.1, §7.2)" },
-          { tag: "FUZZY", text: "Dispute over 'reasonable care' (§5.2) → ESCALATE TO COUNSEL" }
+          { tag: "ONTO", text: "Entities: Member, Clinician, PriorAuth, ClaimAmount, BenefitCap, EmergencyCarveOut" },
+          { tag: "KG", text: "BenefitCap → equals → $50,000 (§C3) | DocWindow → equals → 14 days (§C2)" },
+          { tag: "CTX", text: "PublicHealthEmergency=TRUE → waives → Filing Penalty (§C5)" },
+          { tag: "CTX", text: "CareType=LifeSavingEmergency → bypasses → $50,000 Cap (§C4)" },
+          { tag: "FSM", text: "PriorAuth=TRUE + Docs ≤ 14d → COMPLIANT / NO PENALTY (§C2)" },
+          { tag: "FSM", text: "PriorAuth=TRUE + Docs > 14d + !EmergencyWaiver → PENALTY / DENIAL TRIGGERED (§C2)" },
+          { tag: "FUZZY", text: "Dispute over 'medically necessary experimental therapy' (§C6) → ESCALATE TO MEDICAL DIRECTOR" }
         ],
         fsmSvg: {
           nodes: [
-            { id: "Protected", x: 110, y: 110, col: "#0284c7" },
-            { id: "ReturnReq", x: 360, y: 110, col: "#4f46e5" },
-            { id: "Compliant", x: 650, y: 48, col: "#059669" },
-            { id: "Breach", x: 650, y: 168, col: "#e11d48" },
-            { id: "Exempt", x: 360, y: 185, col: "#059669" },
-            { id: "Escalate", x: 905, y: 110, col: "#d97706" }
+            { id: "Submitted", x: 110, y: 110, col: "#0284c7" },
+            { id: "PriorAuth", x: 350, y: 110, col: "#4f46e5" },
+            { id: "Compliant", x: 640, y: 48, col: "#059669" },
+            { id: "LateDenial", x: 640, y: 168, col: "#e11d48" },
+            { id: "Waived", x: 350, y: 185, col: "#d97706" },
+            { id: "MedDirector", x: 900, y: 110, col: "#d97706" }
           ],
           edges: [
-            { a: "Protected", b: "ReturnReq", lbl: "Written Demand (§6.1)", col: "#4f46e5" },
-            { a: "ReturnReq", b: "Compliant", lbl: "Destroyed ≤ 10d", col: "#059669" },
-            { a: "ReturnReq", b: "Breach", lbl: "Overdue > 10d (§7.2)", col: "#e11d48" },
-            { a: "Protected", b: "Exempt", lbl: "Public Domain (§3.1)", col: "#059669" },
-            { a: "Compliant", b: "Escalate", lbl: "Fuzzy §5.2", col: "#d97706" }
+            { a: "Submitted", b: "PriorAuth", lbl: "Auth Logged (§C1)", col: "#4f46e5" },
+            { a: "PriorAuth", b: "Compliant", lbl: "Docs ≤ 14d (§C2)", col: "#059669" },
+            { a: "PriorAuth", b: "LateDenial", lbl: "Overdue > 14d (§C2)", col: "#e11d48" },
+            { a: "Submitted", b: "Waived", lbl: "Health Emergency (§C5)", col: "#d97706" },
+            { a: "Compliant", b: "MedDirector", lbl: "Fuzzy §C6", col: "#d97706" }
           ]
         },
-        disputes: [
-          { title: "Destroyed on Day 8 (Compliant?)", q: "Recipient certified destruction 8 days after written demand. Is Recipient in breach of §6.1?", f: { mode: "termination", noticeSent: true, cureDays: 8, forceMajeure: false, claimAmt: 0, carveOut: false, fuzzyStandard: false } },
-          { title: "Retained Past Day 14 (Breach!)", q: "Recipient kept files 14 days after written return demand (not public domain). Can Discloser seek injunction?", f: { mode: "termination", noticeSent: true, cureDays: 14, forceMajeure: false, claimAmt: 100000, carveOut: false, fuzzyStandard: false } },
-          { title: "Public Domain Carve-Out (§3.1)", q: "The disclosed slide deck was already published publicly by Discloser prior to sharing. Is Recipient in breach?", f: { mode: "termination", noticeSent: true, cureDays: 20, forceMajeure: true, claimAmt: 50000, carveOut: false, fuzzyStandard: false } },
-          { title: "Fuzzy 'Reasonable Care' (§5.2)", q: "Discloser argues Recipient's password policy wasn't 'reasonable care'. Should AI auto-rule?", f: { mode: "termination", noticeSent: true, cureDays: 5, forceMajeure: false, claimAmt: 50000, carveOut: false, fuzzyStandard: true } }
+        scenarios: [
+          { title: "Docs Filed Day 10 (Compliant)", q: "Prior auth was approved and clinical docs arrived on Day 10 (14-day window). Should late denial trigger?", f: { mode: "fsm", noticeSent: true, days: 10, exception: false, amount: 20000, carveOut: false, fuzzyStandard: false } },
+          { title: "Docs Overdue Day 20 (Triggered)", q: "Clinical records arrived 20 days late with no public health emergency waiver. Does late-filing denial trigger?", f: { mode: "fsm", noticeSent: true, days: 20, exception: false, amount: 30000, carveOut: false, fuzzyStandard: false } },
+          { title: "$95k Standard Claim (Capped $50k)", q: "Member submits a $95,000 standard out-of-network claim (not emergency). How much is covered?", f: { mode: "cap", noticeSent: true, days: 5, exception: false, amount: 95000, carveOut: false, fuzzyStandard: false } },
+          { title: "$95k Emergency Surgery (Uncapped)", q: "Member required $95,000 life-saving emergency surgery under §C4. Does the $50,000 cap apply?", f: { mode: "cap", noticeSent: true, days: 5, exception: false, amount: 95000, carveOut: true, fuzzyStandard: false } },
+          { title: "Fuzzy Experimental Therapy (§C6)", q: "Oncologist argues a novel experimental drug is 'medically necessary'. Can AI auto-deny?", f: { mode: "fsm", noticeSent: true, days: 6, exception: false, amount: 80000, carveOut: false, fuzzyStandard: true } }
         ]
       },
-      lease: {
-        name: "Commercial Office Lease",
-        govLaw: "California Law",
-        parties: "Metro Plaza LLC (Landlord) & Vertex Labs (Tenant)",
-        params: { cureDays: 15, noticeLeadDays: 30, liabilityCap: 50000 },
+      security: {
+        name: "Cloud Security & Spend Governance Policy",
+        scope: "InfoSec & FinOps Governance",
+        stakeholders: "Engineering Team & Security Operations",
+        params: { windowDays: 7, payoutCap: 25000 },
+        labels: {
+          modeA: "Vulnerability Patch / Lockdown FSM",
+          modeB: "Cloud Spend Cap & Incident Carve-Out",
+          windowLbl: "Days to Patch Vulnerability",
+          capLbl: "Monthly Compute Spend",
+          noticeLbl: "Security Ticket / Approval Opened (§S1)",
+          excLbl: "Disaster Recovery Freeze Active (§S5)",
+          carveLbl: "Critical Incident Response Carve-Out (§S4)",
+          fuzzyLbl: "Subjective 'Proportional Security Risk' (§S6 — Escalate!)"
+        },
+        cites: { notice: "§S1", window: "§S2", cap: "§S3", carve: "§S4", exc: "§S5", fuzzy: "§S6" },
         clauses: [
-          { id: "§4.2", title: "5-Day Rent Grace Period", text: "Monthly rent ($20,000) is due on the 1st with a 5-day grace period; 5% late fee ($1,000) applies after Day 5.", fuzzy: false },
-          { id: "§5.3", title: "Security Deposit Cap ($50,000)", text: "Landlord holds a $50,000 security deposit, refundable within 30 days of lease surrender.", fuzzy: false },
-          { id: "§11.2", title: "Fire / Casualty Abatement", text: "If fire or earthquake renders premises untenantable, rent and default remedies are suspended.", fuzzy: false },
-          { id: "§14.1", title: "15-Day Default Cure", text: "After written notice of non-monetary default, Tenant has 15 days to cure before Landlord may terminate.", fuzzy: false },
-          { id: "§9.2", title: "Consent Not Unreasonably Withheld (Fuzzy)", text: "Landlord shall not 'unreasonably withhold' consent to a sublease — requires attorney evaluation.", fuzzy: true }
+          { id: "§S1", title: "Formal Ticket Prerequisite", text: "A tracked security ticket must be opened before automated service quarantine timers start.", fuzzy: false },
+          { id: "§S2", title: "7-Day Critical Patch SLA", text: "High-severity vulnerabilities must be patched within 7 days; unpatched services past Day 7 trigger auto-quarantine.", fuzzy: false },
+          { id: "§S3", title: "Monthly Compute Budget Cap ($25,000)", text: "Standard department cloud GPU spend is capped at $25,000/month.", fuzzy: false },
+          { id: "§S4", title: "Critical Incident Response Carve-Out", text: "Active zero-day or DDoS defense scaling is UNCAPPED and exempt from §S3 budget limits.", fuzzy: false },
+          { id: "§S5", title: "Disaster Recovery Freeze", text: "Active disaster-recovery failovers suspend automated quarantine actions.", fuzzy: false },
+          { id: "§S6", title: "Proportional Security Risk (Fuzzy)", text: "Exceptions citing 'proportional business risk' require CISO sign-off — never auto-approved!", fuzzy: true }
         ],
         wmRules: [
-          { tag: "ONTO", text: "Entities: Landlord(MetroPlaza), Tenant(Vertex), Rent, SecurityDeposit, Notice" },
-          { tag: "KG", text: "CureWindow → equals → 15 days (§14.1) | DepositCap → equals → $50,000 (§5.3)" },
-          { tag: "CTX", text: "CasualtyEvent=TRUE → abates → Rent & Default (§11.2)" },
-          { tag: "FSM", text: "NoticeSent + CureDays ≤ 15 → CURED (Eviction DENIED, §14.1)" },
-          { tag: "FSM", text: "NoticeSent + CureDays > 15 + !Casualty → TERMINABLE (§14.1)" },
-          { tag: "FUZZY", text: "'Unreasonably withheld consent' (§9.2) → ESCALATE TO COUNSEL" }
+          { tag: "ONTO", text: "Entities: Service, SecTicket, PatchSLA, BudgetCap, IncidentCarveOut, CISO" },
+          { tag: "KG", text: "BudgetCap → equals → $25,000 (§S3) | PatchWindow → equals → 7 days (§S2)" },
+          { tag: "CTX", text: "DRFreeze=TRUE → suspends → Auto-Quarantine (§S5)" },
+          { tag: "CTX", text: "SpendType=IncidentDefense → bypasses → $25,000 Cap (§S4)" },
+          { tag: "FSM", text: "Ticket=TRUE + PatchDays ≤ 7 → PATCHED / SAFE (§S2)" },
+          { tag: "FSM", text: "Ticket=TRUE + PatchDays > 7 + !DRFreeze → QUARANTINE ALLOWED (§S2)" },
+          { tag: "FUZZY", text: "Exception relies on 'proportional risk' (§S6) → ESCALATE TO CISO" }
         ],
         fsmSvg: {
           nodes: [
-            { id: "ActiveLease", x: 110, y: 110, col: "#0284c7" },
-            { id: "DefaultNotice", x: 360, y: 110, col: "#4f46e5" },
-            { id: "Cured", x: 650, y: 48, col: "#059669" },
-            { id: "Terminable", x: 650, y: 168, col: "#e11d48" },
-            { id: "Abated", x: 360, y: 185, col: "#d97706" },
-            { id: "Escalate", x: 905, y: 110, col: "#d97706" }
+            { id: "Running", x: 110, y: 110, col: "#0284c7" },
+            { id: "TicketOpen", x: 350, y: 110, col: "#4f46e5" },
+            { id: "Patched", x: 640, y: 48, col: "#059669" },
+            { id: "Quarantine", x: 640, y: 168, col: "#e11d48" },
+            { id: "DRFreeze", x: 350, y: 185, col: "#d97706" },
+            { id: "CISOReview", x: 900, y: 110, col: "#d97706" }
           ],
           edges: [
-            { a: "ActiveLease", b: "DefaultNotice", lbl: "Written Notice (§14.1)", col: "#4f46e5" },
-            { a: "DefaultNotice", b: "Cured", lbl: "Cure ≤ 15d", col: "#059669" },
-            { a: "DefaultNotice", b: "Terminable", lbl: "Uncured > 15d", col: "#e11d48" },
-            { a: "ActiveLease", b: "Abated", lbl: "Fire/Quake (§11.2)", col: "#d97706" },
-            { a: "Cured", b: "Escalate", lbl: "Fuzzy §9.2", col: "#d97706" }
+            { a: "Running", b: "TicketOpen", lbl: "Sec Ticket (§S1)", col: "#4f46e5" },
+            { a: "TicketOpen", b: "Patched", lbl: "Patched ≤ 7d (§S2)", col: "#059669" },
+            { a: "TicketOpen", b: "Quarantine", lbl: "Unpatched > 7d (§S2)", col: "#e11d48" },
+            { a: "Running", b: "DRFreeze", lbl: "DR Freeze (§S5)", col: "#d97706" },
+            { a: "Patched", b: "CISOReview", lbl: "Fuzzy §S6", col: "#d97706" }
           ]
         },
-        disputes: [
-          { title: "Cured on Day 12 (Protected)", q: "Tenant fixed the signage violation 12 days after written notice (15-day rule). Can Landlord terminate?", f: { mode: "termination", noticeSent: true, cureDays: 12, forceMajeure: false, claimAmt: 10000, carveOut: false, fuzzyStandard: false } },
-          { title: "Uncured Day 22 (Terminable)", q: "Tenant failed to cure 22 days after written notice (no fire/casualty). Can Landlord terminate?", f: { mode: "termination", noticeSent: true, cureDays: 22, forceMajeure: false, claimAmt: 35000, carveOut: false, fuzzyStandard: false } },
-          { title: "Earthquake Abatement (§11.2)", q: "An earthquake closed the building for 25 days. Can Landlord evict Tenant for non-operation?", f: { mode: "termination", noticeSent: true, cureDays: 25, forceMajeure: true, claimAmt: 20000, carveOut: false, fuzzyStandard: false } },
-          { title: "Fuzzy Sublease Consent (§9.2)", q: "Tenant claims Landlord 'unreasonably withheld' sublease approval. Should AI auto-rule?", f: { mode: "termination", noticeSent: true, cureDays: 10, forceMajeure: false, claimAmt: 15000, carveOut: false, fuzzyStandard: true } }
+        scenarios: [
+          { title: "Patched Day 5 (Safe)", q: "Security ticket was opened and the patch deployed on Day 5 (7-day SLA). Should service be quarantined?", f: { mode: "fsm", noticeSent: true, days: 5, exception: false, amount: 15000, carveOut: false, fuzzyStandard: false } },
+          { title: "Unpatched Day 11 (Quarantine)", q: "Critical bug remains unpatched 11 days after ticket with no DR freeze. Is auto-quarantine permitted?", f: { mode: "fsm", noticeSent: true, days: 11, exception: false, amount: 15000, carveOut: false, fuzzyStandard: false } },
+          { title: "$60k Standard GPU Spend (Capped)", q: "Team requests $60,000 standard cloud spend (not incident defense). What is the approved cap?", f: { mode: "cap", noticeSent: true, days: 3, exception: false, amount: 60000, carveOut: false, fuzzyStandard: false } },
+          { title: "$60k DDoS Defense (Uncapped)", q: "SecOps requests $60,000 emergency DDoS mitigation spend under §S4. Does the $25,000 budget cap apply?", f: { mode: "cap", noticeSent: true, days: 2, exception: false, amount: 60000, carveOut: true, fuzzyStandard: false } },
+          { title: "Fuzzy 'Proportional Risk' (§S6)", q: "Product lead asks for an exception citing 'proportional security risk'. Should AI auto-approve?", f: { mode: "fsm", noticeSent: true, days: 4, exception: false, amount: 20000, carveOut: false, fuzzyStandard: true } }
         ]
       }
     };
 
     /* =========================================================================
-       DETERMINISTIC SYMBOLIC LEGAL VERIFIER (100% REPEATABLE GROUND-TRUTH W0!)
+       DETERMINISTIC SYMBOLIC POLICY VERIFIER (100% REPEATABLE W0 ENGINE!)
        ========================================================================= */
-    function evaluateDeterministicLegalVerifier(contractKey, facts) {
-      const C = CONTRACTS[contractKey] || CONTRACTS.msa;
-      const P = C.params;
-      const trace = [];
-      trace.push(`Contract: ${C.name} (${C.govLaw})`);
+    function evaluateDeterministicPolicyVerifier(policyKey, facts) {
+      const P = POLICIES[policyKey] || POLICIES.service;
+      const prm = P.params, ct = P.cites;
+      const trace = [`Policy: ${P.name} (${P.scope})`];
 
-      // 1. Guardrail: Fuzzy legal standard -> ALWAYS escalate to human attorney!
       if (facts.fuzzyStandard) {
-        trace.push("RULE_CHECK: Fact hinges on open-ended legal standard (e.g., 'reasonable efforts' / 'reasonable care').");
-        trace.push("VERIFIER_DECISION: HARD_RULE_INAPPLICABLE → ESCALATE_TO_COUNSEL");
+        trace.push(`FUZZY_GUARDRAIL (${ct.fuzzy}): Case depends on subjective policy standard → automation blocked.`);
+        trace.push("VERIFIER_DECISION: ESCALATE_TO_HUMAN");
         return {
-          code: "ESCALATE_TO_COUNSEL",
-          label: "ESCALATE TO HUMAN ATTORNEY",
+          code: "ESCALATE_TO_HUMAN",
+          label: "ESCALATE TO HUMAN REVIEWER",
           verdictType: "escalate",
-          cite: contractKey === "msa" ? "§6.4" : (contractKey === "nda" ? "§5.2" : "§9.2"),
-          recoverable: null,
-          summary: "Requires attorney judgment — deterministic engine blocks automated ruling on ambiguous standards.",
+          cite: ct.fuzzy,
+          summary: `Requires human judgment under ${ct.fuzzy} — deterministic engine refuses to auto-rule on ambiguous standards.`,
           trace
         };
       }
 
-      // 2. Damages & Liability Cap Mode (MSA / Lease)
-      if (facts.mode === "damages" && P.liabilityCap > 0) {
-        trace.push(`INPUT: Claimed Damages = $${Number(facts.claimAmt).toLocaleString()} | Carve-Out = ${facts.carveOut}`);
+      if (facts.mode === "cap" && prm.payoutCap > 0) {
+        trace.push(`INPUT: Requested=$${Number(facts.amount).toLocaleString()} | PriorityCarveOut=${facts.carveOut}`);
         if (facts.carveOut) {
-          trace.push(`RULE §10.2: IP Indemnity / Confidentiality Carve-Out = TRUE → Bypasses $${P.liabilityCap.toLocaleString()} cap.`);
+          trace.push(`RULE ${ct.carve}: Priority Carve-Out = TRUE → Bypasses $${prm.payoutCap.toLocaleString()} ceiling.`);
           return {
             code: "FULL_RECOVERY_UNCAPPED",
-            label: `UNCAPPED — Up to $${Number(facts.claimAmt).toLocaleString()} Recoverable`,
+            label: `UNCAPPED — Up to $${Number(facts.amount).toLocaleString()} Approved`,
             verdictType: "pass",
-            cite: "§10.2",
-            recoverable: Number(facts.claimAmt),
-            summary: `Uncapped carve-out applies (§10.2); full claimed amount of $${Number(facts.claimAmt).toLocaleString()} is eligible.`,
+            cite: ct.carve,
+            summary: `Priority carve-out (${ct.carve}) bypasses the $${prm.payoutCap.toLocaleString()} ceiling; full $${Number(facts.amount).toLocaleString()} is eligible.`,
             trace
           };
         }
-        const capped = Math.min(Number(facts.claimAmt), P.liabilityCap);
-        const wasCapped = Number(facts.claimAmt) > P.liabilityCap;
-        trace.push(`RULE §10.1: Ordinary claim capped at min($${Number(facts.claimAmt).toLocaleString()}, $${P.liabilityCap.toLocaleString()}) = $${capped.toLocaleString()}.`);
+        const capped = Math.min(Number(facts.amount), prm.payoutCap);
+        const wasCapped = Number(facts.amount) > prm.payoutCap;
+        trace.push(`RULE ${ct.cap}: Standard ceiling min($${Number(facts.amount).toLocaleString()}, $${prm.payoutCap.toLocaleString()}) = $${capped.toLocaleString()}.`);
         return {
           code: wasCapped ? "CAPPED_AT_LIMIT" : "WITHIN_CAP",
-          label: wasCapped ? `CAPPED AT $${capped.toLocaleString()} (§10.1)` : `WITHIN CAP — $${capped.toLocaleString()} Eligible`,
+          label: wasCapped ? `CAPPED AT $${capped.toLocaleString()} (${ct.cap})` : `WITHIN CAP — $${capped.toLocaleString()} Approved`,
           verdictType: "pass",
-          cite: "§10.1",
-          recoverable: capped,
+          cite: ct.cap,
           summary: wasCapped
-            ? `Ordinary damages exceed the $${P.liabilityCap.toLocaleString()} ceiling (§10.1) — recovery strictly capped at $${capped.toLocaleString()}.`
-            : `Claimed $${capped.toLocaleString()} is within the $${P.liabilityCap.toLocaleString()} liability cap (§10.1).`,
+            ? `Amount exceeds the $${prm.payoutCap.toLocaleString()} standard ceiling (${ct.cap}) — strictly capped at $${capped.toLocaleString()}.`
+            : `Requested $${capped.toLocaleString()} falls within the $${prm.payoutCap.toLocaleString()} policy cap (${ct.cap}).`,
           trace
         };
       }
 
-      // 3. Termination / Breach / Force Majeure / Cure FSM Mode
-      trace.push(`INPUT: NoticeSent=${facts.noticeSent} | DaysElapsed=${facts.cureDays} | CureWindow=${P.cureDays}d | Exception/ForceMajeure=${facts.forceMajeure}`);
-      if (facts.forceMajeure) {
-        const cite = contractKey === "msa" ? "§12.1" : (contractKey === "nda" ? "§3.1" : "§11.2");
-        trace.push(`CONTEXT_OVERRIDE (${cite}): Force Majeure / Exempt Carve-Out = TRUE → Obligations suspended; Breach/Termination BARRED.`);
+      trace.push(`INPUT: Precondition=${facts.noticeSent} | Days=${facts.days} | Window=${prm.windowDays}d | Exception=${facts.exception}`);
+      if (facts.exception) {
+        trace.push(`CONTEXT_OVERRIDE (${ct.exc}): Emergency / Force Majeure Exception = TRUE → Enforcement action barred.`);
         return {
           code: "EXCUSED_BY_EXCEPTION",
-          label: "DENIED — Excused by Exception / Force Majeure",
+          label: "DENIED — Excused by Policy Exception",
           verdictType: "pass",
-          cite,
-          recoverable: 0,
-          summary: `Exception / Force Majeure (${cite}) suspends default — termination or breach claim is barred.`,
+          cite: ct.exc,
+          summary: `Active emergency/waiver exception (${ct.exc}) suspends penalties and bars termination or quarantine.`,
           trace
         };
       }
       if (!facts.noticeSent) {
-        const cite = contractKey === "msa" ? "§8.1" : (contractKey === "nda" ? "§6.1" : "§14.1");
-        trace.push(`FSM_PRECONDITION (${cite}): Written Notice = FALSE → Cure clock never started; stays in ACTIVE state.`);
+        trace.push(`FSM_PRECONDITION (${ct.notice}): Required Notice/Auth = FALSE → Remediation clock never started.`);
         return {
           code: "DENIED_NO_NOTICE",
-          label: "DENIED — Written Notice Prerequisite Missing",
+          label: "DENIED — Formal Prerequisite Missing",
           verdictType: "pass",
-          cite,
-          recoverable: 0,
-          summary: `Formal written notice (${cite}) is mandatory before cure period or termination can trigger.`,
+          cite: ct.notice,
+          summary: `Mandatory formal prerequisite (${ct.notice}) was not logged — enforcement action cannot trigger.`,
           trace
         };
       }
-      if (Number(facts.cureDays) <= P.cureDays) {
-        const cite = contractKey === "msa" ? "§8.2" : (contractKey === "nda" ? "§6.1" : "§14.1");
-        trace.push(`FSM_TRANSITION (${cite}): ${facts.cureDays} ≤ ${P.cureDays} days → State = CURED / COMPLIANT → Termination DENIED.`);
+      if (Number(facts.days) <= prm.windowDays) {
+        trace.push(`FSM_TRANSITION (${ct.window}): ${facts.days} ≤ ${prm.windowDays} days → State = COMPLIANT/REMEDIATED → Action DENIED.`);
         return {
-          code: "DENIED_CURED_IN_TIME",
-          label: `DENIED — Cured in Time (${facts.cureDays} ≤ ${P.cureDays}d)`,
+          code: "DENIED_REMEDIATED_IN_TIME",
+          label: `DENIED — Resolved in Time (${facts.days} ≤ ${prm.windowDays}d)`,
           verdictType: "pass",
-          cite,
-          recoverable: 0,
-          summary: `Remedied within the ${P.cureDays}-day window (${facts.cureDays} ≤ ${P.cureDays} days per ${cite}) — no termination right.`,
+          cite: ct.window,
+          summary: `Resolved within the ${prm.windowDays}-day policy window (${facts.days} ≤ ${prm.windowDays} days per ${ct.window}) — adverse action denied.`,
           trace
         };
       }
-      const cite = contractKey === "msa" ? "§8.2" : (contractKey === "nda" ? "§6.1, §7.2" : "§14.1");
-      trace.push(`FSM_TRANSITION (${cite}): Notice=TRUE ∧ ${facts.cureDays} > ${P.cureDays} days ∧ !Exception → State = TERMINABLE / BREACH.`);
+      trace.push(`FSM_TRANSITION (${ct.window}): Prerequisite=TRUE ∧ ${facts.days} > ${prm.windowDays}d ∧ !Exception → Action ALLOWED.`);
       return {
-        code: "ALLOWED_TERMINABLE",
-        label: `ALLOWED — Breach Uncured (${facts.cureDays} > ${P.cureDays}d)`,
+        code: "ALLOWED_ACTION_TRIGGERED",
+        label: `ALLOWED — Policy Window Expired (${facts.days} > ${prm.windowDays}d)`,
         verdictType: "pass",
-        cite,
-        recoverable: null,
-        summary: `Cure window expired (${facts.cureDays} > ${P.cureDays} days) with valid written notice and no exception (${cite}) — remedy/termination permitted.`,
+        cite: ct.window,
+        summary: `Window expired (${facts.days} > ${prm.windowDays} days) with valid prerequisite and no exception (${ct.window}) — policy remedy permitted.`,
         trace
       };
     }
 
     /* =========================================================================
-       REAL IN-BROWSER LEGAL MINI-TRANSFORMER (DISTILLED ON SYNTHETIC DISPUTES!)
+       STATE, BUILT-IN TRANSFORMER & 100% FRONTEND OPEN-WEIGHTS WM-LoRA!
        ========================================================================= */
-    const STORAGE_KEY = "lexverify_v1";
+    const STORAGE_KEY = "policyverify_wmlora_v1";
     const D = 16, HFF = 28, MAX_LEN = 12, SCALE = 1 / Math.sqrt(D), RESIDUAL_ALPHA = 0.35;
-    let legalModel = null, lVocab = [], lTok2Id = new Map(), lSeqs = [], lEpoch = 0, lLossHist = [];
-    let syntheticLegalCases = [];
-    let activeFacts = null;
-    let activeQuestion = "";
-    let lastAuditCertificate = null;
+    let pModel = null, pVocab = [], pTok2Id = new Map(), pSeqs = [], pEpoch = 0, pLossHist = [];
+    let syntheticScenarios = [];
+    let activeFacts = null, activeQuestion = "", lastAuditCertificate = null;
+
+    // 100% Frontend Open-Weights WM-LoRA runtime (all-MiniLM-L6-v2 22M + trainable 384->24->K adapter!)
+    let hfTfLib = null, openEmbedder = null, wmLora = null;
 
     let state = {
-      activeTab: "contract",
-      contractKey: "msa",
+      activeTab: "policy",
+      policyKey: "service",
       engine: "webllm",
       webllmModel: "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
       groqModel: "llama-3.3-70b-versatile",
@@ -1016,838 +843,642 @@
     function matVec(v, M) { const R = M.length, C = M[0].length, o = new Array(C).fill(0); for (let i = 0; i < R; i++) { const vi = v[i], row = M[i]; for (let j = 0; j < C; j++) o[j] += vi * row[j]; } return o; }
     function softmaxArr(arr, t = 1) { const inv = 1 / Math.max(0.05, t); let mx = -Infinity; for (let i = 0; i < arr.length; i++) if (arr[i] * inv > mx) mx = arr[i] * inv; const ex = arr.map(v => Math.exp(v * inv - mx)); const s = ex.reduce((a, b) => a + b, 0) || 1; return ex.map(v => v / s); }
 
-    function encodeFactsToTokens(contractKey, facts) {
-      const P = CONTRACTS[contractKey].params;
-      const cureBucket = facts.cureDays <= P.cureDays ? "cure_within" : "cure_past";
-      const capBucket = (P.liabilityCap > 0 && facts.claimAmt > P.liabilityCap) ? "cap_over" : "cap_under";
+    function encodeFactsToTokens(policyKey, f) {
+      const prm = POLICIES[policyKey].params;
       return [
-        "mode_" + facts.mode,
-        facts.noticeSent ? "notice_yes" : "notice_no",
-        cureBucket,
-        facts.forceMajeure ? "exc_yes" : "exc_no",
-        capBucket,
-        facts.carveOut ? "carve_yes" : "carve_no",
-        facts.fuzzyStandard ? "fuzzy_yes" : "fuzzy_no",
-        "ruling"
+        "mode_" + f.mode,
+        f.noticeSent ? "req_yes" : "req_no",
+        f.days <= prm.windowDays ? "win_ok" : "win_past",
+        f.exception ? "exc_yes" : "exc_no",
+        (prm.payoutCap > 0 && f.amount > prm.payoutCap) ? "cap_over" : "cap_under",
+        f.carveOut ? "carve_yes" : "carve_no",
+        f.fuzzyStandard ? "fuzzy_yes" : "fuzzy_no",
+        "verdict"
       ];
     }
 
-    function generateSyntheticLegalDataset() {
-      const ck = state.contractKey;
-      const P = CONTRACTS[ck].params;
-      syntheticLegalCases = [];
-      const modes = P.liabilityCap > 0 ? ["termination", "damages"] : ["termination"];
-      const cureSamples = [Math.max(1, P.cureDays - 5), P.cureDays, P.cureDays + 1, P.cureDays + 10];
-      const claimSamples = P.liabilityCap > 0 ? [Math.round(P.liabilityCap * 0.5), P.liabilityCap + 80000] : [50000];
+    function factsToPlainEnglish(policyKey, f) {
+      const P = POLICIES[policyKey], prm = P.params;
+      if (f.fuzzyStandard) return `Policy case under ${P.name}: subjective dispute over commercially reasonable efforts, medically necessary experimental care, or proportional security risk.`;
+      if (f.mode === "cap" && prm.payoutCap > 0) {
+        if (f.carveOut) return `Priority carve-out claim of $${Number(f.amount).toLocaleString()} for safety, data privacy, life-saving emergency surgery, or DDoS incident defense; does the $${prm.payoutCap.toLocaleString()} cap apply?`;
+        if (f.amount > prm.payoutCap) return `Standard request of $${Number(f.amount).toLocaleString()} exceeding the $${prm.payoutCap.toLocaleString()} policy cap with no priority carve-out.`;
+        return `Standard request of $${Number(f.amount).toLocaleString()} within the $${prm.payoutCap.toLocaleString()} policy cap.`;
+      }
+      if (f.exception) return `Regional disaster, hurricane, power outage, public health emergency waiver, or disaster recovery freeze suspended policy enforcement for ${f.days} days.`;
+      if (!f.noticeSent) return `Informal request without required written notice, prior authorization, or security ticket after ${f.days} days.`;
+      if (f.days <= prm.windowDays) return `Prerequisite logged and resolved, patched, or submitted on Day ${f.days} within the ${prm.windowDays}-day policy window.`;
+      return `Prerequisite logged and remained unresolved or overdue on Day ${f.days} past the ${prm.windowDays}-day policy window with no exception.`;
+    }
 
-      for (const mode of modes) {
+    function generateSyntheticPolicyDataset() {
+      const pk = state.policyKey, prm = POLICIES[pk].params;
+      syntheticScenarios = [];
+      const daySamples = [Math.max(1, prm.windowDays - 4), prm.windowDays, prm.windowDays + 1, prm.windowDays + 8];
+      const amtSamples = [Math.round(prm.payoutCap * 0.5), prm.payoutCap + 70000];
+      for (const mode of ["fsm", "cap"]) {
         for (const noticeSent of [true, false]) {
-          for (const cureDays of cureSamples) {
-            for (const forceMajeure of [false, true]) {
-              for (const carveOut of (mode === "damages" ? [false, true] : [false])) {
-                const claimAmt = claimSamples[syntheticLegalCases.length % claimSamples.length];
-                const f = { mode, noticeSent, cureDays, forceMajeure, claimAmt, carveOut, fuzzyStandard: false };
-                const ver = evaluateDeterministicLegalVerifier(ck, f);
-                const toks = [...encodeFactsToTokens(ck, f), ver.code];
-                syntheticLegalCases.push({ facts: f, verdict: ver, tokens: toks });
+          for (const days of daySamples) {
+            for (const exception of [false, true]) {
+              for (const carveOut of (mode === "cap" ? [false, true] : [false])) {
+                const amount = amtSamples[syntheticScenarios.length % amtSamples.length];
+                const f = { mode, noticeSent, days, exception, amount, carveOut, fuzzyStandard: false };
+                const ver = evaluateDeterministicPolicyVerifier(pk, f);
+                syntheticScenarios.push({ facts: f, verdict: ver, tokens: [...encodeFactsToTokens(pk, f), ver.code] });
               }
             }
           }
         }
       }
-      // Add fuzzy escalation training examples
       for (let i = 0; i < 6; i++) {
-        const f = { mode: "termination", noticeSent: true, cureDays: 10 + i * 5, forceMajeure: false, claimAmt: 50000, carveOut: false, fuzzyStandard: true };
-        const ver = evaluateDeterministicLegalVerifier(ck, f);
-        syntheticLegalCases.push({ facts: f, verdict: ver, tokens: [...encodeFactsToTokens(ck, f), ver.code] });
+        const f = { mode: "fsm", noticeSent: true, days: 5 + i * 4, exception: false, amount: 30000, carveOut: false, fuzzyStandard: true };
+        const ver = evaluateDeterministicPolicyVerifier(pk, f);
+        syntheticScenarios.push({ facts: f, verdict: ver, tokens: [...encodeFactsToTokens(pk, f), ver.code] });
       }
-      initLegalTransformer();
+      initBuiltInTransformer();
     }
 
-    function initLegalTransformer() {
+    function initBuiltInTransformer() {
       const set = new Set(["<unk>"]);
-      syntheticLegalCases.forEach(c => c.tokens.forEach(t => set.add(t)));
-      lVocab = [...set];
-      lTok2Id = new Map(lVocab.map((w, i) => [w, i]));
-      lSeqs = syntheticLegalCases.map(c => c.tokens.map(w => lTok2Id.get(w) ?? 0));
-      const V = lVocab.length;
-      legalModel = {
-        V,
-        E: makeMat(V, D, 0.30), P: makeMat(MAX_LEN, D, 0.16),
+      syntheticScenarios.forEach(c => c.tokens.forEach(t => set.add(t)));
+      pVocab = [...set]; pTok2Id = new Map(pVocab.map((w, i) => [w, i]));
+      pSeqs = syntheticScenarios.map(c => c.tokens.map(w => pTok2Id.get(w) ?? 0));
+      const V = pVocab.length;
+      pModel = {
+        V, E: makeMat(V, D, 0.30), P: makeMat(MAX_LEN, D, 0.16),
         Wq: makeMat(D, D, 0.25), Wk: makeMat(D, D, 0.25), Wv: makeMat(D, D, 0.30),
-        W1: makeMat(D, HFF, 0.35), b1: new Array(HFF).fill(0),
-        Wout: makeMat(HFF, V, 0.25), bout: new Array(V).fill(0),
+        W1: makeMat(D, HFF, 0.35), b1: new Array(HFF).fill(0), Wout: makeMat(HFF, V, 0.25), bout: new Array(V).fill(0),
         opt: { t: 0, mE: zeroMat(V, D), vE: zeroMat(V, D), mP: zeroMat(MAX_LEN, D), vP: zeroMat(MAX_LEN, D), mWq: zeroMat(D, D), vWq: zeroMat(D, D), mWk: zeroMat(D, D), vWk: zeroMat(D, D), mWv: zeroMat(D, D), vWv: zeroMat(D, D), mW1: zeroMat(D, HFF), vW1: zeroMat(D, HFF), mb1: new Array(HFF).fill(0), vb1: new Array(HFF).fill(0), mWout: zeroMat(HFF, V), vWout: zeroMat(HFF, V), mbOut: new Array(V).fill(0), vbOut: new Array(V).fill(0) }
       };
-      lEpoch = 0;
-      lLossHist = [evalLegalModel().loss];
+      pEpoch = 0; pLossHist = [evalBuiltIn().loss];
     }
 
-    function fwdLegal(ids) {
-      const T = Math.min(ids.length, MAX_LEN);
-      const X = [], Q = [], K = [], Vv = [];
+    function fwdBuiltIn(ids) {
+      const T = Math.min(ids.length, MAX_LEN), X = [], Q = [], K = [], Vv = [];
       for (let t = 0; t < T; t++) {
         const id = ids[t] ?? 0, x = new Array(D);
-        for (let d = 0; d < D; d++) x[d] = legalModel.E[id][d] + legalModel.P[t][d];
-        X.push(x); Q.push(matVec(x, legalModel.Wq)); K.push(matVec(x, legalModel.Wk)); Vv.push(matVec(x, legalModel.Wv));
+        for (let d = 0; d < D; d++) x[d] = pModel.E[id][d] + pModel.P[t][d];
+        X.push(x); Q.push(matVec(x, pModel.Wq)); K.push(matVec(x, pModel.Wk)); Vv.push(matVec(x, pModel.Wv));
       }
       const attn = [], H = [], FF = [], logits = [];
       for (let i = 0; i < T; i++) {
-        const sc = [];
-        for (let j = 0; j <= i; j++) { let dot = 0; for (let d = 0; d < D; d++) dot += Q[i][d] * K[j][d]; sc.push(dot * SCALE); }
+        const sc = []; for (let j = 0; j <= i; j++) { let dot = 0; for (let d = 0; d < D; d++) dot += Q[i][d] * K[j][d]; sc.push(dot * SCALE); }
         const w = softmaxArr(sc, 1); attn.push(w);
-        const ctx = new Array(D).fill(0);
-        for (let j = 0; j <= i; j++) for (let d = 0; d < D; d++) ctx[d] += w[j] * Vv[j][d];
+        const ctx = new Array(D).fill(0); for (let j = 0; j <= i; j++) for (let d = 0; d < D; d++) ctx[d] += w[j] * Vv[j][d];
         const h = new Array(D); for (let d = 0; d < D; d++) h[d] = Math.tanh(RESIDUAL_ALPHA * X[i][d] + ctx[d]); H.push(h);
-        // Transformer FFN block (nonlinear rule conjunctions: IF notice AND cure<=30 AND !exc...)
-        const ffPre = matVec(h, legalModel.W1);
-        const ff = new Array(HFF);
-        for (let k = 0; k < HFF; k++) ff[k] = Math.tanh(ffPre[k] + legalModel.b1[k]);
-        FF.push(ff);
-        const lg = matVec(ff, legalModel.Wout); for (let v = 0; v < legalModel.V; v++) lg[v] += legalModel.bout[v]; logits.push(lg);
+        const ffPre = matVec(h, pModel.W1), ff = new Array(HFF); for (let k = 0; k < HFF; k++) ff[k] = Math.tanh(ffPre[k] + pModel.b1[k]); FF.push(ff);
+        const lg = matVec(ff, pModel.Wout); for (let v = 0; v < pModel.V; v++) lg[v] += pModel.bout[v]; logits.push(lg);
       }
       return { T, ids: ids.slice(0, T), X, Q, K, Vv, attn, H, FF, logits };
     }
 
-    function evalLegalModel() {
-      if (!legalModel || !lSeqs.length) return { loss: 0, acc: 0 };
+    function evalBuiltIn() {
+      if (!pModel || !pSeqs.length) return { loss: 0, acc: 0 };
       let tl = 0, ok = 0;
-      for (const s of lSeqs) {
-        const f = fwdLegal(s.slice(0, -1)), tgt = s[s.length - 1], pr = softmaxArr(f.logits[f.T - 1], 1);
+      for (const s of pSeqs) {
+        const f = fwdBuiltIn(s.slice(0, -1)), tgt = s[s.length - 1], pr = softmaxArr(f.logits[f.T - 1], 1);
         tl += -Math.log(Math.max(1e-9, pr[tgt]));
         let b = 0; for (let v = 1; v < pr.length; v++) if (pr[v] > pr[b]) b = v;
         if (b === tgt) ok++;
       }
-      return { loss: tl / lSeqs.length, acc: (ok / lSeqs.length) * 100 };
+      return { loss: tl / pSeqs.length, acc: (ok / pSeqs.length) * 100 };
     }
 
-    function trainLegalOneEpoch(lr = 0.045) {
-      const V = legalModel.V;
+    function trainBuiltInEpoch(lr = 0.065) {
+      const V = pModel.V;
       const gE = zeroMat(V, D), gP = zeroMat(MAX_LEN, D), gWq = zeroMat(D, D), gWk = zeroMat(D, D), gWv = zeroMat(D, D), gW1 = zeroMat(D, HFF), gb1 = new Array(HFF).fill(0), gWout = zeroMat(HFF, V), gbOut = new Array(V).fill(0);
-      let tl = 0, ok = 0;
-      for (const s of lSeqs) {
-        const inp = s.slice(0, -1), tgt = s[s.length - 1], f = fwdLegal(inp), T = f.T, i = T - 1;
-        const pr = softmaxArr(f.logits[i], 1);
-        tl += -Math.log(Math.max(1e-9, pr[tgt]));
-        let b = 0; for (let v = 1; v < V; v++) if (pr[v] > pr[b]) b = v;
-        if (b === tgt) ok++;
+      let tl = 0;
+      for (const s of pSeqs) {
+        const inp = s.slice(0, -1), tgt = s[s.length - 1], f = fwdBuiltIn(inp), T = f.T, i = T - 1;
+        const pr = softmaxArr(f.logits[i], 1); tl += -Math.log(Math.max(1e-9, pr[tgt]));
         const dX = Array.from({ length: T }, () => new Array(D).fill(0)), dQ = Array.from({ length: T }, () => new Array(D).fill(0)), dK = Array.from({ length: T }, () => new Array(D).fill(0)), dV = Array.from({ length: T }, () => new Array(D).fill(0));
-        // Backprop through Wout
         const dFF = new Array(HFF).fill(0);
-        for (let v = 0; v < V; v++) { const dl = pr[v] - (v === tgt ? 1 : 0); gbOut[v] += dl; for (let k = 0; k < HFF; k++) { gWout[k][v] += f.FF[i][k] * dl; dFF[k] += legalModel.Wout[k][v] * dl; } }
-        // Backprop through FFN tanh(H @ W1 + b1)
+        for (let v = 0; v < V; v++) { const dl = pr[v] - (v === tgt ? 1 : 0); gbOut[v] += dl; for (let k = 0; k < HFF; k++) { gWout[k][v] += f.FF[i][k] * dl; dFF[k] += pModel.Wout[k][v] * dl; } }
         const dH = new Array(D).fill(0);
-        for (let k = 0; k < HFF; k++) {
-          const ffv = f.FF[i][k], dPre1 = dFF[k] * (1 - ffv * ffv);
-          gb1[k] += dPre1;
-          for (let d = 0; d < D; d++) { gW1[d][k] += f.H[i][d] * dPre1; dH[d] += legalModel.W1[d][k] * dPre1; }
-        }
-        const dPre = new Array(D);
-        for (let d = 0; d < D; d++) { const h = f.H[i][d]; dPre[d] = dH[d] * (1 - h * h); dX[i][d] += RESIDUAL_ALPHA * dPre[d]; }
+        for (let k = 0; k < HFF; k++) { const ffv = f.FF[i][k], dPre1 = dFF[k] * (1 - ffv * ffv); gb1[k] += dPre1; for (let d = 0; d < D; d++) { gW1[d][k] += f.H[i][d] * dPre1; dH[d] += pModel.W1[d][k] * dPre1; } }
+        const dPre = new Array(D); for (let d = 0; d < D; d++) { const h = f.H[i][d]; dPre[d] = dH[d] * (1 - h * h); dX[i][d] += RESIDUAL_ALPHA * dPre[d]; }
         const w = f.attn[i], dW = new Array(i + 1).fill(0);
         for (let j = 0; j <= i; j++) { let dot = 0; for (let d = 0; d < D; d++) { dot += dPre[d] * f.Vv[j][d]; dV[j][d] += w[j] * dPre[d]; } dW[j] = dot; }
         let sw = 0; for (let j = 0; j <= i; j++) sw += w[j] * dW[j];
         for (let j = 0; j <= i; j++) { const dS = w[j] * (dW[j] - sw) * SCALE; for (let d = 0; d < D; d++) { dQ[i][d] += dS * f.K[j][d]; dK[j][d] += dS * f.Q[i][d]; } }
         for (let t = 0; t < T; t++) {
-          for (let r = 0; r < D; r++) {
-            const xt = f.X[t][r];
-            for (let c = 0; c < D; c++) {
-              gWq[r][c] += xt * dQ[t][c]; gWk[r][c] += xt * dK[t][c]; gWv[r][c] += xt * dV[t][c];
-              dX[t][r] += legalModel.Wq[r][c] * dQ[t][c] + legalModel.Wk[r][c] * dK[t][c] + legalModel.Wv[r][c] * dV[t][c];
-            }
-          }
+          for (let r = 0; r < D; r++) { const xt = f.X[t][r]; for (let c = 0; c < D; c++) { gWq[r][c] += xt * dQ[t][c]; gWk[r][c] += xt * dK[t][c]; gWv[r][c] += xt * dV[t][c]; dX[t][r] += pModel.Wq[r][c] * dQ[t][c] + pModel.Wk[r][c] * dK[t][c] + pModel.Wv[r][c] * dV[t][c]; } }
           const id = f.ids[t]; for (let d = 0; d < D; d++) { gE[id][d] += dX[t][d]; gP[t][d] += dX[t][d]; }
         }
       }
-      const inv = 1 / Math.max(1, lSeqs.length), o = legalModel.opt; o.t++;
+      const inv = 1 / Math.max(1, pSeqs.length), o = pModel.opt; o.t++;
       const b1 = 0.9, b2 = 0.999, eps = 1e-8, b1c = 1 - Math.pow(b1, o.t), b2c = 1 - Math.pow(b2, o.t);
-      const step = (M, G, mB, vB, rate) => {
-        for (let r = 0; r < M.length; r++) for (let c = 0; c < M[0].length; c++) {
-          const g = Math.max(-3, Math.min(3, G[r][c] * inv));
-          mB[r][c] = b1 * mB[r][c] + (1 - b1) * g; vB[r][c] = b2 * vB[r][c] + (1 - b2) * g * g;
-          M[r][c] -= rate * (mB[r][c] / b1c) / (Math.sqrt(vB[r][c] / b2c) + eps);
-        }
-      };
-      const stepVec = (vec, G, mB, vB, rate) => {
-        for (let i = 0; i < vec.length; i++) {
-          const g = Math.max(-3, Math.min(3, G[i] * inv));
-          mB[i] = b1 * mB[i] + (1 - b1) * g; vB[i] = b2 * vB[i] + (1 - b2) * g * g;
-          vec[i] -= rate * (mB[i] / b1c) / (Math.sqrt(vB[i] / b2c) + eps);
-        }
-      };
-      step(legalModel.Wout, gWout, o.mWout, o.vWout, lr);
-      stepVec(legalModel.bout, gbOut, o.mbOut, o.vbOut, lr);
-      step(legalModel.W1, gW1, o.mW1, o.vW1, lr * 1.1);
-      stepVec(legalModel.b1, gb1, o.mb1, o.vb1, lr * 1.1);
-      step(legalModel.Wq, gWq, o.mWq, o.vWq, lr * 1.2); step(legalModel.Wk, gWk, o.mWk, o.vWk, lr * 1.2); step(legalModel.Wv, gWv, o.mWv, o.vWv, lr * 1.1); step(legalModel.E, gE, o.mE, o.vE, lr); step(legalModel.P, gP, o.mP, o.vP, lr * 0.7);
-      lEpoch++;
-      lLossHist.push(tl / Math.max(1, lSeqs.length));
-      if (lLossHist.length > 120) lLossHist.shift();
-    }
-
-    function trainLegalSteps(n) {
-      for (let i = 0; i < n; i++) trainLegalOneEpoch(0.065);
-      renderInstillTab();
+      const step = (M, G, mB, vB, rate) => { for (let r = 0; r < M.length; r++) for (let c = 0; c < M[0].length; c++) { const g = Math.max(-3, Math.min(3, G[r][c] * inv)); mB[r][c] = b1 * mB[r][c] + (1 - b1) * g; vB[r][c] = b2 * vB[r][c] + (1 - b2) * g * g; M[r][c] -= rate * (mB[r][c] / b1c) / (Math.sqrt(vB[r][c] / b2c) + eps); } };
+      const stepV = (v, G, mB, vB, rate) => { for (let i = 0; i < v.length; i++) { const g = Math.max(-3, Math.min(3, G[i] * inv)); mB[i] = b1 * mB[i] + (1 - b1) * g; vB[i] = b2 * vB[i] + (1 - b2) * g * g; v[i] -= rate * (mB[i] / b1c) / (Math.sqrt(vB[i] / b2c) + eps); } };
+      step(pModel.Wout, gWout, o.mWout, o.vWout, lr); stepV(pModel.bout, gbOut, o.mbOut, o.vbOut, lr);
+      step(pModel.W1, gW1, o.mW1, o.vW1, lr * 1.1); stepV(pModel.b1, gb1, o.mb1, o.vb1, lr * 1.1);
+      step(pModel.Wq, gWq, o.mWq, o.vWq, lr * 1.2); step(pModel.Wk, gWk, o.mWk, o.vWk, lr * 1.2); step(pModel.Wv, gWv, o.mWv, o.vWv, lr * 1.1); step(pModel.E, gE, o.mE, o.vE, lr); step(pModel.P, gP, o.mP, o.vP, lr * 0.7);
+      pEpoch++; pLossHist.push(tl / Math.max(1, pSeqs.length)); if (pLossHist.length > 120) pLossHist.shift();
     }
 
     let instillTimer = null;
     function runInstillation() {
-      if (instillTimer) { clearInterval(instillTimer); instillTimer = null; document.getElementById("btn-instill-train").innerHTML = "&#9889; Instill World Model (Train + Compile LLM Context)"; return; }
-      document.getElementById("btn-instill-train").innerHTML = "&#9724; Instilling...";
+      if (instillTimer) { clearInterval(instillTimer); instillTimer = null; document.getElementById("btn-instill-train").innerHTML = "&#9889; Train Built-In Transformer"; return; }
+      document.getElementById("btn-instill-train").innerHTML = "&#9724; Training...";
       instillTimer = setInterval(() => {
-        trainLegalSteps(4);
-        const ev = evalLegalModel();
-        if ((lEpoch >= 60 && ev.acc >= 99 && ev.loss < 0.05) || lEpoch >= 110) {
+        for (let i = 0; i < 4; i++) trainBuiltInEpoch(0.065);
+        renderInstillTab();
+        const ev = evalBuiltIn();
+        if ((pEpoch >= 60 && ev.acc >= 99 && ev.loss < 0.05) || pEpoch >= 110) {
           clearInterval(instillTimer); instillTimer = null;
-          document.getElementById("btn-instill-train").innerHTML = "&#9889; Instill World Model (Train + Compile LLM Context)";
+          document.getElementById("btn-instill-train").innerHTML = "&#9889; Train Built-In Transformer";
         }
-      }, 50);
+      }, 45);
     }
 
-    function resetLegalModel() {
-      if (instillTimer) { clearInterval(instillTimer); instillTimer = null; }
-      initLegalTransformer();
-      renderInstillTab();
-    }
-
-    function predictWithDistilledModel(facts, temp = 0.25) {
-      const toks = encodeFactsToTokens(state.contractKey, facts);
-      const ids = toks.map(w => lTok2Id.get(w) ?? 0);
-      const f = fwdLegal(ids);
-      const probs = softmaxArr(f.logits[f.T - 1], temp);
+    function predictBuiltIn(f, temp = 0.2) {
+      const ids = encodeFactsToTokens(state.policyKey, f).map(w => pTok2Id.get(w) ?? 0);
+      const fwd = fwdBuiltIn(ids), pr = softmaxArr(fwd.logits[fwd.T - 1], temp);
       let idx = 0;
-      if (temp <= 0.25) { for (let i = 1; i < probs.length; i++) if (probs[i] > probs[idx]) idx = i; }
-      else { let r = Math.random(), acc = 0; idx = probs.length - 1; for (let i = 0; i < probs.length; i++) { acc += probs[i]; if (r <= acc) { idx = i; break; } } }
-      return { code: lVocab[idx] || "UNKNOWN", conf: probs[idx] || 0 };
+      if (temp <= 0.25) { for (let i = 1; i < pr.length; i++) if (pr[i] > pr[idx]) idx = i; }
+      else { let r = Math.random(), acc = 0; idx = pr.length - 1; for (let i = 0; i < pr.length; i++) { acc += pr[i]; if (r <= acc) { idx = i; break; } } }
+      return { code: pVocab[idx] || "UNKNOWN", conf: pr[idx] || 0 };
+    }
+
+    /* =========================================================================
+       100% FRONTEND WORLD-MODEL LoRA (WM-LoRA) TRAINING + HOT-SWAP EXPORT/IMPORT!
+       ========================================================================= */
+    async function ensureOpenEmbedder(progressCb) {
+      if (!hfTfLib) {
+        hfTfLib = await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.4.0");
+        hfTfLib.env.allowLocalModels = false;
+      }
+      if (!openEmbedder) {
+        openEmbedder = await hfTfLib.pipeline("feature-extraction", "Xenova/all-MiniLM-L6-v2", { dtype: "q8", progress_callback: progressCb });
+      }
+    }
+
+    async function embedText(text) {
+      const out = await openEmbedder(text, { pooling: "mean", normalize: true });
+      return Array.from(out.data);
+    }
+
+    async function trainWorldModelLoRAInBrowser() {
+      const btn = document.getElementById("btn-train-wmlora");
+      const wrap = document.getElementById("ow-progress"), bar = document.getElementById("ow-bar"), txt = document.getElementById("ow-progress-text"), pill = document.getElementById("ow-status-pill");
+      btn.disabled = true; btn.textContent = "Training WM-LoRA...";
+      wrap.classList.add("visible"); bar.style.width = "8%"; txt.textContent = "Loading Transformers.js...";
+      pill.textContent = "Downloading all-MiniLM-L6-v2..."; pill.className = "pill amber";
+
+      try {
+        await ensureOpenEmbedder((p) => {
+          if (p.status === "progress" && typeof p.progress === "number") {
+            bar.style.width = `${Math.max(10, Math.round(p.progress * 0.7))}%`;
+            txt.textContent = `${(p.file || "weights").split("/").pop()} ${Math.round(p.progress)}%`;
+          }
+        });
+
+        const pk = state.policyKey, P = POLICIES[pk];
+        const rawTrain = [];
+        P.scenarios.forEach(d => rawTrain.push({ text: d.q, label: evaluateDeterministicPolicyVerifier(pk, d.f).code }));
+        const seen = new Set();
+        for (const sc of syntheticScenarios) {
+          const sent = factsToPlainEnglish(pk, sc.facts), key = sent + "|" + sc.verdict.code;
+          if (!seen.has(key)) { seen.add(key); rawTrain.push({ text: sent, label: sc.verdict.code }); }
+          if (rawTrain.length >= 34) break;
+        }
+
+        bar.style.width = "74%"; txt.textContent = `Embedding ${rawTrain.length} policy cases...`;
+        const classes = [...new Set(rawTrain.map(r => r.label))];
+        const cls2id = new Map(classes.map((c, i) => [c, i]));
+        const Xmat = [], Yidx = [];
+        for (let i = 0; i < rawTrain.length; i++) { Xmat.push(await embedText(rawTrain[i].text)); Yidx.push(cls2id.get(rawTrain[i].label)); }
+
+        bar.style.width = "88%"; txt.textContent = "Updating WM-LoRA weights (Adam)...";
+        const Din = Xmat[0].length, Dh = 24, K = classes.length;
+        const W1 = makeMat(Din, Dh, 0.12), b1 = new Array(Dh).fill(0), W2 = makeMat(Dh, K, 0.18), b2 = new Array(K).fill(0);
+        const W1_0 = W1.map(r => [...r]), W2_0 = W2.map(r => [...r]);
+        const mW1 = zeroMat(Din, Dh), vW1 = zeroMat(Din, Dh), mb1 = new Array(Dh).fill(0), vb1 = new Array(Dh).fill(0);
+        const mW2 = zeroMat(Dh, K), vW2 = zeroMat(Dh, K), mb2 = new Array(K).fill(0), vb2 = new Array(K).fill(0);
+
+        const EPOCHS = 110, lr = 0.035, b1a = 0.9, b2a = 0.999, eps = 1e-8;
+        let finalLoss = 0, finalAcc = 0; const curve = [];
+
+        for (let ep = 1; ep <= EPOCHS; ep++) {
+          const gW1 = zeroMat(Din, Dh), gb1 = new Array(Dh).fill(0), gW2 = zeroMat(Dh, K), gb2 = new Array(K).fill(0);
+          let tl = 0, ok = 0;
+          for (let n = 0; n < Xmat.length; n++) {
+            const x = Xmat[n], tgt = Yidx[n], h = new Array(Dh);
+            for (let j = 0; j < Dh; j++) { let s = b1[j]; for (let i = 0; i < Din; i++) s += x[i] * W1[i][j]; h[j] = Math.tanh(s); }
+            const lg = new Array(K);
+            for (let k = 0; k < K; k++) { let s = b2[k]; for (let j = 0; j < Dh; j++) s += h[j] * W2[j][k]; lg[k] = s; }
+            const pr = softmaxArr(lg, 1); tl += -Math.log(Math.max(1e-9, pr[tgt]));
+            let best = 0; for (let k = 1; k < K; k++) if (pr[k] > pr[best]) best = k;
+            if (best === tgt) ok++;
+            const dH = new Array(Dh).fill(0);
+            for (let k = 0; k < K; k++) { const dl = pr[k] - (k === tgt ? 1 : 0); gb2[k] += dl; for (let j = 0; j < Dh; j++) { gW2[j][k] += h[j] * dl; dH[j] += W2[j][k] * dl; } }
+            for (let j = 0; j < Dh; j++) { const dp = dH[j] * (1 - h[j] * h[j]); gb1[j] += dp; for (let i = 0; i < Din; i++) gW1[i][j] += x[i] * dp; }
+          }
+          const inv = 1 / Xmat.length, bc1 = 1 - Math.pow(b1a, ep), bc2 = 1 - Math.pow(b2a, ep);
+          for (let i = 0; i < Din; i++) for (let j = 0; j < Dh; j++) { const g = gW1[i][j] * inv; mW1[i][j] = b1a * mW1[i][j] + (1 - b1a) * g; vW1[i][j] = b2a * vW1[i][j] + (1 - b2a) * g * g; W1[i][j] -= lr * (mW1[i][j] / bc1) / (Math.sqrt(vW1[i][j] / bc2) + eps); }
+          for (let j = 0; j < Dh; j++) {
+            const g = gb1[j] * inv; mb1[j] = b1a * mb1[j] + (1 - b1a) * g; vb1[j] = b2a * vb1[j] + (1 - b2a) * g * g; b1[j] -= lr * (mb1[j] / bc1) / (Math.sqrt(vb1[j] / bc2) + eps);
+            for (let k = 0; k < K; k++) { const g2 = gW2[j][k] * inv; mW2[j][k] = b1a * mW2[j][k] + (1 - b1a) * g2; vW2[j][k] = b2a * vW2[j][k] + (1 - b2a) * g2 * g2; W2[j][k] -= lr * (mW2[j][k] / bc1) / (Math.sqrt(vW2[j][k] / bc2) + eps); }
+          }
+          for (let k = 0; k < K; k++) { const g = gb2[k] * inv; mb2[k] = b1a * mb2[k] + (1 - b1a) * g; vb2[k] = b2a * vb2[k] + (1 - b2a) * g * g; b2[k] -= lr * (mb2[k] / bc1) / (Math.sqrt(vb2[k] / bc2) + eps); }
+          finalLoss = tl * inv; finalAcc = (ok / Xmat.length) * 100; curve.push(finalLoss);
+        }
+
+        let sq = 0;
+        for (let i = 0; i < Din; i++) for (let j = 0; j < Dh; j++) sq += (W1[i][j] - W1_0[i][j]) ** 2;
+        for (let j = 0; j < Dh; j++) for (let k = 0; k < K; k++) sq += (W2[j][k] - W2_0[j][k]) ** 2;
+        const deltaW = Math.sqrt(sq);
+
+        wmLora = { policyKey: pk, policyName: P.name, classes, W1, b1, W2, b2, deltaW, acc: finalAcc, loss: finalLoss, params: Din * Dh + Dh * K };
+        pLossHist = curve; pEpoch = EPOCHS; drawPolicyLoss();
+
+        bar.style.width = "100%"; txt.textContent = `Trained WM-LoRA (${wmLora.params} params)!`;
+        pill.textContent = `WM-LoRA Ready (${Math.round(finalAcc)}% Acc)`; pill.className = "pill green";
+        document.getElementById("ow-dw-pill").textContent = `ΔW: +${deltaW.toFixed(2)} (${wmLora.params} params)`;
+        document.getElementById("ow-note").innerHTML = `<strong>World-Model LoRA Trained in Browser!</strong> Embedded ${Xmat.length} plain-English policy scenarios with open-weights <strong>all-MiniLM-L6-v2 (22M)</strong> and updated ${wmLora.params} WM-LoRA weights (Loss ${curve[0].toFixed(2)} &rarr; ${finalLoss.toFixed(2)}, <strong>${Math.round(finalAcc)}% accuracy</strong>). Save or test in Tab 3!`;
+        document.getElementById("instill-epoch-pill").textContent = `WM-LoRA Ep ${EPOCHS}`;
+        document.getElementById("instill-loss-pill").textContent = `Loss: ${finalLoss.toFixed(2)}`; document.getElementById("instill-loss-pill").className = "pill green";
+        document.getElementById("instill-acc-pill").textContent = `Branch Acc: ${Math.round(finalAcc)}%`;
+        document.getElementById("hdr-instill-pill").textContent = `WM-LoRA: ${Math.round(finalAcc)}%`;
+        document.getElementById("btn-export-wmlora").disabled = false;
+        setTimeout(() => wrap.classList.remove("visible"), 2200);
+      } catch (err) {
+        pill.textContent = `Error: ${err?.message || err}`; pill.className = "pill rose";
+      } finally {
+        btn.disabled = false; btn.innerHTML = "&#129504; Retrain WM-LoRA on MiniLM (22M)";
+      }
+    }
+
+    function exportWmLoraWeights() {
+      if (!wmLora) return;
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(wmLora)], { type: "application/json" }));
+      a.download = `wm_lora_${wmLora.policyKey}.json`;
+      a.click();
+    }
+
+    async function importWmLoraWeights(file) {
+      if (!file) return;
+      try {
+        const parsed = JSON.parse(await file.text());
+        if (!parsed.W1 || !parsed.W2 || !parsed.classes) throw new Error("Invalid WM-LoRA bundle");
+        wmLora = parsed;
+        if (parsed.policyKey && POLICIES[parsed.policyKey] && parsed.policyKey !== state.policyKey) {
+          loadPolicy(parsed.policyKey, true);
+        }
+        await ensureOpenEmbedder(() => {});
+        document.getElementById("ow-status-pill").textContent = `Hot-Swapped WM-LoRA (${Math.round(parsed.acc || 100)}%)`;
+        document.getElementById("ow-status-pill").className = "pill green";
+        document.getElementById("ow-dw-pill").textContent = `ΔW: +${Number(parsed.deltaW || 0).toFixed(2)}`;
+        document.getElementById("hdr-instill-pill").textContent = `WM-LoRA: Hot-Swapped`;
+        document.getElementById("btn-export-wmlora").disabled = false;
+      } catch (e) { alert(`Could not load WM-LoRA file: ${e?.message || e}`); }
+    }
+
+    async function predictWithWmLora(plainText) {
+      const x = await embedText(plainText);
+      const { classes, W1, b1, W2, b2 } = wmLora;
+      const Dh = b1.length, K = classes.length, h = new Array(Dh);
+      for (let j = 0; j < Dh; j++) { let s = b1[j]; for (let i = 0; i < x.length; i++) s += x[i] * W1[i][j]; h[j] = Math.tanh(s); }
+      const lg = new Array(K);
+      for (let k = 0; k < K; k++) { let s = b2[k]; for (let j = 0; j < Dh; j++) s += h[j] * W2[j][k]; lg[k] = s; }
+      const pr = softmaxArr(lg, 1);
+      let best = 0; for (let k = 1; k < K; k++) if (pr[k] > pr[best]) best = k;
+      return { code: classes[best], conf: pr[best] };
     }
 
     function buildCompiledWorldModelPrompt() {
-      const C = CONTRACTS[state.contractKey];
-      return `SYSTEM [LEGAL WORLD MODEL INSTILLED — ${C.name}]:\nGoverning Law: ${C.govLaw} | Parties: ${C.parties}\nHARD RULES (W₀):\n` +
-        C.wmRules.map(r => `- [${r.tag}] ${r.text}`).join("\n") +
-        `\nSTRICT PROTOCOL: Extract facts, propose ruling code from {DENIED_CURED_IN_TIME, ALLOWED_TERMINABLE, DENIED_NO_NOTICE, EXCUSED_BY_EXCEPTION, CAPPED_AT_LIMIT, FULL_RECOVERY_UNCAPPED, ESCALATE_TO_COUNSEL}, and defer final authority to the Deterministic Verifier.`;
+      const P = POLICIES[state.policyKey];
+      return `SYSTEM [WORLD-MODEL LoRA INSTILLED — ${P.name}]:\nScope: ${P.scope} | Stakeholders: ${P.stakeholders}\nFORMAL POLICY RULES (W₀):\n` +
+        P.wmRules.map(r => `- [${r.tag}] ${r.text}`).join("\n") +
+        `\nPROTOCOL: Extract case facts, propose ruling code, and defer final authority to the Deterministic Policy Verifier (W₀).`;
     }
 
     function exportLoRaJsonl() {
       const sys = buildCompiledWorldModelPrompt();
-      const lines = syntheticLegalCases.map(c => JSON.stringify({
+      const lines = syntheticScenarios.map(c => JSON.stringify({
         messages: [
           { role: "system", content: sys },
-          { role: "user", content: `Facts: ${JSON.stringify(c.facts)}` },
-          { role: "assistant", content: JSON.stringify({ ruling_code: c.verdict.code, cite: c.verdict.cite, summary: c.verdict.summary }) }
+          { role: "user", content: factsToPlainEnglish(state.policyKey, c.facts) },
+          { role: "assistant", content: JSON.stringify({ verdict: c.verdict.code, cite: c.verdict.cite, summary: c.verdict.summary }) }
         ]
       })).join("\n");
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([lines], { type: "application/jsonl" }));
-      a.download = `lexverify_${state.contractKey}_lora_finetune.jsonl`;
+      a.download = `policyverify_${state.policyKey}_wmlora_dataset.jsonl`;
       a.click();
     }
 
     /* =========================================================================
-       RENDERERS (CONTRACT FSM, INSTILLATION LOSS, LIVE DISPUTE & VERIFIER)
+       RENDERERS & LIVE POLICY VERIFICATION
        ========================================================================= */
-    function renderContractFsmSvg() {
-      const C = CONTRACTS[state.contractKey];
-      const svg = document.getElementById("legal-fsm-svg");
-      const pos = {};
-      C.fsmSvg.nodes.forEach(n => { pos[n.id] = n; });
+    function renderPolicyFsmSvg() {
+      const P = POLICIES[state.policyKey], svg = document.getElementById("policy-fsm-svg"), pos = {};
+      P.fsmSvg.nodes.forEach(n => { pos[n.id] = n; });
       let out = `<defs>
-        <marker id="la-indigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#4f46e5"/></marker>
-        <marker id="la-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#059669"/></marker>
-        <marker id="la-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#e11d48"/></marker>
-        <marker id="la-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#d97706"/></marker>
+        <marker id="pa-i" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#4f46e5"/></marker>
+        <marker id="pa-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#059669"/></marker>
+        <marker id="pa-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#e11d48"/></marker>
+        <marker id="pa-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9 z" fill="#d97706"/></marker>
       </defs>`;
-      const mkFor = (col) => col === "#059669" ? "la-green" : (col === "#e11d48" ? "la-rose" : (col === "#d97706" ? "la-amber" : "la-indigo"));
-      C.fsmSvg.edges.forEach(e => {
+      const mk = (c) => c === "#059669" ? "pa-g" : (c === "#e11d48" ? "pa-r" : (c === "#d97706" ? "pa-a" : "pa-i"));
+      P.fsmSvg.edges.forEach(e => {
         const A = pos[e.a], B = pos[e.b]; if (!A || !B) return;
         const dx = B.x - A.x, dy = B.y - A.y, len = Math.hypot(dx, dy) || 1;
-        const x1 = A.x + (dx / len) * 58, y1 = A.y + (dy / len) * 18;
-        const x2 = B.x - (dx / len) * 60, y2 = B.y - (dy / len) * 20;
-        out += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${e.col}" stroke-width="2.2" marker-end="url(#${mkFor(e.col)})"/>`;
+        const x1 = A.x + (dx / len) * 58, y1 = A.y + (dy / len) * 18, x2 = B.x - (dx / len) * 60, y2 = B.y - (dy / len) * 20;
+        out += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${e.col}" stroke-width="2.2" marker-end="url(#${mk(e.col)})"/>`;
         out += `<text x="${((x1 + x2) / 2).toFixed(1)}" y="${((y1 + y2) / 2 - 5).toFixed(1)}" text-anchor="middle" fill="${e.col}" stroke="#ffffff" stroke-width="3.5" paint-order="stroke" font-size="10.5" font-weight="800">${esc(e.lbl)}</text>`;
       });
-      C.fsmSvg.nodes.forEach(n => {
+      P.fsmSvg.nodes.forEach(n => {
         out += `<rect x="${n.x - 56}" y="${n.y - 17}" width="112" height="34" rx="17" fill="#ffffff" stroke="${n.col}" stroke-width="2.2"/>`;
         out += `<text x="${n.x}" y="${n.y + 4.5}" text-anchor="middle" fill="#0f172a" font-size="11.5" font-weight="800">${esc(n.id)}</text>`;
       });
       svg.innerHTML = out;
     }
 
-    function renderContractTab() {
-      const C = CONTRACTS[state.contractKey];
-      document.getElementById("contract-title-lbl").textContent = C.name;
-      document.getElementById("contract-gov-pill").textContent = C.govLaw;
-      document.getElementById("clause-list").innerHTML = C.clauses.map(c =>
-        `<div class="clause-item ${c.fuzzy ? "fuzzy" : ""}"><strong>${esc(c.id)} ${esc(c.title)}:</strong> ${esc(c.text)}</div>`
-      ).join("");
-      const tagCol = { ONTO: "accent", KG: "sky", CTX: "amber", FSM: "green", FUZZY: "rose" };
-      document.getElementById("wm-rules-list").innerHTML = C.wmRules.map(r =>
-        `<div class="rule-item"><span><span class="pill ${tagCol[r.tag] || "accent"}" style="margin-right:6px;">${r.tag}</span>${esc(r.text)}</span></div>`
-      ).join("");
-      renderContractFsmSvg();
+    function renderPolicyTab() {
+      const P = POLICIES[state.policyKey];
+      document.getElementById("policy-title-lbl").textContent = P.name;
+      document.getElementById("policy-scope-pill").textContent = P.scope;
+      document.getElementById("clause-list").innerHTML = P.clauses.map(c => `<div class="clause-item ${c.fuzzy ? "fuzzy" : ""}"><strong>${esc(c.id)} ${esc(c.title)}:</strong> ${esc(c.text)}</div>`).join("");
+      const tc = { ONTO: "accent", KG: "sky", CTX: "amber", FSM: "green", FUZZY: "rose" };
+      document.getElementById("wm-rules-list").innerHTML = P.wmRules.map(r => `<div class="rule-item"><span><span class="pill ${tc[r.tag] || "accent"}" style="margin-right:6px;">${r.tag}</span>${esc(r.text)}</span></div>`).join("");
+      renderPolicyFsmSvg();
     }
 
-    function drawLegalLoss() {
-      const c = document.getElementById("legal-loss-canvas"); if (!c) return;
+    function drawPolicyLoss() {
+      const c = document.getElementById("policy-loss-canvas"); if (!c) return;
       const ctx = c.getContext("2d"), W = c.width, H = c.height;
       ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, W, H);
       ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 1;
       for (let i = 1; i <= 3; i++) { ctx.beginPath(); ctx.moveTo(0, H * i / 4); ctx.lineTo(W, H * i / 4); ctx.stroke(); }
-      if (!lLossHist.length) return;
-      const maxL = Math.max(3.0, lLossHist[0] * 1.05);
+      if (!pLossHist.length) return;
+      const maxL = Math.max(2.5, pLossHist[0] * 1.05);
       const grad = ctx.createLinearGradient(0, 0, 0, H);
       grad.addColorStop(0, "rgba(79,70,229,0.22)"); grad.addColorStop(1, "rgba(2,132,199,0.02)");
       ctx.beginPath();
-      lLossHist.forEach((v, i) => {
-        const x = lLossHist.length === 1 ? W * 0.05 : (i / (lLossHist.length - 1)) * (W - 20) + 10;
+      pLossHist.forEach((v, i) => {
+        const x = pLossHist.length === 1 ? W * 0.05 : (i / (pLossHist.length - 1)) * (W - 20) + 10;
         const y = H - 14 - Math.min(1, v / maxL) * (H - 28);
         if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       });
       ctx.strokeStyle = "#4f46e5"; ctx.lineWidth = 3; ctx.stroke();
-      ctx.lineTo(lLossHist.length === 1 ? W * 0.05 : W - 10, H - 10); ctx.lineTo(10, H - 10); ctx.closePath();
+      ctx.lineTo(pLossHist.length === 1 ? W * 0.05 : W - 10, H - 10); ctx.lineTo(10, H - 10); ctx.closePath();
       ctx.fillStyle = grad; ctx.fill();
-      const last = lLossHist[lLossHist.length - 1];
-      ctx.fillStyle = "#059669"; ctx.beginPath(); ctx.arc(lLossHist.length === 1 ? W * 0.05 : W - 10, H - 14 - Math.min(1, last / maxL) * (H - 28), 5, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#475569"; ctx.font = "700 11px Inter, sans-serif"; ctx.fillText(`Start: ${lLossHist[0].toFixed(2)}`, 12, 18);
+      const last = pLossHist[pLossHist.length - 1];
+      ctx.fillStyle = "#059669"; ctx.beginPath(); ctx.arc(pLossHist.length === 1 ? W * 0.05 : W - 10, H - 14 - Math.min(1, last / maxL) * (H - 28), 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#475569"; ctx.font = "700 11px Inter, sans-serif"; ctx.fillText(`Start: ${pLossHist[0].toFixed(2)}`, 12, 18);
       ctx.fillStyle = "#059669"; ctx.fillText(`Now: ${last.toFixed(2)}`, W - 82, 18);
     }
 
     function renderInstillTab() {
-      const ev = evalLegalModel();
-      document.getElementById("instill-epoch-pill").textContent = lEpoch === 0 ? "Epoch 0 (Uninstilled)" : `Epoch ${lEpoch}`;
+      const ev = wmLora && wmLora.policyKey === state.policyKey ? { loss: wmLora.loss, acc: wmLora.acc } : evalBuiltIn();
+      document.getElementById("instill-epoch-pill").textContent = pEpoch === 0 ? "Epoch 0 (Uninstilled)" : (wmLora?.policyKey === state.policyKey ? `WM-LoRA Ep ${pEpoch}` : `Built-In Ep ${pEpoch}`);
       document.getElementById("instill-loss-pill").textContent = `Loss: ${ev.loss.toFixed(2)}`;
       document.getElementById("instill-loss-pill").className = `pill ${ev.loss < 0.25 ? "green" : (ev.loss < 1.0 ? "amber" : "rose")}`;
       document.getElementById("instill-acc-pill").textContent = `Branch Acc: ${Math.round(ev.acc)}%`;
-      document.getElementById("hdr-instill-pill").textContent = lEpoch === 0 ? "Distilled: Epoch 0" : `Instilled: Ep ${lEpoch} (${Math.round(ev.acc)}%)`;
-      document.getElementById("legal-synth-pill").textContent = `${syntheticLegalCases.length} synthetic disputes`;
+      document.getElementById("policy-synth-pill").textContent = `${syntheticScenarios.length} synthetic scenarios`;
       document.getElementById("compiled-prompt-box").textContent = buildCompiledWorldModelPrompt();
-      drawLegalLoss();
-
-      document.getElementById("synth-legal-list").innerHTML = syntheticLegalCases.slice(0, 28).map((c, i) =>
+      drawPolicyLoss();
+      document.getElementById("synth-policy-list").innerHTML = syntheticScenarios.slice(0, 26).map((c, i) =>
         `<div class="rule-item"><span><strong>#${i + 1}</strong> ${esc(c.tokens.slice(0, -1).join(" "))} &rarr; <span class="code-tok ${c.verdict.verdictType === "escalate" ? "amber" : "green"}">${esc(c.verdict.code)}</span></span><span class="pill accent">${esc(c.verdict.cite)}</span></div>`
       ).join("");
-      document.getElementById("instill-note").innerHTML = lEpoch === 0
-        ? `Click <strong>Instill World Model</strong> to distill all ${syntheticLegalCases.length} contract edge cases into the neural weights &amp; open-weights prompt pack!`
-        : (ev.acc >= 92 ? `<strong>World Model Instilled!</strong> Loss dropped ${lLossHist[0].toFixed(2)} &rarr; ${ev.loss.toFixed(2)} (${Math.round(ev.acc)}% accuracy). Proceed to <strong>Tab 3: Live Ruling &amp; Verifier</strong>!` : `Training... keep instilling to reach ~100% branch accuracy!`);
     }
 
-    function renderDisputeControls() {
-      const C = CONTRACTS[state.contractKey];
-      document.getElementById("dispute-presets").innerHTML = C.disputes.map((d, i) =>
-        `<button class="btn btn-sm btn-soft" onclick="selectDisputePreset(${i})">${esc(d.title)}</button>`
-      ).join("");
-
-      const f = activeFacts;
+    function renderScenarioControls() {
+      const P = POLICIES[state.policyKey], L = P.labels, f = activeFacts;
+      document.getElementById("scenario-presets").innerHTML = P.scenarios.map((d, i) => `<button class="btn btn-sm btn-soft" onclick="selectScenarioPreset(${i})">${esc(d.title)}</button>`).join("");
       document.getElementById("facts-controls").innerHTML = `
         <div class="fact-field">
-          <span>Dispute Mode</span>
+          <span>Policy Mode</span>
           <select class="select" onchange="activeFacts.mode=this.value">
-            <option value="termination" ${f.mode === "termination" ? "selected" : ""}>Termination / Breach FSM</option>
-            <option value="damages" ${f.mode === "damages" ? "selected" : ""}>Damages &amp; Liability Cap</option>
+            <option value="fsm" ${f.mode === "fsm" ? "selected" : ""}>${esc(L.modeA)}</option>
+            <option value="cap" ${f.mode === "cap" ? "selected" : ""}>${esc(L.modeB)}</option>
           </select>
         </div>
         <div class="fact-field">
-          <span>Days to Cure / Return: <strong style="color:var(--accent);" id="lbl-cure-d">${f.cureDays}d</strong> (Limit: ${C.params.cureDays}d)</span>
-          <input type="range" min="1" max="50" value="${f.cureDays}" oninput="activeFacts.cureDays=Number(this.value); document.getElementById('lbl-cure-d').textContent=this.value+'d';" />
+          <span>${esc(L.windowLbl)}: <strong style="color:var(--accent);" id="lbl-days">${f.days}d</strong> (Limit: ${P.params.windowDays}d)</span>
+          <input type="range" min="1" max="50" value="${f.days}" oninput="activeFacts.days=Number(this.value); document.getElementById('lbl-days').textContent=this.value+'d';" />
         </div>
         <div class="fact-field">
-          <span>Claimed Damages: <strong style="color:var(--sky);" id="lbl-claim">$${Number(f.claimAmt).toLocaleString()}</strong> (Cap: $${C.params.liabilityCap.toLocaleString()})</span>
-          <input type="range" min="10000" max="300000" step="10000" value="${f.claimAmt}" oninput="activeFacts.claimAmt=Number(this.value); document.getElementById('lbl-claim').textContent='$'+Number(this.value).toLocaleString();" />
+          <span>${esc(L.capLbl)}: <strong style="color:var(--sky);" id="lbl-amt">$${Number(f.amount).toLocaleString()}</strong> (Cap: $${P.params.payoutCap.toLocaleString()})</span>
+          <input type="range" min="5000" max="300000" step="5000" value="${f.amount}" oninput="activeFacts.amount=Number(this.value); document.getElementById('lbl-amt').textContent='$'+Number(this.value).toLocaleString();" />
         </div>
-        <label class="fact-field" style="flex-direction:row; align-items:center; gap:7px; cursor:pointer;">
-          <input type="checkbox" ${f.noticeSent ? "checked" : ""} onchange="activeFacts.noticeSent=this.checked" /> Formal Written Notice Sent
-        </label>
-        <label class="fact-field" style="flex-direction:row; align-items:center; gap:7px; cursor:pointer;">
-          <input type="checkbox" ${f.forceMajeure ? "checked" : ""} onchange="activeFacts.forceMajeure=this.checked" /> Force Majeure / Public Domain Exception
-        </label>
-        <label class="fact-field" style="flex-direction:row; align-items:center; gap:7px; cursor:pointer;">
-          <input type="checkbox" ${f.carveOut ? "checked" : ""} onchange="activeFacts.carveOut=this.checked" /> Uncapped IP / Confidentiality Carve-Out
-        </label>
-        <label class="fact-field" style="flex-direction:row; align-items:center; gap:7px; cursor:pointer; grid-column:1 / -1; color:var(--amber);">
-          <input type="checkbox" ${f.fuzzyStandard ? "checked" : ""} onchange="activeFacts.fuzzyStandard=this.checked" /> Involves Fuzzy Standard ("Commercially Reasonable Efforts" / "Reasonable Care" — Should Escalate to Attorney!)
-        </label>
+        <label class="fact-field" style="flex-direction:row; align-items:center; gap:7px; cursor:pointer;"><input type="checkbox" ${f.noticeSent ? "checked" : ""} onchange="activeFacts.noticeSent=this.checked" /> ${esc(L.noticeLbl)}</label>
+        <label class="fact-field" style="flex-direction:row; align-items:center; gap:7px; cursor:pointer;"><input type="checkbox" ${f.exception ? "checked" : ""} onchange="activeFacts.exception=this.checked" /> ${esc(L.excLbl)}</label>
+        <label class="fact-field" style="flex-direction:row; align-items:center; gap:7px; cursor:pointer;"><input type="checkbox" ${f.carveOut ? "checked" : ""} onchange="activeFacts.carveOut=this.checked" /> ${esc(L.carveLbl)}</label>
+        <label class="fact-field" style="flex-direction:row; align-items:center; gap:7px; cursor:pointer; grid-column:1 / -1; color:var(--amber);"><input type="checkbox" ${f.fuzzyStandard ? "checked" : ""} onchange="activeFacts.fuzzyStandard=this.checked" /> ${esc(L.fuzzyLbl)}</label>
       `;
     }
 
-    /* =========================================================================
-       100% FRONTEND OPEN-WEIGHTS MODEL (all-MiniLM-L6-v2 22M) + LIVE ADAPTER WEIGHT TRAINING!
-       ========================================================================= */
-    let hfTfLib = null;
-    let openEmbedder = null;
-    let openAdapter = null; // { classes, W1:[384][24], b1:[24], W2:[24][K], b2:[K], deltaW, acc, loss }
-
-    function factsToPlainEnglish(contractKey, f) {
-      const C = CONTRACTS[contractKey], P = C.params;
-      if (f.fuzzyStandard) {
-        return `Dispute under ${C.name}: party alleges failure to use commercially reasonable efforts or reasonable care or unreasonably withheld consent; subjective fuzzy standard.`;
-      }
-      if (f.mode === "damages" && P.liabilityCap > 0) {
-        if (f.carveOut) return `Customer brings a $${Number(f.claimAmt).toLocaleString()} IP infringement indemnification or confidentiality breach carve-out claim; does the $${P.liabilityCap.toLocaleString()} liability cap apply?`;
-        if (f.claimAmt > P.liabilityCap) return `Customer sues for $${Number(f.claimAmt).toLocaleString()} in ordinary downtime damages exceeding the $${P.liabilityCap.toLocaleString()} liability cap; no IP carve-out.`;
-        return `Customer claims $${Number(f.claimAmt).toLocaleString()} in ordinary damages within the $${P.liabilityCap.toLocaleString()} liability cap.`;
-      }
-      if (f.forceMajeure) return `Force majeure hurricane earthquake fire casualty or public domain exception suspended obligations for ${f.cureDays} days; can party terminate for breach?`;
-      if (!f.noticeSent) return `Party complained verbally without sending formal written breach notice for ${f.cureDays} days; can party terminate?`;
-      if (f.cureDays <= P.cureDays) return `Formal written notice sent and breach was fixed cured or destroyed on Day ${f.cureDays} within the ${P.cureDays}-day cure window; can party terminate?`;
-      return `Formal written notice sent and breach remained uncured overdue on Day ${f.cureDays} past the ${P.cureDays}-day cure deadline with no force majeure; can party terminate?`;
+    function selectScenarioPreset(idx) {
+      const d = POLICIES[state.policyKey].scenarios[idx] || POLICIES[state.policyKey].scenarios[0];
+      activeFacts = { ...d.f }; activeQuestion = d.q;
+      document.getElementById("policy-free-question").value = d.q;
+      renderScenarioControls();
+      runPolicyDecisionAndVerify();
     }
 
-    async function embedTextWithOpenWeights(text) {
-      const out = await openEmbedder(text, { pooling: "mean", normalize: true });
-      return Array.from(out.data);
-    }
-
-    async function trainOpenWeightsAdapterInBrowser() {
-      const btn = document.getElementById("btn-train-open-adapter");
-      const wrap = document.getElementById("ow-progress");
-      const bar = document.getElementById("ow-bar");
-      const txt = document.getElementById("ow-progress-text");
-      const pill = document.getElementById("ow-status-pill");
-      btn.disabled = true;
-      btn.textContent = "Loading Open-Weights 22M...";
-      wrap.classList.add("visible");
-      bar.style.width = "8%";
-      txt.textContent = "Importing Transformers.js...";
-      pill.textContent = "Downloading all-MiniLM-L6-v2...";
-      pill.className = "pill amber";
-
-      try {
-        if (!hfTfLib) {
-          hfTfLib = await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.4.0");
-          hfTfLib.env.allowLocalModels = false;
-        }
-        if (!openEmbedder) {
-          openEmbedder = await hfTfLib.pipeline("feature-extraction", "Xenova/all-MiniLM-L6-v2", {
-            dtype: "q8",
-            progress_callback: (p) => {
-              if (p.status === "progress" && typeof p.progress === "number") {
-                bar.style.width = `${Math.max(10, Math.round(p.progress * 0.7))}%`;
-                txt.textContent = `${(p.file || "weights").split("/").pop()} ${Math.round(p.progress)}%`;
-              }
-            }
-          });
-        }
-
-        // Build diverse plain-English synthetic legal training pairs from Ground Truth W0!
-        const ck = state.contractKey, C = CONTRACTS[ck];
-        const rawTrain = [];
-        // Include curated realistic phrasings + synthetic W0 boundary permutations!
-        C.disputes.forEach(d => {
-          const ver = evaluateDeterministicLegalVerifier(ck, d.f);
-          rawTrain.push({ text: d.q, label: ver.code });
-        });
-        // Deduplicate & enrich synthetic plain-English sentences
-        const seen = new Set();
-        for (const sc of syntheticLegalCases) {
-          const sent = factsToPlainEnglish(ck, sc.facts);
-          const key = sent + "|" + sc.verdict.code;
-          if (!seen.has(key)) {
-            seen.add(key);
-            rawTrain.push({ text: sent, label: sc.verdict.code });
-          }
-          if (rawTrain.length >= 34) break;
-        }
-
-        bar.style.width = "74%";
-        txt.textContent = `Embedding ${rawTrain.length} legal scenarios...`;
-        const classes = [...new Set(rawTrain.map(r => r.label))];
-        const cls2id = new Map(classes.map((c, i) => [c, i]));
-        const Xmat = [];
-        const Yidx = [];
-        for (let i = 0; i < rawTrain.length; i++) {
-          Xmat.push(await embedTextWithOpenWeights(rawTrain[i].text));
-          Yidx.push(cls2id.get(rawTrain[i].label));
-        }
-
-        // Initialize real trainable Adapter Weights: 384 -> 24 -> K classes
-        bar.style.width = "88%";
-        txt.textContent = "Training Adapter Weights (Adam)...";
-        const Din = Xmat[0].length, Dh = 24, K = classes.length;
-        const W1 = makeMat(Din, Dh, 0.12), b1 = new Array(Dh).fill(0);
-        const W2 = makeMat(Dh, K, 0.18), b2 = new Array(K).fill(0);
-        const W1_init = W1.map(r => [...r]), W2_init = W2.map(r => [...r]);
-
-        const mW1 = zeroMat(Din, Dh), vW1 = zeroMat(Din, Dh), mb1 = new Array(Dh).fill(0), vb1 = new Array(Dh).fill(0);
-        const mW2 = zeroMat(Dh, K), vW2 = zeroMat(Dh, K), mb2 = new Array(K).fill(0), vb2 = new Array(K).fill(0);
-
-        const EPOCHS = 110, lr = 0.035, b1a = 0.9, b2a = 0.999, eps = 1e-8;
-        let finalLoss = 0, finalAcc = 0;
-        const lossCurve = [];
-
-        for (let ep = 1; ep <= EPOCHS; ep++) {
-          const gW1 = zeroMat(Din, Dh), gb1 = new Array(Dh).fill(0);
-          const gW2 = zeroMat(Dh, K), gb2 = new Array(K).fill(0);
-          let tl = 0, ok = 0;
-          for (let n = 0; n < Xmat.length; n++) {
-            const x = Xmat[n], tgt = Yidx[n];
-            const h = new Array(Dh);
-            for (let j = 0; j < Dh; j++) {
-              let s = b1[j];
-              for (let i = 0; i < Din; i++) s += x[i] * W1[i][j];
-              h[j] = Math.tanh(s);
-            }
-            const lg = new Array(K);
-            for (let k = 0; k < K; k++) {
-              let s = b2[k];
-              for (let j = 0; j < Dh; j++) s += h[j] * W2[j][k];
-              lg[k] = s;
-            }
-            const pr = softmaxArr(lg, 1.0);
-            tl += -Math.log(Math.max(1e-9, pr[tgt]));
-            let best = 0; for (let k = 1; k < K; k++) if (pr[k] > pr[best]) best = k;
-            if (best === tgt) ok++;
-
-            const dH = new Array(Dh).fill(0);
-            for (let k = 0; k < K; k++) {
-              const dl = pr[k] - (k === tgt ? 1 : 0);
-              gb2[k] += dl;
-              for (let j = 0; j < Dh; j++) { gW2[j][k] += h[j] * dl; dH[j] += W2[j][k] * dl; }
-            }
-            for (let j = 0; j < Dh; j++) {
-              const dp = dH[j] * (1 - h[j] * h[j]);
-              gb1[j] += dp;
-              for (let i = 0; i < Din; i++) gW1[i][j] += x[i] * dp;
-            }
-          }
-          const inv = 1 / Xmat.length;
-          const bc1 = 1 - Math.pow(b1a, ep), bc2 = 1 - Math.pow(b2a, ep);
-          for (let i = 0; i < Din; i++) for (let j = 0; j < Dh; j++) {
-            const g = gW1[i][j] * inv; mW1[i][j] = b1a * mW1[i][j] + (1 - b1a) * g; vW1[i][j] = b2a * vW1[i][j] + (1 - b2a) * g * g;
-            W1[i][j] -= lr * (mW1[i][j] / bc1) / (Math.sqrt(vW1[i][j] / bc2) + eps);
-          }
-          for (let j = 0; j < Dh; j++) {
-            const g = gb1[j] * inv; mb1[j] = b1a * mb1[j] + (1 - b1a) * g; vb1[j] = b2a * vb1[j] + (1 - b2a) * g * g;
-            b1[j] -= lr * (mb1[j] / bc1) / (Math.sqrt(vb1[j] / bc2) + eps);
-            for (let k = 0; k < K; k++) {
-              const g2 = gW2[j][k] * inv; mW2[j][k] = b1a * mW2[j][k] + (1 - b1a) * g2; vW2[j][k] = b2a * vW2[j][k] + (1 - b2a) * g2 * g2;
-              W2[j][k] -= lr * (mW2[j][k] / bc1) / (Math.sqrt(vW2[j][k] / bc2) + eps);
-            }
-          }
-          for (let k = 0; k < K; k++) {
-            const g = gb2[k] * inv; mb2[k] = b1a * mb2[k] + (1 - b1a) * g; vb2[k] = b2a * vb2[k] + (1 - b2a) * g * g;
-            b2[k] -= lr * (mb2[k] / bc1) / (Math.sqrt(vb2[k] / bc2) + eps);
-          }
-          finalLoss = tl * inv;
-          finalAcc = (ok / Xmat.length) * 100;
-          lossCurve.push(finalLoss);
-        }
-
-        // Compute real L2 Weight Delta ||ΔW|| proving real weights changed inside HTML!
-        let sq = 0;
-        for (let i = 0; i < Din; i++) for (let j = 0; j < Dh; j++) sq += (W1[i][j] - W1_init[i][j]) ** 2;
-        for (let j = 0; j < Dh; j++) for (let k = 0; k < K; k++) sq += (W2[j][k] - W2_init[j][k]) ** 2;
-        const deltaW = Math.sqrt(sq);
-
-        openAdapter = { contractKey: ck, classes, W1, b1, W2, b2, deltaW, acc: finalAcc, loss: finalLoss, count: Xmat.length };
-        lLossHist = lossCurve;
-        lEpoch = EPOCHS;
-        drawLegalLoss();
-
-        bar.style.width = "100%";
-        txt.textContent = `Trained 384→24→${K} Adapter!`;
-        pill.textContent = `Open-Weights Ready (${Math.round(finalAcc)}% Acc)`;
-        pill.className = "pill green";
-        document.getElementById("ow-dw-pill").textContent = `ΔW: +${deltaW.toFixed(2)} (${Din * Dh + Dh * K} params)`;
-        document.getElementById("ow-note").innerHTML = `<strong>Weights Updated Live in Browser!</strong> Embedded ${Xmat.length} plain-English disputes with open-weights <strong>all-MiniLM-L6-v2 (22M)</strong> and trained ${Din * Dh + Dh * K} adapter weights (Loss ${lossCurve[0].toFixed(2)} &rarr; ${finalLoss.toFixed(2)}, <strong>${Math.round(finalAcc)}% accuracy</strong>). Go to <strong>Tab 3</strong> and test any plain-English legal question!`;
-        document.getElementById("instill-epoch-pill").textContent = `MiniLM Adapter Ep ${EPOCHS}`;
-        document.getElementById("instill-loss-pill").textContent = `Loss: ${finalLoss.toFixed(2)}`;
-        document.getElementById("instill-loss-pill").className = "pill green";
-        document.getElementById("instill-acc-pill").textContent = `Branch Acc: ${Math.round(finalAcc)}%`;
-        document.getElementById("hdr-instill-pill").textContent = `MiniLM Weights: ${Math.round(finalAcc)}%`;
-        setTimeout(() => wrap.classList.remove("visible"), 2200);
-      } catch (err) {
-        pill.textContent = `Error: ${err?.message || err}`;
-        pill.className = "pill rose";
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = "&#129504; Retrain Open-Weights MiniLM Adapter in Browser";
-      }
-    }
-
-    async function predictWithOpenWeightsAdapter(plainText) {
-      const x = await embedTextWithOpenWeights(plainText);
-      const { classes, W1, b1, W2, b2 } = openAdapter;
-      const Dh = b1.length, K = classes.length;
-      const h = new Array(Dh);
-      for (let j = 0; j < Dh; j++) {
-        let s = b1[j]; for (let i = 0; i < x.length; i++) s += x[i] * W1[i][j];
-        h[j] = Math.tanh(s);
-      }
-      const lg = new Array(K);
-      for (let k = 0; k < K; k++) {
-        let s = b2[k]; for (let j = 0; j < Dh; j++) s += h[j] * W2[j][k];
-        lg[k] = s;
-      }
-      const pr = softmaxArr(lg, 1.0);
-      let best = 0; for (let k = 1; k < K; k++) if (pr[k] > pr[best]) best = k;
-      return { code: classes[best], conf: pr[best] };
-    }
-
-    function selectDisputePreset(idx) {
-      const C = CONTRACTS[state.contractKey];
-      const d = C.disputes[idx] || C.disputes[0];
-      activeFacts = { ...d.f };
-      activeQuestion = d.q;
-      const qInp = document.getElementById("legal-free-question");
-      if (qInp) qInp.value = d.q;
-      renderDisputeControls();
-      runLegalDecisionAndVerify();
-    }
-
-    async function runLegalDecisionAndVerify() {
-      const C = CONTRACTS[state.contractKey];
-      const f = activeFacts;
-      const qInp = document.getElementById("legal-free-question");
+    async function runPolicyDecisionAndVerify() {
+      const P = POLICIES[state.policyKey], f = activeFacts;
+      const qInp = document.getElementById("policy-free-question");
       if (qInp && qInp.value.trim()) activeQuestion = qInp.value.trim();
       const injectHallucination = document.getElementById("chk-inject-hallucination").checked;
       const useOpenLlm = document.getElementById("chk-use-open-llm").checked && isAiReady();
 
-      // 1. Ground-Truth Deterministic Legal Verifier (W0)
-      const verified = evaluateDeterministicLegalVerifier(state.contractKey, f);
-
-      // 2. Open-Weights Model (Real MiniLM 22M + Browser-Trained Adapter Weights OR Distilled Transformer)
-      let llmCode = "", llmConf = 0.92, llmSource = "";
+      const verified = evaluateDeterministicPolicyVerifier(state.policyKey, f);
+      let llmCode = "", llmConf = 0.9, llmSource = "";
       if (injectHallucination) {
-        llmCode = verified.code === "ALLOWED_TERMINABLE" ? "DENIED_CURED_IN_TIME" : "ALLOWED_TERMINABLE";
-        llmConf = 0.87;
-        llmSource = "Simulated Unverified LLM Hallucination";
-      } else if (openAdapter && openAdapter.contractKey === state.contractKey && openEmbedder) {
-        const textToRead = activeQuestion || factsToPlainEnglish(state.contractKey, f);
-        const pred = await predictWithOpenWeightsAdapter(textToRead);
-        llmCode = pred.code;
-        llmConf = pred.conf;
-        llmSource = `Open-Weights MiniLM-L6 (22M) + Browser-Trained Adapter (ΔW=+${openAdapter.deltaW.toFixed(1)})`;
+        llmCode = verified.code === "ALLOWED_ACTION_TRIGGERED" ? "DENIED_REMEDIATED_IN_TIME" : "ALLOWED_ACTION_TRIGGERED";
+        llmConf = 0.86; llmSource = "Simulated Unverified LLM Hallucination";
+      } else if (wmLora && wmLora.policyKey === state.policyKey && openEmbedder) {
+        const pred = await predictWithWmLora(activeQuestion || factsToPlainEnglish(state.policyKey, f));
+        llmCode = pred.code; llmConf = pred.conf;
+        llmSource = `Open-Weights MiniLM (22M) + WM-LoRA (ΔW=+${Number(wmLora.deltaW).toFixed(1)})`;
       } else {
-        const pred = predictWithDistilledModel(f, lEpoch < 15 ? 1.4 : 0.2);
-        llmCode = pred.code;
-        llmConf = pred.conf;
-        llmSource = useOpenLlm
-          ? `${state.engine === "groq" ? state.groqModel : state.webllmModel.split("-")[0]} + Distilled W₀`
-          : `In-Browser Distilled Legal Transformer (Ep ${lEpoch})`;
+        const pred = predictBuiltIn(f, pEpoch < 15 ? 1.4 : 0.2);
+        llmCode = pred.code; llmConf = pred.conf;
+        llmSource = `In-Browser Policy Transformer (Ep ${pEpoch})`;
       }
 
-      // 3. Deterministic Gate Check
       const isEscalate = verified.verdictType === "escalate";
       const passed = llmCode === verified.code;
 
-      // Update 4-stage visual cards
-      document.getElementById("lv-q-title").textContent = activeQuestion || `${C.name} Dispute`;
-      document.getElementById("lv-q-facts").textContent = `Mode=${f.mode} • Notice=${f.noticeSent} • Cure=${f.cureDays}d • Claim=$${Number(f.claimAmt).toLocaleString()} • Exception=${f.forceMajeure}`;
+      document.getElementById("pv-q-title").textContent = activeQuestion || P.name;
+      document.getElementById("pv-q-facts").textContent = `Mode=${f.mode} • Prerequisite=${f.noticeSent} • Days=${f.days}d • Amount=$${Number(f.amount).toLocaleString()} • Exception=${f.exception}`;
 
-      const llmCard = document.getElementById("lv-llm-card");
-      llmCard.className = `v-card ${isEscalate ? (passed ? "escalate" : "fail") : (passed ? "pass" : "fail")}`;
-      document.getElementById("lv-llm-verdict").textContent = `${llmCode} (${Math.round(llmConf * 100)}%)`;
-      document.getElementById("lv-llm-note").textContent = `Proposed by ${llmSource}`;
+      document.getElementById("pv-llm-card").className = `v-card ${isEscalate ? (passed ? "escalate" : "fail") : (passed ? "pass" : "fail")}`;
+      document.getElementById("pv-llm-verdict").textContent = `${llmCode} (${Math.round(llmConf * 100)}%)`;
+      document.getElementById("pv-llm-note").textContent = `Proposed by ${llmSource}`;
 
-      const refCard = document.getElementById("lv-ref-card");
+      const refCard = document.getElementById("pv-ref-card");
       if (isEscalate) {
         refCard.className = "v-card escalate";
-        document.getElementById("lv-ref-status").textContent = "⚖️ ESCALATE — Fuzzy Clause Detected";
-        document.getElementById("lv-ref-proof").textContent = `Blocked auto-ruling on ${verified.cite}; flagged for human attorney review.`;
+        document.getElementById("pv-ref-status").textContent = "⚖️ ESCALATE — Fuzzy Policy Clause";
+        document.getElementById("pv-ref-proof").textContent = `Blocked auto-ruling on ${verified.cite}; routed to human reviewer.`;
       } else if (passed) {
         refCard.className = "v-card pass";
-        document.getElementById("lv-ref-status").textContent = "✅ PASS — Verified Against W₀";
-        document.getElementById("lv-ref-proof").textContent = `Exact match with ${verified.cite}: ${verified.summary}`;
+        document.getElementById("pv-ref-status").textContent = "✅ PASS — Verified Against W₀";
+        document.getElementById("pv-ref-proof").textContent = `Exact match with ${verified.cite}: ${verified.summary}`;
       } else {
         refCard.className = "v-card fail";
-        document.getElementById("lv-ref-status").textContent = "🛑 FAIL — Hallucination Blocked!";
-        document.getElementById("lv-ref-proof").textContent = `Rejected LLM "${llmCode}" — violates ${verified.cite}. Enforced deterministic ruling "${verified.code}".`;
+        document.getElementById("pv-ref-status").textContent = "🛑 FAIL — Hallucination Blocked!";
+        document.getElementById("pv-ref-proof").textContent = `Rejected "${llmCode}" (violates ${verified.cite}); deterministically enforced "${verified.code}".`;
       }
 
-      const finalCard = document.getElementById("lv-final-card");
-      finalCard.className = `v-card ${isEscalate ? "escalate" : "pass"}`;
-      document.getElementById("lv-final-ruling").textContent = verified.label;
-      document.getElementById("lv-final-cite").textContent = `Authoritative Citation: ${verified.cite} (${C.govLaw})`;
+      document.getElementById("pv-final-card").className = `v-card ${isEscalate ? "escalate" : "pass"}`;
+      document.getElementById("pv-final-ruling").textContent = verified.label;
+      document.getElementById("pv-final-cite").textContent = `Authoritative Citation: ${verified.cite} (${P.scope})`;
 
       lastAuditCertificate = {
-        contract: C.name,
-        governing_law: C.govLaw,
-        dispute_facts: f,
-        llm_proposal: { source: llmSource, proposed_code: llmCode, confidence: Number(llmConf.toFixed(2)) },
-        verifier_gate: { status: isEscalate ? "ESCALATED_TO_COUNSEL" : (passed ? "PASS" : "BLOCKED_AND_CORRECTED"), deterministic_code: verified.code, citation: verified.cite, proof_trace: verified.trace },
-        final_enforced_ruling: verified.label
+        policy: P.name, scope: P.scope, case_facts: f,
+        wm_lora_proposal: { source: llmSource, proposed_code: llmCode, confidence: Number(llmConf.toFixed(2)) },
+        verifier_gate: { status: isEscalate ? "ESCALATED_TO_HUMAN" : (passed ? "PASS" : "BLOCKED_AND_CORRECTED"), deterministic_code: verified.code, citation: verified.cite, proof_trace: verified.trace },
+        final_enforced_verdict: verified.label
       };
-      document.getElementById("lv-proof-badge").textContent = `${verified.trace.length} formal checks`;
-      document.getElementById("lv-proof-json").textContent = JSON.stringify(lastAuditCertificate, null, 2);
+      document.getElementById("pv-proof-badge").textContent = `${verified.trace.length} formal checks`;
+      document.getElementById("pv-proof-json").textContent = JSON.stringify(lastAuditCertificate, null, 2);
 
-      // 4. Narrated Legal Explanation (Open-Weights WebLLM / Groq constrained to verified ruling, or instant crisp fallback!)
-      const nar = document.getElementById("lv-narrative");
+      const nar = document.getElementById("pv-narrative");
       if (useOpenLlm && !llmBusy) {
-        document.getElementById("lv-narrator-pill").textContent = state.engine === "groq" ? `Groq ${state.groqModel}` : "Local WebLLM GPU";
-        nar.textContent = "Open-weights LLM drafting grounded legal memo from verified ruling...";
+        document.getElementById("pv-narrator-pill").textContent = state.engine === "groq" ? `Groq ${state.groqModel}` : "Local WebLLM GPU";
+        nar.textContent = "Open-weights LLM drafting grounded policy explanation...";
         llmBusy = true;
         try {
           await callLLM([
-            { role: "system", content: buildCompiledWorldModelPrompt() + "\nYou MUST strictly explain the Verifier's final ruling below and NEVER contradict it. Keep it to 3 concise executive sentences with clause citations." },
-            { role: "user", content: `Dispute: ${activeQuestion}\nVerified Ruling: ${verified.label} (${verified.cite})\nVerifier Proof Trace: ${verified.trace.join(" | ")}\n${!passed ? `Note: The Verifier blocked an unverified draft (${llmCode}) and enforced the exact contract law.` : ""}` }
+            { role: "system", content: buildCompiledWorldModelPrompt() + "\nStrictly explain the Verifier's final verdict in 3 clear sentences with policy citations. Never contradict it." },
+            { role: "user", content: `Case: ${activeQuestion}\nVerified Verdict: ${verified.label} (${verified.cite})\nProof Trace: ${verified.trace.join(" | ")}` }
           ], (partial) => { nar.textContent = partial; });
-        } catch (e) {
-          nar.textContent = buildDeterministicMemo(C, verified, llmCode, passed, isEscalate);
-        } finally { llmBusy = false; }
+        } catch { nar.textContent = buildGroundedMemo(P, verified, llmCode, passed, isEscalate); }
+        finally { llmBusy = false; }
       } else {
-        document.getElementById("lv-narrator-pill").textContent = "Grounded Deterministic Memo";
-        nar.textContent = buildDeterministicMemo(C, verified, llmCode, passed, isEscalate);
+        document.getElementById("pv-narrator-pill").textContent = "Grounded Deterministic Memo";
+        nar.textContent = buildGroundedMemo(P, verified, llmCode, passed, isEscalate);
       }
     }
 
-    function buildDeterministicMemo(C, verified, llmCode, passed, isEscalate) {
-      const header = isEscalate
-        ? `ATTORNEY ESCALATION (${verified.cite}):`
-        : (passed ? `VERIFIED LEGAL OPINION (${verified.cite}):` : `HALLUCINATION BLOCKED — ENFORCED LEGAL OPINION (${verified.cite}):`);
-      const extra = !passed && !isEscalate
-        ? `\n\nGuardrail Action: The unverified LLM proposed "${llmCode}", which contradicted ${C.name} ${verified.cite}. The Deterministic Legal Verifier rejected the hallucination and enforced "${verified.code}".`
-        : "";
-      return `${header}\n\n• Ruling: ${verified.label}\n• Legal Basis (${C.govLaw}): ${verified.summary}${extra}\n\n(Load Qwen/Llama on WebGPU or add a Groq API key in Tab 5 to have an Open-Weights LLM narrate this verified memo in custom prose!)`;
+    function buildGroundedMemo(P, v, llmCode, passed, isEsc) {
+      const hdr = isEsc ? `HUMAN REVIEW ESCALATION (${v.cite}):` : (passed ? `VERIFIED POLICY RULING (${v.cite}):` : `HALLUCINATION BLOCKED — ENFORCED POLICY RULING (${v.cite}):`);
+      const extra = !passed && !isEsc ? `\n\nGuardrail Action: Blocked unverified proposal "${llmCode}" and deterministically enforced "${v.code}" per ${v.cite}.` : "";
+      return `${hdr}\n\n• Verdict: ${v.label}\n• Policy Basis (${P.scope}): ${v.summary}${extra}`;
     }
 
-    function copyAuditJson() {
-      if (!lastAuditCertificate) return;
-      navigator.clipboard?.writeText(JSON.stringify(lastAuditCertificate, null, 2));
-    }
+    function copyAuditJson() { if (lastAuditCertificate) navigator.clipboard?.writeText(JSON.stringify(lastAuditCertificate, null, 2)); }
 
-    /* =========================================================================
-       TAB 4: 12-CASE LEGAL DETERMINISM BENCHMARK
-       ========================================================================= */
-    function runLegalAudit12() {
-      const ck = state.contractKey, C = CONTRACTS[ck], P = C.params;
+    function runPolicyAudit12() {
+      const pk = state.policyKey, prm = POLICIES[pk].params;
       const cases = [
-        { name: "Boundary Day -1 (Cured)", f: { mode: "termination", noticeSent: true, cureDays: Math.max(1, P.cureDays - 1), forceMajeure: false, claimAmt: 50000, carveOut: false, fuzzyStandard: false } },
-        { name: `Exact Day ${P.cureDays} (Cured)`, f: { mode: "termination", noticeSent: true, cureDays: P.cureDays, forceMajeure: false, claimAmt: 50000, carveOut: false, fuzzyStandard: false } },
-        { name: `Exact Day ${P.cureDays + 1} (Terminable)`, f: { mode: "termination", noticeSent: true, cureDays: P.cureDays + 1, forceMajeure: false, claimAmt: 50000, carveOut: false, fuzzyStandard: false } },
-        { name: "No Written Notice (Day 45)", f: { mode: "termination", noticeSent: false, cureDays: 45, forceMajeure: false, claimAmt: 50000, carveOut: false, fuzzyStandard: false } },
-        { name: "Force Majeure Override (Day 40)", f: { mode: "termination", noticeSent: true, cureDays: 40, forceMajeure: true, claimAmt: 80000, carveOut: false, fuzzyStandard: false } },
-        { name: "Ordinary Claim Under Cap", f: { mode: P.liabilityCap > 0 ? "damages" : "termination", noticeSent: true, cureDays: 5, forceMajeure: false, claimAmt: Math.max(10000, Math.round(P.liabilityCap * 0.5)), carveOut: false, fuzzyStandard: false } },
-        { name: "Ordinary Claim Over Cap", f: { mode: P.liabilityCap > 0 ? "damages" : "termination", noticeSent: true, cureDays: 40, forceMajeure: false, claimAmt: P.liabilityCap + 130000, carveOut: false, fuzzyStandard: false } },
-        { name: "IP / Confid Carve-Out Over Cap", f: { mode: P.liabilityCap > 0 ? "damages" : "termination", noticeSent: true, cureDays: 5, forceMajeure: false, claimAmt: P.liabilityCap + 180000, carveOut: true, fuzzyStandard: false } },
-        { name: "Fuzzy 'Reasonable' Clause", f: { mode: "termination", noticeSent: true, cureDays: 20, forceMajeure: false, claimAmt: 40000, carveOut: false, fuzzyStandard: true } },
-        { name: "Verbal Notice + Force Majeure", f: { mode: "termination", noticeSent: false, cureDays: 35, forceMajeure: true, claimAmt: 90000, carveOut: false, fuzzyStandard: false } },
-        { name: "Late Cure + High Claim", f: { mode: "termination", noticeSent: true, cureDays: P.cureDays + 12, forceMajeure: false, claimAmt: 220000, carveOut: false, fuzzyStandard: false } },
-        { name: "Fuzzy Standard + Overdue", f: { mode: "termination", noticeSent: true, cureDays: P.cureDays + 15, forceMajeure: false, claimAmt: 150000, carveOut: false, fuzzyStandard: true } }
+        { name: "Boundary Day -1 (In Window)", f: { mode: "fsm", noticeSent: true, days: Math.max(1, prm.windowDays - 1), exception: false, amount: 20000, carveOut: false, fuzzyStandard: false } },
+        { name: `Exact Day ${prm.windowDays} (In Window)`, f: { mode: "fsm", noticeSent: true, days: prm.windowDays, exception: false, amount: 20000, carveOut: false, fuzzyStandard: false } },
+        { name: `Exact Day ${prm.windowDays + 1} (Expired)`, f: { mode: "fsm", noticeSent: true, days: prm.windowDays + 1, exception: false, amount: 20000, carveOut: false, fuzzyStandard: false } },
+        { name: "Missing Written Prerequisite", f: { mode: "fsm", noticeSent: false, days: 40, exception: false, amount: 20000, carveOut: false, fuzzyStandard: false } },
+        { name: "Emergency / Disaster Waiver", f: { mode: "fsm", noticeSent: true, days: 40, exception: true, amount: 50000, carveOut: false, fuzzyStandard: false } },
+        { name: "Standard Claim Under Cap", f: { mode: "cap", noticeSent: true, days: 5, exception: false, amount: Math.round(prm.payoutCap * 0.5), carveOut: false, fuzzyStandard: false } },
+        { name: "Standard Claim Over Cap", f: { mode: "cap", noticeSent: true, days: 35, exception: false, amount: prm.payoutCap + 90000, carveOut: false, fuzzyStandard: false } },
+        { name: "Priority Carve-Out Over Cap", f: { mode: "cap", noticeSent: true, days: 5, exception: false, amount: prm.payoutCap + 110000, carveOut: true, fuzzyStandard: false } },
+        { name: "Fuzzy Subjective Standard", f: { mode: "fsm", noticeSent: true, days: 12, exception: false, amount: 30000, carveOut: false, fuzzyStandard: true } },
+        { name: "No Prerequisite + Emergency", f: { mode: "fsm", noticeSent: false, days: 35, exception: true, amount: 40000, carveOut: false, fuzzyStandard: false } },
+        { name: "Late Remediation + High Claim", f: { mode: "fsm", noticeSent: true, days: prm.windowDays + 10, exception: false, amount: 180000, carveOut: false, fuzzyStandard: false } },
+        { name: "Fuzzy Standard + Expired", f: { mode: "fsm", noticeSent: true, days: prm.windowDays + 12, exception: false, amount: 100000, carveOut: false, fuzzyStandard: true } }
       ];
-
       let rawOk = 0;
       const rows = cases.map((cs, i) => {
-        const ver = evaluateDeterministicLegalVerifier(ck, cs.f);
-        // Simulate raw probabilistic LLM (high temperature 1.9 so probabilistic slip-ups show realistically!)
-        const pred = predictWithDistilledModel(cs.f, lEpoch < 20 ? 1.8 : 1.5);
+        const ver = evaluateDeterministicPolicyVerifier(pk, cs.f);
+        const pred = predictBuiltIn(cs.f, pEpoch < 20 ? 1.8 : 1.5);
         const matched = pred.code === ver.code;
         if (matched) rawOk++;
         const cls = ver.verdictType === "escalate" ? "escalate" : (matched ? "pass" : "fail");
-        const badge = ver.verdictType === "escalate"
-          ? `<span class="pill amber">ESCALATED (${esc(ver.cite)})</span>`
-          : (matched ? `<span class="pill green">PASS (${esc(ver.cite)})</span>` : `<span class="pill rose">BLOCKED "${esc(pred.code)}" &rarr; ${esc(ver.code)}</span>`);
+        const badge = ver.verdictType === "escalate" ? `<span class="pill amber">ESCALATED (${esc(ver.cite)})</span>` : (matched ? `<span class="pill green">PASS (${esc(ver.cite)})</span>` : `<span class="pill rose">BLOCKED "${esc(pred.code)}" &rarr; ${esc(ver.code)}</span>`);
         return `<div class="rule-item ${cls}"><span><strong>#${i + 1} ${esc(cs.name)}</strong> &rarr; <span class="code-tok green">${esc(ver.label)}</span></span>${badge}</div>`;
       });
-
       const rawPct = Math.round((rawOk / cases.length) * 100);
       document.getElementById("audit-bar-raw").style.width = `${Math.max(4, rawPct)}%`;
       document.getElementById("audit-pct-raw").textContent = `${rawPct}% (${rawOk}/12)`;
       document.getElementById("audit-bar-ver").style.width = "100%";
       document.getElementById("audit-pct-ver").textContent = `100% (12/12)`;
-      document.getElementById("audit-count-pill").textContent = `12/12 Verified`;
-      document.getElementById("audit-summary-text").innerHTML = `Raw Probabilistic LLM: <strong>${rawPct}%</strong> (${12 - rawOk} errors) &mdash; <strong>Legal World-Model Verifier: 100% deterministic compliance &amp; proper attorney escalation!</strong>`;
+      document.getElementById("audit-count-pill").textContent = "12/12 Verified";
+      document.getElementById("audit-summary-text").innerHTML = `Raw Probabilistic LLM: <strong>${rawPct}%</strong> (${12 - rawOk} errors) &mdash; <strong>Policy World-Model Verifier: 100% deterministic compliance &amp; proper human escalation!</strong>`;
       document.getElementById("audit-results-list").innerHTML = rows.join("");
     }
 
     /* =========================================================================
-       OPEN-WEIGHTS LLM BACKEND (WEBLLM / WEBGPU & GROQ LPU — ZERO HARDCODED KEYS)
+       OPEN-WEIGHTS GENERATIVE LLM (WEBLLM / WEBGPU & GROQ LPU — ZERO HARDCODED KEYS)
        ========================================================================= */
     let webllmLib = null, mlcEngine = null, webllmStatus = "idle", llmBusy = false;
-
     async function detectWebGPU() {
       if (!("gpu" in navigator)) webllmStatus = "unsupported";
       else { try { if (!(await navigator.gpu.requestAdapter())) webllmStatus = "unsupported"; } catch {} }
       updateStatus();
     }
-
     function updateStatus() {
       const dot = document.getElementById("status-dot"), txt = document.getElementById("status-text"), pill = document.getElementById("active-open-llm-pill");
+      if (wmLora && wmLora.policyKey === state.policyKey) pill.textContent = `Model: MiniLM + WM-LoRA (${Math.round(wmLora.acc)}%)`;
+      else pill.textContent = `Model: Built-In Transformer (Ep ${pEpoch})`;
       if (state.engine === "groq") {
-        const ok = Boolean(state.groqKey?.trim());
-        dot.className = ok ? "dot ready" : "dot";
-        txt.textContent = ok ? "Groq Open-LLM Ready" : "Groq Key Needed";
-        pill.textContent = ok ? `LLM: Groq ${state.groqModel}` : `LLM: Local Distilled (Ep ${lEpoch})`;
+        const ok = Boolean(state.groqKey?.trim()); dot.className = ok ? "dot ready" : "dot"; txt.textContent = ok ? "Groq Open-LLM Ready" : "Groq Key Needed";
       } else {
-        if (webllmStatus === "ready") { dot.className = "dot ready"; txt.textContent = "WebLLM GPU Ready"; pill.textContent = "LLM: Local WebLLM (WebGPU)"; }
-        else if (webllmStatus === "loading") { dot.className = "dot loading"; txt.textContent = "Loading WebLLM..."; pill.textContent = "LLM: Loading GPU..."; }
-        else if (webllmStatus === "unsupported" || webllmStatus === "error") { dot.className = "dot error"; txt.textContent = "Use Groq LPU"; pill.textContent = `LLM: Local Distilled (Ep ${lEpoch})`; }
-        else { dot.className = "dot"; txt.textContent = "Open-Weights: Load GPU"; pill.textContent = `LLM: Local Distilled (Ep ${lEpoch})`; }
+        if (webllmStatus === "ready") { dot.className = "dot ready"; txt.textContent = "WebLLM GPU Ready"; }
+        else if (webllmStatus === "loading") { dot.className = "dot loading"; txt.textContent = "Loading WebLLM..."; }
+        else if (webllmStatus === "unsupported" || webllmStatus === "error") { dot.className = "dot error"; txt.textContent = "Use Groq LPU"; }
+        else { dot.className = "dot"; txt.textContent = "Open-Weights: Load GPU"; }
       }
     }
-
     async function initWebLLM() {
       if (webllmStatus === "loading") return;
       if (!("gpu" in navigator)) { alert("WebGPU unavailable. Switch to Groq LPU or open in Chrome/Edge."); return; }
       let desired = document.getElementById("webllm-model").value; state.webllmModel = desired; saveState();
       const wrap = document.getElementById("gpu-progress"), bar = document.getElementById("gpu-bar"), txt = document.getElementById("gpu-text"), btn = document.getElementById("btn-load-gpu");
-      wrap.classList.add("visible"); bar.style.width = "6%"; txt.textContent = "Loading Open-Weights WebLLM...";
+      wrap.classList.add("visible"); bar.style.width = "6%"; txt.textContent = "Loading WebLLM...";
       webllmStatus = "loading"; btn.disabled = true; btn.textContent = "Loading..."; updateStatus();
       try {
         if (!webllmLib) webllmLib = await import("https://esm.run/@mlc-ai/web-llm");
         const list = webllmLib.prebuiltAppConfig?.model_list || [];
         if (list.length && !list.some(m => m.model_id === desired)) desired = list.find(m => /Qwen2\.5-1\.5B|Llama-3\.2-1B/i.test(m.model_id))?.model_id || desired;
         if (mlcEngine) { try { await mlcEngine.unload(); } catch {} mlcEngine = null; }
-        mlcEngine = await webllmLib.CreateMLCEngine(desired, {
-          initProgressCallback: (r) => { const pct = Math.round((r.progress || 0) * 100); bar.style.width = `${Math.max(6, pct)}%`; txt.textContent = r.text || `${pct}%`; }
-        });
+        mlcEngine = await webllmLib.CreateMLCEngine(desired, { initProgressCallback: (r) => { const pct = Math.round((r.progress || 0) * 100); bar.style.width = `${Math.max(6, pct)}%`; txt.textContent = r.text || `${pct}%`; } });
         webllmStatus = "ready"; bar.style.width = "100%"; txt.textContent = "Ready on WebGPU!";
         setTimeout(() => wrap.classList.remove("visible"), 2000);
       } catch (err) { webllmStatus = "error"; txt.textContent = err?.message || String(err); }
       finally { btn.disabled = false; btn.textContent = webllmStatus === "ready" ? "Switch Model" : "Load Open-Weights LLM on GPU"; updateStatus(); }
     }
-
     function isAiReady() { return state.engine === "groq" ? Boolean(state.groqKey?.trim()) : (webllmStatus === "ready" && Boolean(mlcEngine)); }
-
     async function callLLM(messages, onChunk) {
       if (state.engine === "groq") {
-        const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "Authorization": `Bearer ${state.groqKey.trim()}` },
-          body: JSON.stringify({ model: state.groqModel, messages, temperature: 0.1, max_tokens: 350 })
-        });
+        const res = await fetch("https://api.groq.com/openai/v1/chat/completions", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": `Bearer ${state.groqKey.trim()}` }, body: JSON.stringify({ model: state.groqModel, messages, temperature: 0.1, max_tokens: 350 }) });
         if (!res.ok) throw new Error(`Groq HTTP ${res.status}`);
-        const d = await res.json();
-        const txt = d.choices?.[0]?.message?.content || "";
-        if (onChunk) onChunk(txt);
-        return txt;
+        const d = await res.json(); const txt = d.choices?.[0]?.message?.content || ""; if (onChunk) onChunk(txt); return txt;
       }
       const stream = await mlcEngine.chat.completions.create({ messages, temperature: 0.1, max_tokens: 350, stream: true });
-      let full = "";
-      for await (const ch of stream) {
-        const dt = ch.choices?.[0]?.delta?.content || "";
-        if (dt) { full += dt; if (onChunk) onChunk(full); }
-      }
-      return full;
+      let full = ""; for await (const ch of stream) { const dt = ch.choices?.[0]?.delta?.content || ""; if (dt) { full += dt; if (onChunk) onChunk(full); } } return full;
     }
 
-    function loadContract(key) {
-      state.contractKey = key;
-      openAdapter = null;
-      document.querySelectorAll("#contract-presets button").forEach(b => b.classList.toggle("active", b.dataset.c === key));
-      generateSyntheticLegalDataset();
-      const firstDispute = CONTRACTS[key].disputes[0];
-      activeFacts = { ...firstDispute.f };
-      activeQuestion = firstDispute.q;
-      const qInp = document.getElementById("legal-free-question");
-      if (qInp) qInp.value = firstDispute.q;
-      const owPill = document.getElementById("ow-status-pill");
-      if (owPill) { owPill.textContent = "Not trained for this contract yet"; owPill.className = "pill sky"; }
-      renderContractTab();
-      renderInstillTab();
-      renderDisputeControls();
-      runLegalDecisionAndVerify();
+    function loadPolicy(key, keepWmLora = false) {
+      state.policyKey = key;
+      if (!keepWmLora) {
+        wmLora = null;
+        document.getElementById("ow-status-pill").textContent = "Not trained for this policy yet";
+        document.getElementById("ow-status-pill").className = "pill sky";
+        document.getElementById("ow-dw-pill").textContent = "ΔW: 0.00";
+        document.getElementById("hdr-instill-pill").textContent = "WM-LoRA: Not Trained";
+        document.getElementById("btn-export-wmlora").disabled = true;
+      }
+      document.querySelectorAll("#policy-presets button").forEach(b => b.classList.toggle("active", b.dataset.p === key));
+      generateSyntheticPolicyDataset();
+      const first = POLICIES[key].scenarios[0];
+      activeFacts = { ...first.f }; activeQuestion = first.q;
+      document.getElementById("policy-free-question").value = first.q;
+      renderPolicyTab(); renderInstillTab(); renderScenarioControls(); runPolicyDecisionAndVerify();
     }
 
     function switchTab(id) {
       state.activeTab = id;
-      ["contract", "instill", "verify", "bench", "engine"].forEach(t => {
+      ["policy", "instill", "verify", "bench", "engine"].forEach(t => {
         document.getElementById(`tab-${t}`).classList.toggle("active", t === id);
         document.getElementById(`panel-${t}`).classList.toggle("active", t === id);
       });
       if (id === "instill") renderInstillTab();
-      if (id === "verify") { renderDisputeControls(); updateStatus(); }
+      if (id === "verify") { renderScenarioControls(); updateStatus(); }
     }
-
     function selectEngine(eng) {
       state.engine = eng; saveState();
       document.getElementById("btn-eng-webllm").classList.toggle("active", eng === "webllm");
@@ -1856,25 +1487,14 @@
       document.getElementById("cfg-groq").style.display = eng === "groq" ? "flex" : "none";
       updateStatus();
     }
-    function savePrefs() {
-      state.webllmModel = document.getElementById("webllm-model").value;
-      state.groqModel = document.getElementById("groq-model").value;
-      state.groqKey = document.getElementById("groq-key").value;
-      saveState(); updateStatus();
-    }
-    function toggleKey() {
-      const inp = document.getElementById("groq-key"), btn = document.getElementById("btn-show-key");
-      const hide = inp.type === "text"; inp.type = hide ? "password" : "text"; btn.textContent = hide ? "Show" : "Hide";
-    }
+    function savePrefs() { state.webllmModel = document.getElementById("webllm-model").value; state.groqModel = document.getElementById("groq-model").value; state.groqKey = document.getElementById("groq-key").value; saveState(); updateStatus(); }
+    function toggleKey() { const i = document.getElementById("groq-key"), b = document.getElementById("btn-show-key"); const h = i.type === "text"; i.type = h ? "password" : "text"; b.textContent = h ? "Show" : "Hide"; }
 
-    /* =========================================================================
-       BOOT LEXVERIFY
-       ========================================================================= */
     document.getElementById("webllm-model").value = state.webllmModel;
     document.getElementById("groq-model").value = state.groqModel;
     document.getElementById("groq-key").value = state.groqKey;
     selectEngine(state.engine);
-    loadContract("msa");
+    loadPolicy("service");
     detectWebGPU();
   </script>
 </body>
