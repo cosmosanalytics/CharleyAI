@@ -150,6 +150,13 @@
     .xai-head strong { font-size: 13px; color: var(--text); }
     .xai-sub { font-size: 11.5px; color: var(--muted); }
     .svg-card { width: 100%; background: #ffffff; border: 1px solid var(--border); border-radius: 10px; display: block; }
+    .nn-legend {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      font-size: 11.5px; color: var(--muted); background: #ffffff; border: 1px solid var(--border);
+      border-radius: 9px; padding: 7px 11px;
+    }
+    .nn-node { cursor: pointer; transition: opacity 0.15s; }
+    .nn-node:hover { filter: drop-shadow(0 0 4px rgba(79, 70, 229, 0.45)); }
 
     /* ATTENTION TOKEN CHIPS */
     .tok-strip { display: flex; justify-content: space-around; gap: 6px; flex-wrap: nowrap; overflow-x: auto; }
@@ -210,7 +217,7 @@
           <div class="logo">X</div>
           <div>
             <h1>GlassBox Policy AI</h1>
-            <small>See Inside a Policy Transformer &mdash; Live Attention, Feature Importance, Decision Tree &amp; "What-If" Flips</small>
+            <small>See Inside a Policy Transformer &mdash; Live Neural Network, Attention, Feature Importance, Rule Tree &amp; "What-If" Flips</small>
           </div>
         </div>
         <div class="header-actions">
@@ -262,12 +269,34 @@
           <button class="btn btn-soft" onclick="askAiToExplainCurrent()">&#10024; Explain in Plain English &rarr;</button>
         </div>
 
-        <!-- XAI ROW 1: ATTENTION SPOTLIGHT + SHAP-STYLE FEATURE CONTRIBUTION BARS -->
+        <!-- XAI #1: LIVE TRANSFORMER NEURAL NETWORK (REAL NEURONS, ACTIVATIONS & LEARNED WEIGHTS!) -->
+        <div class="xai-box">
+          <div class="xai-head">
+            <strong>1. Live Transformer Neural Network ("Watch Real Neurons &amp; Synapses Fire!")</strong>
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+              <span class="pill accent" id="nn-arch-pill">4 Facts &rarr; 12 Attn &rarr; 20 Hidden &rarr; 5 Verdicts</span>
+              <button class="btn btn-sm" id="btn-nn-density" onclick="toggleNnDensity()">Show All Synapses</button>
+              <button class="btn btn-sm btn-soft" id="btn-nn-clear" style="display:none;" onclick="clearNnSelection()">Clear Selection</button>
+            </div>
+          </div>
+          <span class="xai-sub">Every circle is a <strong>real live neuron</strong> in this browser Transformer; every line is a <strong>real learned weight &times; signal</strong>. Drag any slider above or <strong>click any neuron</strong> to inspect its exact connections!</span>
+          <svg class="svg-card" id="xai-nn-svg" viewBox="0 0 980 286" style="height:286px;"></svg>
+          <div class="nn-legend">
+            <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
+              <span><strong style="color:#059669;">&#9679; Green</strong> = Positive activation / excitatory signal (+)</span>
+              <span><strong style="color:#e11d48;">&#9679; Red</strong> = Negative activation / inhibitory signal (&minus;)</span>
+              <span><strong>Thicker line</strong> = stronger live signal</span>
+            </div>
+            <span id="nn-inspect-text" style="font-weight:700; color:var(--accent);">Click any neuron to inspect its live activation &amp; top weights!</span>
+          </div>
+        </div>
+
+        <!-- XAI ROW 2: ATTENTION SPOTLIGHT + SHAP-STYLE FEATURE CONTRIBUTION BARS -->
         <div class="two-col">
-          <!-- XAI #1: WHERE DID THE TRANSFORMER LOOK? (SELF-ATTENTION ARCS) -->
+          <!-- XAI #2: WHERE DID THE TRANSFORMER LOOK? (SELF-ATTENTION ARCS) -->
           <div class="xai-box">
             <div class="xai-head">
-              <strong>1. Transformer Attention Spotlight ("Where Did the AI Look?")</strong>
+              <strong>2. Transformer Attention Spotlight ("Where Did the AI Look?")</strong>
               <span class="pill accent">Real Q/K Attention</span>
             </div>
             <span class="xai-sub">Thicker green arc = the Transformer focused most strongly on this fact when deciding!</span>
@@ -275,10 +304,10 @@
             <div class="tok-strip" id="xai-tok-strip"></div>
           </div>
 
-          <!-- XAI #2: WHY DID EACH FACT MATTER? (REAL OCCLUSION / SHAP ATTRIBUTION) -->
+          <!-- XAI #3: WHY DID EACH FACT MATTER? (REAL OCCLUSION / SHAP ATTRIBUTION) -->
           <div class="xai-box">
             <div class="xai-head">
-              <strong>2. Why Each Fact Mattered (Live Impact Score)</strong>
+              <strong>3. Why Each Fact Mattered (Live Impact Score)</strong>
               <span class="pill green">Real Flip-Test Attribution</span>
             </div>
             <span class="xai-sub">Green bar = pushed AI <strong>toward</strong> this verdict. Red bar = pushed <strong>against</strong> it.</span>
@@ -286,19 +315,19 @@
           </div>
         </div>
 
-        <!-- XAI #3: GLOWING DETERMINISTIC POLICY DECISION TREE (THE VERIFIER'S EXACT PATH) -->
+        <!-- XAI #4: GLOWING DETERMINISTIC POLICY DECISION TREE (THE VERIFIER'S EXACT PATH) -->
         <div class="xai-box">
           <div class="xai-head">
-            <strong>3. Live Rule Path (How the Deterministic Verifier Proved the Answer Step by Step)</strong>
+            <strong>4. Live Rule Path (How the Deterministic Verifier Proved the Answer Step by Step)</strong>
             <span class="pill green" id="tree-path-pill">Exact Path Highlighted</span>
           </div>
           <svg class="svg-card" id="xai-tree-svg" viewBox="0 0 980 185" style="height:185px;"></svg>
         </div>
 
-        <!-- XAI #4: 1-CLICK "WHAT-IF" COUNTERFACTUALS (WHAT CHANGE FLIPS THE DECISION?) -->
+        <!-- XAI #5: 1-CLICK "WHAT-IF" COUNTERFACTUALS (WHAT CHANGE FLIPS THE DECISION?) -->
         <div class="xai-box">
           <div class="xai-head">
-            <strong>4. "What-If" Counterfactuals (Click Any Card to See What Change Flips the AI's Mind!)</strong>
+            <strong>5. "What-If" Counterfactuals (Click Any Card to See What Change Flips the AI's Mind!)</strong>
             <span class="pill amber">Interactive Counterfactual XAI</span>
           </div>
           <div class="cf-grid" id="xai-cf-grid"></div>
@@ -438,6 +467,9 @@
 
     let facts = { notice: true, days: 25, exc: false, fuzzy: false };
     let lastXaiSnapshot = null;
+    let lastFwd = null;
+    let nnSelected = null; // { layer: 'in'|'h'|'ff'|'out', idx: number }
+    let nnShowAll = false;
 
     function randn(s = 0.25) { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v) * s; }
     function makeMat(r, c, s = 0.25) { return Array.from({ length: r }, () => Array.from({ length: c }, () => randn(s))); }
@@ -542,6 +574,7 @@
       const toks = factsToTokens(pk, facts);
       const ids = toks.map(w => tok2id.get(w));
       const fwd = forwardPass(ids);
+      lastFwd = fwd;
       const ver = verifyPolicyRule(pk, facts);
       const meta = VERDICT_META[ver.code];
 
@@ -554,7 +587,10 @@
       document.getElementById("vh-title").textContent = meta.title;
       document.getElementById("vh-reason").textContent = ver.reason;
 
-      // 1. XAI #1: Self-Attention Spotlight SVG
+      // 1. XAI #1: Live Transformer Neural Network Graph!
+      renderNeuralNetSvg(P, fwd, ver);
+
+      // 2. XAI #2: Self-Attention Spotlight SVG
       const humanLabels = [
         { lbl: P.fuzzyLabel.split(" ")[0], val: facts.fuzzy ? "YES" : "No" },
         { lbl: P.excLabel.split(" ")[0], val: facts.exc ? "YES" : "No" },
@@ -628,6 +664,211 @@
       }).join("");
 
       lastXaiSnapshot = { policy: P.name, facts: { ...facts }, verdict: meta.title, cite: ver.cite, reason: ver.reason, conf: Math.round(fwd.topConf * 100), attrs, topAttn: humanLabels[fwd.attn.slice(0, 4).indexOf(Math.max(...fwd.attn.slice(0, 4)))] };
+    }
+
+    /* =========================================================================
+       LIVE INTERACTIVE TRANSFORMER NEURAL NETWORK GRAPH (REAL NEURONS & WEIGHTS!)
+       ========================================================================= */
+    const OUT_CODES = [
+      { code: "ESCALATE_HUMAN",  lbl: "Escalate",    col: "#d97706" },
+      { code: "DENIED_EXCUSED",  lbl: "Excused",     col: "#059669" },
+      { code: "DENIED_NO_REQ",   lbl: "No Req",      col: "#059669" },
+      { code: "DENIED_IN_TIME",  lbl: "In Time",     col: "#059669" },
+      { code: "ALLOWED_EXPIRED", lbl: "Allowed",     col: "#0284c7" }
+    ];
+
+    function actColor(v) {
+      const a = Math.max(-1, Math.min(1, v));
+      if (a >= 0.08) return `rgba(16, 185, 129, ${(0.22 + a * 0.78).toFixed(2)})`;
+      if (a <= -0.08) return `rgba(244, 63, 94, ${(0.22 + Math.abs(a) * 0.78).toFixed(2)})`;
+      return "#e2e8f0";
+    }
+
+    function toggleNnDensity() {
+      nnShowAll = !nnShowAll;
+      document.getElementById("btn-nn-density").textContent = nnShowAll ? "Show Strongest Synapses" : "Show All Synapses";
+      if (lastFwd) renderAllXai();
+    }
+
+    function selectNnNode(layer, idx) {
+      if (nnSelected && nnSelected.layer === layer && nnSelected.idx === idx) nnSelected = null;
+      else nnSelected = { layer, idx };
+      document.getElementById("btn-nn-clear").style.display = nnSelected ? "inline-flex" : "none";
+      if (lastFwd) renderAllXai();
+    }
+
+    function clearNnSelection() {
+      nnSelected = null;
+      document.getElementById("btn-nn-clear").style.display = "none";
+      if (lastFwd) renderAllXai();
+    }
+
+    function renderNeuralNetSvg(P, fwd, ver) {
+      const W = 980, H = 286;
+      const inFacts = [
+        { name: P.fuzzyLabel.split(" ")[0],  val: facts.fuzzy ? "YES" : "No",     active: facts.fuzzy,  attn: fwd.attn[0] || 0 },
+        { name: P.excLabel.split(" ")[0],    val: facts.exc ? "YES" : "No",       active: facts.exc,    attn: fwd.attn[1] || 0 },
+        { name: P.noticeLabel.split(" ")[0], val: facts.notice ? "YES" : "No",    active: facts.notice, attn: fwd.attn[2] || 0 },
+        { name: P.dayLabel.split(" ")[0],    val: `Day ${facts.days}`,            active: facts.days > P.limitDays, attn: fwd.attn[3] || 0 }
+      ];
+
+      // Column X positions & node Y positions
+      const xIn = 88, xH = 345, xFF = 615, xOut = 878;
+      const yIn  = inFacts.map((_, i) => 66 + i * 56);
+      const yH   = Array.from({ length: D }, (_, d) => 42 + d * 19.6);
+      const yFF  = Array.from({ length: HFF }, (_, k) => 36 + k * 12.2);
+      const yOut = OUT_CODES.map((_, c) => 56 + c * 46);
+
+      const sel = nnSelected;
+      const isEdgeHighlighted = (l1, i1, l2, i2) => !sel || (sel.layer === l1 && sel.idx === i1) || (sel.layer === l2 && sel.idx === i2);
+
+      let edges = "";
+
+      // 1) Edges: Input Facts -> Attention Context Layer (h[d]) via live attn[j] * Vv[j][d]
+      const e1 = [];
+      for (let j = 0; j < 4; j++) {
+        for (let d = 0; d < D; d++) {
+          const sig = (fwd.attn[j] || 0) * (fwd.Vv[j][d] || 0);
+          e1.push({ j, d, sig, mag: Math.abs(sig) });
+        }
+      }
+      e1.sort((a, b) => b.mag - a.mag);
+      const keep1 = nnShowAll || sel ? e1 : e1.slice(0, 26);
+      for (const e of keep1) {
+        const hi = isEdgeHighlighted("in", e.j, "h", e.d);
+        if (sel && !hi) continue;
+        const col = e.sig >= 0 ? "#10b981" : "#f43f5e";
+        const sw = Math.max(0.7, Math.min(3.8, e.mag * 6.5));
+        const op = sel ? Math.max(0.28, Math.min(0.95, e.mag * 3.0)) : Math.max(0.10, Math.min(0.72, e.mag * 2.2));
+        edges += `<line x1="${xIn + 64}" y1="${yIn[e.j]}" x2="${xH - 9}" y2="${yH[e.d]}" stroke="${col}" stroke-width="${sw.toFixed(1)}" stroke-opacity="${op.toFixed(2)}"/>`;
+      }
+
+      // 2) Edges: Attention Context (h[d]) -> Hidden FFN (ff[k]) via real learned W1[d][k]
+      const e2 = [];
+      for (let d = 0; d < D; d++) {
+        for (let k = 0; k < HFF; k++) {
+          const sig = fwd.h[d] * model.W1[d][k];
+          e2.push({ d, k, sig, mag: Math.abs(sig) });
+        }
+      }
+      e2.sort((a, b) => b.mag - a.mag);
+      const keep2 = nnShowAll || sel ? e2 : e2.slice(0, 52);
+      for (const e of keep2) {
+        const hi = isEdgeHighlighted("h", e.d, "ff", e.k);
+        if (sel && !hi) continue;
+        if (sel && e.mag < 0.08 && !nnShowAll) continue;
+        const col = e.sig >= 0 ? "#10b981" : "#f43f5e";
+        const sw = Math.max(0.6, Math.min(3.2, e.mag * 2.4));
+        const op = sel ? Math.max(0.25, Math.min(0.92, e.mag * 1.4)) : Math.max(0.08, Math.min(0.65, e.mag * 0.95));
+        edges += `<line x1="${xH + 9}" y1="${yH[e.d]}" x2="${xFF - 7}" y2="${yFF[e.k]}" stroke="${col}" stroke-width="${sw.toFixed(1)}" stroke-opacity="${op.toFixed(2)}"/>`;
+      }
+
+      // 3) Edges: Hidden FFN (ff[k]) -> Output Verdicts via real learned Wout[k][vid]
+      const e3 = [];
+      for (let k = 0; k < HFF; k++) {
+        for (let c = 0; c < OUT_CODES.length; c++) {
+          const vid = tok2id.get(OUT_CODES[c].code);
+          if (vid === undefined) continue;
+          const sig = fwd.ff[k] * model.Wout[k][vid];
+          e3.push({ k, c, sig, mag: Math.abs(sig) });
+        }
+      }
+      e3.sort((a, b) => b.mag - a.mag);
+      const keep3 = nnShowAll || sel ? e3 : e3.slice(0, 38);
+      for (const e of keep3) {
+        const hi = isEdgeHighlighted("ff", e.k, "out", e.c);
+        if (sel && !hi) continue;
+        if (sel && e.mag < 0.08 && !nnShowAll) continue;
+        const col = e.sig >= 0 ? "#10b981" : "#f43f5e";
+        const sw = Math.max(0.7, Math.min(3.8, e.mag * 2.1));
+        const op = sel ? Math.max(0.30, Math.min(0.95, e.mag * 1.2)) : Math.max(0.10, Math.min(0.75, e.mag * 0.85));
+        edges += `<line x1="${xFF + 7}" y1="${yFF[e.k]}" x2="${xOut - 72}" y2="${yOut[e.c]}" stroke="${col}" stroke-width="${sw.toFixed(1)}" stroke-opacity="${op.toFixed(2)}"/>`;
+      }
+
+      // Column Headers
+      let hdrs = `
+        <text x="${xIn}"  y="19" text-anchor="middle" fill="#475569" font-size="10.5" font-weight="800">INPUT FACTS (4)</text>
+        <text x="${xH}"   y="19" text-anchor="middle" fill="#475569" font-size="10.5" font-weight="800">ATTENTION LAYER (12)</text>
+        <text x="${xFF}"  y="19" text-anchor="middle" fill="#475569" font-size="10.5" font-weight="800">HIDDEN FFN NEURONS (20)</text>
+        <text x="${xOut}" y="19" text-anchor="middle" fill="#475569" font-size="10.5" font-weight="800">POLICY VERDICTS (5)</text>`;
+
+      let nodes = "";
+
+      // Input Fact Nodes
+      inFacts.forEach((f, j) => {
+        const isSel = sel && sel.layer === "in" && sel.idx === j;
+        const stroke = isSel ? "#4f46e5" : (f.attn > 0.28 ? "#059669" : "#cbd5e1");
+        const fill = f.attn > 0.28 ? "#ecfdf5" : "#ffffff";
+        nodes += `
+          <g class="nn-node" onclick="selectNnNode('in', ${j})">
+            <rect x="${xIn - 64}" y="${yIn[j] - 18}" width="128" height="36" rx="9" fill="${fill}" stroke="${stroke}" stroke-width="${isSel ? 2.8 : 1.6}"/>
+            <text x="${xIn}" y="${yIn[j] - 2}" text-anchor="middle" fill="#0f172a" font-size="10.5" font-weight="800">${esc(f.name)}: ${esc(f.val)}</text>
+            <text x="${xIn}" y="${yIn[j] + 11}" text-anchor="middle" fill="#4f46e5" font-size="9.5" font-weight="700">Attn ${Math.round(f.attn * 100)}%</text>
+          </g>`;
+      });
+
+      // Attention Layer (h[0..11])
+      for (let d = 0; d < D; d++) {
+        const v = fwd.h[d];
+        const isSel = sel && sel.layer === "h" && sel.idx === d;
+        nodes += `
+          <g class="nn-node" onclick="selectNnNode('h', ${d})">
+            <circle cx="${xH}" cy="${yH[d]}" r="${isSel ? 9.5 : 7.8}" fill="${actColor(v)}" stroke="${isSel ? "#4f46e5" : "#475569"}" stroke-width="${isSel ? 2.6 : 1.1}"/>
+            <text x="${xH}" y="${yH[d] + 3}" text-anchor="middle" fill="${Math.abs(v) > 0.45 ? "#ffffff" : "#0f172a"}" font-size="7.5" font-weight="800">A${d + 1}</text>
+          </g>`;
+      }
+
+      // Hidden FFN Layer (ff[0..19])
+      for (let k = 0; k < HFF; k++) {
+        const v = fwd.ff[k];
+        const isSel = sel && sel.layer === "ff" && sel.idx === k;
+        nodes += `
+          <g class="nn-node" onclick="selectNnNode('ff', ${k})">
+            <circle cx="${xFF}" cy="${yFF[k]}" r="${isSel ? 7.6 : 5.6}" fill="${actColor(v)}" stroke="${isSel ? "#4f46e5" : "#64748b"}" stroke-width="${isSel ? 2.4 : 0.95}"/>
+          </g>`;
+      }
+
+      // Output Verdict Nodes
+      OUT_CODES.forEach((o, c) => {
+        const vid = tok2id.get(o.code);
+        const prob = vid !== undefined ? (fwd.probs[vid] || 0) : 0;
+        const pct = Math.round(prob * 100);
+        const win = o.code === ver.code;
+        const isSel = sel && sel.layer === "out" && sel.idx === c;
+        const fill = win ? o.col : "#ffffff";
+        const stroke = isSel ? "#4f46e5" : (win ? o.col : "#cbd5e1");
+        nodes += `
+          <g class="nn-node" onclick="selectNnNode('out', ${c})">
+            <rect x="${xOut - 72}" y="${yOut[c] - 16}" width="144" height="32" rx="16" fill="${fill}" stroke="${stroke}" stroke-width="${isSel || win ? 2.4 : 1.3}"/>
+            <text x="${xOut - 12}" y="${yOut[c] + 4}" text-anchor="middle" fill="${win ? "#ffffff" : "#334155"}" font-size="10.5" font-weight="800">${esc(o.lbl)}</text>
+            <text x="${xOut + 46}" y="${yOut[c] + 4}" text-anchor="middle" fill="${win ? "#fefce8" : "#64748b"}" font-size="10.5" font-weight="900">${pct}%</text>
+          </g>`;
+      });
+
+      document.getElementById("xai-nn-svg").innerHTML = hdrs + edges + nodes;
+
+      // Update Interactive Neuron Inspector Readout!
+      const insp = document.getElementById("nn-inspect-text");
+      if (!sel) {
+        const topK = fwd.ff.reduce((best, val, idx) => Math.abs(val) > Math.abs(fwd.ff[best]) ? idx : best, 0);
+        insp.textContent = `Peak firing hidden neuron: H${topK + 1} (${fwd.ff[topK] >= 0 ? "+" : ""}${fwd.ff[topK].toFixed(2)}) • Click any neuron to inspect its weights!`;
+      } else if (sel.layer === "in") {
+        const f = inFacts[sel.idx];
+        insp.textContent = `Input "${f.name}: ${f.val}" → receives ${Math.round(f.attn * 100)}% Transformer attention and projects into all 12 Attention neurons.`;
+      } else if (sel.layer === "h") {
+        const d = sel.idx, v = fwd.h[d];
+        insp.textContent = `Attention Neuron A${d + 1}: live tanh activation = ${v >= 0 ? "+" : ""}${v.toFixed(2)} (blends 4 attended facts via Q/K/V weights).`;
+      } else if (sel.layer === "ff") {
+        const k = sel.idx, v = fwd.ff[k];
+        const vid = tok2id.get(ver.code);
+        const wToWin = vid !== undefined ? model.Wout[k][vid] : 0;
+        const contrib = v * wToWin;
+        insp.textContent = `Hidden Neuron H${k + 1}: activation = ${v >= 0 ? "+" : ""}${v.toFixed(2)} × Wout (${wToWin >= 0 ? "+" : ""}${wToWin.toFixed(2)}) = ${contrib >= 0 ? "+" : ""}${contrib.toFixed(2)} toward ${VERDICT_META[ver.code].short}.`;
+      } else if (sel.layer === "out") {
+        const o = OUT_CODES[sel.idx], vid = tok2id.get(o.code);
+        const pct = Math.round(((vid !== undefined ? fwd.probs[vid] : 0) || 0) * 100);
+        insp.textContent = `Output Verdict "${o.lbl}": live softmax probability = ${pct}% (sum of 20 hidden neurons × Wout + bias).`;
+      }
     }
 
     function renderDecisionTreeSvg(P, ver) {
