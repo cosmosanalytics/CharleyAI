@@ -3,31 +3,33 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Chaplin 3D — The Little Tramp's Famous Actions (Three.js + WebLLM / Groq)</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%231e293b'/><text x='16' y='22' text-anchor='middle' fill='white' font-size='17' font-family='serif' font-weight='bold'>C</text></svg>" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;0,900;1,600&display=swap" rel="stylesheet" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%231e293b'/><text x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-weight='900' font-size='18' fill='white'>C</text></svg>" />
+  <title>Chaplin 3D — Realistic Little Tramp Stage &amp; Custom .GLB (WebLLM / Groq)</title>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
   <style>
     :root {
       --bg: #f8fafc;
       --surface: #ffffff;
       --subtle: #f1f5f9;
       --border: #e2e8f0;
-      --border-strong: #cbd5e1;
       --text: #0f172a;
       --muted: #475569;
-      --faint: #94a3b8;
       --accent: #4f46e5;
       --accent-soft: #eef2ff;
       --accent-border: #c7d2fe;
       --amber: #b45309;
       --amber-soft: #fef3c7;
+      --amber-border: #fcd34d;
       --green: #059669;
-      --green-soft: #d1fae5;
-      --rose: #e11d48;
-      --grad: linear-gradient(135deg, #334155, #0f172a);
-      --radius: 14px;
+      --green-soft: #ecfdf5;
+      --green-border: #a7f3d0;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -35,128 +37,123 @@
       min-height: 100%;
       background: var(--bg);
       color: var(--text);
-      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      font-size: 14px;
-      line-height: 1.5;
-      overflow-x: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      -webkit-font-smoothing: antialiased;
     }
 
-    .top-wrap { background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 40; }
-    .top-inner { max-width: 1120px; margin: 0 auto; padding: 11px 16px 0; }
-    .header-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 9px; flex-wrap: wrap; }
+    .top-wrap { background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20; }
+    .top-inner { max-width: 1080px; margin: 0 auto; padding: 12px 16px 0; }
+    .header-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding-bottom: 10px; }
     .brand { display: flex; align-items: center; gap: 10px; }
     .logo {
-      width: 38px; height: 38px; border-radius: 10px; background: var(--grad); color: #fff;
-      display: grid; place-items: center; font-family: "Playfair Display", Georgia, serif; font-weight: 900; font-size: 19px;
-      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.22); flex: 0 0 auto;
+      width: 36px; height: 36px; border-radius: 10px;
+      background: linear-gradient(135deg, #0f172a, #334155);
+      color: #fff; font-family: Georgia, serif; font-weight: 900; font-size: 20px;
+      display: grid; place-items: center; flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
     }
-    .brand h1 { font-size: 17px; font-weight: 900; letter-spacing: -0.02em; }
+    .brand h1 { font-size: 16.5px; font-weight: 800; letter-spacing: -0.02em; }
     .brand small { display: block; font-size: 11.5px; color: var(--muted); }
+    .header-actions { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
 
-    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      border-radius: 9px; padding: 7px 12px; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; font-family: inherit; transition: all 0.14s;
+      display: inline-flex; align-items: center; gap: 5px;
+    }
+    .btn:hover:not(:disabled) { border-color: #cbd5e1; background: #f8fafc; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(135deg, #4f46e5, #0284c7); border-color: transparent; color: #fff; }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.06); }
+    .btn-soft { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
+    .btn-amber { background: var(--amber-soft); border-color: var(--amber-border); color: var(--amber); }
+    .btn-green { background: var(--green-soft); border-color: var(--green-border); color: var(--green); }
+    .btn-sm { padding: 5px 10px; font-size: 11.5px; }
+
     .status-btn {
-      display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px;
-      border: 1px solid var(--border); background: var(--subtle); font-size: 12px; font-weight: 700;
-      color: var(--muted); cursor: pointer; white-space: nowrap; font-family: inherit;
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
+      border-radius: 999px; border: 1px solid var(--border); background: var(--subtle);
+      color: var(--muted); font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit;
     }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); }
-    .dot.ready { background: var(--green); }
-    .dot.loading { background: #d97706; animation: pulse 1.1s infinite; }
-    .dot.error { background: var(--rose); }
-    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; }
+    .dot.ready { background: #10b981; }
+    .dot.loading { background: #f59e0b; }
+    .dot.error { background: #ef4444; }
 
-    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+    .tabs { display: flex; gap: 6px; }
     .tab {
-      display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 6px;
-      border: none; background: transparent; color: var(--muted); font-size: 13px; font-weight: 800;
-      cursor: pointer; font-family: inherit; border-bottom: 3px solid transparent;
+      flex: 1; text-align: center; padding: 9px 10px; border: none; background: transparent;
+      color: var(--muted); font-size: 13px; font-weight: 700; cursor: pointer;
+      border-bottom: 2.5px solid transparent; font-family: inherit;
     }
-    .tab:hover { color: var(--text); }
     .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
 
-    .main { max-width: 1120px; margin: 0 auto; padding: 14px 16px 24px; }
-    .panel { display: none; flex-direction: column; gap: 14px; }
+    .main { max-width: 1080px; margin: 0 auto; padding: 14px 16px 36px; }
+    .panel { display: none; flex-direction: column; gap: 12px; }
     .panel.active { display: flex; }
 
     .card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 15px; display: flex; flex-direction: column; gap: 12px;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 14px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+      display: flex; flex-direction: column; gap: 12px;
     }
-    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-    .card-title { font-size: 15.5px; font-weight: 800; }
-
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 13px;
-      border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text);
-      font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit; white-space: nowrap; transition: all 0.14s;
-    }
-    .btn:hover:not(:disabled) { border-color: var(--border-strong); background: var(--subtle); }
-    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-    .btn-primary { background: linear-gradient(135deg, #4f46e5, #0284c7); color: #fff; border-color: transparent; }
-    .btn-soft { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border); }
-    .btn-amber { background: var(--amber-soft); color: var(--amber); border-color: #fde68a; }
-    .btn-green { background: var(--green-soft); color: var(--green); border-color: #a7f3d0; }
-    .btn-sm { padding: 5px 10px; font-size: 11.5px; border-radius: 8px; }
-
-    .pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; white-space: nowrap; }
-    .pill.accent { background: var(--accent-soft); color: var(--accent); }
-    .pill.amber { background: var(--amber-soft); color: var(--amber); }
-    .pill.green { background: var(--green-soft); color: var(--green); }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .card-title { font-size: 14.5px; font-weight: 800; letter-spacing: -0.01em; }
 
     /* 3D STAGE CONTAINER */
     .stage-wrap {
-      position: relative;
-      width: 100%;
-      height: 455px;
-      border-radius: 13px;
-      overflow: hidden;
-      border: 1.5px solid var(--border-strong);
-      background: #e2e8f0;
+      position: relative; width: 100%; height: 470px; border-radius: 12px; overflow: hidden;
+      background: radial-gradient(circle at 50% 35%, #ffffff 0%, #f1f5f9 62%, #dbeafe 100%);
+      border: 1.5px solid var(--border);
+      transition: filter 0.35s ease, border-color 0.2s;
     }
-    #chaplin-canvas { width: 100%; height: 100%; display: block; transition: filter 0.3s ease; }
-    .stage-wrap.vintage #chaplin-canvas { filter: sepia(0.55) grayscale(0.65) contrast(1.14) brightness(0.97); }
+    .stage-wrap.vintage {
+      filter: sepia(0.82) contrast(1.12) brightness(0.95);
+    }
+    .stage-wrap.dragover {
+      border-color: var(--accent);
+      box-shadow: inset 0 0 0 3px rgba(79, 70, 229, 0.35);
+    }
+    #chaplin-canvas { width: 100%; height: 100%; display: block; cursor: grab; }
+    #chaplin-canvas:active { cursor: grabbing; }
 
-    /* SILENT FILM VIGNETTE & INTERTITLE OVERLAY */
     .vignette {
-      pointer-events: none;
-      position: absolute; inset: 0;
-      opacity: 0;
-      transition: opacity 0.3s;
-      background: radial-gradient(circle at center, transparent 58%, rgba(15, 10, 5, 0.52) 100%);
+      position: absolute; inset: 0; pointer-events: none; opacity: 0;
+      background: radial-gradient(circle, transparent 52%, rgba(28, 20, 10, 0.55) 100%);
+      transition: opacity 0.35s;
     }
     .stage-wrap.vintage .vignette { opacity: 1; }
 
+    .drop-overlay {
+      position: absolute; inset: 0; pointer-events: none; opacity: 0;
+      background: rgba(238, 242, 255, 0.88);
+      display: grid; place-items: center; z-index: 8;
+      font-size: 16px; font-weight: 800; color: var(--accent);
+      transition: opacity 0.18s;
+    }
+    .stage-wrap.dragover .drop-overlay { opacity: 1; }
+
     .stage-top-hud {
-      position: absolute; top: 10px; left: 12px; right: 12px;
-      display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; pointer-events: none;
+      position: absolute; top: 10px; left: 10px; right: 10px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+      pointer-events: none;
     }
     .hud-chip {
-      pointer-events: auto;
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(6px);
-      border: 1px solid rgba(15, 23, 42, 0.14);
-      border-radius: 999px;
-      padding: 5px 12px;
-      font-size: 12px;
-      font-weight: 800;
-      color: #0f172a;
+      background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(6px);
+      border: 1px solid var(--border); border-radius: 999px;
+      padding: 5px 12px; font-size: 12px; font-weight: 800; color: var(--text);
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
     }
+    .hud-chip.loading { background: #fef3c7; border-color: #fcd34d; color: #92400e; }
+    .hud-chip.ready { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
 
     .intertitle-bar {
       position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
-      max-width: 88%;
-      background: rgba(15, 23, 42, 0.88);
-      color: #fef3c7;
-      border: 1.5px solid rgba(254, 243, 199, 0.45);
-      border-radius: 10px;
-      padding: 7px 18px;
-      text-align: center;
-      font-family: "Playfair Display", Georgia, serif;
-      font-style: italic;
-      font-size: 14.5px;
-      letter-spacing: 0.01em;
+      max-width: 90%; background: rgba(15, 23, 42, 0.86); color: #fefce8;
+      border: 1.5px solid rgba(254, 240, 138, 0.5); border-radius: 10px;
+      padding: 7px 16px; font-family: Georgia, "Times New Roman", serif;
+      font-style: italic; font-size: 13.5px; text-align: center;
       box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
       pointer-events: none;
     }
@@ -179,9 +176,14 @@
       background: var(--subtle); padding: 9px 12px; border-radius: 10px;
     }
 
+    .model-bar {
+      display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      background: #f8fafc; border: 1px solid var(--border); padding: 8px 12px; border-radius: 10px;
+    }
+
     .input, .select { width: 100%; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); padding: 8px 11px; font-family: inherit; font-size: 13px; }
-    .seg { display: inline-flex; background: var(--subtle); border: 1px solid var(--border); border-radius: 999px; padding: 3px; gap: 2px; }
-    .seg button { border: none; background: transparent; color: var(--muted); padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; }
+    .seg { display: inline-flex; background: var(--subtle); border: 1px solid var(--border); border-radius: 999px; padding: 3px; gap: 2px; flex-wrap: wrap; }
+    .seg button { border: none; background: transparent; color: var(--muted); padding: 5px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
     .seg button.active { background: #fff; color: var(--accent); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); }
     .progress-wrap { display: none; align-items: center; gap: 8px; font-size: 11.5px; color: var(--muted); }
     .progress-wrap.visible { display: flex; }
@@ -190,7 +192,7 @@
 
     @media (max-width: 780px) {
       .actions-grid { grid-template-columns: 1fr 1fr; }
-      .stage-wrap { height: 370px; }
+      .stage-wrap { height: 375px; }
     }
     @media (max-width: 500px) {
       .actions-grid { grid-template-columns: 1fr; }
@@ -204,8 +206,8 @@
         <div class="brand">
           <div class="logo">C</div>
           <div>
-            <h1>Chaplin 3D &mdash; The Little Tramp Stage</h1>
-            <small>Interactive 3D Charlie Chaplin Performing His 6 Most Famous Silent-Film Actions &bull; Ragtime Piano &bull; WebLLM / Groq Director</small>
+            <h1>Chaplin 3D &mdash; Realistic Little Tramp Stage</h1>
+            <small>Real Rigged Human 3D GLB + Custom .GLB Upload &bull; 6 Iconic Chaplin Actions &bull; Ragtime Piano &bull; WebLLM / Groq</small>
           </div>
         </div>
         <div class="header-actions">
@@ -232,11 +234,31 @@
         <div class="stage-wrap" id="stage-wrap">
           <canvas id="chaplin-canvas"></canvas>
           <div class="vignette"></div>
+          <div class="drop-overlay">Drop any Charlie Chaplin .GLB / .GLTF model onto the 3D Stage!</div>
           <div class="stage-top-hud">
             <div class="hud-chip" id="hud-act-label">Act 1 &bull; The Tramp Walk &amp; Cane Twirl (1914)</div>
-            <div class="hud-chip" style="font-size:11px; color:#475569;">Drag to Orbit &bull; Scroll to Zoom</div>
+            <div class="hud-chip loading" id="hud-rig-status">Loading Realistic Human GLB...</div>
           </div>
           <div class="intertitle-bar" id="intertitle-text">&ldquo;A gentleman of modest means &mdash; and impeccable posture!&rdquo;</div>
+        </div>
+
+        <!-- 3D MODEL SOURCE & CUSTOM .GLB UPLOAD BAR -->
+        <div class="model-bar">
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <span style="font-size:11px; font-weight:800; color:var(--muted); text-transform:uppercase;">3D Character:</span>
+            <div class="seg" role="tablist">
+              <button id="btn-mode-glb" class="active" onclick="setCharacterMode('glb')">Realistic Human GLB</button>
+              <button id="btn-mode-stylized" onclick="setCharacterMode('stylized')">Classic Stylized</button>
+              <button id="btn-mode-custom" style="display:none;" onclick="setCharacterMode('custom')">Custom .GLB</button>
+            </div>
+          </div>
+          <div style="display:flex; gap:7px; flex-wrap:wrap; align-items:center;">
+            <button class="btn btn-sm btn-green" id="btn-chaplin-props" onclick="toggleChaplinProps()" title="Attach Bowler Hat, Mustache, Bowtie &amp; Cane to GLB">&#127913; Hat/Mustache/Cane: ON</button>
+            <label class="btn btn-sm btn-soft" style="cursor:pointer;" title="Load any Charlie Chaplin .glb from Sketchfab, Meshy, Tripo3D, or Mixamo">
+              &#128194; Load Custom .GLB
+              <input type="file" id="glb-file-input" accept=".glb,.gltf" style="display:none;" onchange="handleCustomGlbUpload(event)" />
+            </label>
+          </div>
         </div>
 
         <!-- CONTROLS TOOLBAR -->
@@ -290,6 +312,10 @@
             <strong>6. Floating Globe Ballet</strong>
             <span>Gracefully bounces a glowing floating world globe off his hands, knee &amp; hip in a waltz!</span>
           </button>
+        </div>
+
+        <div style="font-size:11.5px; color:var(--muted); display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+          <span><strong>Tip:</strong> Drag &amp; drop any <code>.glb</code>/<code>.gltf</code> (Mixamo, Sketchfab, Tripo3D, Meshy) straight onto the stage. Rigged skeletons auto-animate all 6 actions; static statues animate smoothly with props!</span>
         </div>
       </div>
     </section>
@@ -347,96 +373,115 @@
     </section>
   </main>
 
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
-        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
-      }
-    }
-  </script>
-
   <script type="module">
     import * as THREE from "three";
+    import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+    import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
+    import { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
+    import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+    import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
     import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
-    /* =========================================================================
-       ACTION METADATA & SILENT FILM INTERTITLES
-       ========================================================================= */
+    const DEFAULT_HUMAN_GLB = "https://cdn.jsdelivr.net/gh/met4citizen/TalkingHead@main/avatars/avatarsdk.glb";
+
     const ACTIONS = {
-      walk:    { title: "Act 1 • The Tramp Walk & Cane Twirl (1914)",  caption: "“A gentleman of modest means — and impeccable posture!”" },
-      hattip:  { title: "Act 2 • Polite Bowler Hat-Tip & Shy Bow (1915)", caption: "“Good afternoon, madam! Permit me a modest flourish.”" },
-      skid:    { title: "Act 3 • One-Legged Corner Skid & Cane Lean (1916)", caption: "“Taking a sharp corner on one oversized shoe — pure geometry!”" },
-      rolls:   { title: "Act 4 • The Oceana Roll Dance — The Gold Rush (1925)", caption: "“New Year’s Eve in the cabin: two dinner rolls steal the show!”" },
-      factory: { title: "Act 5 • Factory Wrench Spasm — Modern Times (1936)", caption: "“Tighten left, tighten right... alas, the assembly line never sleeps!”" },
-      globe:   { title: "Act 6 • Floating Globe Ballet — The Great Dictator (1940)", caption: "“A delicate waltz with the whole world on his fingertips...”" }
+      walk:    { title: "Act 1 • The Tramp Walk & Cane Twirl (1914)",       quote: "“A gentleman of modest means — and impeccable posture!”" },
+      hattip:  { title: "Act 2 • Polite Bowler Hat-Tip & Shy Bow (1915)", quote: "“Good afternoon, madam! Permit me a modest flourish.”" },
+      skid:    { title: "Act 3 • One-Legged Corner Skid & Lean (1916)",   quote: "“A swift exit around the corner — never losing one’s hat!”" },
+      rolls:   { title: "Act 4 • The Oceana Roll Dance — The Gold Rush (1925)", quote: "“New Year’s Eve in the cabin: two dinner rolls steal the show!”" },
+      factory: { title: "Act 5 • Factory Wrench Spasm — Modern Times (1936)",   quote: "“Tighten left, tighten right… alas, the assembly line never sleeps!”" },
+      globe:   { title: "Act 6 • Floating Globe Ballet — The Great Dictator (1940)", quote: "“A delicate waltz with the whole world on his fingertips…”" }
     };
-    const ACT_ORDER = ["walk", "hattip", "skid", "rolls", "factory", "globe"];
+    const ACTION_KEYS = Object.keys(ACTIONS);
 
     let currentAction = "walk";
-    let animTime = 0;
-    let speed = 1.0;
+    let characterMode = "glb"; // "glb" | "stylized" | "custom"
+    let attachChaplinProps = true;
     let paused = false;
+    let animSpeed = 1.0;
     let autoOrbit = false;
-    let fullReelActive = false;
-    let reelQueue = [];
+    let vintageOn = false;
+    let simTime = 0;
+    let reelActive = false;
+    let reelIndex = 0;
     let reelTimer = 0;
+    let customSkitQueue = null;
 
     /* =========================================================================
-       THREE.JS SCENE, LIGHTING & VINTAGE STREET STAGE (BRIGHT STUDIO LIGHT MODE)
+       THREE.JS SCENE, STUDIO ENVIRONMENT & RENDERER
        ========================================================================= */
     const canvas = document.getElementById("chaplin-canvas");
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+    const stageWrap = document.getElementById("stage-wrap");
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.12;
+    renderer.toneMappingExposure = 1.08;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xeef2f7);
-    scene.fog = new THREE.Fog(0xeef2f7, 9, 22);
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
-    const camera = new THREE.PerspectiveCamera(40, 16 / 9, 0.1, 60);
-    camera.position.set(0.3, 1.55, 4.15);
+    const camera = new THREE.PerspectiveCamera(36, 16 / 9, 0.1, 60);
+    camera.position.set(0, 1.55, 4.45);
 
     const controls = new OrbitControls(camera, canvas);
+    controls.target.set(0, 0.98, 0);
     controls.enableDamping = true;
-    controls.target.set(0, 1.05, 0);
-    controls.minDistance = 1.6;
+    controls.dampingFactor = 0.08;
+    controls.minDistance = 1.4;
     controls.maxDistance = 8.5;
-    controls.maxPolarAngle = Math.PI * 0.49;
+    controls.maxPolarAngle = Math.PI * 0.52;
+    controls.update();
 
-    // Bright studio + warm silent-cinema key lighting
-    scene.add(new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 1.1));
-    const keyLight = new THREE.DirectionalLight(0xfffbeb, 1.85);
-    keyLight.position.set(3.2, 6.0, 4.2);
+    function resizeRenderer() {
+      const w = stageWrap.clientWidth || 800;
+      const h = stageWrap.clientHeight || 470;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
+    window.addEventListener("resize", resizeRenderer);
+    resizeRenderer();
+
+    // Crisp Studio Light Mode Illumination
+    scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+    const hemi = new THREE.HemisphereLight(0xf8fafc, 0xcbd5e1, 0.55);
+    scene.add(hemi);
+    const keyLight = new THREE.DirectionalLight(0xfffbeb, 1.45);
+    keyLight.position.set(3.2, 6.0, 4.5);
     keyLight.castShadow = true;
     keyLight.shadow.mapSize.set(1024, 1024);
     keyLight.shadow.camera.near = 1;
     keyLight.shadow.camera.far = 16;
-    keyLight.shadow.camera.left = -3.5; keyLight.shadow.camera.right = 3.5;
-    keyLight.shadow.camera.top = 3.5; keyLight.shadow.camera.bottom = -3.5;
+    const d = 3.6;
+    keyLight.shadow.camera.left = -d; keyLight.shadow.camera.right = d;
+    keyLight.shadow.camera.top = d; keyLight.shadow.camera.bottom = -d;
+    keyLight.shadow.bias = -0.0005;
     scene.add(keyLight);
-
-    const rimLight = new THREE.DirectionalLight(0xbae6fd, 0.75);
-    rimLight.position.set(-3.5, 3.0, -3.5);
+    const rimLight = new THREE.DirectionalLight(0x93c5fd, 0.7);
+    rimLight.position.set(-3.5, 3.0, -3.0);
     scene.add(rimLight);
 
-    // Cobblestone-style circular cinema stage
-    const stageMat = new THREE.MeshStandardMaterial({ color: 0xdbe3ee, roughness: 0.88, metalness: 0.05 });
-    const stage = new THREE.Mesh(new THREE.CylinderGeometry(3.8, 4.0, 0.16, 48), stageMat);
-    stage.position.y = -0.08;
+    // Circular Silent-Film Wooden/Stone Stage Floor
+    const stage = new THREE.Mesh(
+      new THREE.CylinderGeometry(3.75, 3.9, 0.18, 48),
+      new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.86, metalness: 0.04 })
+    );
+    stage.position.y = -0.09;
     stage.receiveShadow = true;
     scene.add(stage);
 
-    const ringMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.7 });
-    const stageRing = new THREE.Mesh(new THREE.TorusGeometry(3.75, 0.045, 12, 64), ringMat);
+    const stageRing = new THREE.Mesh(
+      new THREE.TorusGeometry(3.75, 0.045, 12, 64),
+      new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.7 })
+    );
     stageRing.rotation.x = Math.PI / 2;
     stageRing.position.y = 0.01;
     scene.add(stageRing);
 
-    // Vintage Streetlamp in background (visible on outdoor street acts, framed cleanly!)
+    // Vintage Victorian Streetlamp (visible on outdoor street acts)
     const lampGroup = new THREE.Group();
     const ironMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.45, metalness: 0.65 });
     const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.16, 0.26, 12), ironMat);
@@ -453,60 +498,128 @@
     scene.add(lampGroup);
 
     /* =========================================================================
-       BUILD ARTICULATED 3D CHARLIE CHAPLIN ("THE LITTLE TRAMP") RIG
+       SHARED MATERIALS & CHAPLIN ACCESSORY BUILDERS (USED BY BOTH GLB & STYLIZED!)
        ========================================================================= */
     const matCoat   = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.72 });
     const matVest   = new THREE.MeshStandardMaterial({ color: 0x52525b, roughness: 0.78 });
     const matPants  = new THREE.MeshStandardMaterial({ color: 0x27272a, roughness: 0.85 });
     const matShirt  = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.5 });
     const matSkin   = new THREE.MeshStandardMaterial({ color: 0xf6d4be, roughness: 0.62 });
-    const matHair   = new THREE.MeshStandardMaterial({ color: 0x1c1917, roughness: 0.82 });
+    const matHair   = new THREE.MeshStandardMaterial({ color: 0x161412, roughness: 0.82 });
     const matShoe   = new THREE.MeshStandardMaterial({ color: 0x1c1917, roughness: 0.42, metalness: 0.15 });
-    const matCane   = new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.45, metalness: 0.1 });
+    const matCane   = new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.42, metalness: 0.12 });
     const matBrass  = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.3, metalness: 0.75 });
 
+    function createBowlerHat(scale = 1.0) {
+      const g = new THREE.Group();
+      const crown = new THREE.Mesh(new THREE.SphereGeometry(0.118 * scale, 28, 20, 0, Math.PI * 2, 0, Math.PI * 0.58), matCoat);
+      crown.scale.set(0.94, 1.12, 1.04); crown.castShadow = true; g.add(crown);
+      const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.168 * scale, 0.178 * scale, 0.016 * scale, 32), matCoat);
+      brim.position.y = 0.004 * scale; brim.castShadow = true; g.add(brim);
+      // Curved brim lip (authentic vintage bowler!)
+      const brimRim = new THREE.Mesh(new THREE.TorusGeometry(0.172 * scale, 0.011 * scale, 10, 32), matCoat);
+      brimRim.rotation.x = Math.PI / 2; brimRim.position.y = 0.012 * scale; g.add(brimRim);
+      const band = new THREE.Mesh(new THREE.CylinderGeometry(0.119 * scale, 0.121 * scale, 0.025 * scale, 28), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.35 }));
+      band.position.y = 0.022 * scale; g.add(band);
+      return g;
+    }
+
+    function createToothbrushMustache() {
+      const g = new THREE.Group();
+      const main = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.015, 0.015), matHair);
+      g.add(main);
+      for (const sx of [-1, 1]) {
+        const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.0085, 8, 8), matHair);
+        tuft.position.set(sx * 0.013, -0.001, 0.002);
+        tuft.scale.set(1.1, 0.9, 0.8);
+        g.add(tuft);
+      }
+      return g;
+    }
+
+    function createBowtieCollar() {
+      const g = new THREE.Group();
+      const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.076, 0.042, 20), matShirt);
+      g.add(collar);
+      // Crisp white Victorian shirt V-front + black waistcoat buttons (classic Little Tramp coat front!)
+      const shirtBib = new THREE.Mesh(new THREE.ConeGeometry(0.078, 0.19, 4), matShirt);
+      shirtBib.rotation.x = Math.PI; shirtBib.rotation.y = Math.PI / 4;
+      shirtBib.scale.set(1.0, 1.0, 0.25);
+      shirtBib.position.set(0, -0.105, 0.088);
+      g.add(shirtBib);
+      const bowL = new THREE.Mesh(new THREE.ConeGeometry(0.022, 0.052, 4), matCoat);
+      bowL.rotation.z = -Math.PI / 2; bowL.position.set(-0.025, -0.02, 0.098); g.add(bowL);
+      const bowR = new THREE.Mesh(new THREE.ConeGeometry(0.022, 0.052, 4), matCoat);
+      bowR.rotation.z = Math.PI / 2; bowR.position.set(0.025, -0.02, 0.098); g.add(bowR);
+      const knot = new THREE.Mesh(new THREE.SphereGeometry(0.013, 10, 10), matCoat);
+      knot.position.set(0, -0.02, 0.102); g.add(knot);
+      return g;
+    }
+
+    function createBambooCane() {
+      const g = new THREE.Group();
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.010, 0.90, 10), matCane);
+      shaft.position.y = -0.41; shaft.castShadow = true; g.add(shaft);
+      const hook = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.012, 8, 16, Math.PI), matCane);
+      hook.position.set(0, 0.04, 0.052); hook.rotation.y = Math.PI / 2; g.add(hook);
+      const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.04, 8), matBrass);
+      tip.position.y = -0.86; g.add(tip);
+      return g;
+    }
+
+    function createFactoryWrench() {
+      const g = new THREE.Group();
+      const metal = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.22, metalness: 0.88 });
+      const handle = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.32, 0.016), metal);
+      handle.position.set(0, -0.03, 0.11); handle.rotation.x = Math.PI / 2.2; g.add(handle);
+      const jaw = new THREE.Mesh(new THREE.TorusGeometry(0.048, 0.015, 6, 12, Math.PI * 1.4), metal);
+      jaw.position.set(0, -0.06, 0.27); jaw.rotation.x = Math.PI / 2; jaw.rotation.z = 0.5; g.add(jaw);
+      g.visible = false;
+      return g;
+    }
+
+    // World-space accessories that seamlessly follow the Realistic Human GLB or Custom GLB!
+    const glbAccessories = new THREE.Group();
+    scene.add(glbAccessories);
+    const glbHat = createBowlerHat(0.92);
+    const glbMustache = createToothbrushMustache();
+    const glbCollar = createBowtieCollar();
+    const glbCanePivot = new THREE.Group();
+    const glbCane = createBambooCane();
+    glbCanePivot.add(glbCane);
+    const glbWrenchL = createFactoryWrench();
+    const glbWrenchR = createFactoryWrench();
+    glbAccessories.add(glbHat, glbMustache, glbCollar, glbCanePivot, glbWrenchL, glbWrenchR);
+    glbAccessories.visible = false;
+
+    /* =========================================================================
+       CLASSIC STYLIZED CHAPLIN RIG (INSTANT OFFLINE FALLBACK & TOGGLE!)
+       ========================================================================= */
     const chaplin = new THREE.Group();
     scene.add(chaplin);
 
-    // Hips / Pelvis root
-    const hips = new THREE.Group();
-    hips.position.y = 0.88;
-    chaplin.add(hips);
-
-    // Torso (tight tailored Little Tramp coat + waistcoat + collar + bowtie!)
-    const torso = new THREE.Group();
-    hips.add(torso);
+    const hips = new THREE.Group(); hips.position.y = 0.88; chaplin.add(hips);
+    const torso = new THREE.Group(); hips.add(torso);
 
     const chest = new THREE.Mesh(new THREE.CylinderGeometry(0.185, 0.155, 0.52, 18), matCoat);
     chest.position.y = 0.28; chest.scale.set(1.12, 1, 0.76); chest.castShadow = true; torso.add(chest);
-
     const vest = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.145, 0.40, 16), matVest);
     vest.position.set(0, 0.26, 0.045); vest.scale.set(0.86, 1, 0.65); torso.add(vest);
-
-    // White shirt triangle + black bowtie
     const shirt = new THREE.Mesh(new THREE.ConeGeometry(0.095, 0.18, 4), matShirt);
-    shirt.rotation.x = Math.PI; shirt.rotation.y = Math.PI / 4;
-    shirt.position.set(0, 0.46, 0.115); torso.add(shirt);
+    shirt.rotation.x = Math.PI; shirt.rotation.y = Math.PI / 4; shirt.position.set(0, 0.46, 0.115); torso.add(shirt);
     const bowL = new THREE.Mesh(new THREE.ConeGeometry(0.032, 0.07, 4), matCoat);
     bowL.rotation.z = -Math.PI / 2; bowL.position.set(-0.03, 0.50, 0.145); torso.add(bowL);
     const bowR = new THREE.Mesh(new THREE.ConeGeometry(0.032, 0.07, 4), matCoat);
     bowR.rotation.z = Math.PI / 2; bowR.position.set(0.03, 0.50, 0.145); torso.add(bowR);
-    // Coat tails
     const coatTail = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.22, 0.22, 16, 1, false, Math.PI * 0.15, Math.PI * 1.7), matCoat);
     coatTail.position.y = -0.02; coatTail.scale.set(1.08, 1, 0.8); torso.add(coatTail);
 
-    // HEAD + ICONIC FACE (TOOTHBRUSH MUSTACHE, EXPRESSIVE BROWS, CURLY HAIR, REMOVABLE BOWLER HAT!)
-    const head = new THREE.Group();
-    head.position.y = 0.58;
-    torso.add(head);
-
+    const head = new THREE.Group(); head.position.y = 0.58; torso.add(head);
     const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.068, 0.10, 12), matSkin);
     neck.position.y = 0.02; head.add(neck);
-
     const skull = new THREE.Mesh(new THREE.SphereGeometry(0.155, 24, 20), matSkin);
     skull.position.y = 0.17; skull.scale.set(0.92, 1.08, 0.96); skull.castShadow = true; head.add(skull);
 
-    // Curly side tufts of dark hair peeking under bowler hat
     for (const sx of [-1, 1]) {
       for (let i = 0; i < 3; i++) {
         const curl = new THREE.Mesh(new THREE.SphereGeometry(0.044, 10, 10), matHair);
@@ -519,7 +632,6 @@
     const backHair = new THREE.Mesh(new THREE.SphereGeometry(0.142, 16, 14), matHair);
     backHair.position.set(0, 0.19, -0.035); head.add(backHair);
 
-    // Expressive eyes + animated eyebrows
     const eyeWhiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.2 });
     const pupilMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.1 });
     const browL = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.014, 0.016), matHair);
@@ -537,39 +649,20 @@
     }
     const nose = new THREE.Mesh(new THREE.SphereGeometry(0.022, 10, 10), matSkin);
     nose.position.set(0, 0.16, 0.154); nose.scale.set(0.85, 1.0, 1.15); head.add(nose);
-
-    // SIGNATURE TOOTHBRUSH MUSTACHE!
     const mustache = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.024, 0.022), matHair);
-    mustache.position.set(0, 0.126, 0.148);
-    head.add(mustache);
-
-    // Gentle smile
+    mustache.position.set(0, 0.126, 0.148); head.add(mustache);
     const smile = new THREE.Mesh(new THREE.TorusGeometry(0.032, 0.006, 8, 16, Math.PI), new THREE.MeshStandardMaterial({ color: 0x9f1239 }));
-    smile.rotation.x = Math.PI;
-    smile.position.set(0, 0.11, 0.14);
-    head.add(smile);
+    smile.rotation.x = Math.PI; smile.position.set(0, 0.11, 0.14); head.add(smile);
 
-    // ICONIC BOWLER HAT (Detachable/Animatable!)
-    const bowlerHat = new THREE.Group();
+    const bowlerHat = createBowlerHat(1.24);
     bowlerHat.position.set(0, 0.285, -0.005);
     head.add(bowlerHat);
-    const hatCrown = new THREE.Mesh(new THREE.SphereGeometry(0.148, 22, 16, 0, Math.PI * 2, 0, Math.PI * 0.58), matCoat);
-    hatCrown.scale.set(0.95, 1.15, 1.02); hatCrown.castShadow = true; bowlerHat.add(hatCrown);
-    const hatBrim = new THREE.Mesh(new THREE.CylinderGeometry(0.215, 0.225, 0.02, 28), matCoat);
-    hatBrim.position.y = 0.005; hatBrim.castShadow = true; bowlerHat.add(hatBrim);
-    const hatBand = new THREE.Mesh(new THREE.CylinderGeometry(0.149, 0.151, 0.028, 24), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.35 }));
-    hatBand.position.y = 0.025; bowlerHat.add(hatBand);
 
-    // ARMS & HANDS
     function makeArm(side) {
-      const shoulder = new THREE.Group();
-      shoulder.position.set(side * 0.22, 0.47, 0);
-      torso.add(shoulder);
+      const shoulder = new THREE.Group(); shoulder.position.set(side * 0.22, 0.47, 0); torso.add(shoulder);
       const upper = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.044, 0.28, 12), matCoat);
       upper.position.y = -0.14; upper.castShadow = true; shoulder.add(upper);
-      const elbow = new THREE.Group();
-      elbow.position.y = -0.28;
-      shoulder.add(elbow);
+      const elbow = new THREE.Group(); elbow.position.y = -0.28; shoulder.add(elbow);
       const lower = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.036, 0.26, 12), matCoat);
       lower.position.y = -0.13; lower.castShadow = true; elbow.add(lower);
       const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.03, 12), matShirt);
@@ -581,54 +674,24 @@
     const armL = makeArm(-1);
     const armR = makeArm(1);
 
-    // BAMBOO WALKING CANE attached to Right Hand!
-    const caneGroup = new THREE.Group();
+    const caneGroup = createBambooCane();
     caneGroup.position.set(0, -0.29, 0.03);
     armR.elbow.add(caneGroup);
-    const caneShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.011, 0.92, 10), matCane);
-    caneShaft.position.y = -0.42; caneShaft.castShadow = true; caneGroup.add(caneShaft);
-    const caneHook = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.013, 8, 16, Math.PI), matCane);
-    caneHook.position.set(0, 0.04, 0.055); caneHook.rotation.y = Math.PI / 2; caneGroup.add(caneHook);
-    const caneTip = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.04, 8), matBrass);
-    caneTip.position.y = -0.88; caneGroup.add(caneTip);
 
-    // FACTORY WRENCHES (visible during Act 5: Modern Times!)
-    function makeWrench() {
-      const g = new THREE.Group();
-      const metal = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.22, metalness: 0.88 });
-      const handle = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.34, 0.018), metal);
-      handle.position.set(0, -0.04, 0.12); handle.rotation.x = Math.PI / 2.2; g.add(handle);
-      const jaw = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.016, 6, 12, Math.PI * 1.4), metal);
-      jaw.position.set(0, -0.07, 0.29); jaw.rotation.x = Math.PI / 2; jaw.rotation.z = 0.5; g.add(jaw);
-      g.visible = false;
-      return g;
-    }
-    const wrenchL = makeWrench(); wrenchL.position.set(0, -0.29, 0.04); armL.elbow.add(wrenchL);
-    const wrenchR = makeWrench(); wrenchR.position.set(0, -0.29, 0.04); armR.elbow.add(wrenchR);
+    const wrenchL = createFactoryWrench(); wrenchL.position.set(0, -0.29, 0.04); armL.elbow.add(wrenchL);
+    const wrenchR = createFactoryWrench(); wrenchR.position.set(0, -0.29, 0.04); armR.elbow.add(wrenchR);
 
-    // BAGGY TROUSERS + OVERSIZED DUCK-FOOTED TRAMP SHOES!
     function makeLeg(side) {
-      const hip = new THREE.Group();
-      hip.position.set(side * 0.105, -0.02, 0);
-      hips.add(hip);
+      const hip = new THREE.Group(); hip.position.set(side * 0.105, -0.02, 0); hips.add(hip);
       const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.075, 0.42, 14), matPants);
       thigh.position.y = -0.21; thigh.castShadow = true; hip.add(thigh);
-      const knee = new THREE.Group();
-      knee.position.y = -0.42;
-      hip.add(knee);
+      const knee = new THREE.Group(); knee.position.y = -0.42; hip.add(knee);
       const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.074, 0.068, 0.40, 14), matPants);
       shin.position.y = -0.20; shin.castShadow = true; knee.add(shin);
-      // Iconic oversized turned-out Tramp shoe!
-      const foot = new THREE.Group();
-      foot.position.y = -0.41;
-      foot.rotation.y = side * 0.48; // Signature 10-to-2 duck-footed splay!
-      knee.add(foot);
+      const foot = new THREE.Group(); foot.position.y = -0.41; foot.rotation.y = side * 0.48; knee.add(foot);
       const shoeBody = new THREE.Mesh(new THREE.CapsuleGeometry(0.056, 0.21, 8, 12), matShoe);
-      shoeBody.rotation.x = Math.PI / 2;
-      shoeBody.position.set(0, -0.02, 0.085);
-      shoeBody.scale.set(1.05, 1.0, 0.72);
-      shoeBody.castShadow = true;
-      foot.add(shoeBody);
+      shoeBody.rotation.x = Math.PI / 2; shoeBody.position.set(0, -0.02, 0.085);
+      shoeBody.scale.set(1.05, 1.0, 0.72); shoeBody.castShadow = true; foot.add(shoeBody);
       return { hip, knee, foot };
     }
     const legL = makeLeg(-1);
@@ -660,7 +723,7 @@
     const rollL = makeRollFoot(); rollL.position.set(-0.15, 1.02, 0.54); rollsProp.add(rollL);
     const rollR = makeRollFoot(); rollR.position.set(0.15, 1.02, 0.54); rollsProp.add(rollR);
 
-    // PROP 2: Modern Times — Giant Rotating Factory Gears + Conveyor Bolts!
+    // PROP 2: Modern Times — Giant Rotating Factory Gears + Moving Conveyor Bolts!
     const factoryProp = new THREE.Group();
     factoryProp.visible = false;
     scene.add(factoryProp);
@@ -713,7 +776,6 @@
     );
     globeSphere.castShadow = true;
     globeProp.add(globeSphere);
-    // Decorative gold latitude/longitude rings + continents feel
     const eqRing = new THREE.Mesh(new THREE.TorusGeometry(0.325, 0.011, 8, 36), matBrass);
     eqRing.rotation.x = Math.PI / 2; globeProp.add(eqRing);
     const merRing = new THREE.Mesh(new THREE.TorusGeometry(0.325, 0.011, 8, 36), matBrass);
@@ -727,9 +789,556 @@
     }
 
     /* =========================================================================
-       6 ICONIC CHARLIE CHAPLIN ANIMATION CHOREOGRAPHIES!
+       REALISTIC HUMAN GLB LOADER + RIG-AGNOSTIC WORLD-SPACE BONE SOLVER
        ========================================================================= */
-    function resetRig() {
+    const dracoLoader = new DRACOLoader();
+    dracoLoader.setDecoderPath("https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/");
+    const ktx2Loader = new KTX2Loader().setTranscoderPath("https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/basis/").detectSupport(renderer);
+    const gltfLoader = new GLTFLoader();
+    gltfLoader.setDRACOLoader(dracoLoader);
+    gltfLoader.setKTX2Loader(ktx2Loader);
+    gltfLoader.setMeshoptDecoder(MeshoptDecoder);
+
+    let defaultGlbRig = null;
+    let customGlbRig = null;
+
+    function normalizeBoneName(raw) {
+      const s = (raw || "").toLowerCase().replace(/^mixamorig\d*:?/, "").replace(/^cc_base_/, "").replace(/^bip01_?/, "").replace(/[\s_.-]/g, "");
+      const aliases = {
+        hips: "hips", pelvis: "hips", root: "hips",
+        spine: "spine", spine01: "spine1", spine1: "spine1", spine02: "spine2", spine2: "spine2", chest: "spine2", upperchest: "spine2",
+        neck: "neck", head: "head",
+        leftarm: "leftarm", upperarml: "leftarm", lupperarm: "leftarm", leftupperarm: "leftarm",
+        leftforearm: "leftforearm", lowerarml: "leftforearm", lforearm: "leftforearm", leftlowerarm: "leftforearm",
+        lefthand: "lefthand", handl: "lefthand", lhand: "lefthand",
+        rightarm: "rightarm", upperarmr: "rightarm", rupperarm: "rightarm", rightupperarm: "rightarm",
+        rightforearm: "rightforearm", lowerarmr: "rightforearm", rforearm: "rightforearm", rightlowerarm: "rightforearm",
+        righthand: "righthand", handr: "righthand", rhand: "righthand",
+        leftupleg: "leftupleg", thighl: "leftupleg", lthigh: "leftupleg", leftthigh: "leftupleg",
+        leftleg: "leftleg", calfl: "leftleg", lcalf: "leftleg", leftshin: "leftleg", leftlowerleg: "leftleg",
+        leftfoot: "leftfoot", footl: "leftfoot", lfoot: "leftfoot",
+        rightupleg: "rightupleg", thighr: "rightupleg", rthigh: "rightupleg", rightthigh: "rightupleg",
+        rightleg: "rightleg", calfr: "rightleg", rcalf: "rightleg", rightshin: "rightleg", rightlowerleg: "rightleg",
+        rightfoot: "rightfoot", footr: "rightfoot", rfoot: "rightfoot"
+      };
+      return aliases[s] || s;
+    }
+
+    function applyTrampSuitStyling(gltfScene) {
+      // Restyle clothing meshes on a generic human GLB into Charlie Chaplin's iconic Little Tramp charcoal suit!
+      gltfScene.traverse(obj => {
+        if (!obj.isMesh || !obj.material) return;
+        const name = ((obj.name || "") + " " + (obj.material.name || "")).toLowerCase();
+        const isFaceOrHair = /head|face|eye|cornea|teeth|tongue|mouth|lash|brow|hair|beard|skin|hand|finger|ear|neck/.test(name);
+        const isClothing = /outfit|suit|coat|jacket|shirt|top|bottom|pant|trouser|shoe|boot|foot|footwear|cloth|vest|body/.test(name);
+        if (!isFaceOrHair && isClothing) {
+          const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+          const newMats = mats.map(m => {
+            const clone = m.clone();
+            const isShoe = /shoe|boot|foot/.test(name);
+            clone.color = new THREE.Color(isShoe ? 0x161618 : 0x222328);
+            clone.roughness = isShoe ? 0.38 : 0.78;
+            clone.metalness = isShoe ? 0.14 : 0.04;
+            if (clone.map && !isShoe) {
+              // Preserve fabric folds/shading while tinting dark charcoal
+              clone.color = new THREE.Color(0x282930);
+            }
+            return clone;
+          });
+          obj.material = Array.isArray(obj.material) ? newMats : newMats[0];
+        } else if (/hair|beard/.test(name)) {
+          // Darken hair to Chaplin's classic dark brown/black curls
+          const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+          const newMats = mats.map(m => {
+            const clone = m.clone();
+            clone.color = new THREE.Color(0x161210);
+            return clone;
+          });
+          obj.material = Array.isArray(obj.material) ? newMats : newMats[0];
+        }
+      });
+    }
+
+    function buildGlbRig(gltfScene, label, restyleSuit) {
+      const bones = {}, baseQuats = new Map(), morphEntries = [];
+      if (restyleSuit) applyTrampSuitStyling(gltfScene);
+
+      gltfScene.traverse(obj => {
+        if (obj.isMesh) {
+          obj.frustumCulled = false;
+          obj.castShadow = true;
+          obj.receiveShadow = true;
+          if (obj.morphTargetDictionary && obj.morphTargetInfluences) {
+            const lookup = new Map();
+            for (const [k, idx] of Object.entries(obj.morphTargetDictionary)) lookup.set(k.toLowerCase(), idx);
+            morphEntries.push({ mesh: obj, lookup });
+          }
+        }
+        if (obj.isBone || obj.type === "Bone") {
+          const key = normalizeBoneName(obj.name);
+          if (!bones[key]) bones[key] = obj;
+          baseQuats.set(obj, obj.quaternion.clone());
+        }
+      });
+
+      // Normalize any GLB to exactly 1.72m tall, centered on X/Z, grounded on y = 0
+      gltfScene.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(gltfScene);
+      const size = new THREE.Vector3(); box.getSize(size);
+      const scale = 1.72 / Math.max(0.01, size.y);
+      gltfScene.scale.setScalar(scale);
+      gltfScene.updateMatrixWorld(true);
+
+      const b2 = new THREE.Box3().setFromObject(gltfScene);
+      const c2 = new THREE.Vector3(); b2.getCenter(c2);
+      gltfScene.position.set(-c2.x, -b2.min.y, -c2.z);
+      gltfScene.updateMatrixWorld(true);
+
+      // Compute head & foot calibration offsets in rest pose!
+      let soleOffset = 0.08;
+      if (bones.leftfoot && bones.rightfoot) {
+        const pL = new THREE.Vector3(), pR = new THREE.Vector3();
+        bones.leftfoot.getWorldPosition(pL); bones.rightfoot.getWorldPosition(pR);
+        soleOffset = Math.min(pL.y, pR.y);
+      }
+
+      // Calibrate exact hat height & mustache position relative to head bone in world space
+      const headRestPos = new THREE.Vector3(0, 1.54, 0);
+      const headRestQuat = new THREE.Quaternion();
+      if (bones.head) {
+        bones.head.getWorldPosition(headRestPos);
+        bones.head.getWorldQuaternion(headRestQuat);
+      }
+      const totalTopY = b2.max.y - b2.min.y; // 1.72
+      // Snug fit right on the crown/hairline + toothbrush mustache squarely on the upper lip below nose!
+      const hatOffsetY = Math.max(0.08, Math.min(0.15, totalTopY - headRestPos.y - 0.058));
+      const mustacheOffset = new THREE.Vector3(0, 0.012, 0.125);
+
+      const root = new THREE.Group();
+      root.add(gltfScene);
+      const baseHipsPos = bones.hips ? bones.hips.position.clone() : new THREE.Vector3();
+      const keyBoneCount = ["hips", "spine", "head", "leftarm", "rightarm", "leftforearm", "rightforearm", "leftupleg", "rightupleg", "leftleg", "rightleg"]
+        .filter(k => Boolean(bones[k])).length;
+      const isRigged = keyBoneCount >= 6;
+
+      return {
+        label, root, model: gltfScene, bones, baseQuats, baseHipsPos,
+        soleOffset, morphEntries, isRigged, keyBoneCount,
+        hatOffsetY, mustacheOffset, headRestQuatInv: headRestQuat.clone().invert()
+      };
+    }
+
+    function setMorph(rig, name, val) {
+      if (!rig || !rig.morphEntries.length) return;
+      const key = name.toLowerCase();
+      for (const entry of rig.morphEntries) {
+        const idx = entry.lookup.get(key);
+        if (idx !== undefined) entry.mesh.morphTargetInfluences[idx] = val;
+      }
+    }
+
+    // Rig-agnostic world-space bone solver (works on AvatarSDK, Mixamo, RPM, Tripo, Meshy!)
+    const _v0 = new THREE.Vector3(), _v1 = new THREE.Vector3(), _curDir = new THREE.Vector3();
+    const _qParent = new THREE.Quaternion(), _qCur = new THREE.Quaternion(), _qDelta = new THREE.Quaternion(), _qTarget = new THREE.Quaternion();
+    const _axisX = new THREE.Vector3(1, 0, 0), _axisY = new THREE.Vector3(0, 1, 0), _axisZ = new THREE.Vector3(0, 0, 1);
+    const deg2rad = d => d * Math.PI / 180;
+
+    function rotateBoneWorldAxis(bone, axis, angleRad) {
+      if (!bone || !bone.parent || Math.abs(angleRad) < 1e-5) return;
+      bone.parent.updateMatrixWorld(true);
+      bone.parent.getWorldQuaternion(_qParent);
+      bone.getWorldQuaternion(_qCur);
+      _qDelta.setFromAxisAngle(axis, angleRad);
+      bone.quaternion.copy(_qParent.invert().multiply(_qTarget.copy(_qDelta).multiply(_qCur)));
+    }
+
+    function aimBoneToWorldDir(bone, childBone, targetWorldDir) {
+      if (!bone || !childBone || !bone.parent) return;
+      bone.parent.updateMatrixWorld(true);
+      bone.getWorldPosition(_v0);
+      childBone.getWorldPosition(_v1);
+      _curDir.copy(_v1).sub(_v0);
+      if (_curDir.lengthSq() < 1e-6) return;
+      _curDir.normalize();
+      _qDelta.setFromUnitVectors(_curDir, targetWorldDir.clone().normalize());
+      bone.parent.getWorldQuaternion(_qParent);
+      bone.getWorldQuaternion(_qCur);
+      bone.quaternion.copy(_qParent.invert().multiply(_qTarget.copy(_qDelta).multiply(_qCur)));
+    }
+
+    function computeArmDirs(sideSign, pitchDeg, yawDeg, elbowDeg, facingYawRad) {
+      // sideSign: +1 = character's Left (+X), -1 = character's Right (-X)
+      const p = deg2rad(pitchDeg), y = deg2rad(yawDeg), e = deg2rad(elbowDeg);
+      const horiz = Math.sin(p);
+      const uDir = new THREE.Vector3(
+        sideSign * Math.sin(y) * Math.max(0.22, Math.abs(horiz) + 0.15),
+        -Math.cos(p),
+        Math.cos(y) * horiz
+      );
+      if (uDir.lengthSq() < 1e-4) uDir.set(sideSign * 0.2, -0.98, 0.05);
+      uDir.normalize();
+      const bendIn = new THREE.Vector3(-sideSign * 0.35, 0.55, 0.76).normalize();
+      const fDir = uDir.clone().multiplyScalar(Math.cos(e)).add(bendIn.multiplyScalar(Math.sin(e))).normalize();
+      uDir.applyAxisAngle(_axisY, facingYawRad);
+      fDir.applyAxisAngle(_axisY, facingYawRad);
+      return { uDir, fDir };
+    }
+
+    function computeLegDirs(sideSign, openDeg, fwdDeg, kneeDeg, hipYawRad) {
+      const o = deg2rad(openDeg), f = deg2rad(fwdDeg), k = deg2rad(kneeDeg);
+      const thigh = new THREE.Vector3(sideSign * Math.sin(o), -Math.cos(f) * Math.cos(o), Math.sin(f)).normalize();
+      const shinPitch = f - k;
+      const shin = new THREE.Vector3(sideSign * Math.sin(o) * 0.55, -Math.cos(shinPitch), Math.sin(shinPitch)).normalize();
+      thigh.applyAxisAngle(_axisY, hipYawRad);
+      shin.applyAxisAngle(_axisY, hipYawRad);
+      return { thigh, shin };
+    }
+
+    /* =========================================================================
+       DRIVE REALISTIC HUMAN GLB (OR CUSTOM GLB) THROUGH ALL 6 CHAPLIN ACTIONS!
+       ========================================================================= */
+    function updateGlbChaplin(rig, t) {
+      if (!rig) return;
+      const b = rig.bones;
+
+      // Scene props visibility (shared with stylized rig)
+      rollsProp.visible = (currentAction === "rolls");
+      factoryProp.visible = (currentAction === "factory");
+      globeProp.visible = (currentAction === "globe");
+      lampGroup.visible = (currentAction === "walk" || currentAction === "hattip" || currentAction === "skid");
+
+      // Update shared animated props
+      if (currentAction === "rolls") {
+        const beat = t * 5.4;
+        const splitPhase = Math.max(0, Math.sin(t * 0.9 - 1.2));
+        rollL.position.set(-0.15 - splitPhase * 0.16, 1.02 + Math.max(0, Math.sin(beat)) * 0.14, 0.54 + Math.cos(beat) * 0.08);
+        rollL.rotation.x = -Math.max(0, Math.sin(beat)) * 0.45;
+        rollL.rotation.z = splitPhase * 0.55;
+        rollR.position.set(0.15 + splitPhase * 0.16, 1.02 + Math.max(0, -Math.sin(beat)) * 0.14, 0.54 - Math.cos(beat) * 0.08);
+        rollR.rotation.x = -Math.max(0, -Math.sin(beat)) * 0.45;
+        rollR.rotation.z = -splitPhase * 0.55;
+      } else if (currentAction === "factory") {
+        gear1.rotation.z = t * 1.4;
+        gear2.rotation.z = -t * 2.0;
+        conveyorBolts.forEach((bolt, idx) => {
+          bolt.position.x = (((idx * 0.44 + t * 0.55) % 2.5) - 1.25);
+        });
+      }
+
+      // Unrigged Static Statue Fallback (e.g., Sketchfab Chaplin Statue!)
+      if (!rig.isRigged) {
+        glbAccessories.visible = false;
+        rig.root.position.set(0, 0, 0);
+        rig.root.rotation.set(0, 0, 0);
+        if (currentAction === "walk") {
+          rig.root.position.x = Math.sin(t * 0.65) * 0.65;
+          rig.root.position.y = Math.abs(Math.sin(t * 5.2)) * 0.07;
+          rig.root.rotation.z = Math.sin(t * 5.2) * 0.08;
+          rig.root.rotation.y = Math.cos(t * 0.65) * 0.25;
+        } else if (currentAction === "hattip") {
+          const lift = Math.max(0, Math.sin(t * 2.0));
+          rig.root.rotation.x = lift * 0.18;
+          rig.root.rotation.y = Math.sin(t * 1.2) * 0.18;
+        } else if (currentAction === "skid") {
+          rig.root.position.x = Math.sin(t * 1.3) * 0.85;
+          rig.root.rotation.z = 0.22 + Math.sin(t * 2.6) * 0.1;
+          rig.root.rotation.y = Math.cos(t * 1.3) * 0.65;
+        } else if (currentAction === "rolls") {
+          rig.root.position.set(0, 0, -0.15);
+          rig.root.rotation.y = Math.sin(t * 2.2) * 0.16;
+        } else if (currentAction === "factory") {
+          rig.root.rotation.z = Math.sin(t * 14) * 0.05;
+          rig.root.rotation.y = Math.sin(t * 3.5) * 0.28;
+        } else if (currentAction === "globe") {
+          const waltz = t * 1.75;
+          rig.root.position.x = Math.sin(waltz) * 0.4;
+          rig.root.rotation.y = waltz * 0.65;
+          globeProp.position.set(rig.root.position.x + Math.sin(waltz * 2) * 0.24, 1.82 + Math.abs(Math.sin(waltz * 2)) * 0.28, 0.35);
+          globeProp.rotation.y = t * 1.2;
+        }
+        return;
+      }
+
+      // Reset skeleton to clean rest pose
+      for (const [bone, q] of rig.baseQuats.entries()) bone.quaternion.copy(q);
+      if (b.hips) b.hips.position.copy(rig.baseHipsPos);
+      rig.root.position.set(0, 0, 0);
+      rig.root.rotation.set(0, 0, 0);
+
+      // Compute pose parameters for each of the 6 famous Charlie Chaplin actions
+      let rootX = 0, rootZ = 0, bounceY = 0;
+      let hipYaw = 0, hipRoll = 0, torsoYaw = 0, torsoLean = 0, torsoRoll = 0;
+      let headYaw = 0, headPitch = 0, headRoll = 0;
+      let lArmPitch = 14, lArmYaw = 24, lElbow = 25;
+      let rArmPitch = 14, rArmYaw = 24, rElbow = 25;
+      let lLegOpen = 8, lLegFwd = 0, lKnee = 6;
+      let rLegOpen = 8, rLegFwd = 0, rKnee = 6;
+      let duckOutDeg = 32; // Iconic 10-to-2 Charlie Chaplin duck-footed splay!
+      let hatLift = 0;
+      let caneSpin = 0, caneTiltX = 0.25, caneTiltZ = 0;
+      let showCane = true, showWrenches = false;
+      let browVal = 0.15, smileVal = 0.35;
+
+      if (currentAction === "walk") {
+        // 1. THE TRAMP WALK & CANE TWIRL
+        const w = t * 5.2;
+        const step = Math.sin(w);
+        rootX = Math.sin(t * 0.55) * 0.72;
+        hipYaw = Math.cos(t * 0.55) * 18;
+        bounceY = Math.abs(Math.cos(w)) * 0.055;
+        hipRoll = step * 8;
+        torsoRoll = -step * 5;
+        torsoYaw = -step * 8;
+        headYaw = Math.sin(t * 1.4) * 14;
+        headRoll = step * 4;
+        lLegOpen = 10; lLegFwd = step * 28; lKnee = Math.max(0, -step) * 44;
+        rLegOpen = 10; rLegFwd = -step * 28; rKnee = Math.max(0, step) * 44;
+        // Left arm swings jauntily; Right arm holds & twirls the bamboo cane 360°!
+        lArmPitch = 18 - step * 24; lArmYaw = 26; lElbow = 32;
+        rArmPitch = 36 + step * 10; rArmYaw = 34; rElbow = 45;
+        caneSpin = t * 6.5;
+        browVal = 0.2 + Math.max(0, Math.sin(t * 2.5)) * 0.5;
+        smileVal = 0.52;
+
+      } else if (currentAction === "hattip") {
+        // 2. POLITE BOWLER HAT-TIP & SHY BEHIND-KICK
+        const cyc = (t * 0.65) % 1;
+        hatLift = Math.sin(Math.min(1, Math.max(0, (cyc - 0.1) / 0.7)) * Math.PI);
+        torsoLean = hatLift * 14;
+        headYaw = Math.sin(t * 1.6) * 12;
+        headPitch = -hatLift * 8;
+        // Left arm sweeps cleanly upward to tip the bowler hat off his head!
+        lArmPitch = 18 + hatLift * 124; lArmYaw = 32 + hatLift * 28; lElbow = 25 + hatLift * 40;
+        // Right hand leans politely on planted bamboo cane
+        rArmPitch = 26; rArmYaw = 28; rElbow = 22;
+        caneTiltX = 0.18;
+        // Cheeky shy backward kick with right leg!
+        rLegFwd = -hatLift * 18; rKnee = hatLift * 56;
+        browVal = 0.2 + hatLift * 0.75;
+        smileVal = 0.4 + hatLift * 0.45;
+
+      } else if (currentAction === "skid") {
+        // 3. ONE-LEGGED CORNER SKID & COMEDIC CANE LEAN
+        const w = t * 2.6;
+        const lean = Math.sin(w);
+        rootX = Math.sin(t * 1.3) * 0.85;
+        hipYaw = Math.cos(t * 1.3) * 42;
+        bounceY = Math.abs(Math.sin(t * 6.5)) * 0.05;
+        hipRoll = 12 + lean * 8;
+        torsoRoll = 10 + lean * 6;
+        headRoll = -16; headYaw = -18;
+        // Left leg kicks high out to the side while hopping on right foot!
+        lLegOpen = 44 + Math.abs(lean) * 18; lLegFwd = -10; lKnee = 36;
+        rLegOpen = 6; rKnee = Math.abs(Math.sin(t * 6.5)) * 18;
+        // Left arm extended wide for balance; Right arm braced on bamboo cane!
+        lArmPitch = 82; lArmYaw = 84; lElbow = 16;
+        rArmPitch = 30; rArmYaw = 45; rElbow = 18;
+        caneTiltZ = -0.25;
+        browVal = 0.65;
+        smileVal = 0.3;
+
+      } else if (currentAction === "rolls") {
+        // 4. THE GOLD RUSH — OCEANA ROLL DANCE!
+        showCane = false;
+        rootZ = -0.14;
+        torsoLean = 10;
+        headPitch = 14;
+        headYaw = Math.sin(t * 2.2) * 14;
+        const beat = t * 5.4;
+        // Both arms reach forward over the table manipulating the dancing bread rolls on forks!
+        lArmPitch = 62 + Math.sin(beat) * 12; lArmYaw = 18; lElbow = 38;
+        rArmPitch = 62 - Math.sin(beat) * 12; rArmYaw = 18; rElbow = 38;
+        lKnee = 12; rKnee = 12;
+        browVal = 0.25 + Math.abs(Math.sin(beat)) * 0.65;
+        smileVal = 0.68;
+
+      } else if (currentAction === "factory") {
+        // 5. MODERN TIMES — FACTORY WRENCH SPASM!
+        showCane = false;
+        showWrenches = true;
+        const twitch = Math.sin(t * 14.0);
+        const shift = Math.sin(t * 3.5);
+        bounceY = Math.abs(twitch) * 0.03;
+        hipYaw = shift * 20;
+        torsoLean = 12 + Math.abs(twitch) * 5;
+        headYaw = -shift * 14;
+        headRoll = twitch * 6;
+        // Rapid alternating double-wrench bolt tightening!
+        lArmPitch = 68 + twitch * 18; lArmYaw = 22; lElbow = 52 - twitch * 22;
+        rArmPitch = 68 - twitch * 18; rArmYaw = 22; rElbow = 52 + twitch * 22;
+        lKnee = 10 + Math.max(0, twitch) * 18;
+        rKnee = 10 + Math.max(0, -twitch) * 18;
+        browVal = 0.72;
+        smileVal = 0.1;
+
+      } else if (currentAction === "globe") {
+        // 6. THE GREAT DICTATOR — FLOATING GLOBE BALLET!
+        showCane = false;
+        const waltz = t * 1.75;
+        rootX = Math.sin(waltz) * 0.42;
+        hipYaw = (waltz * 38) % 360;
+        bounceY = Math.sin(waltz * 2) * 0.04;
+        torsoLean = -9;
+        torsoRoll = Math.sin(waltz) * 9;
+        headPitch = -18;
+        // Graceful upward ballet arms tapping the floating globe!
+        lArmPitch = 122 + Math.sin(waltz * 2) * 20; lArmYaw = 42; lElbow = 22;
+        rArmPitch = 122 - Math.sin(waltz * 2) * 20; rArmYaw = 42; rElbow = 22;
+        lLegFwd = Math.sin(waltz) * 20;
+        rLegFwd = -Math.sin(waltz) * 20;
+        rKnee = Math.max(0, Math.sin(waltz)) * 32;
+        browVal = 0.42;
+        smileVal = 0.62;
+        globeProp.position.set(
+          rootX + Math.sin(waltz * 2) * 0.24,
+          1.78 + Math.abs(Math.sin(waltz * 2)) * 0.30,
+          0.32 + Math.cos(waltz) * 0.20
+        );
+        globeProp.rotation.y = t * 1.2;
+        globeProp.rotation.z = Math.sin(waltz) * 0.22;
+      }
+
+      // Apply full-body pose in world space!
+      const hipYawRad = deg2rad(hipYaw);
+      const torsoYawRad = deg2rad(torsoYaw);
+      const totalFacingYaw = hipYawRad + torsoYawRad;
+
+      rig.root.position.set(rootX, 0, rootZ);
+      rotateBoneWorldAxis(b.hips, _axisY, hipYawRad);
+      rotateBoneWorldAxis(b.hips, _axisZ.clone().applyAxisAngle(_axisY, hipYawRad), deg2rad(hipRoll));
+
+      const spineChain = [b.spine, b.spine1, b.spine2].filter(Boolean);
+      const nSp = Math.max(1, spineChain.length);
+      const leanAxis = _axisX.clone().applyAxisAngle(_axisY, totalFacingYaw);
+      const rollAxis = _axisZ.clone().applyAxisAngle(_axisY, totalFacingYaw);
+      spineChain.forEach(sp => {
+        rotateBoneWorldAxis(sp, _axisY, torsoYawRad / nSp);
+        rotateBoneWorldAxis(sp, leanAxis, deg2rad(torsoLean) / nSp);
+        rotateBoneWorldAxis(sp, rollAxis, deg2rad(torsoRoll) / nSp);
+      });
+
+      if (b.neck) rotateBoneWorldAxis(b.neck, _axisY, deg2rad(headYaw) * 0.35);
+      if (b.head) {
+        rotateBoneWorldAxis(b.head, _axisY, deg2rad(headYaw) * 0.65);
+        rotateBoneWorldAxis(b.head, leanAxis, deg2rad(headPitch));
+        rotateBoneWorldAxis(b.head, rollAxis, deg2rad(headRoll));
+      }
+
+      const lArm = computeArmDirs(1, lArmPitch, lArmYaw, lElbow, totalFacingYaw);
+      const rArm = computeArmDirs(-1, rArmPitch, rArmYaw, rElbow, totalFacingYaw);
+      aimBoneToWorldDir(b.leftarm, b.leftforearm, lArm.uDir);
+      aimBoneToWorldDir(b.leftforearm, b.lefthand, lArm.fDir);
+      aimBoneToWorldDir(b.rightarm, b.rightforearm, rArm.uDir);
+      aimBoneToWorldDir(b.rightforearm, b.righthand, rArm.fDir);
+
+      const lLeg = computeLegDirs(1, lLegOpen, lLegFwd, lKnee, hipYawRad);
+      const rLeg = computeLegDirs(-1, rLegOpen, rLegFwd, rKnee, hipYawRad);
+      aimBoneToWorldDir(b.leftupleg, b.leftleg, lLeg.thigh);
+      aimBoneToWorldDir(b.leftleg, b.leftfoot, lLeg.shin);
+      aimBoneToWorldDir(b.rightupleg, b.rightleg, rLeg.thigh);
+      aimBoneToWorldDir(b.rightleg, b.rightfoot, rLeg.shin);
+
+      // Iconic 10-to-2 Charlie Chaplin duck-footed shoe splay!
+      if (b.leftfoot) rotateBoneWorldAxis(b.leftfoot, _axisY, deg2rad(duckOutDeg));
+      if (b.rightfoot) rotateBoneWorldAxis(b.rightfoot, _axisY, deg2rad(-duckOutDeg));
+
+      // Keep lowest foot grounded cleanly on the stage floor (+ bounceY)!
+      rig.root.updateMatrixWorld(true);
+      if (b.leftfoot && b.rightfoot) {
+        const pL = new THREE.Vector3(), pR = new THREE.Vector3();
+        b.leftfoot.getWorldPosition(pL);
+        b.rightfoot.getWorldPosition(pR);
+        const minFootY = Math.min(pL.y, pR.y);
+        rig.root.position.y = (rig.soleOffset - minFootY) + bounceY;
+        rig.root.updateMatrixWorld(true);
+      }
+
+      // Live ARKit Facial Expressions (natural blink, expressive Chaplin eyebrows & smile!)
+      const blinkCycle = (t % 3.6);
+      const blink = (blinkCycle > 3.45) ? Math.sin(((blinkCycle - 3.45) / 0.15) * Math.PI) : 0;
+      setMorph(rig, "eyeBlinkLeft", blink);
+      setMorph(rig, "eyeBlinkRight", blink);
+      setMorph(rig, "browInnerUp", browVal);
+      setMorph(rig, "browOuterUpLeft", browVal * 0.85);
+      setMorph(rig, "browOuterUpRight", browVal * 0.85);
+      setMorph(rig, "mouthSmileLeft", smileVal);
+      setMorph(rig, "mouthSmileRight", smileVal);
+      setMorph(rig, "cheekSquintLeft", smileVal * 0.35);
+      setMorph(rig, "cheekSquintRight", smileVal * 0.35);
+
+      // Sync Chaplin 3D Accessories (Bowler Hat, Toothbrush Mustache, Bowtie, Bamboo Cane, Wrenches!)
+      glbAccessories.visible = attachChaplinProps;
+      if (attachChaplinProps) {
+        const headPos = new THREE.Vector3(), headQ = new THREE.Quaternion();
+        if (b.head) {
+          b.head.getWorldPosition(headPos);
+          b.head.getWorldQuaternion(headQ);
+          const headDeltaQ = headQ.clone().multiply(rig.headRestQuatInv);
+
+          // Bowler Hat sits snugly on head — and lifts right into his raised left hand during Act 2!
+          const hatRestWorld = headPos.clone().add(new THREE.Vector3(0, rig.hatOffsetY, -0.010).applyQuaternion(headDeltaQ));
+          if (hatLift > 0.01 && b.lefthand) {
+            const lhPos = new THREE.Vector3();
+            b.lefthand.getWorldPosition(lhPos);
+            const hatTargetWorld = lhPos.clone().add(new THREE.Vector3(-0.08, 0.02, 0.02));
+            glbHat.position.copy(hatRestWorld).lerp(hatTargetWorld, hatLift);
+          } else {
+            glbHat.position.copy(hatRestWorld);
+          }
+          glbHat.quaternion.copy(headDeltaQ);
+          if (hatLift > 0.01) {
+            glbHat.rotateZ(-hatLift * 0.48);
+            glbHat.rotateX(hatLift * 0.18);
+          }
+
+          // Toothbrush Mustache positioned crisply under his real nose!
+          glbMustache.position.copy(headPos).add(rig.mustacheOffset.clone().applyQuaternion(headDeltaQ));
+          glbMustache.quaternion.copy(headDeltaQ);
+          glbMustache.visible = true;
+        }
+
+        // Bowtie & Collar on neck/upper chest
+        const neckBone = b.neck || b.spine2 || b.head;
+        if (neckBone) {
+          const np = new THREE.Vector3(), nq = new THREE.Quaternion();
+          neckBone.getWorldPosition(np);
+          neckBone.getWorldQuaternion(nq);
+          const neckDeltaQ = nq.clone().multiply(rig.headRestQuatInv);
+          glbCollar.position.copy(np).add(new THREE.Vector3(0, -0.02, 0.01).applyQuaternion(neckDeltaQ));
+          glbCollar.quaternion.copy(neckDeltaQ);
+          glbCollar.visible = true;
+        }
+
+        // Bamboo Cane in right hand (twirls 360° in Act 1, plants firmly in Act 2 & Act 3!)
+        glbCanePivot.visible = showCane && Boolean(b.righthand);
+        if (glbCanePivot.visible) {
+          const rhPos = new THREE.Vector3();
+          b.righthand.getWorldPosition(rhPos);
+          glbCanePivot.position.copy(rhPos);
+          glbCanePivot.rotation.set(caneTiltX, totalFacingYaw, caneTiltZ);
+          glbCane.rotation.set(caneSpin, 0, 0);
+        }
+
+        // Twin Factory Wrenches in both hands during Act 5 (Modern Times)!
+        glbWrenchL.visible = showWrenches && Boolean(b.lefthand);
+        glbWrenchR.visible = showWrenches && Boolean(b.righthand);
+        if (glbWrenchL.visible && glbWrenchR.visible) {
+          const lhPos = new THREE.Vector3(), rhPos = new THREE.Vector3();
+          b.lefthand.getWorldPosition(lhPos);
+          b.righthand.getWorldPosition(rhPos);
+          const tw = Math.sin(t * 14.0) * 0.45;
+          glbWrenchL.position.copy(lhPos);
+          glbWrenchL.rotation.set(0.25 + tw, totalFacingYaw, 0.2);
+          glbWrenchR.position.copy(rhPos);
+          glbWrenchR.rotation.set(0.25 - tw, totalFacingYaw, -0.2);
+        }
+      }
+    }
+
+    /* =========================================================================
+       CLASSIC STYLIZED CHAPLIN RIG ANIMATOR (6 ICONIC ACTIONS)
+       ========================================================================= */
+    function resetStylizedRig() {
       chaplin.position.set(0, 0, 0); chaplin.rotation.set(0, 0, 0);
       hips.position.set(0, 0.88, 0); hips.rotation.set(0, 0, 0);
       torso.rotation.set(0, 0, 0); head.rotation.set(0, 0, 0);
@@ -745,183 +1354,186 @@
       lampGroup.visible = (currentAction === "walk" || currentAction === "hattip" || currentAction === "skid");
     }
 
-    function updateChaplinPose(t) {
-      resetRig();
-
+    function updateStylizedChaplin(t) {
+      resetStylizedRig();
       if (currentAction === "walk") {
-        // 1. THE TRAMP WALK & CANE TWIRL: bouncy duck-footed waddle + 360° spinning cane!
-        const w = t * 5.2;
-        const step = Math.sin(w);
+        const w = t * 5.2, step = Math.sin(w);
         chaplin.position.x = Math.sin(t * 0.55) * 0.75;
         chaplin.rotation.y = Math.cos(t * 0.55) * 0.35;
         hips.position.y = 0.88 + Math.abs(Math.cos(w)) * 0.075;
-        hips.rotation.z = step * 0.14;
-        torso.rotation.z = -step * 0.09;
-        torso.rotation.y = -step * 0.12;
-        head.rotation.y = Math.sin(t * 1.4) * 0.22;
-        head.rotation.z = Math.sin(w) * 0.06;
+        hips.rotation.z = step * 0.14; torso.rotation.z = -step * 0.09; torso.rotation.y = -step * 0.12;
+        head.rotation.y = Math.sin(t * 1.4) * 0.22; head.rotation.z = Math.sin(w) * 0.06;
         browL.position.y = 0.228 + Math.max(0, Math.sin(t * 2.5)) * 0.015;
         browR.position.y = 0.228 + Math.max(0, Math.sin(t * 2.5)) * 0.015;
-
-        legL.hip.rotation.x = step * 0.55;
-        legL.knee.rotation.x = Math.max(0, -step) * 0.72;
-        legR.hip.rotation.x = -step * 0.55;
-        legR.knee.rotation.x = Math.max(0, step) * 0.72;
-
-        armL.shoulder.rotation.x = -step * 0.42;
-        armL.shoulder.rotation.z = 0.18;
-        armL.elbow.rotation.x = -0.45;
-
-        // Right arm proudly twirls the bamboo cane 360 degrees!
-        armR.shoulder.rotation.x = -0.35 + step * 0.25;
-        armR.shoulder.rotation.z = -0.28;
-        armR.elbow.rotation.x = -0.55;
+        legL.hip.rotation.x = step * 0.55; legL.knee.rotation.x = Math.max(0, -step) * 0.72;
+        legR.hip.rotation.x = -step * 0.55; legR.knee.rotation.x = Math.max(0, step) * 0.72;
+        armL.shoulder.rotation.x = -step * 0.42; armL.shoulder.rotation.z = 0.18; armL.elbow.rotation.x = -0.45;
+        armR.shoulder.rotation.x = -0.35 + step * 0.25; armR.shoulder.rotation.z = -0.28; armR.elbow.rotation.x = -0.55;
         caneGroup.rotation.x = t * 6.5;
-
       } else if (currentAction === "hattip") {
-        // 2. POLITE BOWLER HAT-TIP & SHY BEHIND-KICK!
-        const cyc = (t * 0.65) % 1; // 0..1 smooth loop
+        const cyc = (t * 0.65) % 1;
         const lift = Math.sin(Math.min(1, Math.max(0, (cyc - 0.1) / 0.7)) * Math.PI);
-        hips.position.y = 0.88 - lift * 0.05;
-        torso.rotation.x = lift * 0.22;
-        head.rotation.y = Math.sin(t * 1.6) * 0.20;
-        head.rotation.x = -lift * 0.12;
-        browL.position.y = 0.228 + lift * 0.022;
-        browR.position.y = 0.228 + lift * 0.022;
-
-        // Left arm reaches up and holds the brim of his bowler hat cleanly!
-        armL.shoulder.rotation.x = -lift * 2.15;
-        armL.shoulder.rotation.z = 0.22 + lift * 0.62;
-        armL.elbow.rotation.x = -0.25 - lift * 0.42;
-        bowlerHat.position.set(-lift * 0.20, 0.285 + lift * 0.21, lift * 0.11);
-        bowlerHat.rotation.z = lift * 0.42;
-
-        // Right hand leans politely on planted cane
-        armR.shoulder.rotation.x = -0.25;
-        armR.shoulder.rotation.z = -0.22;
-        armR.elbow.rotation.x = -0.3;
-        caneGroup.rotation.x = 0.25;
-
-        // Signature cheeky backward one-foot kick during the shy bow!
-        legR.hip.rotation.x = lift * 0.35;
-        legR.knee.rotation.x = lift * 0.88;
-
+        hips.position.y = 0.88 - lift * 0.05; torso.rotation.x = lift * 0.22;
+        head.rotation.y = Math.sin(t * 1.6) * 0.20; head.rotation.x = -lift * 0.12;
+        browL.position.y = 0.228 + lift * 0.022; browR.position.y = 0.228 + lift * 0.022;
+        armL.shoulder.rotation.x = -lift * 2.15; armL.shoulder.rotation.z = 0.22 + lift * 0.62; armL.elbow.rotation.x = -0.25 - lift * 0.42;
+        bowlerHat.position.set(-lift * 0.20, 0.285 + lift * 0.21, lift * 0.11); bowlerHat.rotation.z = lift * 0.42;
+        armR.shoulder.rotation.x = -0.25; armR.shoulder.rotation.z = -0.22; armR.elbow.rotation.x = -0.3; caneGroup.rotation.x = 0.25;
+        legR.hip.rotation.x = lift * 0.35; legR.knee.rotation.x = lift * 0.88;
       } else if (currentAction === "skid") {
-        // 3. ONE-LEGGED CORNER SKID & COMEDIC CANE LEAN!
-        const w = t * 2.6;
-        const lean = Math.sin(w);
-        chaplin.position.x = Math.sin(t * 1.3) * 0.95;
-        chaplin.rotation.y = Math.cos(t * 1.3) * 0.85;
+        const w = t * 2.6, lean = Math.sin(w);
+        chaplin.position.x = Math.sin(t * 1.3) * 0.95; chaplin.rotation.y = Math.cos(t * 1.3) * 0.85;
         hips.position.y = 0.86 + Math.abs(Math.sin(t * 6.5)) * 0.06;
-        hips.rotation.z = 0.22 + lean * 0.14;
-        torso.rotation.z = 0.16 + lean * 0.1;
-        head.rotation.z = -0.28;
-        head.rotation.y = -0.3;
-
-        // Left leg kicks high out to the side while hopping on right foot!
-        legL.hip.rotation.z = -0.68 - Math.abs(lean) * 0.35;
-        legL.knee.rotation.x = 0.55;
+        hips.rotation.z = 0.22 + lean * 0.14; torso.rotation.z = 0.16 + lean * 0.1;
+        head.rotation.z = -0.28; head.rotation.y = -0.3;
+        legL.hip.rotation.z = -0.68 - Math.abs(lean) * 0.35; legL.knee.rotation.x = 0.55;
         legR.knee.rotation.x = Math.abs(Math.sin(t * 6.5)) * 0.25;
-
-        // Left arm out for balance; right arm braced hard on cane!
-        armL.shoulder.rotation.z = 1.25;
-        armL.elbow.rotation.x = -0.25;
-        armR.shoulder.rotation.z = -0.42;
-        armR.shoulder.rotation.x = -0.15;
-        caneGroup.rotation.z = -0.25;
-
+        armL.shoulder.rotation.z = 1.25; armL.elbow.rotation.x = -0.25;
+        armR.shoulder.rotation.z = -0.42; armR.shoulder.rotation.x = -0.15; caneGroup.rotation.z = -0.25;
       } else if (currentAction === "rolls") {
-        // 4. THE GOLD RUSH — OCEANA ROLL DANCE!
-        rollsProp.visible = true;
-        caneGroup.visible = false;
-        chaplin.position.set(0, -0.05, -0.15);
-        hips.position.y = 0.78;
-        torso.rotation.x = 0.12;
-        head.rotation.x = 0.24;
-        head.rotation.y = Math.sin(t * 2.2) * 0.22;
+        rollsProp.visible = true; caneGroup.visible = false;
+        chaplin.position.set(0, -0.05, -0.15); hips.position.y = 0.78;
+        torso.rotation.x = 0.12; head.rotation.x = 0.24; head.rotation.y = Math.sin(t * 2.2) * 0.22;
         browL.position.y = 0.232 + Math.abs(Math.sin(t * 5.2)) * 0.018;
         browR.position.y = 0.232 + Math.abs(Math.cos(t * 5.2)) * 0.018;
-
-        // Both arms extended holding the forks over the table
         const beat = t * 5.4;
-        armL.shoulder.rotation.x = -0.95 + Math.sin(beat) * 0.15;
-        armL.elbow.rotation.x = -0.45;
-        armR.shoulder.rotation.x = -0.95 - Math.sin(beat) * 0.15;
-        armR.elbow.rotation.x = -0.45;
-
-        // Dancing Bread Rolls! Alternate tap-steps + periodic high kicks + splits!
+        armL.shoulder.rotation.x = -0.95 + Math.sin(beat) * 0.15; armL.elbow.rotation.x = -0.45;
+        armR.shoulder.rotation.x = -0.95 - Math.sin(beat) * 0.15; armR.elbow.rotation.x = -0.45;
         const splitPhase = Math.max(0, Math.sin(t * 0.9 - 1.2));
         rollL.position.set(-0.15 - splitPhase * 0.16, 1.02 + Math.max(0, Math.sin(beat)) * 0.14, 0.54 + Math.cos(beat) * 0.08);
-        rollL.rotation.x = -Math.max(0, Math.sin(beat)) * 0.45;
-        rollL.rotation.z = splitPhase * 0.55;
-
+        rollL.rotation.x = -Math.max(0, Math.sin(beat)) * 0.45; rollL.rotation.z = splitPhase * 0.55;
         rollR.position.set(0.15 + splitPhase * 0.16, 1.02 + Math.max(0, -Math.sin(beat)) * 0.14, 0.54 - Math.cos(beat) * 0.08);
-        rollR.rotation.x = -Math.max(0, -Math.sin(beat)) * 0.45;
-        rollR.rotation.z = -splitPhase * 0.55;
-
+        rollR.rotation.x = -Math.max(0, -Math.sin(beat)) * 0.45; rollR.rotation.z = -splitPhase * 0.55;
       } else if (currentAction === "factory") {
-        // 5. MODERN TIMES — FACTORY WRENCH SPASM!
-        factoryProp.visible = true;
-        caneGroup.visible = false;
-        wrenchL.visible = true;
-        wrenchR.visible = true;
-        gear1.rotation.z = t * 1.4;
-        gear2.rotation.z = -t * 2.0;
-        conveyorBolts.forEach((b, idx) => {
-          b.position.x = (((idx * 0.44 + t * 0.55) % 2.5) - 1.25);
-        });
-
-        const twitch = Math.sin(t * 14.0);
-        const shift = Math.sin(t * 3.5);
-        hips.position.y = 0.88 + Math.abs(twitch) * 0.04;
-        hips.rotation.y = shift * 0.35;
-        torso.rotation.x = 0.16 + Math.abs(twitch) * 0.08;
-        head.rotation.y = -shift * 0.25;
-        head.rotation.z = twitch * 0.1;
-
-        // Rapid double-wrench bolt tightening!
-        armL.shoulder.rotation.x = -1.05 + twitch * 0.32;
-        armL.shoulder.rotation.z = 0.22;
-        armL.elbow.rotation.x = -0.65 - twitch * 0.42;
-        armR.shoulder.rotation.x = -1.05 - twitch * 0.32;
-        armR.shoulder.rotation.z = -0.22;
-        armR.elbow.rotation.x = -0.65 + twitch * 0.42;
-
-        legL.knee.rotation.x = Math.max(0, twitch) * 0.28;
-        legR.knee.rotation.x = Math.max(0, -twitch) * 0.28;
-
+        factoryProp.visible = true; caneGroup.visible = false; wrenchL.visible = true; wrenchR.visible = true;
+        gear1.rotation.z = t * 1.4; gear2.rotation.z = -t * 2.0;
+        conveyorBolts.forEach((b, idx) => { b.position.x = (((idx * 0.44 + t * 0.55) % 2.5) - 1.25); });
+        const twitch = Math.sin(t * 14.0), shift = Math.sin(t * 3.5);
+        hips.position.y = 0.88 + Math.abs(twitch) * 0.04; hips.rotation.y = shift * 0.35;
+        torso.rotation.x = 0.16 + Math.abs(twitch) * 0.08; head.rotation.y = -shift * 0.25; head.rotation.z = twitch * 0.1;
+        armL.shoulder.rotation.x = -1.05 + twitch * 0.32; armL.shoulder.rotation.z = 0.22; armL.elbow.rotation.x = -0.65 - twitch * 0.42;
+        armR.shoulder.rotation.x = -1.05 - twitch * 0.32; armR.shoulder.rotation.z = -0.22; armR.elbow.rotation.x = -0.65 + twitch * 0.42;
+        legL.knee.rotation.x = Math.max(0, twitch) * 0.28; legR.knee.rotation.x = Math.max(0, -twitch) * 0.28;
       } else if (currentAction === "globe") {
-        // 6. THE GREAT DICTATOR — FLOATING GLOBE BALLET!
-        globeProp.visible = true;
-        caneGroup.visible = false;
+        globeProp.visible = true; caneGroup.visible = false;
         const waltz = t * 1.75;
-        chaplin.rotation.y = waltz * 0.65;
-        chaplin.position.x = Math.sin(waltz) * 0.45;
+        chaplin.rotation.y = waltz * 0.65; chaplin.position.x = Math.sin(waltz) * 0.45;
         hips.position.y = 0.90 + Math.sin(waltz * 2) * 0.06;
-        torso.rotation.x = -0.14;
-        torso.rotation.z = Math.sin(waltz) * 0.16;
-        head.rotation.x = -0.28; // Gazing dreamily upward at the globe!
-
-        // Graceful ballet arms tapping the floating globe!
-        armL.shoulder.rotation.x = -1.85 + Math.sin(waltz * 2) * 0.45;
-        armL.shoulder.rotation.z = 0.45;
-        armR.shoulder.rotation.x = -1.85 - Math.sin(waltz * 2) * 0.45;
-        armR.shoulder.rotation.z = -0.45;
-
-        legL.hip.rotation.x = Math.sin(waltz) * 0.35;
-        legR.hip.rotation.x = -Math.sin(waltz) * 0.35;
+        torso.rotation.x = -0.14; torso.rotation.z = Math.sin(waltz) * 0.16; head.rotation.x = -0.28;
+        armL.shoulder.rotation.x = -1.85 + Math.sin(waltz * 2) * 0.45; armL.shoulder.rotation.z = 0.45;
+        armR.shoulder.rotation.x = -1.85 - Math.sin(waltz * 2) * 0.45; armR.shoulder.rotation.z = -0.45;
+        legL.hip.rotation.x = Math.sin(waltz) * 0.35; legR.hip.rotation.x = -Math.sin(waltz) * 0.35;
         legR.knee.rotation.x = Math.max(0, Math.sin(waltz)) * 0.55;
-
-        // Floating globe glides smoothly above his hands, always cleanly in frame!
-        globeProp.position.set(
-          chaplin.position.x + Math.sin(waltz * 2) * 0.24,
-          1.76 + Math.abs(Math.sin(waltz * 2)) * 0.32,
-          0.32 + Math.cos(waltz) * 0.20
-        );
-        globeProp.rotation.y = t * 1.2;
-        globeProp.rotation.z = Math.sin(waltz) * 0.25;
+        globeProp.position.set(chaplin.position.x + Math.sin(waltz * 2) * 0.24, 1.76 + Math.abs(Math.sin(waltz * 2)) * 0.32, 0.32 + Math.cos(waltz) * 0.20);
+        globeProp.rotation.y = t * 1.2; globeProp.rotation.z = Math.sin(waltz) * 0.25;
       }
     }
+
+    function syncCharacterVisibility() {
+      const useGlb = (characterMode === "glb" && defaultGlbRig);
+      const useCustom = (characterMode === "custom" && customGlbRig);
+      chaplin.visible = !(useGlb || useCustom);
+      if (defaultGlbRig) defaultGlbRig.root.visible = useGlb;
+      if (customGlbRig) customGlbRig.root.visible = useCustom;
+      if (chaplin.visible) glbAccessories.visible = false;
+
+      document.getElementById("btn-mode-glb").classList.toggle("active", characterMode === "glb");
+      document.getElementById("btn-mode-stylized").classList.toggle("active", characterMode === "stylized");
+      document.getElementById("btn-mode-custom").classList.toggle("active", characterMode === "custom");
+
+      const statusEl = document.getElementById("hud-rig-status");
+      if (useCustom) {
+        statusEl.className = "hud-chip ready";
+        statusEl.textContent = customGlbRig.isRigged
+          ? `Custom .GLB Rigged (${customGlbRig.keyBoneCount} Bones Live)`
+          : `Custom .GLB (Static Statue Mode)`;
+      } else if (useGlb) {
+        statusEl.className = "hud-chip ready";
+        statusEl.textContent = `Realistic Human GLB (${defaultGlbRig.keyBoneCount} Bones + ARKit Face)`;
+      } else if (characterMode === "stylized") {
+        statusEl.className = "hud-chip";
+        statusEl.textContent = "Classic Stylized Little Tramp";
+      }
+    }
+
+    async function loadDefaultHumanGlb() {
+      const statusEl = document.getElementById("hud-rig-status");
+      statusEl.className = "hud-chip loading";
+      statusEl.textContent = "Loading Realistic Human GLB...";
+      try {
+        const gltf = await gltfLoader.loadAsync(DEFAULT_HUMAN_GLB);
+        defaultGlbRig = buildGlbRig(gltf.scene, "Realistic Human Chaplin", true);
+        scene.add(defaultGlbRig.root);
+        syncCharacterVisibility();
+      } catch (err) {
+        console.warn("Default GLB fallback to stylized:", err);
+        characterMode = "stylized";
+        statusEl.className = "hud-chip";
+        statusEl.textContent = "Stylized Tramp (Offline Mode)";
+        syncCharacterVisibility();
+      }
+    }
+
+    async function loadCustomGlbFromFile(file) {
+      if (!file) return;
+      const statusEl = document.getElementById("hud-rig-status");
+      statusEl.className = "hud-chip loading";
+      statusEl.textContent = `Loading ${file.name}...`;
+      const blobUrl = URL.createObjectURL(file);
+      try {
+        const gltf = await gltfLoader.loadAsync(blobUrl);
+        if (customGlbRig) { scene.remove(customGlbRig.root); customGlbRig = null; }
+        const looksPreDressed = /chaplin|tramp/i.test(file.name);
+        customGlbRig = buildGlbRig(gltf.scene, file.name, !looksPreDressed);
+        scene.add(customGlbRig.root);
+        // If user uploaded a custom Chaplin statue/character, default extra props OFF so we don't double-hat him!
+        attachChaplinProps = !looksPreDressed;
+        updatePropsButton();
+        const customBtn = document.getElementById("btn-mode-custom");
+        customBtn.style.display = "inline-block";
+        customBtn.textContent = file.name.length > 18 ? file.name.slice(0, 16) + "…" : file.name;
+        characterMode = "custom";
+        syncCharacterVisibility();
+      } catch (err) {
+        statusEl.className = "hud-chip";
+        statusEl.textContent = `Could not parse .GLB: ${err.message || err}`;
+      } finally {
+        URL.revokeObjectURL(blobUrl);
+      }
+    }
+
+    window.handleCustomGlbUpload = function(e) {
+      const file = e.target.files?.[0];
+      if (file) loadCustomGlbFromFile(file);
+      e.target.value = "";
+    };
+
+    window.setCharacterMode = function(mode) {
+      if (mode === "custom" && !customGlbRig) return;
+      characterMode = mode;
+      syncCharacterVisibility();
+    };
+
+    function updatePropsButton() {
+      const btn = document.getElementById("btn-chaplin-props");
+      btn.textContent = attachChaplinProps ? "🎩 Hat/Mustache/Cane: ON" : "🎩 Hat/Mustache/Cane: OFF";
+      btn.classList.toggle("btn-green", attachChaplinProps);
+    }
+
+    window.toggleChaplinProps = function() {
+      attachChaplinProps = !attachChaplinProps;
+      updatePropsButton();
+    };
+
+    // Drag-and-drop .GLB / .GLTF right onto the 3D Stage!
+    stageWrap.addEventListener("dragover", e => { e.preventDefault(); stageWrap.classList.add("dragover"); });
+    stageWrap.addEventListener("dragleave", () => stageWrap.classList.remove("dragover"));
+    stageWrap.addEventListener("drop", e => {
+      e.preventDefault();
+      stageWrap.classList.remove("dragover");
+      const file = e.dataTransfer?.files?.[0];
+      if (file && /\.(glb|gltf)$/i.test(file.name)) loadCustomGlbFromFile(file);
+    });
 
     /* =========================================================================
        WEB AUDIO RAGTIME SILENT-FILM PIANO SYNTH (ZERO EXTERNAL AUDIO FILES!)
@@ -943,7 +1555,7 @@
       osc.start(now); osc.stop(now + dur);
     }
 
-    window.toggleRagtime = () => {
+    window.toggleRagtime = function() {
       const btn = document.getElementById("btn-piano");
       if (ragTimer) {
         clearInterval(ragTimer); ragTimer = null;
@@ -956,219 +1568,295 @@
         if (paused) return;
         const m = RAG_MELODY[ragStep % RAG_MELODY.length];
         const b = RAG_BASS[ragStep % RAG_BASS.length];
-        playPianoNote(b, 0.24, 0.07);
-        playPianoNote(m, 0.19, 0.065);
+        playPianoNote(m, 0.22, 0.075);
+        playPianoNote(b, 0.28, 0.06);
         ragStep++;
       }, 215);
       btn.innerHTML = "&#127929; Ragtime Piano: ON";
     };
 
     /* =========================================================================
-       UI ACTIONS, FULL 6-ACT REEL & CAMERA PRESETS
+       STAGE CONTROLS & FULL 6-ACT REEL
        ========================================================================= */
-    window.selectAction = (act, customCaption = null) => {
-      currentAction = ACTIONS[act] ? act : "walk";
-      animTime = 0;
-      document.querySelectorAll("#actions-grid .act-card").forEach(b => b.classList.toggle("active", b.dataset.act === currentAction));
-      document.getElementById("hud-act-label").textContent = ACTIONS[currentAction].title;
-      document.getElementById("intertitle-text").textContent = customCaption || ACTIONS[currentAction].caption;
+    window.selectAction = function(actKey, customQuote = null) {
+      if (!ACTIONS[actKey]) return;
+      currentAction = actKey;
+      document.querySelectorAll(".act-card").forEach(el => el.classList.toggle("active", el.dataset.act === actKey));
+      document.getElementById("hud-act-label").textContent = ACTIONS[actKey].title;
+      document.getElementById("intertitle-text").textContent = customQuote || ACTIONS[actKey].quote;
     };
 
-    window.toggleFullReel = () => {
-      const btn = document.getElementById("btn-reel");
-      if (fullReelActive) {
-        fullReelActive = false; reelQueue = [];
-        btn.innerHTML = "&#127916; Play Full 6-Act Reel";
-        return;
-      }
-      fullReelActive = true;
-      reelQueue = ACT_ORDER.map(a => ({ act: a, caption: ACTIONS[a].caption, dur: 5.5 }));
-      reelTimer = 0;
-      window.selectAction(reelQueue[0].act, reelQueue[0].caption);
-      btn.innerHTML = "&#9724; Stop Silent Reel";
-    };
-
-    window.togglePause = () => {
+    window.togglePause = function() {
       paused = !paused;
       document.getElementById("btn-playpause").innerHTML = paused ? "&#9654; Play" : "&#9208; Pause";
     };
-    window.setSpeed = (v) => { speed = v; document.getElementById("lbl-speed").textContent = `${v.toFixed(1)}x`; };
-    window.toggleVintage = () => {
-      const wrap = document.getElementById("stage-wrap");
-      const on = wrap.classList.toggle("vintage");
-      document.getElementById("btn-vintage").innerHTML = `&#127902; Silent Film Sepia: ${on ? "ON" : "OFF"}`;
+
+    window.setSpeed = function(v) {
+      animSpeed = v;
+      document.getElementById("lbl-speed").textContent = v.toFixed(1) + "x";
     };
-    window.setCamPreset = (mode) => {
-      autoOrbit = (mode === "orbit");
-      if (mode === "front")   { camera.position.set(0.25, 1.55, 4.15); controls.target.set(0, 1.05, 0); }
-      if (mode === "side")    { camera.position.set(3.85, 1.45, 0.7);  controls.target.set(0, 1.05, 0); }
-      if (mode === "closeup") { camera.position.set(0.15, 1.58, 1.95); controls.target.set(0, 1.45, 0); }
+
+    window.toggleVintage = function() {
+      vintageOn = !vintageOn;
+      stageWrap.classList.toggle("vintage", vintageOn);
+      document.getElementById("btn-vintage").innerHTML = vintageOn ? "&#127902; Silent Film Sepia: ON" : "&#127902; Silent Film Sepia: OFF";
+    };
+
+    window.setCamPreset = function(preset) {
+      autoOrbit = (preset === "orbit");
+      if (preset === "front")   { camera.position.set(0, 1.55, 4.45); controls.target.set(0, 0.98, 0); }
+      if (preset === "side")    { camera.position.set(3.8, 1.45, 1.6); controls.target.set(0, 0.98, 0); }
+      if (preset === "closeup") { camera.position.set(0.22, 1.58, 1.65); controls.target.set(0, 1.48, 0); }
       controls.update();
     };
-    window.switchTab = (id) => {
-      ["stage", "director"].forEach(t => {
-        document.getElementById(`tab-${t}`).classList.toggle("active", t === id);
-        document.getElementById(`panel-${t}`).classList.toggle("active", t === id);
-      });
-      if (id === "stage") resizeRenderer();
+
+    window.toggleFullReel = function() {
+      reelActive = !reelActive;
+      customSkitQueue = null;
+      const btn = document.getElementById("btn-reel");
+      if (reelActive) {
+        reelIndex = 0; reelTimer = 0; paused = false;
+        document.getElementById("btn-playpause").innerHTML = "&#9208; Pause";
+        selectAction(ACTION_KEYS[0]);
+        btn.innerHTML = "&#9724; Stop Silent Reel";
+      } else {
+        btn.innerHTML = "&#127916; Play Full 6-Act Reel";
+      }
     };
 
     /* =========================================================================
-       WEBLLM / WEBGPU & GROQ LPU SILENT-FILM DIRECTOR
+       ANIMATION LOOP
        ========================================================================= */
-    const STORAGE_KEY = "chaplin_3d_v1";
-    let aiState = { engine: "webllm", webllmModel: "Qwen2.5-1.5B-Instruct-q4f16_1-MLC", groqModel: "llama-3.3-70b-versatile", groqKey: "" };
-    try { const s = localStorage.getItem(STORAGE_KEY); if (s) aiState = { ...aiState, ...JSON.parse(s) }; } catch {}
-    function saveAi() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(aiState)); } catch {} }
-    let webllmLib = null, mlcEngine = null, webllmStatus = "idle", aiBusy = false;
-
-    async function detectWebGPU() {
-      if (!("gpu" in navigator)) webllmStatus = "unsupported";
-      else { try { if (!(await navigator.gpu.requestAdapter())) webllmStatus = "unsupported"; } catch {} }
-      updateStatus();
-    }
-    function updateStatus() {
-      const dot = document.getElementById("status-dot"), txt = document.getElementById("status-text");
-      if (aiState.engine === "groq") { const ok = Boolean(aiState.groqKey?.trim()); dot.className = ok ? "dot ready" : "dot"; txt.textContent = ok ? "Groq Ready" : "Groq Key"; }
-      else {
-        if (webllmStatus === "ready") { dot.className = "dot ready"; txt.textContent = "GPU Ready"; }
-        else if (webllmStatus === "loading") { dot.className = "dot loading"; txt.textContent = "Loading GPU"; }
-        else if (webllmStatus === "unsupported" || webllmStatus === "error") { dot.className = "dot error"; txt.textContent = "Use Groq"; }
-        else { dot.className = "dot"; txt.textContent = "AI Director"; }
-      }
-    }
-    window.initWebLLM = async () => {
-      if (webllmStatus === "loading") return;
-      if (!("gpu" in navigator)) { alert("WebGPU unavailable. Switch to Groq LPU or open in Chrome/Edge."); return; }
-      let desired = document.getElementById("webllm-model").value; aiState.webllmModel = desired; saveAi();
-      const wrap = document.getElementById("gpu-progress"), bar = document.getElementById("gpu-bar"), txt = document.getElementById("gpu-text"), btn = document.getElementById("btn-load-gpu");
-      wrap.classList.add("visible"); bar.style.width = "6%"; txt.textContent = "Loading WebLLM...";
-      webllmStatus = "loading"; btn.disabled = true; btn.textContent = "Loading..."; updateStatus();
-      try {
-        if (!webllmLib) webllmLib = await import("https://esm.run/@mlc-ai/web-llm");
-        const list = webllmLib.prebuiltAppConfig?.model_list || [];
-        if (list.length && !list.some(m => m.model_id === desired)) desired = list.find(m => /Qwen2\.5-1\.5B|Llama-3\.2-1B/i.test(m.model_id))?.model_id || desired;
-        if (mlcEngine) { try { await mlcEngine.unload(); } catch {} mlcEngine = null; }
-        mlcEngine = await webllmLib.CreateMLCEngine(desired, { initProgressCallback: (r) => { const p = Math.round((r.progress || 0) * 100); bar.style.width = `${Math.max(6, p)}%`; txt.textContent = r.text || `${p}%`; } });
-        webllmStatus = "ready"; bar.style.width = "100%"; txt.textContent = "Ready on WebGPU!";
-        setTimeout(() => wrap.classList.remove("visible"), 2000);
-      } catch (e) { webllmStatus = "error"; txt.textContent = e?.message || String(e); }
-      finally { btn.disabled = false; btn.textContent = webllmStatus === "ready" ? "Switch Model" : "Load Model on GPU"; updateStatus(); }
-    };
-    window.selectEngine = (eng) => {
-      aiState.engine = eng; saveAi();
-      document.getElementById("btn-eng-webllm").classList.toggle("active", eng === "webllm");
-      document.getElementById("btn-eng-groq").classList.toggle("active", eng === "groq");
-      document.getElementById("cfg-webllm").style.display = eng === "webllm" ? "flex" : "none";
-      document.getElementById("cfg-groq").style.display = eng === "groq" ? "flex" : "none";
-      updateStatus();
-    };
-    window.savePrefs = () => { aiState.webllmModel = document.getElementById("webllm-model").value; aiState.groqModel = document.getElementById("groq-model").value; aiState.groqKey = document.getElementById("groq-key").value; saveAi(); updateStatus(); };
-    window.toggleKey = () => { const i = document.getElementById("groq-key"), b = document.getElementById("btn-show-key"); const h = i.type === "text"; i.type = h ? "password" : "text"; b.textContent = h ? "Show" : "Hide"; };
-
-    function isAiReady() { return aiState.engine === "groq" ? Boolean(aiState.groqKey?.trim()) : (webllmStatus === "ready" && Boolean(mlcEngine)); }
-
-    window.directCustomSkit = async () => {
-      const prompt = document.getElementById("skit-prompt").value.trim() || "Fancy restaurant skit";
-      const log = document.getElementById("director-log");
-      if (/history|trivia|real film/i.test(prompt) && !isAiReady()) {
-        log.textContent = "Charlie Chaplin’s 6 Iconic Routines — Quick Film History:\n\n• The Tramp Walk (1914, Kid Auto Races at Venice): Born in a single afternoon from borrowed oversized shoes, baggy trousers, tight coat, bowler hat & bamboo cane.\n• Bowler Hat-Tip & Corner Skid (1915–1916): Signature physical comedy blending Victorian politeness with acrobatic balance.\n• The Oceana Roll Dance (1925, The Gold Rush): Two bread rolls on forks performing ballet steps — audiences demanded theater projectionists rewind and replay it!\n• Factory Wrench Spasm (1936, Modern Times) & Globe Ballet (1940, The Great Dictator): Timeless satires of industrial automation and hubris.";
-        return;
-      }
-      if (!isAiReady()) {
-        const isFactory = /factory|gear|machine|globe/i.test(prompt);
-        const seq = isFactory
-          ? [
-              { act: "factory", caption: "“Act I: Eight hours on the assembly line — left bolt, right bolt!”", dur: 5 },
-              { act: "skid", caption: "“Act II: Five o’clock whistle! Escaping on one oversized shoe!”", dur: 5 },
-              { act: "globe", caption: "“Act III: At last — dreaming of a gentle waltz with the world.”", dur: 6 }
-            ]
-          : [
-              { act: "walk", caption: "“Act I: Strolling up to the Grand Cafe with a penny and a twirl!”", dur: 5 },
-              { act: "hattip", caption: "“Act II: A polite bowler-hat salute to the astonished maître d’!”", dur: 5 },
-              { act: "rolls", caption: "“Act III: Encore! The bread rolls dance across the tablecloth!”", dur: 6 }
-            ];
-        log.textContent = `Directed 3-Act Silent Film for "${prompt}":\n` + seq.map((s, i) => `${i + 1}. [${s.act}] ${s.caption}`).join("\n") + "\n\nPlaying live on the 3D Stage now!";
-        fullReelActive = true; reelQueue = seq; reelTimer = 0;
-        document.getElementById("btn-reel").innerHTML = "&#9724; Stop Silent Reel";
-        window.switchTab("stage");
-        window.selectAction(seq[0].act, seq[0].caption);
-        return;
-      }
-
-      if (aiBusy) return; aiBusy = true;
-      const btn = document.getElementById("btn-direct"); btn.disabled = true; btn.textContent = "Directing...";
-      log.textContent = "AI Silent-Film Director writing your 3-act choreography...";
-      const sys = `You are a 1920s Silent Film Director for a 3D Charlie Chaplin app. Available actions: walk, hattip, skid, rolls, factory, globe. Return a JSON array of 3 acts: [{"act":"walk","caption":"Short witty 1920s silent-film intertitle"}].`;
-      try {
-        let raw = "";
-        if (aiState.engine === "groq") {
-          const res = await fetch("https://api.groq.com/openai/v1/chat/completions", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": `Bearer ${aiState.groqKey.trim()}` }, body: JSON.stringify({ model: aiState.groqModel, messages: [{ role: "system", content: sys }, { role: "user", content: prompt }], temperature: 0.6, max_tokens: 300 }) });
-          const d = await res.json(); raw = d.choices?.[0]?.message?.content || "";
-        } else {
-          const st = await mlcEngine.chat.completions.create({ messages: [{ role: "system", content: sys }, { role: "user", content: prompt }], temperature: 0.6, max_tokens: 300, stream: true });
-          for await (const ch of st) { raw += ch.choices?.[0]?.delta?.content || ""; log.textContent = raw; }
-        }
-        const m = raw.match(/\[[\s\S]*\]/);
-        if (m) {
-          const parsed = JSON.parse(m[0]).filter(x => ACTIONS[x.act]).map(x => ({ act: x.act, caption: `“${String(x.caption).replace(/^[“"]|[”"]$/g, "")}”`, dur: 5.5 }));
-          if (parsed.length) {
-            log.textContent = "AI Director Script:\n" + parsed.map((s, i) => `${i + 1}. [${s.act}] ${s.caption}`).join("\n");
-            fullReelActive = true; reelQueue = parsed; reelTimer = 0;
-            document.getElementById("btn-reel").innerHTML = "&#9724; Stop Silent Reel";
-            window.switchTab("stage");
-            window.selectAction(parsed[0].act, parsed[0].caption);
-          }
-        }
-      } catch (e) { log.textContent = `AI Director error: ${e?.message || e}`; }
-      finally { aiBusy = false; btn.disabled = false; btn.innerHTML = "&#127916; Direct &amp; Play on 3D Stage"; }
-    };
-
-    /* =========================================================================
-       RENDER LOOP & RESIZE
-       ========================================================================= */
-    function resizeRenderer() {
-      const wrap = document.getElementById("stage-wrap");
-      const w = wrap.clientWidth || 900, h = wrap.clientHeight || 455;
-      renderer.setSize(w, h, false);
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-    }
-    window.addEventListener("resize", resizeRenderer);
-    resizeRenderer();
-
-    const clock = new THREE.Clock();
-    function animate() {
+    let lastTs = performance.now();
+    function animate(now) {
       requestAnimationFrame(animate);
-      const dt = Math.min(0.05, clock.getDelta());
+      const dt = Math.min(0.05, (now - lastTs) / 1000);
+      lastTs = now;
+
       if (!paused) {
-        animTime += dt * speed;
-        updateChaplinPose(animTime);
-        if (fullReelActive && reelQueue.length) {
+        simTime += dt * animSpeed;
+        if (reelActive) {
           reelTimer += dt;
-          if (reelTimer >= (reelQueue[0].dur || 5.5)) {
+          if (reelTimer >= 4.5) {
             reelTimer = 0;
-            const done = reelQueue.shift();
-            reelQueue.push(done);
-            window.selectAction(reelQueue[0].act, reelQueue[0].caption);
+            if (customSkitQueue && customSkitQueue.length) {
+              reelIndex = (reelIndex + 1) % customSkitQueue.length;
+              const item = customSkitQueue[reelIndex];
+              selectAction(item.act, item.quote);
+            } else {
+              reelIndex = (reelIndex + 1) % ACTION_KEYS.length;
+              selectAction(ACTION_KEYS[reelIndex]);
+            }
           }
         }
       }
+
       if (autoOrbit) {
-        const a = performance.now() * 0.00045;
-        camera.position.x = Math.sin(a) * 4.1;
-        camera.position.z = Math.cos(a) * 4.1;
+        const ang = simTime * 0.45;
+        camera.position.set(Math.sin(ang) * 4.3, 1.55, Math.cos(ang) * 4.3);
+        controls.target.set(0, 0.98, 0);
       }
+
+      if (characterMode === "custom" && customGlbRig) {
+        updateGlbChaplin(customGlbRig, simTime);
+      } else if (characterMode === "glb" && defaultGlbRig) {
+        updateGlbChaplin(defaultGlbRig, simTime);
+      } else {
+        updateStylizedChaplin(simTime);
+      }
+
       controls.update();
       renderer.render(scene, camera);
     }
 
-    document.getElementById("webllm-model").value = aiState.webllmModel;
-    document.getElementById("groq-model").value = aiState.groqModel;
-    document.getElementById("groq-key").value = aiState.groqKey;
-    window.selectEngine(aiState.engine);
-    detectWebGPU();
-    animate();
+    /* =========================================================================
+       TAB 2: AI SILENT-FILM DIRECTOR (WEBLLM / WEBGPU OR GROQ LPU)
+       ========================================================================= */
+    const PREFS_KEY = "chaplin_3d_prefs_v2";
+    let engine = "webllm", webllmEngine = null, webllmLoading = false;
+
+    window.switchTab = function(t) {
+      document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      document.getElementById("tab-" + t).classList.add("active");
+      document.getElementById("panel-" + t).classList.add("active");
+      if (t === "stage") setTimeout(resizeRenderer, 40);
+    };
+
+    window.savePrefs = function() {
+      try {
+        localStorage.setItem(PREFS_KEY, JSON.stringify({
+          engine,
+          webllmModel: document.getElementById("webllm-model").value,
+          groqModel: document.getElementById("groq-model").value,
+          groqKey: document.getElementById("groq-key").value.trim()
+        }));
+      } catch {}
+      updateStatus();
+    };
+
+    function loadPrefs() {
+      try {
+        const p = JSON.parse(localStorage.getItem(PREFS_KEY) || "{}");
+        if (p.webllmModel) document.getElementById("webllm-model").value = p.webllmModel;
+        if (p.groqModel) document.getElementById("groq-model").value = p.groqModel;
+        if (p.groqKey) document.getElementById("groq-key").value = p.groqKey;
+        selectEngine(p.engine || ("gpu" in navigator ? "webllm" : "groq"));
+      } catch {
+        selectEngine("gpu" in navigator ? "webllm" : "groq");
+      }
+    }
+
+    window.selectEngine = function(e) {
+      engine = e;
+      document.getElementById("btn-eng-webllm").classList.toggle("active", e === "webllm");
+      document.getElementById("btn-eng-groq").classList.toggle("active", e === "groq");
+      document.getElementById("cfg-webllm").style.display = e === "webllm" ? "flex" : "none";
+      document.getElementById("cfg-groq").style.display = e === "groq" ? "flex" : "none";
+      updateStatus();
+    };
+
+    window.toggleKey = function() {
+      const inp = document.getElementById("groq-key");
+      inp.type = inp.type === "password" ? "text" : "password";
+      document.getElementById("btn-show-key").textContent = inp.type === "password" ? "Show" : "Hide";
+    };
+
+    function updateStatus() {
+      const dot = document.getElementById("status-dot"), txt = document.getElementById("status-text");
+      if (engine === "webllm") {
+        if (webllmLoading) { dot.className = "dot loading"; txt.textContent = "Loading GPU..."; }
+        else if (webllmEngine) { dot.className = "dot ready"; txt.textContent = "WebGPU Ready"; }
+        else if (!("gpu" in navigator)) { dot.className = "dot error"; txt.textContent = "Use Groq"; }
+        else { dot.className = "dot"; txt.textContent = "Load WebGPU"; }
+      } else {
+        const hasKey = document.getElementById("groq-key").value.trim().length > 10;
+        dot.className = hasKey ? "dot ready" : "dot";
+        txt.textContent = hasKey ? "Groq Ready" : "Add Groq Key";
+      }
+    }
+
+    window.initWebLLM = async function() {
+      if (!("gpu" in navigator)) { selectEngine("groq"); return; }
+      webllmLoading = true; updateStatus();
+      const prog = document.getElementById("gpu-progress"); prog.classList.add("visible");
+      document.getElementById("btn-load-gpu").disabled = true;
+      try {
+        const mlc = await import("https://esm.run/@mlc-ai/web-llm");
+        const modelId = document.getElementById("webllm-model").value;
+        webllmEngine = await mlc.CreateMLCEngine(modelId, {
+          initProgressCallback: r => {
+            document.getElementById("gpu-bar").style.width = `${Math.round((r.progress || 0) * 100)}%`;
+            document.getElementById("gpu-text").textContent = r.text || "Loading...";
+          }
+        });
+        document.getElementById("director-log").textContent = `Loaded ${modelId} on local WebGPU! Click "Direct & Play on 3D Stage" to generate custom Chaplin skits.`;
+      } catch (e) {
+        document.getElementById("director-log").textContent = `WebGPU load error: ${e.message}. You can switch to Groq LPU or use the built-in Chaplin choreographer.`;
+      } finally {
+        webllmLoading = false; document.getElementById("btn-load-gpu").disabled = false; updateStatus();
+      }
+    };
+
+    function localChoreograph(prompt) {
+      const low = prompt.toLowerCase();
+      if (low.includes("history") || low.includes("trivia")) {
+        return {
+          text:
+            "Charlie Chaplin’s 6 Iconic Silent-Film Routines:\n" +
+            "• 1914 — The Tramp Walk & Cane Twirl: Debuted in Kid Auto Races at Venice; baggy trousers, tiny coat, bowler hat & bamboo cane.\n" +
+            "• 1915–1916 — Bowler Hat-Tip & Corner Skid: Classic physical mime signaling dignity amid chaos.\n" +
+            "• 1925 — Oceana Roll Dance (The Gold Rush): So beloved in theaters that projectionists literally rewound and replayed the reel on opening night!\n" +
+            "• 1936 & 1940 — Factory Wrench Spasm (Modern Times) & Floating Globe Ballet (The Great Dictator): Satirizing industrial obsession and power.",
+          skit: null
+        };
+      }
+      if (low.includes("factory") || low.includes("gear") || low.includes("globe")) {
+        return {
+          text: `Directed 3-Act Silent Film for "${prompt}":\n1. Factory Wrench Spasm — “Clock ticks faster — tighten every bolt in sight!”\n2. One-Legged Corner Skid — “Escaping the factory floor at top speed!”\n3. Floating Globe Ballet — “At last, a quiet daydream floating with the whole world…”`,
+          skit: [
+            { act: "factory", quote: "“Act I: Clock ticks faster — tighten every bolt in sight!”" },
+            { act: "skid",    quote: "“Act II: Escaping the factory floor on one oversized shoe!”" },
+            { act: "globe",   quote: "“Act III: A quiet daydream floating with the whole world…”" }
+          ]
+        };
+      }
+      return {
+        text: `Directed 3-Act Silent Film for "${prompt}":\n1. The Tramp Walk & Cane Twirl — “Strolling up to the Grand Cafe with a penny and a twirl!”\n2. Polite Bowler Hat-Tip — “Evening, mademoiselle — table for one, if you please!”\n3. The Oceana Roll Dance — “No orchestra? Two bread rolls on forks will steal the night!”`,
+        skit: [
+          { act: "walk",   quote: "“Act I: Strolling up to the Grand Cafe with a penny and a twirl!”" },
+          { act: "hattip", quote: "“Act II: Evening, mademoiselle — table for one, if you please!”" },
+          { act: "rolls",  quote: "“Act III: No orchestra? Two bread rolls on forks steal the night!”" }
+        ]
+      };
+    }
+
+    window.directCustomSkit = async function() {
+      const prompt = document.getElementById("skit-prompt").value.trim();
+      if (!prompt) return;
+      const out = document.getElementById("director-log");
+      const btn = document.getElementById("btn-direct");
+      btn.disabled = true;
+
+      const sys = `You are a 1920s silent-film director for Charlie Chaplin. If the user asks for a skit, pick 3 actions from [walk, hattip, skid, rolls, factory, globe] and output 3 short lines in exact format: ACT|<action_key>|"<vintage intertitle quote>". If they ask trivia/history, reply in 4 crisp bullets.`;
+      let aiReply = null;
+      try {
+        if (engine === "webllm" && webllmEngine) {
+          out.textContent = "Directing with local WebGPU...";
+          const res = await webllmEngine.chat.completions.create({
+            messages: [{ role: "system", content: sys }, { role: "user", content: prompt }],
+            temperature: 0.5, max_tokens: 260
+          });
+          aiReply = res.choices?.[0]?.message?.content?.trim();
+        } else if (engine === "groq" && document.getElementById("groq-key").value.trim().length > 10) {
+          out.textContent = "Directing with Groq LPU...";
+          const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Authorization": `Bearer ${document.getElementById("groq-key").value.trim()}` },
+            body: JSON.stringify({ model: document.getElementById("groq-model").value, messages: [{ role: "system", content: sys }, { role: "user", content: prompt }], temperature: 0.5, max_tokens: 260 })
+          });
+          const d = await r.json();
+          if (!r.ok) throw new Error(d.error?.message || `HTTP ${r.status}`);
+          aiReply = d.choices?.[0]?.message?.content?.trim();
+        }
+      } catch (e) {
+        out.textContent = `AI Engine notice: ${e.message}. Running built-in choreographer...`;
+      }
+
+      if (aiReply) {
+        out.textContent = aiReply;
+        const parsed = [];
+        for (const line of aiReply.split("\n")) {
+          const m = line.match(/ACT\|(walk|hattip|skid|rolls|factory|globe)\|(.+)/i);
+          if (m) parsed.push({ act: m[1].toLowerCase(), quote: m[2].trim() });
+        }
+        if (parsed.length) {
+          customSkitQueue = parsed;
+          reelActive = true; reelIndex = 0; reelTimer = 0; paused = false;
+          document.getElementById("btn-reel").innerHTML = "&#9724; Stop Silent Reel";
+          selectAction(parsed[0].act, parsed[0].quote);
+          switchTab("stage");
+        }
+      } else {
+        const local = localChoreograph(prompt);
+        out.textContent = local.text;
+        if (local.skit) {
+          customSkitQueue = local.skit;
+          reelActive = true; reelIndex = 0; reelTimer = 0; paused = false;
+          document.getElementById("btn-reel").innerHTML = "&#9724; Stop Silent Reel";
+          selectAction(local.skit[0].act, local.skit[0].quote);
+          switchTab("stage");
+        }
+      }
+      btn.disabled = false;
+    };
+
+    // Init!
+    loadPrefs();
+    selectAction("walk");
+    syncCharacterVisibility();
+    loadDefaultHumanGlb();
+    requestAnimationFrame(animate);
   </script>
 </body>
 </html>
