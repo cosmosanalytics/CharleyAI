@@ -158,6 +158,32 @@
     .nn-node { cursor: pointer; transition: opacity 0.15s; }
     .nn-node:hover { filter: drop-shadow(0 0 4px rgba(79, 70, 229, 0.45)); }
 
+    /* 4-STEP LIVE NETWORK FORMATION BAR */
+    .form-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+    .form-step {
+      background: #ffffff; border: 1.5px solid var(--border); border-radius: 10px;
+      padding: 7px 9px; font-size: 11px; color: var(--muted); transition: all 0.2s;
+    }
+    .form-step strong { display: block; font-size: 11.5px; color: var(--text); margin-bottom: 1px; }
+    .form-step.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); box-shadow: 0 2px 8px rgba(79, 70, 229, 0.12); }
+    .form-step.active strong { color: var(--accent); }
+    .form-step.done { border-color: #a7f3d0; background: #ecfdf5; color: #065f46; }
+    .form-step.done strong { color: #059669; }
+
+    .train-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      background: #ffffff; border: 1px solid var(--border); border-radius: 10px; padding: 8px 11px;
+    }
+    .flashcard-drawer {
+      display: none; background: #ffffff; border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; overflow-x: auto;
+    }
+    .flashcard-drawer.open { display: block; }
+    .fc-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+    .fc-table th, .fc-table td { padding: 5px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+    .fc-table th { font-size: 10px; text-transform: uppercase; color: var(--muted); font-weight: 800; background: var(--subtle); }
+    .fc-table tr.cur-row { background: var(--accent-soft); font-weight: 800; }
+
     /* ATTENTION TOKEN CHIPS */
     .tok-strip { display: flex; justify-content: space-around; gap: 6px; flex-wrap: nowrap; overflow-x: auto; }
     .tok-chip {
@@ -202,10 +228,10 @@
     .progress-bar { height: 100%; width: 0%; background: var(--grad); transition: width 0.2s; }
 
     @media (max-width: 820px) {
-      .two-col, .controls-strip, .cf-grid { grid-template-columns: 1fr 1fr; }
+      .two-col, .controls-strip, .cf-grid, .form-steps { grid-template-columns: 1fr 1fr; }
     }
     @media (max-width: 540px) {
-      .two-col, .controls-strip, .cf-grid { grid-template-columns: 1fr; }
+      .two-col, .controls-strip, .cf-grid, .form-steps { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -269,17 +295,46 @@
           <button class="btn btn-soft" onclick="askAiToExplainCurrent()">&#10024; Explain in Plain English &rarr;</button>
         </div>
 
-        <!-- XAI #1: LIVE TRANSFORMER NEURAL NETWORK (REAL NEURONS, ACTIVATIONS & LEARNED WEIGHTS!) -->
+        <!-- XAI #1: LIVE TRANSFORMER NEURAL NETWORK (SHOWS ALL 4 FORMATION STEPS LIVE!) -->
         <div class="xai-box">
           <div class="xai-head">
-            <strong>1. Live Transformer Neural Network ("Watch Real Neurons &amp; Synapses Fire!")</strong>
+            <strong>1. How the Neural Network Forms &amp; Fires Live (All 4 Steps!)</strong>
             <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-              <span class="pill accent" id="nn-arch-pill">4 Facts &rarr; 12 Attn &rarr; 20 Hidden &rarr; 5 Verdicts</span>
+              <span class="pill accent" id="nn-epoch-pill">Epoch 135 / 135</span>
+              <span class="pill sky" id="nn-loss-pill">Loss: 0.02</span>
+              <span class="pill green" id="nn-acc-pill">Acc: 100%</span>
               <button class="btn btn-sm" id="btn-nn-density" onclick="toggleNnDensity()">Show All Synapses</button>
               <button class="btn btn-sm btn-soft" id="btn-nn-clear" style="display:none;" onclick="clearNnSelection()">Clear Selection</button>
             </div>
           </div>
-          <span class="xai-sub">Every circle is a <strong>real live neuron</strong> in this browser Transformer; every line is a <strong>real learned weight &times; signal</strong>. Drag any slider above or <strong>click any neuron</strong> to inspect its exact connections!</span>
+
+          <!-- 4-STEP FORMATION CHECKLIST (LIGHTS UP LIVE AS BRAIN FORMS!) -->
+          <div class="form-steps" id="form-steps">
+            <div class="form-step done" id="fstep-1"><strong>Step 1: Baby Brain</strong>Random tiny wire weights (Epoch 0)</div>
+            <div class="form-step done" id="fstep-2"><strong>Step 2: 16 Flashcards</strong>All rulebook combos generated</div>
+            <div class="form-step done" id="fstep-3"><strong>Step 3: Backprop Rewire</strong>Adam adjusts wires every epoch</div>
+            <div class="form-step done" id="fstep-4"><strong>Step 4: Glass-Box Ready</strong>100% accuracy — inspect any neuron!</div>
+          </div>
+
+          <!-- INTERACTIVE STEP-BY-STEP TRAINING CONTROLS + LIVE LOSS SPARKLINE -->
+          <div class="train-bar">
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+              <button class="btn btn-primary btn-sm" id="btn-watch-form" onclick="watchBrainForm()">&#9654; Watch Brain Form (Epoch 0 &rarr; 135)</button>
+              <button class="btn btn-sm" onclick="resetToBabyBrain()">&#128260; Reset Baby Brain (Epoch 0)</button>
+              <button class="btn btn-sm btn-soft" onclick="stepTrainManual(1)">+1 Epoch</button>
+              <button class="btn btn-sm btn-soft" onclick="stepTrainManual(10)">+10 Epochs</button>
+              <button class="btn btn-sm btn-amber" id="btn-flashcards" onclick="toggleFlashcards()">&#128203; View 16 Rulebook Flashcards</button>
+            </div>
+            <div style="display:flex; align-items:center; gap:7px;">
+              <span style="font-size:10.5px; font-weight:800; color:var(--muted);">MISTAKE CURVE:</span>
+              <svg id="loss-spark-svg" viewBox="0 0 130 28" style="width:130px; height:28px; background:#f8fafc; border:1px solid var(--border); border-radius:6px;"></svg>
+            </div>
+          </div>
+
+          <!-- COLLAPSIBLE 16 RULEBOOK FLASHCARDS TABLE (STEP 2 TRANSPARENCY!) -->
+          <div class="flashcard-drawer" id="flashcard-drawer"></div>
+
+          <span class="xai-sub">Every circle is a <strong>real live neuron</strong> in this browser Transformer; every line is a <strong>real learned weight &times; signal</strong>. Click <strong>Watch Brain Form</strong> to see random wires organize live, or <strong>click any neuron</strong> to inspect its math!</span>
           <svg class="svg-card" id="xai-nn-svg" viewBox="0 0 980 286" style="height:286px;"></svg>
           <div class="nn-legend">
             <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
@@ -471,6 +526,12 @@
     let nnSelected = null; // { layer: 'in'|'h'|'ff'|'out', idx: number }
     let nnShowAll = false;
 
+    // Live Training / Formation State (so users can watch Epoch 0 -> 135 step by step!)
+    const MAX_EPOCHS = 135;
+    let trainSamples = [], trainTruthTable = [], adamOpt = null;
+    let trainEpoch = 0, trainLoss = 0, trainAcc = 0, lossHistory = [];
+    let trainAnimId = null;
+
     function randn(s = 0.25) { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v) * s; }
     function makeMat(r, c, s = 0.25) { return Array.from({ length: r }, () => Array.from({ length: c }, () => randn(s))); }
     function zeroMat(r, c) { return Array.from({ length: r }, () => new Array(c).fill(0)); }
@@ -488,24 +549,39 @@
       ];
     }
 
-    function trainGlassBoxTransformer(pk) {
-      // Exhaustive 16 truth-table combinations of (fuzzy, exc, notice, days<=limit)!
+    function evaluateModelMetrics() {
+      let ok = 0, lossSum = 0;
+      for (const s of trainSamples) {
+        const out = forwardPass(s.toks.map(w => tok2id.get(w)));
+        const tgt = tok2id.get(s.tgt);
+        lossSum += -Math.log(Math.max(1e-7, out.probs[tgt] || 1e-7));
+        if (out.topWord === s.tgt) ok++;
+      }
+      trainLoss = lossSum / Math.max(1, trainSamples.length);
+      trainAcc = Math.round((ok / Math.max(1, trainSamples.length)) * 100);
+    }
+
+    function initBabyBrain(pk) {
+      if (trainAnimId) { cancelAnimationFrame(trainAnimId); trainAnimId = null; }
       const P = POLICIES[pk];
-      const samples = [];
+      trainSamples = [];
+      trainTruthTable = [];
       for (const fuzzy of [false, true]) {
         for (const exc of [false, true]) {
           for (const notice of [false, true]) {
             for (const late of [false, true]) {
               const f = { fuzzy, exc, notice, days: late ? P.limitDays + 5 : Math.max(1, P.limitDays - 3) };
               const ver = verifyPolicyRule(pk, f);
+              const toks = factsToTokens(pk, f);
+              trainTruthTable.push({ f, ver, toks });
               const reps = (ver.code === "DENIED_IN_TIME" || ver.code === "ALLOWED_EXPIRED") ? 4 : (ver.code === "DENIED_NO_REQ" ? 2 : 1);
-              for (let r = 0; r < reps; r++) samples.push({ toks: factsToTokens(pk, f), tgt: ver.code });
+              for (let r = 0; r < reps; r++) trainSamples.push({ toks, tgt: ver.code });
             }
           }
         }
       }
       const set = new Set();
-      samples.forEach(s => { s.toks.forEach(t => set.add(t)); set.add(s.tgt); });
+      trainSamples.forEach(s => { s.toks.forEach(t => set.add(t)); set.add(s.tgt); });
       vocab = [...set]; tok2id = new Map(vocab.map((w, i) => [w, i]));
       const V = vocab.length;
       model = {
@@ -513,12 +589,21 @@
         Wq: makeMat(D, D, 0.25), Wk: makeMat(D, D, 0.25), Wv: makeMat(D, D, 0.3),
         W1: makeMat(D, HFF, 0.35), b1: new Array(HFF).fill(0), Wout: makeMat(HFF, V, 0.25), bout: new Array(V).fill(0)
       };
-      const o = { t: 0, mE: zeroMat(V, D), vE: zeroMat(V, D), mP: zeroMat(MAX_LEN, D), vP: zeroMat(MAX_LEN, D), mWq: zeroMat(D, D), vWq: zeroMat(D, D), mWk: zeroMat(D, D), vWk: zeroMat(D, D), mWv: zeroMat(D, D), vWv: zeroMat(D, D), mW1: zeroMat(D, HFF), vW1: zeroMat(D, HFF), mb1: new Array(HFF).fill(0), vb1: new Array(HFF).fill(0), mWout: zeroMat(HFF, V), vWout: zeroMat(HFF, V), mbOut: new Array(V).fill(0), vbOut: new Array(V).fill(0) };
+      adamOpt = { t: 0, mE: zeroMat(V, D), vE: zeroMat(V, D), mP: zeroMat(MAX_LEN, D), vP: zeroMat(MAX_LEN, D), mWq: zeroMat(D, D), vWq: zeroMat(D, D), mWk: zeroMat(D, D), vWk: zeroMat(D, D), mWv: zeroMat(D, D), vWv: zeroMat(D, D), mW1: zeroMat(D, HFF), vW1: zeroMat(D, HFF), mb1: new Array(HFF).fill(0), vb1: new Array(HFF).fill(0), mWout: zeroMat(HFF, V), vWout: zeroMat(HFF, V), mbOut: new Array(V).fill(0), vbOut: new Array(V).fill(0) };
+      trainEpoch = 0;
+      evaluateModelMetrics();
+      lossHistory = [trainLoss];
+      renderFlashcardsDrawer();
+      updateFormationUI();
+    }
 
+    function runTrainEpochs(count) {
+      if (!model || !adamOpt) return;
+      const V = model.V, o = adamOpt;
       const b1a = 0.9, b2a = 0.999, eps = 1e-8, lr = 0.06;
-      for (let ep = 1; ep <= 135; ep++) {
+      for (let stepIdx = 0; stepIdx < count; stepIdx++) {
         const gE = zeroMat(V, D), gP = zeroMat(MAX_LEN, D), gWq = zeroMat(D, D), gWk = zeroMat(D, D), gWv = zeroMat(D, D), gW1 = zeroMat(D, HFF), gb1 = new Array(HFF).fill(0), gWout = zeroMat(HFF, V), gbOut = new Array(V).fill(0);
-        for (const s of samples) {
+        for (const s of trainSamples) {
           const ids = s.toks.map(w => tok2id.get(w)), tgt = tok2id.get(s.tgt);
           const f = forwardPass(ids), T = f.T, i = T - 1, pr = f.probs;
           const dX = Array.from({ length: T }, () => new Array(D).fill(0)), dQ = Array.from({ length: T }, () => new Array(D).fill(0)), dK = Array.from({ length: T }, () => new Array(D).fill(0)), dV = Array.from({ length: T }, () => new Array(D).fill(0));
@@ -536,16 +621,122 @@
             const id = ids[t]; for (let d = 0; d < D; d++) { gE[id][d] += dX[t][d]; gP[t][d] += dX[t][d]; }
           }
         }
-        const inv = 1 / samples.length; o.t++; const bc1 = 1 - Math.pow(b1a, o.t), bc2 = 1 - Math.pow(b2a, o.t);
+        const inv = 1 / trainSamples.length; o.t++; trainEpoch++;
+        const bc1 = 1 - Math.pow(b1a, o.t), bc2 = 1 - Math.pow(b2a, o.t);
         const step = (M, G, mB, vB, rate) => { for (let r = 0; r < M.length; r++) for (let c = 0; c < M[0].length; c++) { const g = Math.max(-3, Math.min(3, G[r][c] * inv)); mB[r][c] = b1a * mB[r][c] + (1 - b1a) * g; vB[r][c] = b2a * vB[r][c] + (1 - b2a) * g * g; M[r][c] -= rate * (mB[r][c] / bc1) / (Math.sqrt(vB[r][c] / bc2) + eps); } };
         const stepV = (v, G, mB, vB, rate) => { for (let i = 0; i < v.length; i++) { const g = Math.max(-3, Math.min(3, G[i] * inv)); mB[i] = b1a * mB[i] + (1 - b1a) * g; vB[i] = b2a * vB[i] + (1 - b2a) * g * g; v[i] -= rate * (mB[i] / bc1) / (Math.sqrt(vB[i] / bc2) + eps); } };
         step(model.Wout, gWout, o.mWout, o.vWout, lr); stepV(model.bout, gbOut, o.mbOut, o.vbOut, lr);
         step(model.W1, gW1, o.mW1, o.vW1, lr * 1.1); stepV(model.b1, gb1, o.mb1, o.vb1, lr * 1.1);
         step(model.Wq, gWq, o.mWq, o.vWq, lr * 1.3); step(model.Wk, gWk, o.mWk, o.vWk, lr * 1.3); step(model.Wv, gWv, o.mWv, o.vWv, lr * 1.2); step(model.E, gE, o.mE, o.vE, lr); step(model.P, gP, o.mP, o.vP, lr * 0.7);
+        evaluateModelMetrics();
+        lossHistory.push(trainLoss);
       }
-      let ok = 0;
-      samples.forEach(s => { const out = forwardPass(s.toks.map(w => tok2id.get(w))); if (out.topWord === s.tgt) ok++; });
-      document.getElementById("model-ready-pill").textContent = `Glass-Box Transformer (${Math.round((ok / samples.length) * 100)}% Acc)`;
+      updateFormationUI();
+    }
+
+    function updateFormationUI() {
+      document.getElementById("model-ready-pill").textContent = `Glass-Box Transformer (Ep ${trainEpoch} • ${trainAcc}% Acc)`;
+      document.getElementById("nn-epoch-pill").textContent = `Epoch ${trainEpoch} / ${MAX_EPOCHS}`;
+      document.getElementById("nn-loss-pill").textContent = `Loss: ${trainLoss.toFixed(2)}`;
+      const accPill = document.getElementById("nn-acc-pill");
+      accPill.textContent = `Acc: ${trainAcc}%`;
+      accPill.className = `pill ${trainAcc === 100 ? "green" : (trainAcc >= 70 ? "amber" : "rose")}`;
+
+      // Highlight active step in the 4-Step Formation Strip!
+      const s1 = document.getElementById("fstep-1"), s2 = document.getElementById("fstep-2"), s3 = document.getElementById("fstep-3"), s4 = document.getElementById("fstep-4");
+      if (trainEpoch === 0) {
+        s1.className = "form-step active"; s2.className = "form-step"; s3.className = "form-step"; s4.className = "form-step";
+      } else if (trainEpoch < 15) {
+        s1.className = "form-step done"; s2.className = "form-step active"; s3.className = "form-step active"; s4.className = "form-step";
+      } else if (trainAcc < 100 || trainEpoch < MAX_EPOCHS) {
+        s1.className = "form-step done"; s2.className = "form-step done"; s3.className = "form-step active"; s4.className = "form-step";
+      } else {
+        s1.className = "form-step done"; s2.className = "form-step done"; s3.className = "form-step done"; s4.className = "form-step done";
+      }
+
+      // Draw Live Loss Sparkline!
+      const svg = document.getElementById("loss-spark-svg");
+      if (lossHistory.length >= 1) {
+        const mx = Math.max(2.6, lossHistory[0] || 2.6);
+        const pts = lossHistory.map((v, i) => {
+          const x = lossHistory.length === 1 ? 6 : 4 + (i / Math.max(1, lossHistory.length - 1)) * 122;
+          const y = 24 - Math.min(1, v / mx) * 20;
+          return `${x.toFixed(1)},${y.toFixed(1)}`;
+        }).join(" ");
+        const lastX = lossHistory.length === 1 ? 6 : 126;
+        const lastY = 24 - Math.min(1, lossHistory[lossHistory.length - 1] / mx) * 20;
+        svg.innerHTML = `<polyline points="${pts}" fill="none" stroke="#4f46e5" stroke-width="2" stroke-linecap="round"/><circle cx="${lastX}" cy="${lastY.toFixed(1)}" r="3" fill="${trainAcc === 100 ? "#059669" : "#d97706"}"/>`;
+      }
+    }
+
+    function renderFlashcardsDrawer() {
+      const P = POLICIES[state.policyKey];
+      const rows = trainTruthTable.map((r, i) => {
+        const out = model ? forwardPass(r.toks.map(w => tok2id.get(w))) : null;
+        const right = out && out.topWord === r.ver.code;
+        return `
+          <tr>
+            <td>#${i + 1}</td>
+            <td>${r.f.fuzzy ? "YES" : "No"}</td>
+            <td>${r.f.exc ? "YES" : "No"}</td>
+            <td>${r.f.notice ? "YES" : "No"}</td>
+            <td>${r.f.days <= P.limitDays ? `≤${P.limitDays}d` : `>${P.limitDays}d`}</td>
+            <td><strong>${esc(VERDICT_META[r.ver.code].short)}</strong> (${esc(r.ver.cite)})</td>
+            <td style="color:${right ? "#059669" : "#e11d48"}; font-weight:800;">${right ? "✓ Learned" : "✗ Learning..."}</td>
+          </tr>`;
+      }).join("");
+      document.getElementById("flashcard-drawer").innerHTML = `
+        <div style="font-size:11.5px; font-weight:800; color:var(--text); margin-bottom:6px;">Step 2: All 16 Synthetic Rulebook Flashcards Generated From ${esc(P.name)} (2×2×2×2 Truth Table)</div>
+        <table class="fc-table">
+          <thead><tr><th>#</th><th>${esc(P.fuzzyLabel.split(" ")[0])}</th><th>${esc(P.excLabel.split(" ")[0])}</th><th>${esc(P.noticeLabel.split(" ")[0])}</th><th>Days</th><th>Rulebook Answer</th><th>AI Status</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>`;
+    }
+
+    function toggleFlashcards() {
+      const d = document.getElementById("flashcard-drawer");
+      d.classList.toggle("open");
+      renderFlashcardsDrawer();
+    }
+
+    function resetToBabyBrain() {
+      initBabyBrain(state.policyKey);
+      renderAllXai();
+    }
+
+    function stepTrainManual(n) {
+      if (trainAnimId) { cancelAnimationFrame(trainAnimId); trainAnimId = null; }
+      runTrainEpochs(n);
+      if (document.getElementById("flashcard-drawer").classList.contains("open")) renderFlashcardsDrawer();
+      renderAllXai();
+    }
+
+    function watchBrainForm() {
+      initBabyBrain(state.policyKey);
+      renderAllXai();
+      const btn = document.getElementById("btn-watch-form");
+      btn.disabled = true;
+      btn.textContent = "⚡ Forming Brain Live...";
+      function tick() {
+        const stepSize = trainEpoch < 15 ? 1 : (trainEpoch < 55 ? 2 : 4);
+        runTrainEpochs(Math.min(stepSize, MAX_EPOCHS - trainEpoch));
+        renderAllXai();
+        if (document.getElementById("flashcard-drawer").classList.contains("open")) renderFlashcardsDrawer();
+        if (trainEpoch < MAX_EPOCHS) {
+          trainAnimId = requestAnimationFrame(tick);
+        } else {
+          trainAnimId = null;
+          btn.disabled = false;
+          btn.innerHTML = "&#9654; Watch Brain Form (Epoch 0 &rarr; 135)";
+        }
+      }
+      setTimeout(() => { trainAnimId = requestAnimationFrame(tick); }, 280);
+    }
+
+    function trainGlassBoxTransformer(pk) {
+      initBabyBrain(pk);
+      runTrainEpochs(MAX_EPOCHS);
+      renderFlashcardsDrawer();
     }
 
     function forwardPass(ids) {
