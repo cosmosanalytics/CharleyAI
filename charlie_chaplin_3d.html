@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chaplin 3D — The Little Tramp's Famous Actions (Three.js + WebLLM / Groq)</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%231e293b'/><text x='16' y='22' text-anchor='middle' fill='white' font-size='17' font-family='serif' font-weight='bold'>C</text></svg>" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;0,900;1,600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --subtle: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --faint: #94a3b8;
+      --accent: #4f46e5;
+      --accent-soft: #eef2ff;
+      --accent-border: #c7d2fe;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --green: #059669;
+      --green-soft: #d1fae5;
+      --rose: #e11d48;
+      --grad: linear-gradient(135deg, #334155, #0f172a);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    .top-wrap { background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 40; }
+    .top-inner { max-width: 1120px; margin: 0 auto; padding: 11px 16px 0; }
+    .header-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 9px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo {
+      width: 38px; height: 38px; border-radius: 10px; background: var(--grad); color: #fff;
+      display: grid; place-items: center; font-family: "Playfair Display", Georgia, serif; font-weight: 900; font-size: 19px;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.22); flex: 0 0 auto;
+    }
+    .brand h1 { font-size: 17px; font-weight: 900; letter-spacing: -0.02em; }
+    .brand small { display: block; font-size: 11.5px; color: var(--muted); }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .status-btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--subtle); font-size: 12px; font-weight: 700;
+      color: var(--muted); cursor: pointer; white-space: nowrap; font-family: inherit;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); }
+    .dot.ready { background: var(--green); }
+    .dot.loading { background: #d97706; animation: pulse 1.1s infinite; }
+    .dot.error { background: var(--rose); }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+    .tab {
+      display: flex; align-items: center; justify-content: center; gap: 6px; padding: 10px 6px;
+      border: none; background: transparent; color: var(--muted); font-size: 13px; font-weight: 800;
+      cursor: pointer; font-family: inherit; border-bottom: 3px solid transparent;
+    }
+    .tab:hover { color: var(--text); }
+    .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+    .main { max-width: 1120px; margin: 0 auto; padding: 14px 16px 24px; }
+    .panel { display: none; flex-direction: column; gap: 14px; }
+    .panel.active { display: flex; }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 15px; display: flex; flex-direction: column; gap: 12px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .card-title { font-size: 15.5px; font-weight: 800; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 13px;
+      border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      font-size: 12.5px; font-weight: 700; cursor: pointer; font-family: inherit; white-space: nowrap; transition: all 0.14s;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--border-strong); background: var(--subtle); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(135deg, #4f46e5, #0284c7); color: #fff; border-color: transparent; }
+    .btn-soft { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border); }
+    .btn-amber { background: var(--amber-soft); color: var(--amber); border-color: #fde68a; }
+    .btn-green { background: var(--green-soft); color: var(--green); border-color: #a7f3d0; }
+    .btn-sm { padding: 5px 10px; font-size: 11.5px; border-radius: 8px; }
+
+    .pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; white-space: nowrap; }
+    .pill.accent { background: var(--accent-soft); color: var(--accent); }
+    .pill.amber { background: var(--amber-soft); color: var(--amber); }
+    .pill.green { background: var(--green-soft); color: var(--green); }
+
+    /* 3D STAGE CONTAINER */
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      height: 455px;
+      border-radius: 13px;
+      overflow: hidden;
+      border: 1.5px solid var(--border-strong);
+      background: #e2e8f0;
+    }
+    #chaplin-canvas { width: 100%; height: 100%; display: block; transition: filter 0.3s ease; }
+    .stage-wrap.vintage #chaplin-canvas { filter: sepia(0.55) grayscale(0.65) contrast(1.14) brightness(0.97); }
+
+    /* SILENT FILM VIGNETTE & INTERTITLE OVERLAY */
+    .vignette {
+      pointer-events: none;
+      position: absolute; inset: 0;
+      opacity: 0;
+      transition: opacity 0.3s;
+      background: radial-gradient(circle at center, transparent 58%, rgba(15, 10, 5, 0.52) 100%);
+    }
+    .stage-wrap.vintage .vignette { opacity: 1; }
+
+    .stage-top-hud {
+      position: absolute; top: 10px; left: 12px; right: 12px;
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; pointer-events: none;
+    }
+    .hud-chip {
+      pointer-events: auto;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #0f172a;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+
+    .intertitle-bar {
+      position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
+      max-width: 88%;
+      background: rgba(15, 23, 42, 0.88);
+      color: #fef3c7;
+      border: 1.5px solid rgba(254, 243, 199, 0.45);
+      border-radius: 10px;
+      padding: 7px 18px;
+      text-align: center;
+      font-family: "Playfair Display", Georgia, serif;
+      font-style: italic;
+      font-size: 14.5px;
+      letter-spacing: 0.01em;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+      pointer-events: none;
+    }
+
+    /* 6 ICONIC ACTION CARDS */
+    .actions-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+    .act-card {
+      background: #ffffff; border: 1.5px solid var(--border); border-radius: 12px;
+      padding: 10px 12px; display: flex; flex-direction: column; gap: 3px;
+      cursor: pointer; text-align: left; font-family: inherit; transition: all 0.15s;
+    }
+    .act-card:hover { border-color: var(--accent-border); background: #f8fafc; transform: translateY(-1px); }
+    .act-card.active { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 3px 12px rgba(79, 70, 229, 0.14); }
+    .act-card small { font-size: 10px; font-weight: 800; text-transform: uppercase; color: var(--accent); letter-spacing: 0.04em; }
+    .act-card strong { font-size: 13px; color: var(--text); }
+    .act-card span { font-size: 11.5px; color: var(--muted); }
+
+    .toolbar {
+      display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      background: var(--subtle); padding: 9px 12px; border-radius: 10px;
+    }
+
+    .input, .select { width: 100%; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); padding: 8px 11px; font-family: inherit; font-size: 13px; }
+    .seg { display: inline-flex; background: var(--subtle); border: 1px solid var(--border); border-radius: 999px; padding: 3px; gap: 2px; }
+    .seg button { border: none; background: transparent; color: var(--muted); padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer; font-family: inherit; }
+    .seg button.active { background: #fff; color: var(--accent); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); }
+    .progress-wrap { display: none; align-items: center; gap: 8px; font-size: 11.5px; color: var(--muted); }
+    .progress-wrap.visible { display: flex; }
+    .progress-track { flex: 1; height: 6px; background: var(--subtle); border-radius: 999px; overflow: hidden; }
+    .progress-bar { height: 100%; width: 0%; background: linear-gradient(135deg, #4f46e5, #0284c7); transition: width 0.2s; }
+
+    @media (max-width: 780px) {
+      .actions-grid { grid-template-columns: 1fr 1fr; }
+      .stage-wrap { height: 370px; }
+    }
+    @media (max-width: 500px) {
+      .actions-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="top-wrap">
+    <div class="top-inner">
+      <div class="header-row">
+        <div class="brand">
+          <div class="logo">C</div>
+          <div>
+            <h1>Chaplin 3D &mdash; The Little Tramp Stage</h1>
+            <small>Interactive 3D Charlie Chaplin Performing His 6 Most Famous Silent-Film Actions &bull; Ragtime Piano &bull; WebLLM / Groq Director</small>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-primary btn-sm" id="btn-reel" onclick="toggleFullReel()">&#127916; Play Full 6-Act Reel</button>
+          <button class="btn btn-amber btn-sm" id="btn-piano" onclick="toggleRagtime()">&#127929; Ragtime Piano: OFF</button>
+          <button class="status-btn" onclick="switchTab('director')" title="Configure WebLLM / WebGPU or Groq LPU">
+            <span class="dot" id="status-dot"></span>
+            <span id="status-text">AI Director</span>
+          </button>
+        </div>
+      </div>
+
+      <nav class="tabs" role="tablist">
+        <button class="tab active" id="tab-stage" onclick="switchTab('stage')">1. 3D Chaplin Stage (6 Iconic Actions)</button>
+        <button class="tab" id="tab-director" onclick="switchTab('director')">2. AI Silent-Film Director (WebLLM / Groq)</button>
+      </nav>
+    </div>
+  </div>
+
+  <main class="main">
+    <!-- TAB 1: INTERACTIVE 3D CHARLIE CHAPLIN STAGE -->
+    <section class="panel active" id="panel-stage">
+      <div class="card">
+        <div class="stage-wrap" id="stage-wrap">
+          <canvas id="chaplin-canvas"></canvas>
+          <div class="vignette"></div>
+          <div class="stage-top-hud">
+            <div class="hud-chip" id="hud-act-label">Act 1 &bull; The Tramp Walk &amp; Cane Twirl (1914)</div>
+            <div class="hud-chip" style="font-size:11px; color:#475569;">Drag to Orbit &bull; Scroll to Zoom</div>
+          </div>
+          <div class="intertitle-bar" id="intertitle-text">&ldquo;A gentleman of modest means &mdash; and impeccable posture!&rdquo;</div>
+        </div>
+
+        <!-- CONTROLS TOOLBAR -->
+        <div class="toolbar">
+          <div style="display:flex; gap:7px; flex-wrap:wrap; align-items:center;">
+            <button class="btn btn-sm btn-soft" id="btn-playpause" onclick="togglePause()">&#9208; Pause</button>
+            <label style="display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:700; background:#fff; border:1px solid var(--border); padding:4px 10px; border-radius:999px;">
+              Speed: <span id="lbl-speed" style="color:var(--accent);">1.0x</span>
+              <input type="range" min="0.3" max="1.8" step="0.1" value="1.0" oninput="setSpeed(Number(this.value))" style="width:82px;" />
+            </label>
+            <button class="btn btn-sm" id="btn-vintage" onclick="toggleVintage()">&#127902; Silent Film Sepia: OFF</button>
+          </div>
+          <div style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;">
+            <span style="font-size:11px; font-weight:800; color:var(--muted); text-transform:uppercase;">Camera:</span>
+            <button class="btn btn-sm" onclick="setCamPreset('front')">Front</button>
+            <button class="btn btn-sm" onclick="setCamPreset('side')">Side</button>
+            <button class="btn btn-sm" onclick="setCamPreset('closeup')">Close-Up</button>
+            <button class="btn btn-sm" onclick="setCamPreset('orbit')">Auto-Orbit</button>
+          </div>
+        </div>
+
+        <!-- 6 FAMOUS CHAPLIN ACTIONS -->
+        <div class="actions-grid" id="actions-grid">
+          <button class="act-card active" data-act="walk" onclick="selectAction('walk')">
+            <small>1914 &bull; Signature</small>
+            <strong>1. The Tramp Walk &amp; Cane Twirl</strong>
+            <span>Famous 10-to-2 duck-footed waddle, bouncy hip sway &amp; 360&deg; spinning bamboo cane!</span>
+          </button>
+          <button class="act-card" data-act="hattip" onclick="selectAction('hattip')">
+            <small>1915 &bull; Classic Gesture</small>
+            <strong>2. Polite Bowler Hat-Tip &amp; Shy Bow</strong>
+            <span>Lifts his bowler hat cleanly off his head, raises eyebrows &amp; gives a cheeky behind-kick!</span>
+          </button>
+          <button class="act-card" data-act="skid" onclick="selectAction('skid')">
+            <small>1916 &bull; Slapstick</small>
+            <strong>3. One-Legged Corner Skid &amp; Cane Lean</strong>
+            <span>Hops around a sharp corner on one oversized shoe while balancing dramatically on his cane!</span>
+          </button>
+          <button class="act-card" data-act="rolls" onclick="selectAction('rolls')">
+            <small>1925 &bull; The Gold Rush</small>
+            <strong>4. The Oceana Roll Dance</strong>
+            <span>At the dinner table, two golden bread rolls on forks tap-dance, kick &amp; do the splits!</span>
+          </button>
+          <button class="act-card" data-act="factory" onclick="selectAction('factory')">
+            <small>1936 &bull; Modern Times</small>
+            <strong>5. Factory Wrench Spasm</strong>
+            <span>Next to giant turning gears, rapidly tightens bolts &mdash; and can't stop twitching!</span>
+          </button>
+          <button class="act-card" data-act="globe" onclick="selectAction('globe')">
+            <small>1940 &bull; The Great Dictator</small>
+            <strong>6. Floating Globe Ballet</strong>
+            <span>Gracefully bounces a glowing floating world globe off his hands, knee &amp; hip in a waltz!</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: AI SILENT-FILM DIRECTOR (WEBLLM / WEBGPU OR GROQ LPU) -->
+    <section class="panel" id="panel-director">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">AI Silent-Film Director (WebLLM / WebGPU or Groq LPU)</h2>
+          <div class="seg" role="tablist">
+            <button id="btn-eng-webllm" class="active" onclick="selectEngine('webllm')">WebLLM / WebGPU</button>
+            <button id="btn-eng-groq" onclick="selectEngine('groq')">Groq LPU</button>
+          </div>
+        </div>
+
+        <div id="cfg-webllm" style="display:flex; gap:8px; flex-wrap:wrap;">
+          <select class="select" id="webllm-model" style="flex:1; min-width:210px;" onchange="savePrefs()">
+            <option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">Qwen 2.5 1.5B Instruct (Fast, ~1.1 GB)</option>
+            <option value="Llama-3.2-1B-Instruct-q4f16_1-MLC">Llama 3.2 1B Instruct (Ultra-Light)</option>
+            <option value="Llama-3.2-3B-Instruct-q4f16_1-MLC">Llama 3.2 3B Instruct (Stronger)</option>
+            <option value="Phi-3.5-mini-instruct-q4f16_1-MLC">Phi-3.5 Mini Instruct</option>
+          </select>
+          <button class="btn btn-primary" id="btn-load-gpu" onclick="initWebLLM()">Load Model on GPU</button>
+        </div>
+
+        <div id="cfg-groq" style="display:none; gap:8px; flex-wrap:wrap;">
+          <select class="select" id="groq-model" style="width:auto; flex:1; min-width:170px;" onchange="savePrefs()">
+            <option value="llama-3.3-70b-versatile">llama-3.3-70b-versatile</option>
+            <option value="llama-3.1-8b-instant">llama-3.1-8b-instant</option>
+            <option value="qwen/qwen3-32b">qwen/qwen3-32b</option>
+          </select>
+          <input class="input" id="groq-key" type="password" placeholder="gsk_... (stored in browser localStorage only)" style="flex:1; min-width:180px;" oninput="savePrefs()" />
+          <button class="btn btn-sm" id="btn-show-key" onclick="toggleKey()">Show</button>
+        </div>
+
+        <div class="progress-wrap" id="gpu-progress">
+          <div class="progress-track"><div class="progress-bar" id="gpu-bar"></div></div>
+          <span id="gpu-text">Loading...</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Direct a Custom 3-Act Charlie Chaplin Silent Film!</h2>
+          <button class="btn btn-primary btn-sm" id="btn-direct" onclick="directCustomSkit()">&#127916; Direct &amp; Play on 3D Stage</button>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-sm btn-soft" onclick="document.getElementById('skit-prompt').value='The Tramp arrives late to a fancy restaurant, tips his hat, and entertains guests with dancing bread rolls!'">Fancy Restaurant Skit</button>
+          <button class="btn btn-sm btn-soft" onclick="document.getElementById('skit-prompt').value='After a frantic factory shift, the Tramp skids out the door and dreams of dancing with the globe!'">Factory Daydream Skit</button>
+          <button class="btn btn-sm btn-soft" onclick="document.getElementById('skit-prompt').value='Tell me the real film history behind Charlie Chaplin’s 6 famous routines in 4 fun bullets!'">Film History Trivia</button>
+        </div>
+        <input class="input" id="skit-prompt" value="The Tramp arrives late to a fancy restaurant, tips his hat, and entertains guests with dancing bread rolls!" onkeydown="if(event.key==='Enter') directCustomSkit()" />
+        <div id="director-log" style="background:var(--subtle); border-radius:10px; padding:12px 14px; font-size:13px; line-height:1.6; white-space:pre-wrap;">Type any silent-film story idea and click <strong>Direct &amp; Play on 3D Stage</strong>! Works immediately with the built-in Chaplin choreographer, or load WebLLM (WebGPU) / Groq LPU above for custom AI scripts &amp; silent-film intertitles.</div>
+      </div>
+    </section>
+  </main>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+    /* =========================================================================
+       ACTION METADATA & SILENT FILM INTERTITLES
+       ========================================================================= */
+    const ACTIONS = {
+      walk:    { title: "Act 1 • The Tramp Walk & Cane Twirl (1914)",  caption: "“A gentleman of modest means — and impeccable posture!”" },
+      hattip:  { title: "Act 2 • Polite Bowler Hat-Tip & Shy Bow (1915)", caption: "“Good afternoon, madam! Permit me a modest flourish.”" },
+      skid:    { title: "Act 3 • One-Legged Corner Skid & Cane Lean (1916)", caption: "“Taking a sharp corner on one oversized shoe — pure geometry!”" },
+      rolls:   { title: "Act 4 • The Oceana Roll Dance — The Gold Rush (1925)", caption: "“New Year’s Eve in the cabin: two dinner rolls steal the show!”" },
+      factory: { title: "Act 5 • Factory Wrench Spasm — Modern Times (1936)", caption: "“Tighten left, tighten right... alas, the assembly line never sleeps!”" },
+      globe:   { title: "Act 6 • Floating Globe Ballet — The Great Dictator (1940)", caption: "“A delicate waltz with the whole world on his fingertips...”" }
+    };
+    const ACT_ORDER = ["walk", "hattip", "skid", "rolls", "factory", "globe"];
+
+    let currentAction = "walk";
+    let animTime = 0;
+    let speed = 1.0;
+    let paused = false;
+    let autoOrbit = false;
+    let fullReelActive = false;
+    let reelQueue = [];
+    let reelTimer = 0;
+
+    /* =========================================================================
+       THREE.JS SCENE, LIGHTING & VINTAGE STREET STAGE (BRIGHT STUDIO LIGHT MODE)
+       ========================================================================= */
+    const canvas = document.getElementById("chaplin-canvas");
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xeef2f7);
+    scene.fog = new THREE.Fog(0xeef2f7, 9, 22);
+
+    const camera = new THREE.PerspectiveCamera(40, 16 / 9, 0.1, 60);
+    camera.position.set(0.3, 1.55, 4.15);
+
+    const controls = new OrbitControls(camera, canvas);
+    controls.enableDamping = true;
+    controls.target.set(0, 1.05, 0);
+    controls.minDistance = 1.6;
+    controls.maxDistance = 8.5;
+    controls.maxPolarAngle = Math.PI * 0.49;
+
+    // Bright studio + warm silent-cinema key lighting
+    scene.add(new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 1.1));
+    const keyLight = new THREE.DirectionalLight(0xfffbeb, 1.85);
+    keyLight.position.set(3.2, 6.0, 4.2);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(1024, 1024);
+    keyLight.shadow.camera.near = 1;
+    keyLight.shadow.camera.far = 16;
+    keyLight.shadow.camera.left = -3.5; keyLight.shadow.camera.right = 3.5;
+    keyLight.shadow.camera.top = 3.5; keyLight.shadow.camera.bottom = -3.5;
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(0xbae6fd, 0.75);
+    rimLight.position.set(-3.5, 3.0, -3.5);
+    scene.add(rimLight);
+
+    // Cobblestone-style circular cinema stage
+    const stageMat = new THREE.MeshStandardMaterial({ color: 0xdbe3ee, roughness: 0.88, metalness: 0.05 });
+    const stage = new THREE.Mesh(new THREE.CylinderGeometry(3.8, 4.0, 0.16, 48), stageMat);
+    stage.position.y = -0.08;
+    stage.receiveShadow = true;
+    scene.add(stage);
+
+    const ringMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.7 });
+    const stageRing = new THREE.Mesh(new THREE.TorusGeometry(3.75, 0.045, 12, 64), ringMat);
+    stageRing.rotation.x = Math.PI / 2;
+    stageRing.position.y = 0.01;
+    scene.add(stageRing);
+
+    // Vintage Streetlamp in background (visible on outdoor street acts, framed cleanly!)
+    const lampGroup = new THREE.Group();
+    const ironMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.45, metalness: 0.65 });
+    const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.16, 0.26, 12), ironMat);
+    lampBase.position.y = 0.13; lampBase.castShadow = true; lampGroup.add(lampBase);
+    const lampPole = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.058, 1.92, 12), ironMat);
+    lampPole.position.y = 1.09; lampPole.castShadow = true; lampGroup.add(lampPole);
+    const lampCross = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.34, 8), ironMat);
+    lampCross.rotation.z = Math.PI / 2; lampCross.position.y = 1.88; lampGroup.add(lampCross);
+    const lampHead = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.10, 0.30, 6), new THREE.MeshStandardMaterial({ color: 0xfef3c7, emissive: 0xf59e0b, emissiveIntensity: 0.85 }));
+    lampHead.position.y = 2.18; lampGroup.add(lampHead);
+    const lampCap = new THREE.Mesh(new THREE.ConeGeometry(0.20, 0.15, 6), ironMat);
+    lampCap.position.y = 2.40; lampGroup.add(lampCap);
+    lampGroup.position.set(-1.95, 0, -1.25);
+    scene.add(lampGroup);
+
+    /* =========================================================================
+       BUILD ARTICULATED 3D CHARLIE CHAPLIN ("THE LITTLE TRAMP") RIG
+       ========================================================================= */
+    const matCoat   = new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.72 });
+    const matVest   = new THREE.MeshStandardMaterial({ color: 0x52525b, roughness: 0.78 });
+    const matPants  = new THREE.MeshStandardMaterial({ color: 0x27272a, roughness: 0.85 });
+    const matShirt  = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.5 });
+    const matSkin   = new THREE.MeshStandardMaterial({ color: 0xf6d4be, roughness: 0.62 });
+    const matHair   = new THREE.MeshStandardMaterial({ color: 0x1c1917, roughness: 0.82 });
+    const matShoe   = new THREE.MeshStandardMaterial({ color: 0x1c1917, roughness: 0.42, metalness: 0.15 });
+    const matCane   = new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.45, metalness: 0.1 });
+    const matBrass  = new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.3, metalness: 0.75 });
+
+    const chaplin = new THREE.Group();
+    scene.add(chaplin);
+
+    // Hips / Pelvis root
+    const hips = new THREE.Group();
+    hips.position.y = 0.88;
+    chaplin.add(hips);
+
+    // Torso (tight tailored Little Tramp coat + waistcoat + collar + bowtie!)
+    const torso = new THREE.Group();
+    hips.add(torso);
+
+    const chest = new THREE.Mesh(new THREE.CylinderGeometry(0.185, 0.155, 0.52, 18), matCoat);
+    chest.position.y = 0.28; chest.scale.set(1.12, 1, 0.76); chest.castShadow = true; torso.add(chest);
+
+    const vest = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.145, 0.40, 16), matVest);
+    vest.position.set(0, 0.26, 0.045); vest.scale.set(0.86, 1, 0.65); torso.add(vest);
+
+    // White shirt triangle + black bowtie
+    const shirt = new THREE.Mesh(new THREE.ConeGeometry(0.095, 0.18, 4), matShirt);
+    shirt.rotation.x = Math.PI; shirt.rotation.y = Math.PI / 4;
+    shirt.position.set(0, 0.46, 0.115); torso.add(shirt);
+    const bowL = new THREE.Mesh(new THREE.ConeGeometry(0.032, 0.07, 4), matCoat);
+    bowL.rotation.z = -Math.PI / 2; bowL.position.set(-0.03, 0.50, 0.145); torso.add(bowL);
+    const bowR = new THREE.Mesh(new THREE.ConeGeometry(0.032, 0.07, 4), matCoat);
+    bowR.rotation.z = Math.PI / 2; bowR.position.set(0.03, 0.50, 0.145); torso.add(bowR);
+    // Coat tails
+    const coatTail = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.22, 0.22, 16, 1, false, Math.PI * 0.15, Math.PI * 1.7), matCoat);
+    coatTail.position.y = -0.02; coatTail.scale.set(1.08, 1, 0.8); torso.add(coatTail);
+
+    // HEAD + ICONIC FACE (TOOTHBRUSH MUSTACHE, EXPRESSIVE BROWS, CURLY HAIR, REMOVABLE BOWLER HAT!)
+    const head = new THREE.Group();
+    head.position.y = 0.58;
+    torso.add(head);
+
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.068, 0.10, 12), matSkin);
+    neck.position.y = 0.02; head.add(neck);
+
+    const skull = new THREE.Mesh(new THREE.SphereGeometry(0.155, 24, 20), matSkin);
+    skull.position.y = 0.17; skull.scale.set(0.92, 1.08, 0.96); skull.castShadow = true; head.add(skull);
+
+    // Curly side tufts of dark hair peeking under bowler hat
+    for (const sx of [-1, 1]) {
+      for (let i = 0; i < 3; i++) {
+        const curl = new THREE.Mesh(new THREE.SphereGeometry(0.044, 10, 10), matHair);
+        curl.position.set(sx * (0.135 - i * 0.012), 0.19 - i * 0.032, -0.02 - i * 0.025);
+        head.add(curl);
+      }
+      const ear = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 10), matSkin);
+      ear.position.set(sx * 0.145, 0.16, 0.0); ear.scale.set(0.55, 1.0, 0.7); head.add(ear);
+    }
+    const backHair = new THREE.Mesh(new THREE.SphereGeometry(0.142, 16, 14), matHair);
+    backHair.position.set(0, 0.19, -0.035); head.add(backHair);
+
+    // Expressive eyes + animated eyebrows
+    const eyeWhiteMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.2 });
+    const pupilMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.1 });
+    const browL = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.014, 0.016), matHair);
+    browL.position.set(-0.052, 0.228, 0.138); head.add(browL);
+    const browR = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.014, 0.016), matHair);
+    browR.position.set(0.052, 0.228, 0.138); head.add(browR);
+
+    for (const sx of [-1, 1]) {
+      const ew = new THREE.Mesh(new THREE.SphereGeometry(0.024, 12, 12), eyeWhiteMat);
+      ew.position.set(sx * 0.05, 0.188, 0.134); ew.scale.set(1.1, 0.9, 0.55); head.add(ew);
+      const pu = new THREE.Mesh(new THREE.SphereGeometry(0.013, 10, 10), pupilMat);
+      pu.position.set(sx * 0.05, 0.188, 0.146); head.add(pu);
+      const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.028, 10, 10), new THREE.MeshStandardMaterial({ color: 0xfda4af, roughness: 0.8, transparent: true, opacity: 0.35 }));
+      cheek.position.set(sx * 0.088, 0.145, 0.118); head.add(cheek);
+    }
+    const nose = new THREE.Mesh(new THREE.SphereGeometry(0.022, 10, 10), matSkin);
+    nose.position.set(0, 0.16, 0.154); nose.scale.set(0.85, 1.0, 1.15); head.add(nose);
+
+    // SIGNATURE TOOTHBRUSH MUSTACHE!
+    const mustache = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.024, 0.022), matHair);
+    mustache.position.set(0, 0.126, 0.148);
+    head.add(mustache);
+
+    // Gentle smile
+    const smile = new THREE.Mesh(new THREE.TorusGeometry(0.032, 0.006, 8, 16, Math.PI), new THREE.MeshStandardMaterial({ color: 0x9f1239 }));
+    smile.rotation.x = Math.PI;
+    smile.position.set(0, 0.11, 0.14);
+    head.add(smile);
+
+    // ICONIC BOWLER HAT (Detachable/Animatable!)
+    const bowlerHat = new THREE.Group();
+    bowlerHat.position.set(0, 0.285, -0.005);
+    head.add(bowlerHat);
+    const hatCrown = new THREE.Mesh(new THREE.SphereGeometry(0.148, 22, 16, 0, Math.PI * 2, 0, Math.PI * 0.58), matCoat);
+    hatCrown.scale.set(0.95, 1.15, 1.02); hatCrown.castShadow = true; bowlerHat.add(hatCrown);
+    const hatBrim = new THREE.Mesh(new THREE.CylinderGeometry(0.215, 0.225, 0.02, 28), matCoat);
+    hatBrim.position.y = 0.005; hatBrim.castShadow = true; bowlerHat.add(hatBrim);
+    const hatBand = new THREE.Mesh(new THREE.CylinderGeometry(0.149, 0.151, 0.028, 24), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.35 }));
+    hatBand.position.y = 0.025; bowlerHat.add(hatBand);
+
+    // ARMS & HANDS
+    function makeArm(side) {
+      const shoulder = new THREE.Group();
+      shoulder.position.set(side * 0.22, 0.47, 0);
+      torso.add(shoulder);
+      const upper = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.044, 0.28, 12), matCoat);
+      upper.position.y = -0.14; upper.castShadow = true; shoulder.add(upper);
+      const elbow = new THREE.Group();
+      elbow.position.y = -0.28;
+      shoulder.add(elbow);
+      const lower = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.036, 0.26, 12), matCoat);
+      lower.position.y = -0.13; lower.castShadow = true; elbow.add(lower);
+      const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.03, 12), matShirt);
+      cuff.position.y = -0.255; elbow.add(cuff);
+      const hand = new THREE.Mesh(new THREE.SphereGeometry(0.042, 12, 12), matSkin);
+      hand.position.y = -0.29; elbow.add(hand);
+      return { shoulder, elbow, hand };
+    }
+    const armL = makeArm(-1);
+    const armR = makeArm(1);
+
+    // BAMBOO WALKING CANE attached to Right Hand!
+    const caneGroup = new THREE.Group();
+    caneGroup.position.set(0, -0.29, 0.03);
+    armR.elbow.add(caneGroup);
+    const caneShaft = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.011, 0.92, 10), matCane);
+    caneShaft.position.y = -0.42; caneShaft.castShadow = true; caneGroup.add(caneShaft);
+    const caneHook = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.013, 8, 16, Math.PI), matCane);
+    caneHook.position.set(0, 0.04, 0.055); caneHook.rotation.y = Math.PI / 2; caneGroup.add(caneHook);
+    const caneTip = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.04, 8), matBrass);
+    caneTip.position.y = -0.88; caneGroup.add(caneTip);
+
+    // FACTORY WRENCHES (visible during Act 5: Modern Times!)
+    function makeWrench() {
+      const g = new THREE.Group();
+      const metal = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.22, metalness: 0.88 });
+      const handle = new THREE.Mesh(new THREE.BoxGeometry(0.036, 0.34, 0.018), metal);
+      handle.position.set(0, -0.04, 0.12); handle.rotation.x = Math.PI / 2.2; g.add(handle);
+      const jaw = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.016, 6, 12, Math.PI * 1.4), metal);
+      jaw.position.set(0, -0.07, 0.29); jaw.rotation.x = Math.PI / 2; jaw.rotation.z = 0.5; g.add(jaw);
+      g.visible = false;
+      return g;
+    }
+    const wrenchL = makeWrench(); wrenchL.position.set(0, -0.29, 0.04); armL.elbow.add(wrenchL);
+    const wrenchR = makeWrench(); wrenchR.position.set(0, -0.29, 0.04); armR.elbow.add(wrenchR);
+
+    // BAGGY TROUSERS + OVERSIZED DUCK-FOOTED TRAMP SHOES!
+    function makeLeg(side) {
+      const hip = new THREE.Group();
+      hip.position.set(side * 0.105, -0.02, 0);
+      hips.add(hip);
+      const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.075, 0.42, 14), matPants);
+      thigh.position.y = -0.21; thigh.castShadow = true; hip.add(thigh);
+      const knee = new THREE.Group();
+      knee.position.y = -0.42;
+      hip.add(knee);
+      const shin = new THREE.Mesh(new THREE.CylinderGeometry(0.074, 0.068, 0.40, 14), matPants);
+      shin.position.y = -0.20; shin.castShadow = true; knee.add(shin);
+      // Iconic oversized turned-out Tramp shoe!
+      const foot = new THREE.Group();
+      foot.position.y = -0.41;
+      foot.rotation.y = side * 0.48; // Signature 10-to-2 duck-footed splay!
+      knee.add(foot);
+      const shoeBody = new THREE.Mesh(new THREE.CapsuleGeometry(0.056, 0.21, 8, 12), matShoe);
+      shoeBody.rotation.x = Math.PI / 2;
+      shoeBody.position.set(0, -0.02, 0.085);
+      shoeBody.scale.set(1.05, 1.0, 0.72);
+      shoeBody.castShadow = true;
+      foot.add(shoeBody);
+      return { hip, knee, foot };
+    }
+    const legL = makeLeg(-1);
+    const legR = makeLeg(1);
+
+    /* =========================================================================
+       SCENE-SPECIFIC PROPS (OCEANA ROLLS TABLE, FACTORY GEARS, FLOATING GLOBE!)
+       ========================================================================= */
+    // PROP 1: The Gold Rush — Dinner Table + Two Dancing Bread Rolls on Forks!
+    const rollsProp = new THREE.Group();
+    rollsProp.visible = false;
+    scene.add(rollsProp);
+    const tableMat = new THREE.MeshStandardMaterial({ color: 0xfef9c3, roughness: 0.7 });
+    const woodMat  = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.75 });
+    const tableTop = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.07, 0.72), tableMat);
+    tableTop.position.set(0, 0.92, 0.56); tableTop.castShadow = true; tableTop.receiveShadow = true; rollsProp.add(tableTop);
+    for (const [tx, tz] of [[-0.62, 0.28], [0.62, 0.28], [-0.62, 0.84], [0.62, 0.84]]) {
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.92, 10), woodMat);
+      leg.position.set(tx, 0.46, tz); rollsProp.add(leg);
+    }
+    function makeRollFoot() {
+      const g = new THREE.Group();
+      const bread = new THREE.Mesh(new THREE.CapsuleGeometry(0.065, 0.11, 8, 12), new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.65 }));
+      bread.rotation.x = Math.PI / 2; bread.scale.set(1, 1, 0.72); bread.castShadow = true; g.add(bread);
+      const fork = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.26, 8), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.85, roughness: 0.2 }));
+      fork.position.set(0, 0.14, -0.02); fork.rotation.x = -0.35; g.add(fork);
+      return g;
+    }
+    const rollL = makeRollFoot(); rollL.position.set(-0.15, 1.02, 0.54); rollsProp.add(rollL);
+    const rollR = makeRollFoot(); rollR.position.set(0.15, 1.02, 0.54); rollsProp.add(rollR);
+
+    // PROP 2: Modern Times — Giant Rotating Factory Gears + Conveyor Bolts!
+    const factoryProp = new THREE.Group();
+    factoryProp.visible = false;
+    scene.add(factoryProp);
+    function makeGear(radius, teeth, col) {
+      const g = new THREE.Group();
+      const mat = new THREE.MeshStandardMaterial({ color: col, roughness: 0.4, metalness: 0.7 });
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(radius, radius * 0.14, 10, 28), mat);
+      g.add(rim);
+      const hub = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.25, radius * 0.25, 0.14, 16), mat);
+      hub.rotation.x = Math.PI / 2; g.add(hub);
+      for (let i = 0; i < 4; i++) {
+        const spoke = new THREE.Mesh(new THREE.BoxGeometry(radius * 1.85, radius * 0.12, 0.08), mat);
+        spoke.rotation.z = (i * Math.PI) / 4; g.add(spoke);
+      }
+      for (let i = 0; i < teeth; i++) {
+        const a = (i / teeth) * Math.PI * 2;
+        const t = new THREE.Mesh(new THREE.BoxGeometry(radius * 0.18, radius * 0.22, 0.12), mat);
+        t.position.set(Math.cos(a) * (radius * 1.12), Math.sin(a) * (radius * 1.12), 0);
+        t.rotation.z = a + Math.PI / 2;
+        g.add(t);
+      }
+      return g;
+    }
+    const gear1 = makeGear(0.95, 14, 0x475569); gear1.position.set(-1.35, 1.35, -1.1); factoryProp.add(gear1);
+    const gear2 = makeGear(0.68, 10, 0x64748b); gear2.position.set(1.25, 1.15, -1.1); factoryProp.add(gear2);
+    const belt = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.14, 0.55), new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.8 }));
+    belt.position.set(0, 0.82, 0.52); factoryProp.add(belt);
+    const boltMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.3, metalness: 0.75 });
+    const conveyorBolts = [];
+    for (let i = 0; i < 6; i++) {
+      const plate = new THREE.Group();
+      const base = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.04, 0.26), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.7, roughness: 0.35 }));
+      plate.add(base);
+      for (const bz of [-0.06, 0.06]) {
+        const nut = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.06, 6), boltMat);
+        nut.position.set(0, 0.045, bz); plate.add(nut);
+      }
+      plate.position.set(-1.1 + i * 0.44, 0.91, 0.52);
+      factoryProp.add(plate);
+      conveyorBolts.push(plate);
+    }
+
+    // PROP 3: The Great Dictator — Translucent Floating World Globe!
+    const globeProp = new THREE.Group();
+    globeProp.visible = false;
+    scene.add(globeProp);
+    const globeSphere = new THREE.Mesh(
+      new THREE.SphereGeometry(0.32, 28, 22),
+      new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.25, metalness: 0.1, transparent: true, opacity: 0.82 })
+    );
+    globeSphere.castShadow = true;
+    globeProp.add(globeSphere);
+    // Decorative gold latitude/longitude rings + continents feel
+    const eqRing = new THREE.Mesh(new THREE.TorusGeometry(0.325, 0.011, 8, 36), matBrass);
+    eqRing.rotation.x = Math.PI / 2; globeProp.add(eqRing);
+    const merRing = new THREE.Mesh(new THREE.TorusGeometry(0.325, 0.011, 8, 36), matBrass);
+    globeProp.add(merRing);
+    for (let i = 0; i < 6; i++) {
+      const land = new THREE.Mesh(new THREE.SphereGeometry(0.105, 10, 10), new THREE.MeshStandardMaterial({ color: 0x10b981, roughness: 0.6 }));
+      const a = i * 1.1;
+      land.position.set(Math.cos(a) * 0.26, Math.sin(i * 1.7) * 0.16, Math.sin(a) * 0.26);
+      land.scale.set(1.3, 0.8, 0.5);
+      globeProp.add(land);
+    }
+
+    /* =========================================================================
+       6 ICONIC CHARLIE CHAPLIN ANIMATION CHOREOGRAPHIES!
+       ========================================================================= */
+    function resetRig() {
+      chaplin.position.set(0, 0, 0); chaplin.rotation.set(0, 0, 0);
+      hips.position.set(0, 0.88, 0); hips.rotation.set(0, 0, 0);
+      torso.rotation.set(0, 0, 0); head.rotation.set(0, 0, 0);
+      browL.position.y = 0.228; browR.position.y = 0.228;
+      bowlerHat.position.set(0, 0.285, -0.005); bowlerHat.rotation.set(0, 0, 0);
+      armL.shoulder.rotation.set(0, 0, 0.12); armL.elbow.rotation.set(-0.2, 0, 0);
+      armR.shoulder.rotation.set(0, 0, -0.12); armR.elbow.rotation.set(-0.2, 0, 0);
+      caneGroup.visible = true; caneGroup.rotation.set(0, 0, 0); caneGroup.position.set(0, -0.29, 0.03);
+      wrenchL.visible = false; wrenchR.visible = false;
+      legL.hip.rotation.set(0, 0, 0); legL.knee.rotation.set(0, 0, 0);
+      legR.hip.rotation.set(0, 0, 0); legR.knee.rotation.set(0, 0, 0);
+      rollsProp.visible = false; factoryProp.visible = false; globeProp.visible = false;
+      lampGroup.visible = (currentAction === "walk" || currentAction === "hattip" || currentAction === "skid");
+    }
+
+    function updateChaplinPose(t) {
+      resetRig();
+
+      if (currentAction === "walk") {
+        // 1. THE TRAMP WALK & CANE TWIRL: bouncy duck-footed waddle + 360° spinning cane!
+        const w = t * 5.2;
+        const step = Math.sin(w);
+        chaplin.position.x = Math.sin(t * 0.55) * 0.75;
+        chaplin.rotation.y = Math.cos(t * 0.55) * 0.35;
+        hips.position.y = 0.88 + Math.abs(Math.cos(w)) * 0.075;
+        hips.rotation.z = step * 0.14;
+        torso.rotation.z = -step * 0.09;
+        torso.rotation.y = -step * 0.12;
+        head.rotation.y = Math.sin(t * 1.4) * 0.22;
+        head.rotation.z = Math.sin(w) * 0.06;
+        browL.position.y = 0.228 + Math.max(0, Math.sin(t * 2.5)) * 0.015;
+        browR.position.y = 0.228 + Math.max(0, Math.sin(t * 2.5)) * 0.015;
+
+        legL.hip.rotation.x = step * 0.55;
+        legL.knee.rotation.x = Math.max(0, -step) * 0.72;
+        legR.hip.rotation.x = -step * 0.55;
+        legR.knee.rotation.x = Math.max(0, step) * 0.72;
+
+        armL.shoulder.rotation.x = -step * 0.42;
+        armL.shoulder.rotation.z = 0.18;
+        armL.elbow.rotation.x = -0.45;
+
+        // Right arm proudly twirls the bamboo cane 360 degrees!
+        armR.shoulder.rotation.x = -0.35 + step * 0.25;
+        armR.shoulder.rotation.z = -0.28;
+        armR.elbow.rotation.x = -0.55;
+        caneGroup.rotation.x = t * 6.5;
+
+      } else if (currentAction === "hattip") {
+        // 2. POLITE BOWLER HAT-TIP & SHY BEHIND-KICK!
+        const cyc = (t * 0.65) % 1; // 0..1 smooth loop
+        const lift = Math.sin(Math.min(1, Math.max(0, (cyc - 0.1) / 0.7)) * Math.PI);
+        hips.position.y = 0.88 - lift * 0.05;
+        torso.rotation.x = lift * 0.22;
+        head.rotation.y = Math.sin(t * 1.6) * 0.20;
+        head.rotation.x = -lift * 0.12;
+        browL.position.y = 0.228 + lift * 0.022;
+        browR.position.y = 0.228 + lift * 0.022;
+
+        // Left arm reaches up and holds the brim of his bowler hat cleanly!
+        armL.shoulder.rotation.x = -lift * 2.15;
+        armL.shoulder.rotation.z = 0.22 + lift * 0.62;
+        armL.elbow.rotation.x = -0.25 - lift * 0.42;
+        bowlerHat.position.set(-lift * 0.20, 0.285 + lift * 0.21, lift * 0.11);
+        bowlerHat.rotation.z = lift * 0.42;
+
+        // Right hand leans politely on planted cane
+        armR.shoulder.rotation.x = -0.25;
+        armR.shoulder.rotation.z = -0.22;
+        armR.elbow.rotation.x = -0.3;
+        caneGroup.rotation.x = 0.25;
+
+        // Signature cheeky backward one-foot kick during the shy bow!
+        legR.hip.rotation.x = lift * 0.35;
+        legR.knee.rotation.x = lift * 0.88;
+
+      } else if (currentAction === "skid") {
+        // 3. ONE-LEGGED CORNER SKID & COMEDIC CANE LEAN!
+        const w = t * 2.6;
+        const lean = Math.sin(w);
+        chaplin.position.x = Math.sin(t * 1.3) * 0.95;
+        chaplin.rotation.y = Math.cos(t * 1.3) * 0.85;
+        hips.position.y = 0.86 + Math.abs(Math.sin(t * 6.5)) * 0.06;
+        hips.rotation.z = 0.22 + lean * 0.14;
+        torso.rotation.z = 0.16 + lean * 0.1;
+        head.rotation.z = -0.28;
+        head.rotation.y = -0.3;
+
+        // Left leg kicks high out to the side while hopping on right foot!
+        legL.hip.rotation.z = -0.68 - Math.abs(lean) * 0.35;
+        legL.knee.rotation.x = 0.55;
+        legR.knee.rotation.x = Math.abs(Math.sin(t * 6.5)) * 0.25;
+
+        // Left arm out for balance; right arm braced hard on cane!
+        armL.shoulder.rotation.z = 1.25;
+        armL.elbow.rotation.x = -0.25;
+        armR.shoulder.rotation.z = -0.42;
+        armR.shoulder.rotation.x = -0.15;
+        caneGroup.rotation.z = -0.25;
+
+      } else if (currentAction === "rolls") {
+        // 4. THE GOLD RUSH — OCEANA ROLL DANCE!
+        rollsProp.visible = true;
+        caneGroup.visible = false;
+        chaplin.position.set(0, -0.05, -0.15);
+        hips.position.y = 0.78;
+        torso.rotation.x = 0.12;
+        head.rotation.x = 0.24;
+        head.rotation.y = Math.sin(t * 2.2) * 0.22;
+        browL.position.y = 0.232 + Math.abs(Math.sin(t * 5.2)) * 0.018;
+        browR.position.y = 0.232 + Math.abs(Math.cos(t * 5.2)) * 0.018;
+
+        // Both arms extended holding the forks over the table
+        const beat = t * 5.4;
+        armL.shoulder.rotation.x = -0.95 + Math.sin(beat) * 0.15;
+        armL.elbow.rotation.x = -0.45;
+        armR.shoulder.rotation.x = -0.95 - Math.sin(beat) * 0.15;
+        armR.elbow.rotation.x = -0.45;
+
+        // Dancing Bread Rolls! Alternate tap-steps + periodic high kicks + splits!
+        const splitPhase = Math.max(0, Math.sin(t * 0.9 - 1.2));
+        rollL.position.set(-0.15 - splitPhase * 0.16, 1.02 + Math.max(0, Math.sin(beat)) * 0.14, 0.54 + Math.cos(beat) * 0.08);
+        rollL.rotation.x = -Math.max(0, Math.sin(beat)) * 0.45;
+        rollL.rotation.z = splitPhase * 0.55;
+
+        rollR.position.set(0.15 + splitPhase * 0.16, 1.02 + Math.max(0, -Math.sin(beat)) * 0.14, 0.54 - Math.cos(beat) * 0.08);
+        rollR.rotation.x = -Math.max(0, -Math.sin(beat)) * 0.45;
+        rollR.rotation.z = -splitPhase * 0.55;
+
+      } else if (currentAction === "factory") {
+        // 5. MODERN TIMES — FACTORY WRENCH SPASM!
+        factoryProp.visible = true;
+        caneGroup.visible = false;
+        wrenchL.visible = true;
+        wrenchR.visible = true;
+        gear1.rotation.z = t * 1.4;
+        gear2.rotation.z = -t * 2.0;
+        conveyorBolts.forEach((b, idx) => {
+          b.position.x = (((idx * 0.44 + t * 0.55) % 2.5) - 1.25);
+        });
+
+        const twitch = Math.sin(t * 14.0);
+        const shift = Math.sin(t * 3.5);
+        hips.position.y = 0.88 + Math.abs(twitch) * 0.04;
+        hips.rotation.y = shift * 0.35;
+        torso.rotation.x = 0.16 + Math.abs(twitch) * 0.08;
+        head.rotation.y = -shift * 0.25;
+        head.rotation.z = twitch * 0.1;
+
+        // Rapid double-wrench bolt tightening!
+        armL.shoulder.rotation.x = -1.05 + twitch * 0.32;
+        armL.shoulder.rotation.z = 0.22;
+        armL.elbow.rotation.x = -0.65 - twitch * 0.42;
+        armR.shoulder.rotation.x = -1.05 - twitch * 0.32;
+        armR.shoulder.rotation.z = -0.22;
+        armR.elbow.rotation.x = -0.65 + twitch * 0.42;
+
+        legL.knee.rotation.x = Math.max(0, twitch) * 0.28;
+        legR.knee.rotation.x = Math.max(0, -twitch) * 0.28;
+
+      } else if (currentAction === "globe") {
+        // 6. THE GREAT DICTATOR — FLOATING GLOBE BALLET!
+        globeProp.visible = true;
+        caneGroup.visible = false;
+        const waltz = t * 1.75;
+        chaplin.rotation.y = waltz * 0.65;
+        chaplin.position.x = Math.sin(waltz) * 0.45;
+        hips.position.y = 0.90 + Math.sin(waltz * 2) * 0.06;
+        torso.rotation.x = -0.14;
+        torso.rotation.z = Math.sin(waltz) * 0.16;
+        head.rotation.x = -0.28; // Gazing dreamily upward at the globe!
+
+        // Graceful ballet arms tapping the floating globe!
+        armL.shoulder.rotation.x = -1.85 + Math.sin(waltz * 2) * 0.45;
+        armL.shoulder.rotation.z = 0.45;
+        armR.shoulder.rotation.x = -1.85 - Math.sin(waltz * 2) * 0.45;
+        armR.shoulder.rotation.z = -0.45;
+
+        legL.hip.rotation.x = Math.sin(waltz) * 0.35;
+        legR.hip.rotation.x = -Math.sin(waltz) * 0.35;
+        legR.knee.rotation.x = Math.max(0, Math.sin(waltz)) * 0.55;
+
+        // Floating globe glides smoothly above his hands, always cleanly in frame!
+        globeProp.position.set(
+          chaplin.position.x + Math.sin(waltz * 2) * 0.24,
+          1.76 + Math.abs(Math.sin(waltz * 2)) * 0.32,
+          0.32 + Math.cos(waltz) * 0.20
+        );
+        globeProp.rotation.y = t * 1.2;
+        globeProp.rotation.z = Math.sin(waltz) * 0.25;
+      }
+    }
+
+    /* =========================================================================
+       WEB AUDIO RAGTIME SILENT-FILM PIANO SYNTH (ZERO EXTERNAL AUDIO FILES!)
+       ========================================================================= */
+    let audioCtx = null, ragTimer = null, ragStep = 0;
+    const RAG_MELODY = [523.25, 659.25, 783.99, 659.25, 698.46, 880.0, 783.99, 659.25, 587.33, 659.25, 523.25, 392.0, 440.0, 523.25, 587.33, 523.25];
+    const RAG_BASS   = [130.81, 261.63, 196.0, 261.63, 174.61, 261.63, 130.81, 261.63];
+
+    function playPianoNote(freq, dur, vol = 0.08) {
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(vol, now);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+      osc.connect(gain); gain.connect(audioCtx.destination);
+      osc.start(now); osc.stop(now + dur);
+    }
+
+    window.toggleRagtime = () => {
+      const btn = document.getElementById("btn-piano");
+      if (ragTimer) {
+        clearInterval(ragTimer); ragTimer = null;
+        btn.innerHTML = "&#127929; Ragtime Piano: OFF";
+        return;
+      }
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      ragTimer = setInterval(() => {
+        if (paused) return;
+        const m = RAG_MELODY[ragStep % RAG_MELODY.length];
+        const b = RAG_BASS[ragStep % RAG_BASS.length];
+        playPianoNote(b, 0.24, 0.07);
+        playPianoNote(m, 0.19, 0.065);
+        ragStep++;
+      }, 215);
+      btn.innerHTML = "&#127929; Ragtime Piano: ON";
+    };
+
+    /* =========================================================================
+       UI ACTIONS, FULL 6-ACT REEL & CAMERA PRESETS
+       ========================================================================= */
+    window.selectAction = (act, customCaption = null) => {
+      currentAction = ACTIONS[act] ? act : "walk";
+      animTime = 0;
+      document.querySelectorAll("#actions-grid .act-card").forEach(b => b.classList.toggle("active", b.dataset.act === currentAction));
+      document.getElementById("hud-act-label").textContent = ACTIONS[currentAction].title;
+      document.getElementById("intertitle-text").textContent = customCaption || ACTIONS[currentAction].caption;
+    };
+
+    window.toggleFullReel = () => {
+      const btn = document.getElementById("btn-reel");
+      if (fullReelActive) {
+        fullReelActive = false; reelQueue = [];
+        btn.innerHTML = "&#127916; Play Full 6-Act Reel";
+        return;
+      }
+      fullReelActive = true;
+      reelQueue = ACT_ORDER.map(a => ({ act: a, caption: ACTIONS[a].caption, dur: 5.5 }));
+      reelTimer = 0;
+      window.selectAction(reelQueue[0].act, reelQueue[0].caption);
+      btn.innerHTML = "&#9724; Stop Silent Reel";
+    };
+
+    window.togglePause = () => {
+      paused = !paused;
+      document.getElementById("btn-playpause").innerHTML = paused ? "&#9654; Play" : "&#9208; Pause";
+    };
+    window.setSpeed = (v) => { speed = v; document.getElementById("lbl-speed").textContent = `${v.toFixed(1)}x`; };
+    window.toggleVintage = () => {
+      const wrap = document.getElementById("stage-wrap");
+      const on = wrap.classList.toggle("vintage");
+      document.getElementById("btn-vintage").innerHTML = `&#127902; Silent Film Sepia: ${on ? "ON" : "OFF"}`;
+    };
+    window.setCamPreset = (mode) => {
+      autoOrbit = (mode === "orbit");
+      if (mode === "front")   { camera.position.set(0.25, 1.55, 4.15); controls.target.set(0, 1.05, 0); }
+      if (mode === "side")    { camera.position.set(3.85, 1.45, 0.7);  controls.target.set(0, 1.05, 0); }
+      if (mode === "closeup") { camera.position.set(0.15, 1.58, 1.95); controls.target.set(0, 1.45, 0); }
+      controls.update();
+    };
+    window.switchTab = (id) => {
+      ["stage", "director"].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle("active", t === id);
+        document.getElementById(`panel-${t}`).classList.toggle("active", t === id);
+      });
+      if (id === "stage") resizeRenderer();
+    };
+
+    /* =========================================================================
+       WEBLLM / WEBGPU & GROQ LPU SILENT-FILM DIRECTOR
+       ========================================================================= */
+    const STORAGE_KEY = "chaplin_3d_v1";
+    let aiState = { engine: "webllm", webllmModel: "Qwen2.5-1.5B-Instruct-q4f16_1-MLC", groqModel: "llama-3.3-70b-versatile", groqKey: "" };
+    try { const s = localStorage.getItem(STORAGE_KEY); if (s) aiState = { ...aiState, ...JSON.parse(s) }; } catch {}
+    function saveAi() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(aiState)); } catch {} }
+    let webllmLib = null, mlcEngine = null, webllmStatus = "idle", aiBusy = false;
+
+    async function detectWebGPU() {
+      if (!("gpu" in navigator)) webllmStatus = "unsupported";
+      else { try { if (!(await navigator.gpu.requestAdapter())) webllmStatus = "unsupported"; } catch {} }
+      updateStatus();
+    }
+    function updateStatus() {
+      const dot = document.getElementById("status-dot"), txt = document.getElementById("status-text");
+      if (aiState.engine === "groq") { const ok = Boolean(aiState.groqKey?.trim()); dot.className = ok ? "dot ready" : "dot"; txt.textContent = ok ? "Groq Ready" : "Groq Key"; }
+      else {
+        if (webllmStatus === "ready") { dot.className = "dot ready"; txt.textContent = "GPU Ready"; }
+        else if (webllmStatus === "loading") { dot.className = "dot loading"; txt.textContent = "Loading GPU"; }
+        else if (webllmStatus === "unsupported" || webllmStatus === "error") { dot.className = "dot error"; txt.textContent = "Use Groq"; }
+        else { dot.className = "dot"; txt.textContent = "AI Director"; }
+      }
+    }
+    window.initWebLLM = async () => {
+      if (webllmStatus === "loading") return;
+      if (!("gpu" in navigator)) { alert("WebGPU unavailable. Switch to Groq LPU or open in Chrome/Edge."); return; }
+      let desired = document.getElementById("webllm-model").value; aiState.webllmModel = desired; saveAi();
+      const wrap = document.getElementById("gpu-progress"), bar = document.getElementById("gpu-bar"), txt = document.getElementById("gpu-text"), btn = document.getElementById("btn-load-gpu");
+      wrap.classList.add("visible"); bar.style.width = "6%"; txt.textContent = "Loading WebLLM...";
+      webllmStatus = "loading"; btn.disabled = true; btn.textContent = "Loading..."; updateStatus();
+      try {
+        if (!webllmLib) webllmLib = await import("https://esm.run/@mlc-ai/web-llm");
+        const list = webllmLib.prebuiltAppConfig?.model_list || [];
+        if (list.length && !list.some(m => m.model_id === desired)) desired = list.find(m => /Qwen2\.5-1\.5B|Llama-3\.2-1B/i.test(m.model_id))?.model_id || desired;
+        if (mlcEngine) { try { await mlcEngine.unload(); } catch {} mlcEngine = null; }
+        mlcEngine = await webllmLib.CreateMLCEngine(desired, { initProgressCallback: (r) => { const p = Math.round((r.progress || 0) * 100); bar.style.width = `${Math.max(6, p)}%`; txt.textContent = r.text || `${p}%`; } });
+        webllmStatus = "ready"; bar.style.width = "100%"; txt.textContent = "Ready on WebGPU!";
+        setTimeout(() => wrap.classList.remove("visible"), 2000);
+      } catch (e) { webllmStatus = "error"; txt.textContent = e?.message || String(e); }
+      finally { btn.disabled = false; btn.textContent = webllmStatus === "ready" ? "Switch Model" : "Load Model on GPU"; updateStatus(); }
+    };
+    window.selectEngine = (eng) => {
+      aiState.engine = eng; saveAi();
+      document.getElementById("btn-eng-webllm").classList.toggle("active", eng === "webllm");
+      document.getElementById("btn-eng-groq").classList.toggle("active", eng === "groq");
+      document.getElementById("cfg-webllm").style.display = eng === "webllm" ? "flex" : "none";
+      document.getElementById("cfg-groq").style.display = eng === "groq" ? "flex" : "none";
+      updateStatus();
+    };
+    window.savePrefs = () => { aiState.webllmModel = document.getElementById("webllm-model").value; aiState.groqModel = document.getElementById("groq-model").value; aiState.groqKey = document.getElementById("groq-key").value; saveAi(); updateStatus(); };
+    window.toggleKey = () => { const i = document.getElementById("groq-key"), b = document.getElementById("btn-show-key"); const h = i.type === "text"; i.type = h ? "password" : "text"; b.textContent = h ? "Show" : "Hide"; };
+
+    function isAiReady() { return aiState.engine === "groq" ? Boolean(aiState.groqKey?.trim()) : (webllmStatus === "ready" && Boolean(mlcEngine)); }
+
+    window.directCustomSkit = async () => {
+      const prompt = document.getElementById("skit-prompt").value.trim() || "Fancy restaurant skit";
+      const log = document.getElementById("director-log");
+      if (/history|trivia|real film/i.test(prompt) && !isAiReady()) {
+        log.textContent = "Charlie Chaplin’s 6 Iconic Routines — Quick Film History:\n\n• The Tramp Walk (1914, Kid Auto Races at Venice): Born in a single afternoon from borrowed oversized shoes, baggy trousers, tight coat, bowler hat & bamboo cane.\n• Bowler Hat-Tip & Corner Skid (1915–1916): Signature physical comedy blending Victorian politeness with acrobatic balance.\n• The Oceana Roll Dance (1925, The Gold Rush): Two bread rolls on forks performing ballet steps — audiences demanded theater projectionists rewind and replay it!\n• Factory Wrench Spasm (1936, Modern Times) & Globe Ballet (1940, The Great Dictator): Timeless satires of industrial automation and hubris.";
+        return;
+      }
+      if (!isAiReady()) {
+        const isFactory = /factory|gear|machine|globe/i.test(prompt);
+        const seq = isFactory
+          ? [
+              { act: "factory", caption: "“Act I: Eight hours on the assembly line — left bolt, right bolt!”", dur: 5 },
+              { act: "skid", caption: "“Act II: Five o’clock whistle! Escaping on one oversized shoe!”", dur: 5 },
+              { act: "globe", caption: "“Act III: At last — dreaming of a gentle waltz with the world.”", dur: 6 }
+            ]
+          : [
+              { act: "walk", caption: "“Act I: Strolling up to the Grand Cafe with a penny and a twirl!”", dur: 5 },
+              { act: "hattip", caption: "“Act II: A polite bowler-hat salute to the astonished maître d’!”", dur: 5 },
+              { act: "rolls", caption: "“Act III: Encore! The bread rolls dance across the tablecloth!”", dur: 6 }
+            ];
+        log.textContent = `Directed 3-Act Silent Film for "${prompt}":\n` + seq.map((s, i) => `${i + 1}. [${s.act}] ${s.caption}`).join("\n") + "\n\nPlaying live on the 3D Stage now!";
+        fullReelActive = true; reelQueue = seq; reelTimer = 0;
+        document.getElementById("btn-reel").innerHTML = "&#9724; Stop Silent Reel";
+        window.switchTab("stage");
+        window.selectAction(seq[0].act, seq[0].caption);
+        return;
+      }
+
+      if (aiBusy) return; aiBusy = true;
+      const btn = document.getElementById("btn-direct"); btn.disabled = true; btn.textContent = "Directing...";
+      log.textContent = "AI Silent-Film Director writing your 3-act choreography...";
+      const sys = `You are a 1920s Silent Film Director for a 3D Charlie Chaplin app. Available actions: walk, hattip, skid, rolls, factory, globe. Return a JSON array of 3 acts: [{"act":"walk","caption":"Short witty 1920s silent-film intertitle"}].`;
+      try {
+        let raw = "";
+        if (aiState.engine === "groq") {
+          const res = await fetch("https://api.groq.com/openai/v1/chat/completions", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": `Bearer ${aiState.groqKey.trim()}` }, body: JSON.stringify({ model: aiState.groqModel, messages: [{ role: "system", content: sys }, { role: "user", content: prompt }], temperature: 0.6, max_tokens: 300 }) });
+          const d = await res.json(); raw = d.choices?.[0]?.message?.content || "";
+        } else {
+          const st = await mlcEngine.chat.completions.create({ messages: [{ role: "system", content: sys }, { role: "user", content: prompt }], temperature: 0.6, max_tokens: 300, stream: true });
+          for await (const ch of st) { raw += ch.choices?.[0]?.delta?.content || ""; log.textContent = raw; }
+        }
+        const m = raw.match(/\[[\s\S]*\]/);
+        if (m) {
+          const parsed = JSON.parse(m[0]).filter(x => ACTIONS[x.act]).map(x => ({ act: x.act, caption: `“${String(x.caption).replace(/^[“"]|[”"]$/g, "")}”`, dur: 5.5 }));
+          if (parsed.length) {
+            log.textContent = "AI Director Script:\n" + parsed.map((s, i) => `${i + 1}. [${s.act}] ${s.caption}`).join("\n");
+            fullReelActive = true; reelQueue = parsed; reelTimer = 0;
+            document.getElementById("btn-reel").innerHTML = "&#9724; Stop Silent Reel";
+            window.switchTab("stage");
+            window.selectAction(parsed[0].act, parsed[0].caption);
+          }
+        }
+      } catch (e) { log.textContent = `AI Director error: ${e?.message || e}`; }
+      finally { aiBusy = false; btn.disabled = false; btn.innerHTML = "&#127916; Direct &amp; Play on 3D Stage"; }
+    };
+
+    /* =========================================================================
+       RENDER LOOP & RESIZE
+       ========================================================================= */
+    function resizeRenderer() {
+      const wrap = document.getElementById("stage-wrap");
+      const w = wrap.clientWidth || 900, h = wrap.clientHeight || 455;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
+    window.addEventListener("resize", resizeRenderer);
+    resizeRenderer();
+
+    const clock = new THREE.Clock();
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, clock.getDelta());
+      if (!paused) {
+        animTime += dt * speed;
+        updateChaplinPose(animTime);
+        if (fullReelActive && reelQueue.length) {
+          reelTimer += dt;
+          if (reelTimer >= (reelQueue[0].dur || 5.5)) {
+            reelTimer = 0;
+            const done = reelQueue.shift();
+            reelQueue.push(done);
+            window.selectAction(reelQueue[0].act, reelQueue[0].caption);
+          }
+        }
+      }
+      if (autoOrbit) {
+        const a = performance.now() * 0.00045;
+        camera.position.x = Math.sin(a) * 4.1;
+        camera.position.z = Math.cos(a) * 4.1;
+      }
+      controls.update();
+      renderer.render(scene, camera);
+    }
+
+    document.getElementById("webllm-model").value = aiState.webllmModel;
+    document.getElementById("groq-model").value = aiState.groqModel;
+    document.getElementById("groq-key").value = aiState.groqKey;
+    window.selectEngine(aiState.engine);
+    detectWebGPU();
+    animate();
+  </script>
+</body>
+</html>
