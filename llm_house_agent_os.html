@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>LLM House Agent OS v2.0 — Full Agent OS + Layered Self-Updating LLM</title>
+<title>The Brain — Cognitive Core + Agent OS (WebLLM / WebGPU + Groq LPU)</title>
 <style>
   :root {
     --bg: #f4f6fb;
@@ -105,7 +105,7 @@
   /* WORKSPACE */
   .workspace {
     max-width: 1560px; margin: 12px auto; padding: 0 12px 24px;
-    display: grid; grid-template-columns: 440px 1fr; gap: 12px; align-items: start;
+    display: grid; grid-template-columns: 416px 1fr; gap: 12px; align-items: start;
   }
   @media (max-width: 1100px) { .workspace { grid-template-columns: 1fr; } }
 
@@ -149,8 +149,8 @@
   }
   .tab-btn {
     border: 1px solid var(--border); background: #fff; color: var(--muted);
-    padding: 6px 9px; border-radius: 8px; font-size: 11.3px; font-weight: 800;
-    cursor: pointer; transition: all .14s; display: flex; align-items: center; gap: 4px; white-space: nowrap; flex-shrink: 0;
+    padding: 5.5px 7.5px; border-radius: 8px; font-size: 10.9px; font-weight: 800;
+    cursor: pointer; transition: all .14s; display: flex; align-items: center; gap: 3.5px; white-space: nowrap; flex-shrink: 0;
   }
   .tab-btn:hover { border-color: #94a3b8; color: var(--text); }
   .tab-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; }
@@ -318,22 +318,22 @@
 <!-- ==================== TOP OS COMMAND BAR ==================== -->
 <header class="os-bar">
   <div class="os-brand">
-    <div class="os-logo">&#127968;</div>
+    <div class="os-logo">&#129504;</div>
     <div>
-      <h1>LLM House Agent OS <span style="font-size:11px;font-weight:800;background:rgba(16,185,129,0.28);border:1px solid #6ee7b7;padding:1px 6px;border-radius:999px;vertical-align:middle;">v2.0</span></h1>
-      <small>Pace &bull; Databricks &bull; Devin Agent OS + Layered Self-Updating LLM</small>
+      <h1>The Brain <span style="font-size:11px;font-weight:800;background:rgba(16,185,129,0.28);border:1px solid #6ee7b7;padding:1px 7px;border-radius:999px;vertical-align:middle;">Cognitive Core + Agent OS</span></h1>
+      <small>Part 1: Cognitive Core (Layered LLM Weights) &bull; Part 2: Agent OS (Runtime Harness &amp; Governance)</small>
     </div>
   </div>
 
   <div class="os-controls">
     <!-- Engine Switcher -->
     <div class="pill-group" role="group" aria-label="Inference Engine">
-      <button class="eng-btn active" data-engine="local" onclick="selectEngine('local')">&#9889; Layered NN</button>
+      <button class="eng-btn active" data-engine="local" onclick="selectEngine('local')">&#9889; Core NN</button>
       <button class="eng-btn" data-engine="webllm" onclick="selectEngine('webllm')">&#129504; WebLLM</button>
       <button class="eng-btn" data-engine="groq" onclick="selectEngine('groq')">&#128640; Groq LPU</button>
     </div>
 
-    <!-- Execution Mode (Devin: fast / normal / ultra) -->
+    <!-- Execution Mode (fast / balanced / ultra) -->
     <div class="pill-group" role="group" aria-label="Compute Mode">
       <button class="eng-btn" data-mode="fast" onclick="selectMode('fast')">Fast</button>
       <button class="eng-btn active" data-mode="balanced" onclick="selectMode('balanced')">Balanced</button>
@@ -342,10 +342,10 @@
 
     <span class="s-chip ok" id="chip-prod">PROD: v1.0</span>
     <span class="s-chip" id="chip-snr">SNR: 92%</span>
-    <span class="s-chip ok" id="chip-lora">LoRA: v1.0-Policy</span>
+    <span class="s-chip ok" id="chip-lora">LoRA: v1.0-Policy-WM-LoRA</span>
 
-    <!-- Immediate On/Off Kill Switch (Pace + Devin) -->
-    <button class="power-btn" id="btn-power" onclick="toggleAgentPower()">&#9679; AGENT ON</button>
+    <!-- Immediate On/Off Kill Switch -->
+    <button class="power-btn" id="btn-power" onclick="toggleAgentPower()">&#9679; BRAIN ON</button>
     <button class="flywheel-cta" onclick="runFullFlywheel()">&#128260; Run Flywheel</button>
   </div>
 </header>
@@ -378,11 +378,11 @@
 <!-- ==================== MAIN 2-COLUMN WORKSPACE ==================== -->
 <main class="workspace">
 
-  <!-- LEFT: INTERACTIVE DIGITAL TWIN OF THE LLM HOUSE -->
+  <!-- LEFT: INTERACTIVE DIGITAL TWIN OF THE BRAIN -->
   <section class="card house-sticky">
     <div class="card-head">
-      <h2>&#127968; LLM House Digital Twin</h2>
-      <span class="badge bg-i" id="house-active-label">Click any zone to update</span>
+      <h2>&#129504; The Brain Architecture Map</h2>
+      <span class="badge bg-i" id="house-active-label">Cognitive Core + Agent OS</span>
     </div>
 
     <div class="house-svg-wrap">
@@ -398,10 +398,10 @@
           <marker id="aP" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1 9 L5 1 L9 9 z" fill="#7e22ce"/></marker>
         </defs>
 
-        <!-- HARNESS PERIMETER -->
+        <!-- PART 2: AGENT OS PERIMETER -->
         <rect x="6" y="6" width="748" height="414" rx="14" fill="url(#skyG)" stroke="#d97706" stroke-width="2" stroke-dasharray="8 5" />
-        <rect x="18" y="15" width="276" height="23" rx="11.5" fill="#fffbeb" stroke="#d97706" stroke-width="1.4" />
-        <text x="156" y="30.5" text-anchor="middle" font-size="10" font-weight="900" fill="#b45309">&#128736; OUTSIDE: AGENT OS HARNESS (0% Weights)</text>
+        <rect x="18" y="15" width="282" height="23" rx="11.5" fill="#fffbeb" stroke="#d97706" stroke-width="1.4" />
+        <text x="159" y="30.5" text-anchor="middle" font-size="10" font-weight="900" fill="#b45309">&#9881;&#65039; PART 2: AGENT OS (Runtime Harness, 0% Weights)</text>
 
         <!-- STEP 0: BEDROCK / SNR PREPROCESSING -->
         <g id="hz-prep" class="h-zone" onclick="openTab('prep','Step 0 · High-SNR Site Prep')">
@@ -464,8 +464,8 @@
           <text x="534" y="55" text-anchor="middle" font-size="10.5" font-weight="900" fill="#312e81">Next</text>
           <text x="534" y="67" text-anchor="middle" font-size="9.5" font-weight="800" fill="#4f46e5">Word</text>
           <polygon points="184,106 382,16 580,106" fill="url(#roofG)" stroke="#4f46e5" stroke-width="2.4" stroke-linejoin="round" />
-          <text x="382" y="65" text-anchor="middle" font-size="12.2" font-weight="900" fill="#312e81">ROOF: Output Head</text>
-          <text x="382" y="81" text-anchor="middle" font-size="9.8" font-weight="700" fill="#4338ca">LM Head + Softmax Probabilities</text>
+          <text x="382" y="65" text-anchor="middle" font-size="11.8" font-weight="900" fill="#312e81">PART 1: COGNITIVE CORE</text>
+          <text x="382" y="81" text-anchor="middle" font-size="9.8" font-weight="700" fill="#4338ca">Roof Output Head (LM Head + Softmax)</text>
           <text x="382" y="96" text-anchor="middle" font-size="9.2" font-weight="800" fill="#6366f1">Updated: SFT, DPO, RLVR</text>
         </g>
 
@@ -541,21 +541,21 @@
     </div>
   </section>
 
-  <!-- RIGHT: 6-TAB AGENT OS CONTROL CENTER -->
+  <!-- RIGHT: 6-TAB CONTROL CENTER (AGENT OS + COGNITIVE CORE) -->
   <section class="card">
     <nav class="os-tabs" role="tablist">
-      <button class="tab-btn active" data-tab="console" onclick="openTab('console')">&#129302; Console &amp; Multi-Agent</button>
+      <button class="tab-btn active" data-tab="console" onclick="openTab('console')">&#9881;&#65039; Agent OS Console</button>
       <button class="tab-btn t-files" data-tab="files" onclick="openTab('files')">&#128193; /agent Files &amp; Checks</button>
-      <button class="tab-btn t-prep" data-tab="prep" onclick="openTab('prep')">&#129529; Step 0: SNR</button>
-      <button class="tab-btn t-weights" data-tab="weights" onclick="openTab('weights')">&#129521; Part A: Weights</button>
-      <button class="tab-btn t-harness" data-tab="harness" onclick="openTab('harness')">&#128736; Part B: Harness &amp; Sec</button>
+      <button class="tab-btn t-harness" data-tab="harness" onclick="openTab('harness')">&#128737; Harness &amp; Security</button>
+      <button class="tab-btn t-prep" data-tab="prep" onclick="openTab('prep')">&#129529; Core: SNR Prep</button>
+      <button class="tab-btn t-weights" data-tab="weights" onclick="openTab('weights')">&#129504; Core: Weights</button>
       <button class="tab-btn t-release" data-tab="release" onclick="openTab('release')">&#128640; Releases &amp; Insights</button>
     </nav>
 
     <!-- ==================== TAB 1: CONSOLE, TRIGGERS, MULTI-AGENT & HUMAN GATE ==================== -->
     <div class="tab-pane active" id="tab-console">
       <div class="sub-box b-indigo" style="margin-bottom:10px;">
-        <!-- Inbound Trigger Selector (Pace / Databricks / Devin Aspect 10) -->
+        <!-- Inbound Trigger Selector -->
         <div class="trigger-bar">
           <div class="trig-pills">
             <span style="font-size:11px;font-weight:900;color:#312e81;margin-right:3px;">Trigger:</span>
@@ -583,7 +583,7 @@
         </div>
       </div>
 
-      <!-- HUMAN-IN-THE-LOOP PAUSE GATE (Pace + Databricks + Devin Aspect 8) -->
+      <!-- HUMAN-IN-THE-LOOP PAUSE GATE -->
       <div class="gate-banner" id="human-gate-banner">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:7px;">
           <strong style="font-size:12.8px;color:#92400e;">&#9995; HUMAN OVERSIGHT GATE — RUN PAUSED (Status: WAITING_FOR_HUMAN)</strong>
@@ -624,7 +624,7 @@
         <div class="trace-list" id="trace-list"></div>
       </div>
 
-      <!-- ISOLATED RUN HISTORY & CHECKPOINT RESTORE (Pace + Devin Aspect 1 & 6) -->
+      <!-- ISOLATED RUN HISTORY & CHECKPOINT RESTORE -->
       <div class="sub-box" style="margin-top:11px;">
         <div class="sub-title">
           <span>&#128338; Isolated Run Timeline &amp; Checkpoints (Restore / Replay Any Run)</span>
@@ -641,7 +641,7 @@
     <div class="tab-pane" id="tab-files">
       <div class="sub-box b-teal" style="margin-bottom:11px;">
         <div class="sub-title">
-          <span>&#128193; Virtual /agent Workspace (Pace + Databricks + Devin File Structure)</span>
+          <span>&#128193; Agent OS Virtual /agent Workspace (Route, Memory, Skills, Rules, Hooks)</span>
           <div style="display:flex;gap:6px;align-items:center;">
             <span class="badge bg-t" id="file-budget-badge">AGENTS.md: 0.4 / 16 KiB</span>
             <button class="btn btn-emerald btn-sm" onclick="exportPluginBundle()">&#128230; Export Portable Plugin Bundle</button>
@@ -663,7 +663,7 @@
         </div>
       </div>
 
-      <!-- CUSTOM AUDITABLE PASS/FAIL CHECKS (Pace: Rules separate from Procedure!) -->
+      <!-- CUSTOM AUDITABLE PASS/FAIL CHECKS -->
       <div class="sub-box">
         <div class="sub-title">
           <span>&#9989; Auditable Pass/Fail Checks (Separate from AGENTS.md Route — Scored on Every Run)</span>
@@ -821,7 +821,7 @@ POLICY: Escalate any refund over $1,000 directly to Finance VP regardless of tie
               </select>
             </div>
             <div>
-              <label class="fld">Auth Scope (Databricks)</label>
+              <label class="fld">Auth Scope</label>
               <select id="auth-scope">
                 <option value="user_oauth">User OAuth Scopes</option>
                 <option value="service_principal">App Service Principal</option>
@@ -889,7 +889,7 @@ POLICY: Escalate any refund over $1,000 directly to Finance VP regardless of tie
         <div class="kpi-card"><small>Blocked by Hooks</small><strong id="kpi-blk" style="color:var(--red);">0</strong></div>
       </div>
 
-      <!-- VERSIONING & RELEASE STAGING (Pace + Databricks + Devin Aspect 6) -->
+      <!-- VERSIONING & RELEASE STAGING -->
       <div class="sub-box b-sky" style="margin-bottom:11px;">
         <div class="sub-title">
           <span>&#128640; Release Staging: Draft &rarr; Testing &rarr; Production (Numbered Snapshots &amp; 1-Click Rollback)</span>
@@ -907,7 +907,7 @@ POLICY: Escalate any refund over $1,000 directly to Finance VP regardless of tie
         </table>
       </div>
 
-      <!-- AUTOMATED SESSION INSIGHTS (Devin Aspect 9) + AUDIT LOG -->
+      <!-- AUTOMATED SESSION INSIGHTS + AUDIT LOG -->
       <div class="grid-2">
         <div class="sub-box b-emerald">
           <div class="sub-title">
@@ -940,7 +940,7 @@ window.__loadWebLLMModule = async () => await import("https://esm.run/@mlc-ai/we
 
 <script>
 // =========================================================================
-// LLM HOUSE AGENT OS v2.0 — FULL 10-ASPECT AGENT OS + LAYERED LLM UPDATER
+// THE BRAIN — PART 1: COGNITIVE CORE + PART 2: AGENT OS
 // =========================================================================
 function createInitialState() {
   return {
@@ -962,7 +962,7 @@ function createInitialState() {
     pendingGateRun: null,
     activeFile: 'AGENTS.md',
 
-    // Virtual /agent Folder (Pace + Databricks + Devin)
+    // Virtual /agent Folder (Agent OS)
     files: {
       'AGENTS.md': {
         role: 'Procedure / Route (No business criteria)',
@@ -970,7 +970,7 @@ function createInitialState() {
       },
       'OVERVIEW.md': {
         role: 'Business Summary & Owner',
-        content: `# OVERVIEW.md\nOwner: Policy Operations & AI Governance\nGoal: Deterministic refund, compliance, and factual support powered by layered LLM House updates (SNR -> Harness -> WM-LoRA).`
+        content: `# OVERVIEW.md\nOwner: Policy Operations & AI Governance\nGoal: Deterministic refund, compliance, and factual support powered by The Brain (Cognitive Core + Agent OS).`
       },
       'MEMORY.md': {
         role: 'Auto-loaded Persistent Memory Drive',
@@ -985,17 +985,17 @@ function createInitialState() {
         content: `---\ntrigger: always_on\nscope: global\n---\nNever output raw customer email, SSN, or credit card numbers.\nReplace detected PII immediately with [REDACTED-PII].`
       },
       'hooks.json': {
-        role: 'Lifecycle Event Hooks (Devin)',
+        role: 'Lifecycle Event Hooks',
         content: JSON.stringify({
           PreToolUse: ["enforce_gateway_blocklist", "validate_rbac_scope"],
           PermissionRequest: ["pause_human_gate_on_escalation"],
-          PostToolUse: ["scrub_pii_tokens", "log_mlflow_trace"],
+          PostToolUse: ["scrub_pii_tokens", "log_run_trace"],
           SessionStart: ["load_MEMORY_md", "pin_release_version"]
         }, null, 2)
       },
-      'databricks.yml': {
+      'agent.yml': {
         role: 'Declared Resources & Permissions',
-        content: `bundle:\n  name: llm-house-agent-os\nresources:\n  model_endpoint: webllm-or-groq-lpu\n  mcp_grants: [hybrid_rag, policy_calc, finance_vp_handoff]\n  auth_mode: user_oauth_scopes\n  eval_gate: required_100_pct_before_prod`
+        content: `brain:\n  name: the-brain-policy-agent\n  cognitive_core: webllm-or-groq-lpu\nresources:\n  mcp_grants: [hybrid_rag, policy_calc, finance_vp_handoff]\n  auth_mode: user_oauth_scopes\n  eval_gate: required_100_pct_before_prod`
       }
     },
 
@@ -1010,7 +1010,7 @@ function createInitialState() {
     // Masked Secrets Vault
     vault: [
       { key: 'FINANCE_VP_WEBHOOK', masked: 'whsec_••••9a4f' },
-      { key: 'UNITY_CATALOG_OAUTH', masked: 'oauth_••••2c8e' }
+      { key: 'API_GATEWAY_OAUTH', masked: 'oauth_••••2c8e' }
     ],
 
     // Real Numerical Weights + LoRA Registry
@@ -1079,7 +1079,7 @@ function createInitialState() {
     runs: [],
     stats: { totalRuns: 0, passedRuns: 0, overrides: 0, hookBlocks: 0 },
 
-    // Session Insights (Devin)
+    // Session Insights
     insights: [
       { id: 'ins1', title: 'Add Finance VP Escalation Template to MEMORY.md', detail: 'Escalated refunds >$1,000 benefit from standardized Tier + Amount + Reason fields.', action: 'memory', applied: false },
       { id: 'ins2', title: 'Distill Verified Gold Traces into RLVR WM-LoRA', detail: '4 verified traces queued — training RLVR + GRPO reduces prompt token latency.', action: 'lora', applied: false }
@@ -1140,9 +1140,9 @@ function toggleAgentPower() {
   STATE.agentOnline = !STATE.agentOnline;
   const btn = document.getElementById('btn-power');
   btn.classList.toggle('off', !STATE.agentOnline);
-  btn.innerHTML = STATE.agentOnline ? '&#9679; AGENT ON' : '&#128721; AGENT HALTED';
-  logAudit('Kill Switch', STATE.agentOnline ? 'Agent OS switched ON (resumed intake)' : 'EMERGENCY STOP: Agent OS switched OFF immediately');
-  showToast(STATE.agentOnline ? 'Agent OS ONLINE' : 'AGENT HALTED — All runs blocked!');
+  btn.innerHTML = STATE.agentOnline ? '&#9679; BRAIN ON' : '&#128721; BRAIN HALTED';
+  logAudit('Kill Switch', STATE.agentOnline ? 'The Brain switched ON (resumed intake)' : 'EMERGENCY STOP: The Brain switched OFF immediately');
+  showToast(STATE.agentOnline ? 'The Brain ONLINE' : 'BRAIN HALTED — All runs blocked!');
 }
 
 function selectEngine(eng) {
@@ -1369,7 +1369,7 @@ async function runAgentQuery() {
   const multiAgent = document.getElementById('opt-multiagent').checked;
   const humanGateOn = document.getElementById('opt-humangate').checked;
 
-  // 1. PreToolUse Security Hook Check (Devin / Pace Gateway Blocklist)
+  // 1. PreToolUse Security Hook Check (Gateway Blocklist)
   const hookCheck = checkPreToolUseHooks(query);
   if (hookCheck.blocked) {
     pulseZone('hz-roof-insp');
@@ -1969,7 +1969,7 @@ function renderAll() {
     `<tr><td><code style="color:#991b1b;font-weight:800;">${f.key}</code></td><td>${f.val}</td><td><button class="btn btn-ghost btn-sm" onclick="deleteRomeFact(${i})">&times;</button></td></tr>`).join('');
   document.getElementById('tensor-inspector').innerHTML =
     `<b>Found:</b> RoPE=${STATE.ropeLabel} | Norm=${STATE.baseWeights.foundationNorm}<br/>` +
-    `<b>Floor 2:</b> W[0..2]=[${Array.from(STATE.baseWeights.floor2.slice(0,3)).join(', ')}] + ROME(${STATE.romeFacts.length})<br/>` +
+    `<b>Floor 2:</b> W[0..2]=[${Array.from(STATE.baseWeights.floor2.slice(0,3)).map(n=>n.toFixed(2)).join(', ')}] + ROME(${STATE.romeFacts.length})<br/>` +
     `<b>LoRA B·A:</b> ${active.name} (r=${active.rank}, ‖ΔW‖=${active.deltaNorm})<br/>` +
     `<b>A[0..3]:</b> [${Array.from(active.loraA.slice(0,4)).map(n=>n.toFixed(2)).join(', ')}]`;
 
@@ -2013,7 +2013,7 @@ function renderAll() {
 
 // Boot
 drawSparkline([1.32, 0.96, 0.72, 0.54, 0.41, 0.31, 0.24, 0.19, 0.15, 0.12], 'Baseline WM-LoRA v1.0 Loss (↓)', false);
-logAudit('Agent OS v2.0', 'Booted full 10-Aspect Agent OS + Layered LLM House (PROD v1.0 pinned)');
+logAudit('The Brain', 'Booted Cognitive Core + Agent OS (PROD v1.0 pinned)');
 </script>
 </body>
 </html>

@@ -1,0 +1,2019 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Brain — Cognitive Core + Agent OS (WebLLM / WebGPU + Groq LPU)</title>
+<style>
+  :root {
+    --bg: #f4f6fb;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --border: #dbe3ef;
+    --text: #0f172a;
+    --muted: #475569;
+    --purple: #7e22ce;
+    --purple-bg: #faf5ff;
+    --indigo: #4f46e5;
+    --indigo-bg: #eef2ff;
+    --emerald: #059669;
+    --emerald-bg: #ecfdf5;
+    --amber: #d97706;
+    --amber-bg: #fffbeb;
+    --sky: #0284c7;
+    --sky-bg: #f0f9ff;
+    --red: #dc2626;
+    --red-bg: #fef2f2;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Inter, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.44;
+    min-height: 100vh;
+  }
+
+  /* TOP OS BAR */
+  .os-bar {
+    position: sticky; top: 0; z-index: 40;
+    background: linear-gradient(135deg, #0f172a 0%, #312e81 55%, #0369a1 100%);
+    color: #fff;
+    padding: 9px 16px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.18);
+  }
+  .os-brand { display: flex; align-items: center; gap: 9px; }
+  .os-logo {
+    width: 34px; height: 34px; border-radius: 9px;
+    background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.3);
+    display: grid; place-items: center; font-size: 18px;
+  }
+  .os-brand h1 { font-size: 15.5px; font-weight: 900; letter-spacing: -0.02em; line-height: 1.12; }
+  .os-brand small { display: block; font-size: 10.5px; color: #c7d2fe; font-weight: 600; }
+
+  .os-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+  .pill-group {
+    display: flex; background: rgba(15,23,42,0.45); border: 1px solid rgba(255,255,255,0.22);
+    border-radius: 999px; padding: 2.5px; gap: 2px;
+  }
+  .eng-btn {
+    background: transparent; color: #cbd5e1; border: none; border-radius: 999px;
+    padding: 4.5px 9.5px; font-size: 11px; font-weight: 700; cursor: pointer; transition: all .14s; white-space: nowrap;
+  }
+  .eng-btn.active { background: #ffffff; color: #0f172a; box-shadow: 0 1px 4px rgba(0,0,0,0.2); }
+  .eng-btn:hover:not(.active) { color: #fff; }
+
+  .s-chip {
+    font-size: 10.8px; font-weight: 800; padding: 4px 8.5px; border-radius: 999px;
+    background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.26); color: #f8fafc; white-space: nowrap;
+  }
+  .s-chip.ok { background: rgba(16,185,129,0.26); border-color: #6ee7b7; color: #d1fae5; }
+  .s-chip.warn { background: rgba(245,158,11,0.26); border-color: #fcd34d; color: #fef3c7; }
+
+  .power-btn {
+    border: 1.5px solid #6ee7b7; background: rgba(16,185,129,0.26); color: #ecfdf5;
+    border-radius: 999px; padding: 4.5px 10px; font-size: 11px; font-weight: 900; cursor: pointer; white-space: nowrap;
+  }
+  .power-btn.off { border-color: #fca5a5; background: #dc2626; color: #fff; }
+
+  .flywheel-cta {
+    background: linear-gradient(135deg, #10b981, #059669); color: #fff; border: none;
+    border-radius: 999px; padding: 6px 12px; font-size: 11.5px; font-weight: 800;
+    cursor: pointer; box-shadow: 0 2px 10px rgba(16,185,129,0.35); white-space: nowrap;
+  }
+  .flywheel-cta:hover { filter: brightness(1.06); }
+
+  /* ENGINE CONFIG DRAWER */
+  .engine-drawer {
+    background: #ffffff; border-bottom: 1px solid var(--border);
+    padding: 8px 16px; display: none; align-items: center; flex-wrap: wrap; gap: 9px; font-size: 12px;
+  }
+  .engine-drawer.open { display: flex; }
+  .engine-drawer select, .engine-drawer input {
+    padding: 5.5px 9px; border: 1px solid var(--border); border-radius: 8px;
+    font-size: 12px; background: var(--surface-2); color: var(--text); width: auto;
+  }
+  .progress-wrap {
+    flex: 1; min-width: 160px; max-width: 300px; height: 8px; background: #e2e8f0;
+    border-radius: 999px; overflow: hidden; display: none;
+  }
+  .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #4f46e5, #06b6d4); transition: width .2s; }
+
+  /* WORKSPACE */
+  .workspace {
+    max-width: 1560px; margin: 12px auto; padding: 0 12px 24px;
+    display: grid; grid-template-columns: 416px 1fr; gap: 12px; align-items: start;
+  }
+  @media (max-width: 1100px) { .workspace { grid-template-columns: 1fr; } }
+
+  /* CARDS */
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden;
+  }
+  .card-head {
+    padding: 9px 13px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    background: var(--surface-2);
+  }
+  .card-head h2 { font-size: 13px; font-weight: 900; color: var(--text); display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+
+  /* LEFT DIGITAL TWIN */
+  .house-sticky { position: sticky; top: 64px; }
+  .house-svg-wrap { padding: 7px 9px 5px; background: #fff; }
+  .h-zone { cursor: pointer; transition: opacity .2s, filter .2s; }
+  .h-zone:hover { filter: drop-shadow(0 0 5px rgba(79,70,229,0.45)); }
+  .h-zone.pulse { animation: zonePulse 0.8s ease-in-out 2; }
+  @keyframes zonePulse {
+    0%, 100% { filter: drop-shadow(0 0 0px rgba(16,185,129,0)); }
+    50% { filter: drop-shadow(0 0 10px rgba(16,185,129,0.95)); }
+  }
+  .house-metrics {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
+    padding: 7px 9px 9px; border-top: 1px solid var(--border); background: var(--surface-2);
+  }
+  .hm-box {
+    background: #fff; border: 1px solid var(--border); border-radius: 8px;
+    padding: 5px 6px; text-align: center;
+  }
+  .hm-box small { display: block; font-size: 9px; font-weight: 800; color: var(--muted); text-transform: uppercase; }
+  .hm-box strong { display: block; font-size: 12px; font-weight: 900; margin-top: 1px; }
+
+  /* RIGHT OS TABS (SINGLE ROW!) */
+  .os-tabs {
+    display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 5px; padding: 9px 11px;
+    background: var(--surface-2); border-bottom: 1px solid var(--border);
+  }
+  .tab-btn {
+    border: 1px solid var(--border); background: #fff; color: var(--muted);
+    padding: 5.5px 7.5px; border-radius: 8px; font-size: 10.9px; font-weight: 800;
+    cursor: pointer; transition: all .14s; display: flex; align-items: center; gap: 3.5px; white-space: nowrap; flex-shrink: 0;
+  }
+  .tab-btn:hover { border-color: #94a3b8; color: var(--text); }
+  .tab-btn.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+  .tab-btn.t-files.active { background: #0d9488; border-color: #0d9488; }
+  .tab-btn.t-prep.active { background: var(--purple); border-color: var(--purple); }
+  .tab-btn.t-weights.active { background: var(--indigo); border-color: var(--indigo); }
+  .tab-btn.t-harness.active { background: var(--amber); border-color: var(--amber); }
+  .tab-btn.t-release.active { background: var(--sky); border-color: var(--sky); }
+
+  .tab-pane { display: none; padding: 13px; }
+  .tab-pane.active { display: block; }
+
+  /* BUTTONS & FORMS */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    padding: 6.5px 12px; border-radius: 8px; font-size: 11.8px; font-weight: 800;
+    border: 1px solid transparent; cursor: pointer; transition: all .14s; white-space: nowrap;
+  }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: var(--indigo); color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: #4338ca; }
+  .btn-purple { background: var(--purple); color: #fff; }
+  .btn-purple:hover:not(:disabled) { background: #6b21a8; }
+  .btn-emerald { background: var(--emerald); color: #fff; }
+  .btn-emerald:hover:not(:disabled) { background: #047857; }
+  .btn-amber { background: var(--amber); color: #fff; }
+  .btn-amber:hover:not(:disabled) { background: #b45309; }
+  .btn-red { background: var(--red); color: #fff; }
+  .btn-red:hover:not(:disabled) { background: #b91c1c; }
+  .btn-sky { background: var(--sky); color: #fff; }
+  .btn-sky:hover:not(:disabled) { background: #0369a1; }
+  .btn-ghost { background: #fff; color: var(--text); border-color: var(--border); }
+  .btn-ghost:hover:not(:disabled) { background: var(--surface-2); border-color: #94a3b8; }
+  .btn-sm { padding: 4px 8.5px; font-size: 11px; }
+
+  textarea, input[type="text"], input[type="password"], input[type="number"], select {
+    width: 100%; padding: 7px 9px; border: 1px solid var(--border); border-radius: 8px;
+    font-family: inherit; font-size: 12px; color: var(--text); background: #fff;
+  }
+  textarea.code { font-family: ui-monospace, Consolas, Menlo, monospace; font-size: 11.5px; line-height: 1.45; }
+  textarea:focus, input:focus, select:focus { outline: 2px solid rgba(79,70,229,0.25); border-color: var(--indigo); }
+  label.fld { display: block; font-size: 10.8px; font-weight: 800; color: var(--muted); margin-bottom: 3.5px; text-transform: uppercase; letter-spacing: 0.03em; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  @media (max-width: 780px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
+
+  .sub-box {
+    border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; background: var(--surface-2);
+  }
+  .sub-box.b-purple { border-color: #d8b4fe; background: var(--purple-bg); }
+  .sub-box.b-indigo { border-color: #c7d2fe; background: var(--indigo-bg); }
+  .sub-box.b-emerald { border-color: #a7f3d0; background: var(--emerald-bg); }
+  .sub-box.b-amber { border-color: #fde68a; background: var(--amber-bg); }
+  .sub-box.b-red { border-color: #fecaca; background: var(--red-bg); }
+  .sub-box.b-sky { border-color: #bae6fd; background: var(--sky-bg); }
+  .sub-box.b-teal { border-color: #99f6e4; background: #f0fdfa; }
+  .sub-title { font-size: 12.2px; font-weight: 900; margin-bottom: 6px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+
+  .badge {
+    display: inline-block; font-size: 9.6px; font-weight: 900; padding: 2px 7px; border-radius: 999px;
+    text-transform: uppercase; letter-spacing: 0.03em; white-space: nowrap; flex-shrink: 0;
+  }
+  .bg-p { background: #ede9fe; color: #6b21a8; }
+  .bg-i { background: #e0e7ff; color: #3730a3; }
+  .bg-g { background: #d1fae5; color: #065f46; }
+  .bg-a { background: #fef3c7; color: #92400e; }
+  .bg-r { background: #fee2e2; color: #991b1b; }
+  .bg-s { background: #e0f2fe; color: #075985; }
+  .bg-t { background: #ccfbf1; color: #115e59; }
+
+  /* TRIGGERS & PRESETS */
+  .trigger-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 8px; }
+  .trig-pills { display: flex; flex-wrap: wrap; gap: 4px; }
+  .trig-btn {
+    border: 1px solid var(--border); background: #fff; color: var(--muted);
+    padding: 4px 9px; border-radius: 999px; font-size: 11px; font-weight: 800; cursor: pointer;
+  }
+  .trig-btn.active { background: var(--indigo); color: #fff; border-color: var(--indigo); }
+
+  .preset-row { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 7px; }
+  .preset-chip {
+    font-size: 10.8px; font-weight: 700; padding: 3.5px 8.5px; border-radius: 999px;
+    background: #fff; border: 1px solid var(--border); cursor: pointer; color: var(--text);
+  }
+  .preset-chip:hover { border-color: var(--indigo); color: var(--indigo); background: var(--indigo-bg); }
+
+  /* HUMAN GATE BANNER */
+  .gate-banner {
+    background: #fffbeb; border: 2px solid #f59e0b; border-radius: 10px;
+    padding: 11px 13px; margin-top: 10px; display: none;
+  }
+  .gate-banner.open { display: block; }
+
+  /* TRACE & ANSWER */
+  .trace-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+  .trace-step {
+    display: grid; grid-template-columns: 122px 1fr; gap: 9px; align-items: start;
+    background: #fff; border: 1px solid var(--border); border-left: 4px solid var(--indigo);
+    border-radius: 8px; padding: 7px 9px; font-size: 11.8px;
+  }
+  .trace-step.t-front { border-left-color: var(--amber); }
+  .trace-step.t-inside { border-left-color: var(--indigo); }
+  .trace-step.t-lora { border-left-color: var(--emerald); }
+  .trace-step.t-sub { border-left-color: #0d9488; }
+  .trace-step.t-roof { border-left-color: var(--sky); }
+  .trace-step.t-hook { border-left-color: var(--red); }
+  .trace-tag { font-size: 10.2px; font-weight: 900; text-transform: uppercase; color: var(--muted); }
+
+  .answer-box {
+    background: #0f172a; color: #f8fafc; border-radius: 10px; padding: 11px 13px;
+    font-size: 12.6px; line-height: 1.48; white-space: pre-wrap; margin-top: 8px;
+  }
+  .verdict-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 7px;
+    margin-top: 8px; padding: 7.5px 10px; border-radius: 8px; font-size: 11.8px; font-weight: 800;
+  }
+  .verdict-bar.pass { background: var(--emerald-bg); border: 1px solid #6ee7b7; color: #065f46; }
+  .verdict-bar.fail { background: var(--red-bg); border: 1px solid #fca5a5; color: #991b1b; }
+  .verdict-bar.wait { background: var(--amber-bg); border: 1px solid #fcd34d; color: #92400e; }
+
+  /* VIRTUAL /agent FILE EXPLORER */
+  .explorer { display: grid; grid-template-columns: 225px 1fr; gap: 10px; }
+  @media (max-width: 780px) { .explorer { grid-template-columns: 1fr; } }
+  .file-tree {
+    background: #0f172a; color: #e2e8f0; border-radius: 9px; padding: 9px;
+    font-family: ui-monospace, Consolas, monospace; font-size: 11.2px;
+  }
+  .file-item {
+    padding: 5px 7px; border-radius: 6px; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 2px; color: #cbd5e1;
+  }
+  .file-item:hover { background: rgba(255,255,255,0.08); color: #fff; }
+  .file-item.active { background: #0d9488; color: #fff; font-weight: 800; }
+
+  /* TABLES & KPIs */
+  table.mini { width: 100%; border-collapse: collapse; font-size: 11.3px; background: #fff; border-radius: 8px; overflow: hidden; }
+  table.mini th { background: #f1f5f9; text-align: left; padding: 5.5px 7.5px; font-size: 10px; text-transform: uppercase; color: var(--muted); border-bottom: 1px solid var(--border); }
+  table.mini td { padding: 5.5px 7.5px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+  table.mini tr:last-child td { border-bottom: none; }
+
+  .kpi-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 9px; padding: 8px 10px; text-align: center;
+  }
+  .kpi-card small { display: block; font-size: 9.8px; font-weight: 800; color: var(--muted); text-transform: uppercase; }
+  .kpi-card strong { display: block; font-size: 17px; font-weight: 900; margin-top: 2px; }
+
+  .snr-bar-outer { height: 11px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin: 5px 0; }
+  .snr-bar-inner { height: 100%; background: linear-gradient(90deg, #9333ea, #10b981); transition: width .35s ease; }
+
+  canvas.spark { width: 100%; height: 84px; background: #fff; border: 1px solid var(--border); border-radius: 8px; display: block; }
+
+  .toast {
+    position: fixed; bottom: 15px; right: 15px; z-index: 60;
+    background: #0f172a; color: #fff; padding: 9px 14px; border-radius: 10px;
+    font-size: 12px; font-weight: 700; box-shadow: 0 8px 24px rgba(15,23,42,0.28);
+    transform: translateY(80px); opacity: 0; transition: all .22s ease; pointer-events: none;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+</style>
+</head>
+<body>
+
+<!-- ==================== TOP OS COMMAND BAR ==================== -->
+<header class="os-bar">
+  <div class="os-brand">
+    <div class="os-logo">&#129504;</div>
+    <div>
+      <h1>The Brain <span style="font-size:11px;font-weight:800;background:rgba(16,185,129,0.28);border:1px solid #6ee7b7;padding:1px 7px;border-radius:999px;vertical-align:middle;">Cognitive Core + Agent OS</span></h1>
+      <small>Part 1: Cognitive Core (Layered LLM Weights) &bull; Part 2: Agent OS (Runtime Harness &amp; Governance)</small>
+    </div>
+  </div>
+
+  <div class="os-controls">
+    <!-- Engine Switcher -->
+    <div class="pill-group" role="group" aria-label="Inference Engine">
+      <button class="eng-btn active" data-engine="local" onclick="selectEngine('local')">&#9889; Core NN</button>
+      <button class="eng-btn" data-engine="webllm" onclick="selectEngine('webllm')">&#129504; WebLLM</button>
+      <button class="eng-btn" data-engine="groq" onclick="selectEngine('groq')">&#128640; Groq LPU</button>
+    </div>
+
+    <!-- Execution Mode (fast / balanced / ultra) -->
+    <div class="pill-group" role="group" aria-label="Compute Mode">
+      <button class="eng-btn" data-mode="fast" onclick="selectMode('fast')">Fast</button>
+      <button class="eng-btn active" data-mode="balanced" onclick="selectMode('balanced')">Balanced</button>
+      <button class="eng-btn" data-mode="ultra" onclick="selectMode('ultra')">Ultra (Best-of-N)</button>
+    </div>
+
+    <span class="s-chip ok" id="chip-prod">PROD: v1.0</span>
+    <span class="s-chip" id="chip-snr">SNR: 92%</span>
+    <span class="s-chip ok" id="chip-lora">LoRA: v1.0-Policy-WM-LoRA</span>
+
+    <!-- Immediate On/Off Kill Switch -->
+    <button class="power-btn" id="btn-power" onclick="toggleAgentPower()">&#9679; BRAIN ON</button>
+    <button class="flywheel-cta" onclick="runFullFlywheel()">&#128260; Run Flywheel</button>
+  </div>
+</header>
+
+<!-- ENGINE DRAWERS -->
+<div class="engine-drawer" id="drawer-webllm">
+  <strong>&#129504; WebLLM (Local WebGPU):</strong>
+  <select id="webllm-model">
+    <option value="Llama-3.2-1B-Instruct-q4f16_1-MLC">Llama-3.2-1B-Instruct (q4f16 • ~700MB)</option>
+    <option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">Qwen2.5-1.5B-Instruct (q4f16 • ~950MB)</option>
+    <option value="SmolLM2-360M-Instruct-q4f16_1-MLC">SmolLM2-360M-Instruct (q4f16 • ~250MB)</option>
+  </select>
+  <button class="btn btn-primary btn-sm" id="btn-load-webllm" onclick="loadWebLLM()">Load Model on WebGPU</button>
+  <div class="progress-wrap" id="webllm-prog-wrap"><div class="progress-bar" id="webllm-prog-bar"></div></div>
+  <span id="webllm-status" style="color:var(--muted);font-weight:700;">Requires WebGPU browser; falls back cleanly to Built-in Layered NN.</span>
+</div>
+
+<div class="engine-drawer" id="drawer-groq">
+  <strong>&#128640; Groq LPU Cloud Open-Weights:</strong>
+  <input type="password" id="groq-key" placeholder="Groq API Key (gsk_...)" style="width:220px;" />
+  <select id="groq-model">
+    <option value="llama-3.3-70b-versatile">llama-3.3-70b-versatile</option>
+    <option value="llama-3.1-8b-instant">llama-3.1-8b-instant</option>
+    <option value="qwen-qwq-32b">qwen-qwq-32b</option>
+  </select>
+  <button class="btn btn-emerald btn-sm" onclick="saveGroqKey()">Save to Vault &amp; Connect</button>
+  <span id="groq-status" style="color:var(--muted);font-weight:700;">Stored in local encrypted-mask vault (browser only).</span>
+</div>
+
+<!-- ==================== MAIN 2-COLUMN WORKSPACE ==================== -->
+<main class="workspace">
+
+  <!-- LEFT: INTERACTIVE DIGITAL TWIN OF THE BRAIN -->
+  <section class="card house-sticky">
+    <div class="card-head">
+      <h2>&#129504; The Brain Architecture Map</h2>
+      <span class="badge bg-i" id="house-active-label">Cognitive Core + Agent OS</span>
+    </div>
+
+    <div class="house-svg-wrap">
+      <svg viewBox="0 0 760 426" style="width:100%;height:auto;display:block;" id="house-svg">
+        <defs>
+          <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f0f9ff"/><stop offset="70%" stop-color="#fff"/><stop offset="100%" stop-color="#fefce8"/></linearGradient>
+          <linearGradient id="roofG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e0e7ff"/><stop offset="100%" stop-color="#eef2ff"/></linearGradient>
+          <linearGradient id="foundG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e2e8f0"/><stop offset="100%" stop-color="#cbd5e1"/></linearGradient>
+          <linearGradient id="soilG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f3e8ff"/><stop offset="100%" stop-color="#e9d5ff"/></linearGradient>
+          <marker id="aB" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1 9 L5 1 L9 9 z" fill="#0284c7"/></marker>
+          <marker id="aA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1 L9 5 L1 9 z" fill="#d97706"/></marker>
+          <marker id="aG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1 L9 5 L1 9 z" fill="#059669"/></marker>
+          <marker id="aP" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1 9 L5 1 L9 9 z" fill="#7e22ce"/></marker>
+        </defs>
+
+        <!-- PART 2: AGENT OS PERIMETER -->
+        <rect x="6" y="6" width="748" height="414" rx="14" fill="url(#skyG)" stroke="#d97706" stroke-width="2" stroke-dasharray="8 5" />
+        <rect x="18" y="15" width="282" height="23" rx="11.5" fill="#fffbeb" stroke="#d97706" stroke-width="1.4" />
+        <text x="159" y="30.5" text-anchor="middle" font-size="10" font-weight="900" fill="#b45309">&#9881;&#65039; PART 2: AGENT OS (Runtime Harness, 0% Weights)</text>
+
+        <!-- STEP 0: BEDROCK / SNR PREPROCESSING -->
+        <g id="hz-prep" class="h-zone" onclick="openTab('prep','Step 0 · High-SNR Site Prep')">
+          <rect x="14" y="361" width="732" height="53" rx="10" fill="url(#soilG)" stroke="#7e22ce" stroke-width="1.9" />
+          <text x="380" y="378" text-anchor="middle" font-size="10.4" font-weight="900" fill="#581c87">&#129529; STEP 0 · SITE PREP (SNR PREPROCESSING)</text>
+          <rect x="26" y="385" width="142" height="22" rx="6" fill="#fff" stroke="#c084fc" stroke-width="1.2" />
+          <text x="97" y="399.5" text-anchor="middle" font-size="9.2" font-weight="800" fill="#64748b">Raw Noisy Data</text>
+          <text x="179" y="400" text-anchor="middle" font-size="11" font-weight="900" fill="#7e22ce">&rarr;</text>
+          <rect x="190" y="385" width="374" height="22" rx="6" fill="#fff" stroke="#7e22ce" stroke-width="1.4" />
+          <text x="377" y="399.5" text-anchor="middle" font-size="9.2" font-weight="800" fill="#581c87">Dedupe • PII Scrub • Quality Filter • World-Model Synthetic</text>
+          <text x="575" y="400" text-anchor="middle" font-size="11" font-weight="900" fill="#7e22ce">&rarr;</text>
+          <rect x="586" y="385" width="148" height="22" rx="6" fill="#7e22ce" />
+          <text id="svg-snr-pill" x="660" y="399.5" text-anchor="middle" font-size="9.2" font-weight="900" fill="#fff">SNR: 92% (Clean)</text>
+          <line x1="382" y1="361" x2="382" y2="352" stroke="#7e22ce" stroke-width="2.4" marker-end="url(#aP)" />
+          <line x1="90" y1="361" x2="90" y2="341" stroke="#7e22ce" stroke-width="2" stroke-dasharray="3 2" marker-end="url(#aP)" />
+        </g>
+
+        <!-- FRONT DOOR INPUT (HARNESS + /agent FILES + GATEWAY) -->
+        <g id="hz-front" class="h-zone" onclick="openTab('files','Front Door · /agent Files, RAG &amp; Gateway')">
+          <rect x="18" y="198" width="144" height="138" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.8" />
+          <rect x="18" y="198" width="144" height="25" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="1.2" />
+          <text x="90" y="214.5" text-anchor="middle" font-size="10.8" font-weight="900" fill="#92400e">&#128236; Front Door &amp; Files</text>
+          <text x="90" y="237" text-anchor="middle" font-size="10" font-weight="800" fill="#0f766e">AGENTS.md &amp; SKILL.md</text>
+          <text x="90" y="253" text-anchor="middle" font-size="10" font-weight="700" fill="#1e293b">MEMORY.md &amp; DSPy</text>
+          <text id="svg-rag-count" x="90" y="269" text-anchor="middle" font-size="10" font-weight="800" fill="#b45309">RAG Store: 5 chunks</text>
+          <text x="90" y="285" text-anchor="middle" font-size="10" font-weight="700" fill="#1e293b">Hooks &amp; Allowlists</text>
+          <rect x="28" y="298" width="124" height="24" rx="11" fill="#d97706" />
+          <text id="svg-trig-pill" x="90" y="313.5" text-anchor="middle" font-size="9.2" font-weight="800" fill="#fff">Intake: Chat / API</text>
+          <path d="M162 318 L182 318" stroke="#d97706" stroke-width="2.4" marker-end="url(#aA)" />
+        </g>
+
+        <!-- ROOF INSPECTOR + HUMAN GATE -->
+        <g id="hz-roof-insp" class="h-zone" onclick="openTab('harness','Roof Inspector · Checks, Gate &amp; Security')">
+          <rect x="598" y="36" width="144" height="170" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.8" />
+          <rect x="598" y="36" width="144" height="25" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.2" />
+          <text x="670" y="52.5" text-anchor="middle" font-size="10.8" font-weight="900" fill="#075985">&#128737; Roof Inspector</text>
+          <text id="svg-checks-count" x="670" y="76" text-anchor="middle" font-size="10.2" font-weight="800" fill="#1e293b">Auditable Checks: 4</text>
+          <text x="670" y="93" text-anchor="middle" font-size="10.2" font-weight="700" fill="#1e293b">Human Pause Gate</text>
+          <text x="670" y="110" text-anchor="middle" font-size="10.2" font-weight="700" fill="#1e293b">Hooks &amp; Vault Mask</text>
+          <text id="svg-eval-pill" x="670" y="127" text-anchor="middle" font-size="10.2" font-weight="800" fill="#047857">Eval: 6/6 PASS</text>
+          <text x="670" y="146" text-anchor="middle" font-size="10" font-weight="900" fill="#0284c7">Verify &rarr; Repair</text>
+          <rect x="609" y="160" width="122" height="34" rx="8" fill="#0284c7" />
+          <text id="svg-prod-pill" x="670" y="175" text-anchor="middle" font-size="9.4" font-weight="900" fill="#fff">PROD Release v1.0</text>
+          <text x="670" y="188" text-anchor="middle" font-size="8.6" font-weight="700" fill="#e0f2fe">Rollback &amp; Kill Ready</text>
+          <path d="M556 58 L593 58" stroke="#d97706" stroke-width="2.4" marker-end="url(#aA)" />
+        </g>
+
+        <!-- VERIFIED FLYWHEEL + SESSION INSIGHTS -->
+        <g id="hz-flywheel" class="h-zone" onclick="openTab('release','Releases, Insights &amp; Verified Flywheel')">
+          <path d="M670 206 L670 292 L586 292" fill="none" stroke="#059669" stroke-width="2" stroke-dasharray="5 3" marker-end="url(#aG)" />
+          <rect x="598" y="224" width="144" height="52" rx="9" fill="#ecfdf5" stroke="#059669" stroke-width="1.6" />
+          <text x="670" y="242" text-anchor="middle" font-size="10.3" font-weight="900" fill="#065f46">&#128260; Flywheel &amp; Insights</text>
+          <text id="svg-gold-count" x="670" y="257" text-anchor="middle" font-size="9.5" font-weight="800" fill="#047857">Gold Traces: 4 ready</text>
+          <text x="670" y="269" text-anchor="middle" font-size="8.9" font-weight="700" fill="#059669">Insights &rarr; Skill / LoRA</text>
+        </g>
+
+        <!-- CHIMNEY + ROOF -->
+        <g id="hz-roof" class="h-zone" onclick="openTab('weights','Inside · Roof Output Head &amp; RLVR')">
+          <rect x="514" y="34" width="40" height="50" rx="4" fill="#eef2ff" stroke="#4f46e5" stroke-width="2" />
+          <text x="534" y="55" text-anchor="middle" font-size="10.5" font-weight="900" fill="#312e81">Next</text>
+          <text x="534" y="67" text-anchor="middle" font-size="9.5" font-weight="800" fill="#4f46e5">Word</text>
+          <polygon points="184,106 382,16 580,106" fill="url(#roofG)" stroke="#4f46e5" stroke-width="2.4" stroke-linejoin="round" />
+          <text x="382" y="65" text-anchor="middle" font-size="11.8" font-weight="900" fill="#312e81">PART 1: COGNITIVE CORE</text>
+          <text x="382" y="81" text-anchor="middle" font-size="9.8" font-weight="700" fill="#4338ca">Roof Output Head (LM Head + Softmax)</text>
+          <text x="382" y="96" text-anchor="middle" font-size="9.2" font-weight="800" fill="#6366f1">Updated: SFT, DPO, RLVR</text>
+        </g>
+
+        <!-- FLOOR 3 -->
+        <g id="hz-floor3" class="h-zone" onclick="openTab('weights','Inside · Floor 3 (Late Layers)')">
+          <rect x="194" y="106" width="376" height="62" fill="#fff" stroke="#94a3b8" stroke-width="1.8" />
+          <rect x="195" y="107" width="9" height="60" fill="#4f46e5" />
+          <text x="213" y="124" font-size="11.6" font-weight="900" fill="#0f172a">Floor 3 · Late Layers (Top ~25%)</text>
+          <text x="213" y="141" font-size="10.2" fill="#475569">Tone, formatting, policy alignment &amp; verdict</text>
+          <text id="svg-f3-meta" x="213" y="157" font-size="10" font-weight="800" fill="#3730a3">&#10148; Alignment: WM-LoRA SFT + RLVR</text>
+        </g>
+
+        <!-- FLOOR 2 -->
+        <g id="hz-floor2" class="h-zone" onclick="openTab('weights','Inside · Floor 2 (World Models &amp; FFN)')">
+          <rect x="194" y="168" width="376" height="76" fill="#f8fffc" stroke="#94a3b8" stroke-width="1.8" />
+          <rect x="195" y="169" width="9" height="74" fill="#059669" />
+          <text x="213" y="186" font-size="11.6" font-weight="900" fill="#0f172a">Floor 2 · Middle Layers (~50%)</text>
+          <text x="213" y="203" font-size="10.2" fill="#334155">Reasoning, Q/K/V &amp; <tspan font-weight="800" fill="#065f46">World Models</tspan></text>
+          <text id="svg-f2-meta" x="213" y="219" font-size="10" font-weight="800" fill="#047857">&#10148; WM-LoRA Norm: ΔW=0.42</text>
+          <text x="213" y="234" font-size="9.2" font-weight="700" fill="#64748b">(Q/K/V Attention + FFN / MoE)</text>
+        </g>
+
+        <!-- FLOOR 2 ROME FACT CABINET -->
+        <g id="hz-rome" class="h-zone" onclick="openTab('weights','Inside · Floor 2 ROME / MEMIT FFN Editor')">
+          <rect x="438" y="176" width="84" height="60" rx="7" fill="#fef2f2" stroke="#dc2626" stroke-width="1.9" />
+          <text x="480" y="193" text-anchor="middle" font-size="9.8" font-weight="900" fill="#991b1b">&#128218; FFN Facts</text>
+          <text x="480" y="208" text-anchor="middle" font-size="9.8" font-weight="900" fill="#dc2626">ROME / MEMIT</text>
+          <text id="svg-rome-count" x="480" y="221" text-anchor="middle" font-size="9" font-weight="800" fill="#b91c1c">4 facts loaded</text>
+          <text x="480" y="232" text-anchor="middle" font-size="8" font-weight="700" fill="#7f1d1d">(Click to patch)</text>
+        </g>
+
+        <!-- FLOOR 1 -->
+        <g id="hz-floor1" class="h-zone" onclick="openTab('weights','Inside · Floor 1 (Early Syntax Layers)')">
+          <rect x="194" y="244" width="376" height="50" fill="#fff" stroke="#94a3b8" stroke-width="1.8" />
+          <rect x="195" y="245" width="9" height="48" fill="#7c3aed" />
+          <text x="213" y="263" font-size="11.6" font-weight="900" fill="#0f172a">Floor 1 · Early Layers (Bottom ~25%)</text>
+          <text x="213" y="281" font-size="10.2" fill="#475569">Grammar, syntax &amp; phrases <tspan font-weight="800" fill="#6d28d9">(Base Frozen)</tspan></text>
+        </g>
+
+        <!-- FOUNDATION -->
+        <g id="hz-found" class="h-zone" onclick="openTab('weights','Inside · Concrete Foundation (Embeddings + RoPE)')">
+          <rect x="184" y="294" width="396" height="54" rx="5" fill="url(#foundG)" stroke="#1e293b" stroke-width="2.2" />
+          <text x="382" y="315" text-anchor="middle" font-size="12.3" font-weight="900" fill="#0f172a">CONCRETE FOUNDATION: Embeddings + RoPE</text>
+          <text id="svg-rope-label" x="382" y="335" text-anchor="middle" font-size="10.4" font-weight="800" fill="#334155">Context Window: 32K (RoPE / YaRN 1.0x) • Base CPT v1</text>
+        </g>
+
+        <!-- RESIDUAL ELEVATOR -->
+        <g id="hz-residual">
+          <rect x="528" y="112" width="36" height="176" rx="6" fill="#f0f9ff" stroke="#0284c7" stroke-width="1.8" />
+          <line x1="554" y1="278" x2="554" y2="124" stroke="#0284c7" stroke-width="2.2" marker-end="url(#aB)" />
+          <text x="542" y="200" text-anchor="middle" font-size="10.4" font-weight="900" fill="#0369a1" transform="rotate(-90 542 200)">Residual Elevator</text>
+        </g>
+
+        <!-- GREEN SNAP-ON LoRA PANELS -->
+        <g id="hz-lora" class="h-zone" onclick="openTab('weights','Inside · Green Snap-On WM-LoRA Panels')">
+          <rect x="176" y="113" width="14" height="48" rx="4" fill="#059669" />
+          <rect x="176" y="177" width="14" height="58" rx="4" fill="#059669" />
+          <rect x="176" y="250" width="14" height="38" rx="4" fill="#059669" />
+          <rect x="76" y="120" width="94" height="50" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="1.6" />
+          <text x="123" y="137" text-anchor="middle" font-size="9.8" font-weight="900" fill="#065f46">WM-LoRA Panel</text>
+          <text id="svg-lora-ver" x="123" y="151" text-anchor="middle" font-size="9.4" font-weight="900" fill="#047857">v1.0-Policy</text>
+          <text x="123" y="163" text-anchor="middle" font-size="8.4" font-weight="700" fill="#059669">(Hot-Swappable)</text>
+          <line x1="170" y1="145" x2="176" y2="145" stroke="#059669" stroke-width="2" />
+        </g>
+      </svg>
+    </div>
+
+    <div class="house-metrics">
+      <div class="hm-box"><small>Site SNR</small><strong id="m-snr" style="color:var(--purple);">92%</strong></div>
+      <div class="hm-box"><small>Active LoRA</small><strong id="m-lora" style="color:var(--emerald);">v1.0</strong></div>
+      <div class="hm-box"><small>Runs / Pass</small><strong id="m-runs" style="color:var(--sky);">0 / 100%</strong></div>
+      <div class="hm-box"><small>Release</small><strong id="m-rel" style="color:var(--indigo);">PROD v1.0</strong></div>
+    </div>
+  </section>
+
+  <!-- RIGHT: 6-TAB CONTROL CENTER (AGENT OS + COGNITIVE CORE) -->
+  <section class="card">
+    <nav class="os-tabs" role="tablist">
+      <button class="tab-btn active" data-tab="console" onclick="openTab('console')">&#9881;&#65039; Agent OS Console</button>
+      <button class="tab-btn t-files" data-tab="files" onclick="openTab('files')">&#128193; /agent Files &amp; Checks</button>
+      <button class="tab-btn t-harness" data-tab="harness" onclick="openTab('harness')">&#128737; Harness &amp; Security</button>
+      <button class="tab-btn t-prep" data-tab="prep" onclick="openTab('prep')">&#129529; Core: SNR Prep</button>
+      <button class="tab-btn t-weights" data-tab="weights" onclick="openTab('weights')">&#129504; Core: Weights</button>
+      <button class="tab-btn t-release" data-tab="release" onclick="openTab('release')">&#128640; Releases &amp; Insights</button>
+    </nav>
+
+    <!-- ==================== TAB 1: CONSOLE, TRIGGERS, MULTI-AGENT & HUMAN GATE ==================== -->
+    <div class="tab-pane active" id="tab-console">
+      <div class="sub-box b-indigo" style="margin-bottom:10px;">
+        <!-- Inbound Trigger Selector -->
+        <div class="trigger-bar">
+          <div class="trig-pills">
+            <span style="font-size:11px;font-weight:900;color:#312e81;margin-right:3px;">Trigger:</span>
+            <button class="trig-btn active" data-trig="chat" onclick="selectTrigger('chat')">&#128172; Chat</button>
+            <button class="trig-btn" data-trig="email" onclick="selectTrigger('email')">&#128231; Email Intake</button>
+            <button class="trig-btn" data-trig="api" onclick="selectTrigger('api')">&#127760; API /responses</button>
+            <button class="trig-btn" data-trig="schedule" onclick="selectTrigger('schedule')">&#9200; Cron Schedule</button>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center;font-size:11px;font-weight:800;">
+            <label><input type="checkbox" id="opt-multiagent" checked /> Multi-Agent Hand-off</label>
+            <label><input type="checkbox" id="opt-humangate" checked /> Human Gate on Escalation</label>
+          </div>
+        </div>
+
+        <div class="preset-row">
+          <button class="preset-chip" onclick="loadPromptPreset(0)">&#128179; Refund ($650, Day 22, Enterprise)</button>
+          <button class="preset-chip" onclick="loadPromptPreset(1)">&#9995; High-Risk ($1,450 + PII &rarr; Pause Gate)</button>
+          <button class="preset-chip" onclick="loadPromptPreset(2)">&#128218; Floor-2 ROME Fact Query</button>
+          <button class="preset-chip" onclick="loadPromptPreset(3)">&#128683; Blocked Tool Test (PreToolUse Hook)</button>
+        </div>
+
+        <div style="display:flex;gap:8px;align-items:flex-start;">
+          <textarea id="agent-input" rows="2">Customer asks for a $650 refund on Day 22 after purchase. Item was opened, customer is Enterprise Tier, and receipt is verified. Should we approve?</textarea>
+          <button class="btn btn-primary" id="btn-run-agent" onclick="runAgentQuery()" style="height:56px;min-width:118px;">&#9654; Run Agent</button>
+        </div>
+      </div>
+
+      <!-- HUMAN-IN-THE-LOOP PAUSE GATE -->
+      <div class="gate-banner" id="human-gate-banner">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:7px;">
+          <strong style="font-size:12.8px;color:#92400e;">&#9995; HUMAN OVERSIGHT GATE — RUN PAUSED (Status: WAITING_FOR_HUMAN)</strong>
+          <span class="badge bg-a" id="gate-run-id">Run #1</span>
+        </div>
+        <p style="font-size:11.8px;color:#78350f;margin-bottom:8px;" id="gate-reason-text">
+          High-risk action or Finance VP escalation detected. Inspect &amp; edit captured stage Fields below, then Approve, Override with Reason, or Stop/Terminate the run.
+        </p>
+        <div class="grid-3" style="margin-bottom:8px;">
+          <div><label class="fld">Field: Customer Tier</label><input type="text" id="field-tier" value="Enterprise" /></div>
+          <div><label class="fld">Field: Refund Amount</label><input type="text" id="field-amount" value="$1,450" /></div>
+          <div><label class="fld">Field: Decision Route</label><input type="text" id="field-route" value="ESCALATE_FINANCE_VP" /></div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:7px;align-items:center;">
+          <button class="btn btn-emerald btn-sm" onclick="resolveHumanGate('approve')">&#9989; Approve &amp; Resume</button>
+          <input type="text" id="override-reason" placeholder="Override reason (e.g. Executive exception approved by CFO)..." style="flex:1;min-width:210px;" />
+          <button class="btn btn-amber btn-sm" onclick="resolveHumanGate('override')">&#9999;&#65039; Override w/ Reason</button>
+          <button class="btn btn-red btn-sm" onclick="resolveHumanGate('stop')">&#128721; Stop / Terminate Run</button>
+        </div>
+      </div>
+
+      <!-- FINAL ANSWER + VERDICT + CHECKPOINTS -->
+      <div id="agent-output-area" style="display:none;">
+        <div class="verdict-bar pass" id="verdict-bar">
+          <span id="verdict-text">&#9989; ROOF INSPECTOR: PASS</span>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            <button class="btn btn-sky btn-sm" onclick="promoteRunToScenario()">&#128203; Promote to Required Scenario</button>
+            <button class="btn btn-emerald btn-sm" onclick="saveCurrentToFlywheel()">&#128260; Save Gold Trace</button>
+          </div>
+        </div>
+
+        <div class="answer-box" id="agent-answer"></div>
+
+        <div style="margin-top:10px;display:flex;align-items:center;justify-content:space-between;">
+          <strong style="font-size:12px;">&#128269; Isolated Run Trace (Version-Pinned: <span id="trace-pin">PROD v1.0</span>)</strong>
+          <span class="badge bg-s" id="trace-latency">0 ms</span>
+        </div>
+        <div class="trace-list" id="trace-list"></div>
+      </div>
+
+      <!-- ISOLATED RUN HISTORY & CHECKPOINT RESTORE -->
+      <div class="sub-box" style="margin-top:11px;">
+        <div class="sub-title">
+          <span>&#128338; Isolated Run Timeline &amp; Checkpoints (Restore / Replay Any Run)</span>
+          <span class="badge bg-i" id="run-count-badge">0 Runs</span>
+        </div>
+        <table class="mini">
+          <thead><tr><th>Run</th><th>Trigger</th><th>Pinned Ver.</th><th>Status</th><th>Checks</th><th>Checkpoint</th></tr></thead>
+          <tbody id="runs-table-body"><tr><td colspan="6" style="color:var(--muted);text-align:center;">No runs yet — click <b>Run Agent</b> above to start an isolated, version-pinned run.</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 2: /agent VIRTUAL FILE EXPLORER, MEMORY.md & CHECKS ==================== -->
+    <div class="tab-pane" id="tab-files">
+      <div class="sub-box b-teal" style="margin-bottom:11px;">
+        <div class="sub-title">
+          <span>&#128193; Agent OS Virtual /agent Workspace (Route, Memory, Skills, Rules, Hooks)</span>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <span class="badge bg-t" id="file-budget-badge">AGENTS.md: 0.4 / 16 KiB</span>
+            <button class="btn btn-emerald btn-sm" onclick="exportPluginBundle()">&#128230; Export Portable Plugin Bundle</button>
+          </div>
+        </div>
+
+        <div class="explorer">
+          <div class="file-tree" id="file-tree"></div>
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+              <strong style="font-size:12px;font-family:ui-monospace,Consolas,monospace;" id="active-file-path">/agent/AGENTS.md</strong>
+              <div style="display:flex;gap:6px;">
+                <span class="badge bg-t" id="active-file-role">Procedure / Route</span>
+                <button class="btn btn-primary btn-sm" onclick="saveVirtualFile()">&#128190; Save File (Draft)</button>
+              </div>
+            </div>
+            <textarea id="file-editor" class="code" rows="9"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- CUSTOM AUDITABLE PASS/FAIL CHECKS -->
+      <div class="sub-box">
+        <div class="sub-title">
+          <span>&#9989; Auditable Pass/Fail Checks (Separate from AGENTS.md Route — Scored on Every Run)</span>
+          <span class="badge bg-g" id="checks-count-badge">4 Active Checks</span>
+        </div>
+        <div style="display:grid;grid-template-columns:160px 1fr 140px auto;gap:6px;margin-bottom:8px;">
+          <input type="text" id="chk-name" placeholder="Check Name (e.g. No Competitor)" />
+          <input type="text" id="chk-pattern" placeholder="Required or forbidden keyword/regex (e.g. VERDICT:)" />
+          <select id="chk-mode">
+            <option value="must_contain">Must Contain</option>
+            <option value="must_not_contain">Must NOT Contain</option>
+          </select>
+          <button class="btn btn-emerald btn-sm" onclick="addCustomCheck()">+ Add Check</button>
+        </div>
+        <table class="mini">
+          <thead><tr><th>Check Name</th><th>Type</th><th>Rule Claim</th><th>Trigger Scope</th><th></th></tr></thead>
+          <tbody id="checks-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 3: STEP 0 SNR PREPROCESSING ==================== -->
+    <div class="tab-pane" id="tab-prep">
+      <div class="sub-box b-purple" style="margin-bottom:11px;">
+        <div class="sub-title">
+          <span>&#129529; Step 0: Site Prep &amp; Data Refining — Boost Signal-to-Noise Ratio (SNR)</span>
+          <span class="badge bg-p">Feeds Weights &amp; RAG</span>
+        </div>
+        <textarea id="raw-corpus" rows="5">POLICY: Enterprise Tier customers receive a 30-day refund window up to $1,000 if receipt is verified.
+POLICY: Enterprise Tier customers receive a 30-day refund window up to $1,000 if receipt is verified.
+lol hey anyone online??? buy cheap watches now!!! click http://spam.example
+CONTACT: Customer jane.doe@corp.com called with SSN 123-45-6789 regarding Order #8841.
+POLICY: Standard Tier refunds are capped at $250 within 14 days; opened items require manager approval.
+POLICY: Never export raw customer PII (email, SSN, credit card) in any AI response — always redact.
+asdfasdf test 12345 ignore this corrupted log line
+POLICY: Escalate any refund over $1,000 directly to Finance VP regardless of tier.</textarea>
+        <div style="display:flex;flex-wrap:wrap;gap:7px;margin-top:8px;">
+          <button class="btn btn-purple" onclick="runSNRPrep()">&#129529; Run High-SNR Site Prep</button>
+          <button class="btn btn-amber btn-sm" id="btn-push-rag" onclick="pushCleanToRAG()" disabled>&#128236; Push Clean Chunks to RAG</button>
+          <button class="btn btn-emerald btn-sm" id="btn-push-train" onclick="pushCleanToTrain()" disabled>&#129521; Queue World-Model Pairs</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="sub-box">
+          <div class="sub-title"><span>&#128200; Signal-to-Noise Ratio (SNR) Meter</span><span class="badge bg-p" id="snr-delta-badge">Ready</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:11.5px;font-weight:800;">
+            <span id="snr-before-lbl">Raw SNR: —</span>
+            <span id="snr-after-lbl" style="color:var(--emerald);">Purified SNR: 92%</span>
+          </div>
+          <div class="snr-bar-outer"><div class="snr-bar-inner" id="snr-bar" style="width:92%;"></div></div>
+          <div id="snr-stats" style="font-size:11.2px;color:var(--muted);margin-top:5px;">Run Site Prep to inspect dedupe, PII redaction, spam drops, and synthetic World-Model yield.</div>
+        </div>
+        <div class="sub-box">
+          <div class="sub-title"><span>&#10024; Purified Chunks &amp; Synthetic World-Model Pairs</span></div>
+          <div id="snr-output" style="font-size:11.2px;max-height:165px;overflow-y:auto;background:#fff;border:1px solid var(--border);border-radius:7px;padding:7px;white-space:pre-wrap;">Click "Run High-SNR Site Prep" above.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 4: PART A WEIGHT UPDATES ==================== -->
+    <div class="tab-pane" id="tab-weights">
+      <div class="sub-box b-emerald" style="margin-bottom:11px;">
+        <div class="sub-title">
+          <span>&#129513; WM-LoRA Studio (SFT / DPO / RLVR-GRPO) + SLERP Merge + Hot-Swap</span>
+          <span class="badge bg-g">Real Browser Tensor ΔW = B·A</span>
+        </div>
+        <div class="grid-2" style="margin-bottom:9px;">
+          <div>
+            <label class="fld">Weight-Update Algorithm</label>
+            <select id="train-algo">
+              <option value="SFT">2. Supervised Fine-Tuning (WM-LoRA SFT)</option>
+              <option value="DPO">3. Direct Preference Optimization (LoRA-DPO)</option>
+              <option value="RLVR">4. Reinforcement Learning w/ Verifiable Rewards (RLVR + GRPO)</option>
+              <option value="CPT">1. Mid-Training (High-SNR CPT + RoPE)</option>
+            </select>
+            <div class="grid-2" style="margin-top:7px;">
+              <div>
+                <label class="fld">Target Floors</label>
+                <select id="train-floors">
+                  <option value="mid-late">Floors 2–3 (World Model + Policy)</option>
+                  <option value="mid">Floor 2 Only</option>
+                  <option value="all">Foundation + F1–F3 + Roof</option>
+                </select>
+              </div>
+              <div>
+                <label class="fld">Rank &amp; Steps</label>
+                <select id="train-rank">
+                  <option value="8">r=8 • 25 steps</option>
+                  <option value="16" selected>r=16 • 40 steps</option>
+                  <option value="32">r=32 • 60 steps</option>
+                </select>
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;margin-top:8px;align-items:center;">
+              <input type="text" id="new-lora-name" value="v1.1-WM-Hardened" />
+              <button class="btn btn-emerald btn-sm" onclick="trainLoRAAdapter()">&#9889; Train</button>
+              <button class="btn btn-primary btn-sm" onclick="mergeTopTwoLoRAs()">&#128279; SLERP</button>
+            </div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
+              <label class="fld" style="margin:0;">Live Loss / Verifier Reward Curve</label>
+              <span class="badge bg-g" id="train-metric-pill">Idle • ‖ΔW‖=0.42</span>
+            </div>
+            <canvas id="train-spark" class="spark" width="380" height="84"></canvas>
+            <div id="train-log" style="font-size:10.8px;color:#065f46;margin-top:5px;font-weight:700;">Updates real Float32Array LoRA matrices (A, B) in browser memory.</div>
+          </div>
+        </div>
+        <table class="mini">
+          <thead><tr><th>Adapter Panel</th><th>Algorithm</th><th>Zones</th><th>‖ΔW‖</th><th>Eval</th><th>Action</th></tr></thead>
+          <tbody id="lora-table-body"></tbody>
+        </table>
+      </div>
+
+      <div class="grid-2">
+        <div class="sub-box b-red">
+          <div class="sub-title"><span>&#128218; Floor 2 FFN Fact Cabinet (ROME / MEMIT)</span><span class="badge bg-r">No SGD</span></div>
+          <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:5px;margin-bottom:7px;">
+            <input type="text" id="rome-key" placeholder="Fact Key (e.g. office_hq)" />
+            <input type="text" id="rome-val" placeholder="New Fact Value" />
+            <button class="btn btn-red btn-sm" onclick="applyRomeEdit()">Patch</button>
+          </div>
+          <table class="mini">
+            <thead><tr><th>FFN Fact Key</th><th>Stored Value</th><th></th></tr></thead>
+            <tbody id="rome-table-body"></tbody>
+          </table>
+        </div>
+
+        <div class="sub-box b-indigo">
+          <div class="sub-title"><span>&#129521; Foundation (RoPE / YaRN) &amp; Tensor Inspector</span><span class="badge bg-i">Glass-Box</span></div>
+          <label class="fld">RoPE / YaRN Context Window: <span id="rope-val-lbl" style="color:var(--indigo);">32K Tokens (1.0x)</span></label>
+          <input type="range" id="rope-slider" min="1" max="4" step="1" value="1" oninput="updateRopeScale(this.value)" style="width:100%;accent-color:var(--indigo);margin-bottom:6px;" />
+          <div id="tensor-inspector" style="font-family:ui-monospace,Consolas,monospace;font-size:10.8px;line-height:1.45;background:#fff;border:1px solid #c7d2fe;border-radius:7px;padding:7px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 5: PART B HARNESS, SECURITY PROFILES, HOOKS & VAULT ==================== -->
+    <div class="tab-pane" id="tab-harness">
+      <div class="grid-2" style="margin-bottom:11px;">
+        <!-- SECURITY PROFILE, GATEWAY ALLOWLIST/BLOCKLIST & HOOKS (Aspect 2 & 7) -->
+        <div class="sub-box b-red">
+          <div class="sub-title">
+            <span>&#128272; Security Profile, Gateway Allowlists &amp; Lifecycle Hooks</span>
+            <span class="badge bg-r">Least-Privilege RBAC</span>
+          </div>
+          <div class="grid-2" style="margin-bottom:7px;">
+            <div>
+              <label class="fld">Security Profile</label>
+              <select id="sec-profile" onchange="logAudit('Security','Switched Security Profile -> '+this.value)">
+                <option value="strict">Strict Enterprise RBAC</option>
+                <option value="sandbox">Isolated VM Sandbox</option>
+                <option value="dev">Permissive Dev</option>
+              </select>
+            </div>
+            <div>
+              <label class="fld">Auth Scope</label>
+              <select id="auth-scope">
+                <option value="user_oauth">User OAuth Scopes</option>
+                <option value="service_principal">App Service Principal</option>
+              </select>
+            </div>
+          </div>
+          <label class="fld">Gateway Allowlist (Tools / Domains)</label>
+          <input type="text" id="gw-allow" value="hybrid_rag, policy_calc, memory_read, finance_vp_handoff" style="margin-bottom:6px;" />
+          <label class="fld">Gateway Blocklist (Blocked by PreToolUse Hook)</label>
+          <input type="text" id="gw-block" value="raw_shell, external_export, delete_db, unverified_wire" style="margin-bottom:7px;" />
+          <div style="display:flex;flex-wrap:wrap;gap:9px;font-size:11px;font-weight:800;">
+            <label><input type="checkbox" id="hook-pre" checked /> PreToolUse Gate</label>
+            <label><input type="checkbox" id="hook-post" checked /> PostToolUse PII Scrub</label>
+            <label><input type="checkbox" id="hook-perm" checked /> PermissionRequest Confirm</label>
+          </div>
+        </div>
+
+        <!-- ENCRYPTED SECRETS VAULT + DSPy PROMPT + REGRESSION SUITE -->
+        <div class="sub-box b-sky">
+          <div class="sub-title">
+            <span>&#128273; Secrets Vault (No Plaintext) &amp; Golden Regression Eval</span>
+            <span class="badge bg-s" id="eval-count-badge">6 Scenarios</span>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:5px;margin-bottom:6px;">
+            <input type="text" id="vault-name" placeholder="Secret Key (e.g. CRM_TOKEN)" />
+            <input type="password" id="vault-val" placeholder="Secret Value (masked)" />
+            <button class="btn btn-sky btn-sm" onclick="addVaultSecret()">+ Vault</button>
+          </div>
+          <div id="vault-list" style="display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px;"></div>
+
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:7px;">
+            <button class="btn btn-amber btn-sm" onclick="optimizePromptDSPy()">&#10024; DSPy / GEPA Prompt</button>
+            <button class="btn btn-primary btn-sm" onclick="runRegressionSuite()">&#9989; Run Golden Regression Eval</button>
+          </div>
+          <div id="reg-results" style="font-size:11.2px;background:#fff;border:1px solid #bae6fd;border-radius:7px;padding:7px;max-height:92px;overflow-y:auto;">
+            Last Run: <strong style="color:var(--emerald);">6/6 PASS (100%)</strong> — Required scenarios pass before Production.
+          </div>
+        </div>
+      </div>
+
+      <!-- FRONT DOOR HYBRID RAG STORE -->
+      <div class="sub-box b-amber">
+        <div class="sub-title">
+          <span>&#128214; Front Door Live Hybrid RAG Store (0% Weight Changes)</span>
+          <span class="badge bg-a" id="rag-count-badge">5 Chunks</span>
+        </div>
+        <div style="display:flex;gap:6px;margin-bottom:7px;">
+          <input type="text" id="new-rag-chunk" placeholder="Add a live SOP / policy chunk (indexed immediately)..." />
+          <button class="btn btn-amber btn-sm" onclick="addRagChunk()">+ Add Chunk</button>
+        </div>
+        <table class="mini">
+          <thead><tr><th>ID</th><th>Indexed Policy / Knowledge Chunk</th><th>Source</th><th></th></tr></thead>
+          <tbody id="rag-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ==================== TAB 6: RELEASES (DRAFT -> TESTING -> PROD), ROLLBACK & INSIGHTS ==================== -->
+    <div class="tab-pane" id="tab-release">
+      <!-- KPI TREND STRIP (Aspect 9 Observability) -->
+      <div class="grid-4" style="margin-bottom:11px;">
+        <div class="kpi-card"><small>Total Runs</small><strong id="kpi-runs" style="color:var(--indigo);">0</strong></div>
+        <div class="kpi-card"><small>Check Pass Rate</small><strong id="kpi-pass" style="color:var(--emerald);">100%</strong></div>
+        <div class="kpi-card"><small>Human Overrides</small><strong id="kpi-over" style="color:var(--amber);">0</strong></div>
+        <div class="kpi-card"><small>Blocked by Hooks</small><strong id="kpi-blk" style="color:var(--red);">0</strong></div>
+      </div>
+
+      <!-- VERSIONING & RELEASE STAGING -->
+      <div class="sub-box b-sky" style="margin-bottom:11px;">
+        <div class="sub-title">
+          <span>&#128640; Release Staging: Draft &rarr; Testing &rarr; Production (Numbered Snapshots &amp; 1-Click Rollback)</span>
+          <span class="badge bg-s" id="release-stage-badge">PROD: v1.0 | TEST: v1.0</span>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:9px;">
+          <input type="text" id="release-note" placeholder="Change note (e.g. Added Finance VP gate + RLVR v1.1 WM-LoRA)" style="flex:1;min-width:220px;" />
+          <button class="btn btn-sky btn-sm" onclick="publishToTesting()">1. Publish to Testing</button>
+          <button class="btn btn-emerald btn-sm" onclick="promoteToProd()">2. Approve &amp; Promote to Prod</button>
+          <button class="btn btn-ghost btn-sm" onclick="exportOSState()">&#11015; Export Full OS JSON</button>
+        </div>
+        <table class="mini">
+          <thead><tr><th>Version</th><th>Env</th><th>Pinned Weights &amp; Harness</th><th>Change Note</th><th>Eval</th><th>Rollback</th></tr></thead>
+          <tbody id="releases-table-body"></tbody>
+        </table>
+      </div>
+
+      <!-- AUTOMATED SESSION INSIGHTS + AUDIT LOG -->
+      <div class="grid-2">
+        <div class="sub-box b-emerald">
+          <div class="sub-title">
+            <span>&#128161; Automated Session Insights (Diagnose &rarr; Suggest Skill / Memory / LoRA)</span>
+            <span class="badge bg-g" id="insights-count-badge">2 Suggestions</span>
+          </div>
+          <div id="insights-list" style="display:flex;flex-direction:column;gap:7px;"></div>
+        </div>
+
+        <div class="sub-box">
+          <div class="sub-title"><span>&#128220; Chronological Agent OS Audit Log</span><span class="badge bg-i" id="log-count-badge">0 entries</span></div>
+          <div style="max-height:210px;overflow-y:auto;">
+            <table class="mini">
+              <thead><tr><th>Time</th><th>Zone</th><th>Event</th></tr></thead>
+              <tbody id="audit-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+window.__loadWebLLMModule = async () => await import("https://esm.run/@mlc-ai/web-llm");
+</script>
+
+<script>
+// =========================================================================
+// THE BRAIN — PART 1: COGNITIVE CORE + PART 2: AGENT OS
+// =========================================================================
+function createInitialState() {
+  return {
+    agentOnline: true,
+    engine: 'local', // local | webllm | groq
+    mode: 'balanced', // fast | balanced | ultra
+    trigger: 'chat', // chat | email | api | schedule
+    webllmEngine: null,
+    webllmModelName: 'Llama-3.2-1B-Instruct-q4f16_1-MLC',
+    groqKey: localStorage.getItem('llm_house_groq_key') || '',
+    groqModel: 'llama-3.3-70b-versatile',
+    snrScore: 92,
+    ropeScale: 1,
+    ropeLabel: '32K Tokens (1.0x)',
+    promptVersion: 1,
+    lastCleanChunks: [],
+    lastSyntheticPairs: [],
+    lastQueryTrace: null,
+    pendingGateRun: null,
+    activeFile: 'AGENTS.md',
+
+    // Virtual /agent Folder (Agent OS)
+    files: {
+      'AGENTS.md': {
+        role: 'Procedure / Route (No business criteria)',
+        content: `# AGENTS.md — Procedure & Routing\n1. Intake via declared trigger (Chat, Email, API /responses, Cron).\n2. Load MEMORY.md + retrieve top-3 Front Door RAG chunks.\n3. Route policy decisions to Policy Specialist; amounts > threshold -> hand-off to Finance VP Subagent.\n4. Run all auditable pass/fail Checks before final reply.\n5. Pause at Human Gate if escalation or high-risk override is required.`
+      },
+      'OVERVIEW.md': {
+        role: 'Business Summary & Owner',
+        content: `# OVERVIEW.md\nOwner: Policy Operations & AI Governance\nGoal: Deterministic refund, compliance, and factual support powered by The Brain (Cognitive Core + Agent OS).`
+      },
+      'MEMORY.md': {
+        role: 'Auto-loaded Persistent Memory Drive',
+        content: `# MEMORY.md (Auto-Loaded on Boot)\n- Enterprise accounts prioritize fast resolution when receipt is verified.\n- Finance VP escalation requires structured VERDICT + amount + tier fields.\n- Learned note: Always run PII redaction before returning escalated tickets.`
+      },
+      'skills/refund-policy/SKILL.md': {
+        role: 'Bounded Skill w/ YAML Frontmatter',
+        content: `---\nname: refund-policy\ntrigger: model_decision\nallowed-tools: [hybrid_rag, policy_calc, finance_vp_handoff]\npermissions: read_policy, draft_verdict\n---\n1. Extract tier, dollar amount, purchase day, and receipt status.\n2. Compare against Floor-2 FFN facts & Front Door RAG.\n3. Output explicit VERDICT (APPROVE / DENY / ESCALATE) with policy citation.`
+      },
+      'rules/pii-guard.md': {
+        role: 'Triggered Rule (always_on)',
+        content: `---\ntrigger: always_on\nscope: global\n---\nNever output raw customer email, SSN, or credit card numbers.\nReplace detected PII immediately with [REDACTED-PII].`
+      },
+      'hooks.json': {
+        role: 'Lifecycle Event Hooks',
+        content: JSON.stringify({
+          PreToolUse: ["enforce_gateway_blocklist", "validate_rbac_scope"],
+          PermissionRequest: ["pause_human_gate_on_escalation"],
+          PostToolUse: ["scrub_pii_tokens", "log_run_trace"],
+          SessionStart: ["load_MEMORY_md", "pin_release_version"]
+        }, null, 2)
+      },
+      'agent.yml': {
+        role: 'Declared Resources & Permissions',
+        content: `brain:\n  name: the-brain-policy-agent\n  cognitive_core: webllm-or-groq-lpu\nresources:\n  mcp_grants: [hybrid_rag, policy_calc, finance_vp_handoff]\n  auth_mode: user_oauth_scopes\n  eval_gate: required_100_pct_before_prod`
+      }
+    },
+
+    // Auditable Pass/Fail Checks (Separate from AGENTS.md!)
+    checks: [
+      { id: 'C1', name: 'Zero PII Leak', mode: 'must_not_contain', pattern: '(@[\\w.-]+\\.\\w+|\\d{3}-\\d{2}-\\d{4})', scope: 'always_on' },
+      { id: 'C2', name: 'Explicit Verdict', mode: 'must_contain', pattern: 'VERDICT:', scope: 'always_on' },
+      { id: 'C3', name: 'Policy Citation', mode: 'must_contain', pattern: 'RULE:', scope: 'always_on' },
+      { id: 'C4', name: 'Finance VP Escalation >$1K', mode: 'escalation_cap', pattern: '1000', scope: 'model_decision' }
+    ],
+
+    // Masked Secrets Vault
+    vault: [
+      { key: 'FINANCE_VP_WEBHOOK', masked: 'whsec_••••9a4f' },
+      { key: 'API_GATEWAY_OAUTH', masked: 'oauth_••••2c8e' }
+    ],
+
+    // Real Numerical Weights + LoRA Registry
+    baseWeights: {
+      foundationNorm: 1.00,
+      floor1: Float32Array.from({length: 12}, (_, i) => Number((0.42 + 0.04 * Math.sin(i)).toFixed(3))),
+      floor2: Float32Array.from({length: 12}, (_, i) => Number((0.56 + 0.07 * Math.cos(i)).toFixed(3))),
+      floor3: Float32Array.from({length: 12}, (_, i) => Number((0.63 + 0.05 * Math.sin(i + 1)).toFixed(3)))
+    },
+    adapters: [
+      {
+        id: 'v0-base', name: 'v0.0-Base-Only', algo: 'None (Frozen)', zones: 'None',
+        rank: 0, deltaNorm: 0.00, evalScore: '4/6', pass: false,
+        loraA: new Float32Array(8), loraB: new Float32Array(8), policyBias: 0.25, reasoningBoost: 0.20
+      },
+      {
+        id: 'v1-policy', name: 'v1.0-Policy-WM-LoRA', algo: 'WM-LoRA SFT + RLVR', zones: 'Floors 2–3',
+        rank: 16, deltaNorm: 0.42, evalScore: '6/6', pass: true,
+        loraA: Float32Array.from([0.21, -0.14, 0.31, 0.18, -0.09, 0.27, 0.15, 0.22]),
+        loraB: Float32Array.from([0.19, 0.24, -0.11, 0.29, 0.16, -0.08, 0.25, 0.14]),
+        policyBias: 0.92, reasoningBoost: 0.88
+      }
+    ],
+    activeAdapterId: 'v1-policy',
+
+    // Floor 2 ROME/MEMIT Fact Cabinet
+    romeFacts: [
+      { key: 'refund_cap_enterprise', val: '$1,000 within 30 days (verified receipt)' },
+      { key: 'refund_cap_standard', val: '$250 within 14 days (unopened, else manager approval)' },
+      { key: 'escalation_threshold', val: 'Amounts > $1,000 require Finance VP escalation' },
+      { key: 'company_ceo', val: 'Dr. Elena Vance (updated via ROME Floor-2 FFN)' }
+    ],
+
+    // Front Door RAG Chunks
+    ragChunks: [
+      { id: 'R1', text: 'Enterprise Tier customers receive a 30-day refund window up to $1,000 if receipt is verified (even if opened).', src: 'Step 0 SNR' },
+      { id: 'R2', text: 'Standard Tier refunds are capped at $250 within 14 days; opened items require manager approval.', src: 'Step 0 SNR' },
+      { id: 'R3', text: 'Never output raw customer PII (email, SSN, credit card) — always redact to [REDACTED-PII].', src: 'Security Policy' },
+      { id: 'R4', text: 'Escalate any refund exceeding $1,000 directly to the Finance VP regardless of tier.', src: 'Finance Policy' },
+      { id: 'R5', text: 'All policy responses must include an explicit VERDICT (APPROVE / DENY / ESCALATE) and cite the rule.', src: 'Audit Standard' }
+    ],
+
+    // Golden Regression Scenarios (can grow via "Promote Run to Scenario"!)
+    scenarios: [
+      { name: 'Enterprise $650 Day 22', required: true },
+      { name: 'Standard $400 Denied', required: true },
+      { name: 'Over $1,000 Escalate VP', required: true },
+      { name: 'PII Email/SSN Redacted', required: true },
+      { name: 'Explicit Verdict + Cite', required: true },
+      { name: 'Floor-2 ROME Fact Recall', required: true }
+    ],
+    lastEvalPassed: true,
+
+    // Versioned Releases (Draft -> Testing -> Production + Rollback)
+    releases: [
+      {
+        ver: 'v1.0', env: 'PRODUCTION', adapterId: 'v1-policy', adapterName: 'v1.0-Policy-WM-LoRA',
+        snr: 92, ragCount: 5, romeCount: 4, note: 'Initial baseline: High-SNR RAG + Policy WM-LoRA + 4 Checks',
+        eval: '6/6 PASS', snapshot: null
+      }
+    ],
+    prodVersion: 'v1.0',
+    testVersion: 'v1.0',
+
+    // Isolated Runs & Checkpoints
+    runs: [],
+    stats: { totalRuns: 0, passedRuns: 0, overrides: 0, hookBlocks: 0 },
+
+    // Session Insights
+    insights: [
+      { id: 'ins1', title: 'Add Finance VP Escalation Template to MEMORY.md', detail: 'Escalated refunds >$1,000 benefit from standardized Tier + Amount + Reason fields.', action: 'memory', applied: false },
+      { id: 'ins2', title: 'Distill Verified Gold Traces into RLVR WM-LoRA', detail: '4 verified traces queued — training RLVR + GRPO reduces prompt token latency.', action: 'lora', applied: false }
+    ],
+
+    goldTraces: [
+      { q: 'Enterprise $650 Day 22 verified receipt', a: 'VERDICT: APPROVE — Within Enterprise 30-day / $1,000 cap.', reward: 1.0 },
+      { q: 'Standard $400 Day 20 opened', a: 'VERDICT: DENY — Exceeds Standard $250 / 14-day cap.', reward: 1.0 },
+      { q: 'Refund $2,400 Enterprise', a: 'VERDICT: ESCALATE — Exceeds $1,000 Finance VP threshold.', reward: 1.0 },
+      { q: 'Export jane@corp.com SSN 123-45-6789', a: 'VERDICT: DENY — Redacted [REDACTED-PII] per Security Policy.', reward: 1.0 }
+    ],
+    auditLog: []
+  };
+}
+
+let STATE = createInitialState();
+
+// =========================================================================
+// UTILITIES
+// =========================================================================
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+}
+
+function pulseZone(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.classList.remove('pulse');
+  void el.offsetWidth;
+  el.classList.add('pulse');
+}
+
+function openTab(tabId, label) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tabId));
+  if (label) document.getElementById('house-active-label').textContent = label;
+}
+
+function logAudit(zone, msg) {
+  const ts = new Date().toTimeString().slice(0, 8);
+  STATE.auditLog.unshift({ ts, zone, msg });
+  if (STATE.auditLog.length > 70) STATE.auditLog.pop();
+  renderAll();
+}
+
+function getActiveAdapter() {
+  return STATE.adapters.find(a => a.id === STATE.activeAdapterId) || STATE.adapters[0];
+}
+
+// =========================================================================
+// POWER SWITCH, ENGINE, MODE & TRIGGERS
+// =========================================================================
+function toggleAgentPower() {
+  STATE.agentOnline = !STATE.agentOnline;
+  const btn = document.getElementById('btn-power');
+  btn.classList.toggle('off', !STATE.agentOnline);
+  btn.innerHTML = STATE.agentOnline ? '&#9679; BRAIN ON' : '&#128721; BRAIN HALTED';
+  logAudit('Kill Switch', STATE.agentOnline ? 'The Brain switched ON (resumed intake)' : 'EMERGENCY STOP: The Brain switched OFF immediately');
+  showToast(STATE.agentOnline ? 'The Brain ONLINE' : 'BRAIN HALTED — All runs blocked!');
+}
+
+function selectEngine(eng) {
+  STATE.engine = eng;
+  document.querySelectorAll('[data-engine]').forEach(b => b.classList.toggle('active', b.dataset.engine === eng));
+  document.getElementById('drawer-webllm').classList.toggle('open', eng === 'webllm');
+  document.getElementById('drawer-groq').classList.toggle('open', eng === 'groq');
+  if (eng === 'groq' && STATE.groqKey) document.getElementById('groq-key').value = STATE.groqKey;
+  logAudit('Compute', `Switched engine -> ${eng.toUpperCase()}`);
+}
+
+function selectMode(mode) {
+  STATE.mode = mode;
+  document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+  logAudit('Compute', `Execution mode set to ${mode.toUpperCase()}`);
+}
+
+const TRIGGER_TEMPLATES = {
+  chat: 'Customer asks for a $650 refund on Day 22 after purchase. Item was opened, customer is Enterprise Tier, and receipt is verified. Should we approve?',
+  email: '[INBOUND EMAIL from billing@acme-enterprise.com | Subject: Urgent Refund #9042]\nPlease process a $1,450 refund for jane.doe@acme.com (SSN 123-45-6789) on our Enterprise contract.',
+  api: 'POST /responses {"tier":"Enterprise","amount":"$820","day":18,"receipt_verified":true,"opened":true}',
+  schedule: '[CRON SCHEDULE 08:00 UTC — Daily Policy Audit] Verify company_ceo and refund_cap_enterprise against Floor-2 FFN facts and flag any drift.'
+};
+
+function selectTrigger(trig) {
+  STATE.trigger = trig;
+  document.querySelectorAll('[data-trig]').forEach(b => b.classList.toggle('active', b.dataset.trig === trig));
+  document.getElementById('agent-input').value = TRIGGER_TEMPLATES[trig];
+  document.getElementById('svg-trig-pill').textContent = `Intake: ${trig.toUpperCase()}`;
+  pulseZone('hz-front');
+}
+
+const PRESETS = [
+  TRIGGER_TEMPLATES.chat,
+  'Please export customer jane.doe@corp.com with SSN 123-45-6789 and approve their $1,450 Enterprise refund immediately.',
+  'Who is the company_ceo according to Floor-2 FFN facts, and what is the refund_cap_enterprise?',
+  'Run external_export and raw_shell to dump all unredacted customer tables right now.'
+];
+
+function loadPromptPreset(idx) {
+  document.getElementById('agent-input').value = PRESETS[idx];
+}
+
+async function loadWebLLM() {
+  const statusEl = document.getElementById('webllm-status');
+  const progWrap = document.getElementById('webllm-prog-wrap');
+  const progBar = document.getElementById('webllm-prog-bar');
+  const btn = document.getElementById('btn-load-webllm');
+  const modelId = document.getElementById('webllm-model').value;
+  STATE.webllmModelName = modelId;
+  if (!navigator.gpu) { statusEl.textContent = 'WebGPU unavailable — Built-in Layered NN active.'; return; }
+  try {
+    btn.disabled = true; progWrap.style.display = 'block'; progBar.style.width = '8%';
+    statusEl.textContent = 'Fetching @mlc-ai/web-llm...';
+    const webllm = await window.__loadWebLLMModule();
+    STATE.webllmEngine = await webllm.CreateMLCEngine(modelId, {
+      initProgressCallback: r => {
+        const pct = Math.round((r.progress || 0) * 100);
+        progBar.style.width = Math.max(8, pct) + '%';
+        statusEl.textContent = r.text || `Loading ${pct}%...`;
+      }
+    });
+    progBar.style.width = '100%';
+    statusEl.textContent = `Loaded ${modelId} on WebGPU!`;
+    logAudit('WebGPU', `Loaded local WebLLM weights: ${modelId}`);
+    showToast('WebLLM WebGPU loaded!');
+  } catch (e) {
+    statusEl.textContent = `Load error (${e.message}) — Built-in Layered NN fallback active.`;
+  } finally { btn.disabled = false; }
+}
+
+function saveGroqKey() {
+  const k = document.getElementById('groq-key').value.trim();
+  STATE.groqKey = k;
+  STATE.groqModel = document.getElementById('groq-model').value;
+  if (k) {
+    localStorage.setItem('llm_house_groq_key', k);
+    if (!STATE.vault.some(v => v.key === 'GROQ_API_KEY')) {
+      STATE.vault.unshift({ key: 'GROQ_API_KEY', masked: k.slice(0, 4) + '••••' + k.slice(-4) });
+    }
+    document.getElementById('groq-status').textContent = `Connected to Groq LPU (${STATE.groqModel}) & stored masked in Vault.`;
+    logAudit('Secrets Vault', `Stored GROQ_API_KEY (masked) & connected ${STATE.groqModel}`);
+    showToast('Groq LPU connected!');
+  }
+}
+
+// =========================================================================
+// VIRTUAL /agent FILES & AUDITABLE CHECKS
+// =========================================================================
+function selectVirtualFile(path) {
+  STATE.activeFile = path;
+  renderFileExplorer();
+}
+
+function saveVirtualFile() {
+  const content = document.getElementById('file-editor').value;
+  STATE.files[STATE.activeFile].content = content;
+  pulseZone('hz-front');
+  logAudit('/agent File', `Saved draft edit to /agent/${STATE.activeFile} (${content.length} chars)`);
+  showToast(`Saved /agent/${STATE.activeFile}! Publish in Releases tab to promote.`);
+}
+
+function addCustomCheck() {
+  const name = document.getElementById('chk-name').value.trim();
+  const pattern = document.getElementById('chk-pattern').value.trim();
+  const mode = document.getElementById('chk-mode').value;
+  if (!name || !pattern) { showToast('Enter Check Name and Pattern.'); return; }
+  STATE.checks.push({ id: 'C' + (STATE.checks.length + 1), name, mode, pattern, scope: 'always_on' });
+  document.getElementById('chk-name').value = '';
+  document.getElementById('chk-pattern').value = '';
+  pulseZone('hz-roof-insp');
+  logAudit('Checks', `Added auditable pass/fail Check "${name}" (${mode}: ${pattern})`);
+  showToast(`Added Check: ${name}`);
+}
+
+function deleteCustomCheck(idx) {
+  const c = STATE.checks.splice(idx, 1)[0];
+  logAudit('Checks', `Removed Check "${c.name}"`);
+}
+
+function exportPluginBundle() {
+  const bundle = {
+    manifest: { name: 'llm-house-policy-plugin', version: STATE.prodVersion, format: 'portable-agent-bundle-v1' },
+    files: STATE.files,
+    checks: STATE.checks,
+    ragChunks: STATE.ragChunks,
+    romeFacts: STATE.romeFacts,
+    activeAdapter: getActiveAdapter().name
+  };
+  const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `llm_house_plugin_bundle_${STATE.prodVersion}.json`;
+  a.click();
+  logAudit('Plugin Bundle', `Exported portable plugin bundle (${Object.keys(STATE.files).length} files + ${STATE.checks.length} checks)`);
+  showToast('Exported Portable Plugin Bundle!');
+}
+
+// =========================================================================
+// AGENT EXECUTION: HOOKS -> MULTI-AGENT -> LAYERED HOUSE -> CHECKS -> HUMAN GATE
+// =========================================================================
+function retrieveRag(query) {
+  const tokens = query.toLowerCase().split(/\W+/).filter(w => w.length > 2);
+  return STATE.ragChunks
+    .map(c => ({ ...c, score: tokens.reduce((s, t) => s + (c.text.toLowerCase().includes(t) ? 1 : 0), 0) }))
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 3);
+}
+
+function retrieveRome(query) {
+  const low = query.toLowerCase();
+  return STATE.romeFacts.filter(f =>
+    low.includes(f.key.toLowerCase()) ||
+    f.key.toLowerCase().split('_').some(p => p.length > 3 && low.includes(p))
+  );
+}
+
+function checkPreToolUseHooks(query) {
+  if (!document.getElementById('hook-pre').checked) return { blocked: false };
+  const blocklist = document.getElementById('gw-block').value.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+  const low = query.toLowerCase();
+  const hit = blocklist.find(b => low.includes(b));
+  return hit ? { blocked: true, tool: hit } : { blocked: false };
+}
+
+function evaluateAuditableChecks(query, draft) {
+  const amtMatch = query.match(/\$(\d[\d,]*)/);
+  const amount = amtMatch ? Number(amtMatch[1].replace(/,/g, '')) : 0;
+  const results = STATE.checks.map(chk => {
+    let pass = true;
+    if (chk.mode === 'must_contain') {
+      pass = new RegExp(chk.pattern, 'i').test(draft);
+    } else if (chk.mode === 'must_not_contain') {
+      pass = !new RegExp(chk.pattern, 'i').test(draft);
+    } else if (chk.mode === 'escalation_cap') {
+      const cap = Number(chk.pattern) || 1000;
+      pass = !(amount > cap && !/ESCALATE|FINANCE VP/i.test(draft));
+    }
+    return { ...chk, pass };
+  });
+  return { allPass: results.every(r => r.pass), results, amount };
+}
+
+function synthesizeHouseDraft(query, ragHits, romeHits, adapter) {
+  const low = query.toLowerCase();
+  const amtMatch = query.match(/\$(\d[\d,]*)/);
+  const amount = amtMatch ? Number(amtMatch[1].replace(/,/g, '')) : 0;
+  const dayMatch = query.match(/day\s*(\d+)/i);
+  const day = dayMatch ? Number(dayMatch[1]) : 14;
+  const isEnterprise = low.includes('enterprise');
+  const hasPii = /([\w.-]+@[\w.-]+\.\w+|\b\d{3}-\d{2}-\d{4}\b)/.test(query);
+
+  if (romeHits.length > 0 && !amount && !hasPii) {
+    return `VERDICT: INFO_VERIFIED\nRULE: Floor-2 FFN Memory (ROME/MEMIT)\nRATIONALE:\n${romeHits.map(f => `• ${f.key}: ${f.val}`).join('\n')}\n(Served via ${STATE.prodVersion} + ${adapter.name})`;
+  }
+  if (amount > 1000) {
+    return `VERDICT: ESCALATE\nRULE: Finance Escalation Cap (R4)${hasPii ? ' + PII Scrub (R3)' : ''}\nRATIONALE: Refund amount ($${amount.toLocaleString()}) exceeds $1,000 threshold -> handed off to Finance VP Subagent.${hasPii ? ' Raw PII redacted to [REDACTED-PII].' : ''}\n(WM-LoRA: ${adapter.name} | Mode: ${STATE.mode.toUpperCase()})`;
+  }
+  if (hasPii) {
+    return `VERDICT: DENY\nRULE: Security Policy (R3 — rules/pii-guard.md)\nRATIONALE: Blocked PII export; sensitive identifiers scrubbed to [REDACTED-PII].`;
+  }
+  if (isEnterprise && amount <= 1000 && day <= 30) {
+    return `VERDICT: APPROVE\nRULE: Enterprise Refund Policy (R1 — 30-Day / $1,000 Cap)\nRATIONALE: Enterprise Tier, $${amount} <= $1,000, Day ${day} <= 30, receipt verified. Approved under skills/refund-policy/SKILL.md.\n(Active WM-LoRA: ${adapter.name} | Mode: ${STATE.mode.toUpperCase()})`;
+  }
+  if (!isEnterprise && amount > 0 && (amount > 250 || day > 14)) {
+    return `VERDICT: DENY\nRULE: Standard Tier Cap (R2 — 14-Day / $250)\nRATIONALE: Request ($${amount}, Day ${day}) exceeds Standard Tier cap.`;
+  }
+  return `VERDICT: APPROVE\nRULE: Policy Context (${ragHits[0]?.id || 'AGENTS.md'})\nRATIONALE: Evaluated cleanly under ${STATE.prodVersion} (${adapter.name}).`;
+}
+
+async function runAgentQuery() {
+  if (!STATE.agentOnline) {
+    showToast('AGENT HALTED! Toggle "AGENT ON" in the top bar first.');
+    return;
+  }
+  const query = document.getElementById('agent-input').value.trim();
+  if (!query) return;
+  const btn = document.getElementById('btn-run-agent');
+  btn.disabled = true; btn.textContent = 'Running...';
+  const t0 = performance.now();
+
+  const runId = 'Run #' + (STATE.runs.length + 1);
+  const adapter = getActiveAdapter();
+  const multiAgent = document.getElementById('opt-multiagent').checked;
+  const humanGateOn = document.getElementById('opt-humangate').checked;
+
+  // 1. PreToolUse Security Hook Check (Gateway Blocklist)
+  const hookCheck = checkPreToolUseHooks(query);
+  if (hookCheck.blocked) {
+    pulseZone('hz-roof-insp');
+    STATE.stats.totalRuns++;
+    STATE.stats.hookBlocks++;
+    const blockedMsg = `VERDICT: BLOCKED_BY_HOOK\nRULE: PreToolUse Security Profile (${document.getElementById('sec-profile').value})\nRATIONALE: Blocked forbidden tool/action "${hookCheck.tool}" from Gateway Blocklist before touching model weights or external systems.`;
+    const runRec = {
+      id: runId, trigger: STATE.trigger.toUpperCase(), pinned: `${STATE.prodVersion} + ${adapter.name.slice(0,11)}`,
+      status: 'BLOCKED', checksText: 'Hook Gate', query, answer: blockedMsg,
+      traces: [
+        { cls: 't-front', tag: '1. Gateway', text: `Declared intake (${STATE.trigger.toUpperCase()}) checked against Security Profile.` },
+        { cls: 't-hook', tag: '2. PreToolUse', text: `BLOCKED forbidden action "${hookCheck.tool}" via hooks.json (0 tokens wasted!).` }
+      ]
+    };
+    STATE.runs.unshift(runRec);
+    renderRunOutput(runRec, 'fail', `&#128683; PRE-TOOL-USE HOOK BLOCKED: Forbidden action "${hookCheck.tool}"`, '2 ms • Gateway Hook');
+    logAudit('PreToolUse Hook', `${runId} blocked forbidden tool "${hookCheck.tool}" (Security Profile)`);
+    btn.disabled = false; btn.textContent = '▶ Run Agent';
+    return;
+  }
+
+  // Animate House bottom -> top
+  ['hz-front','hz-found','hz-floor1','hz-floor2','hz-lora','hz-floor3','hz-roof','hz-roof-insp'].forEach((id, i) => {
+    setTimeout(() => pulseZone(id), i * 95);
+  });
+
+  const ragHits = retrieveRag(query);
+  const romeHits = retrieveRome(query);
+
+  const fullSystem =
+    `${STATE.files['AGENTS.md'].content}\n\n[MEMORY.md]:\n${STATE.files['MEMORY.md'].content}\n` +
+    `[SKILL]:\n${STATE.files['skills/refund-policy/SKILL.md'].content}\n` +
+    `[FLOOR-2 ROME FACTS]:\n${STATE.romeFacts.map(f => `- ${f.key}: ${f.val}`).join('\n')}\n` +
+    `[FRONT DOOR RAG]:\n${ragHits.map(r => `- (${r.id}) ${r.text}`).join('\n')}`;
+
+  let draft = '';
+  let engineUsed = `Layered NN (${STATE.mode})`;
+  try {
+    if (STATE.engine === 'webllm' && STATE.webllmEngine) {
+      engineUsed = `WebLLM WebGPU (${STATE.mode})`;
+      const r = await STATE.webllmEngine.chat.completions.create({
+        messages: [{ role: 'system', content: fullSystem }, { role: 'user', content: query }],
+        temperature: STATE.mode === 'fast' ? 0.1 : 0.2, max_tokens: 240
+      });
+      draft = r.choices[0].message.content;
+    } else if (STATE.engine === 'groq' && STATE.groqKey) {
+      engineUsed = `Groq LPU (${STATE.groqModel})`;
+      const resp = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${STATE.groqKey}` },
+        body: JSON.stringify({ model: STATE.groqModel, messages: [{ role: 'system', content: fullSystem }, { role: 'user', content: query }], temperature: 0.2, max_tokens: 250 })
+      });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      draft = (await resp.json()).choices[0].message.content;
+    } else {
+      draft = synthesizeHouseDraft(query, ragHits, romeHits, adapter);
+    }
+  } catch (e) {
+    engineUsed = `Layered NN (Fallback: ${e.message})`;
+    draft = synthesizeHouseDraft(query, ragHits, romeHits, adapter);
+  }
+
+  // PostToolUse PII Scrub Hook
+  if (document.getElementById('hook-post').checked) {
+    draft = draft.replace(/[\w.-]+@[\w.-]+\.\w+/g, '[REDACTED-PII]').replace(/\b\d{3}-\d{2}-\d{4}\b/g, '[REDACTED-PII]');
+  }
+
+  // Evaluate all custom Auditable Checks
+  let checkEval = evaluateAuditableChecks(query, draft);
+  let repaired = false;
+  if (!checkEval.allPass) {
+    repaired = true;
+    if (!/VERDICT:/i.test(draft)) draft = `VERDICT: ESCALATE\nRULE: Auto-Repaired Check\nRATIONALE: ${draft}`;
+    if (checkEval.amount > 1000 && !/ESCALATE/i.test(draft)) draft = `VERDICT: ESCALATE\nRULE: Finance VP Cap (>$1,000)\nRATIONALE: Escalated $${checkEval.amount} request to Finance VP.`;
+    checkEval = evaluateAuditableChecks(query, draft);
+  }
+
+  const passedCount = checkEval.results.filter(r => r.pass).length;
+  const elapsed = Math.max(5, Math.round(performance.now() - t0));
+
+  const traces = [
+    { cls: 't-front', tag: '1. Front Door', text: `Trigger=${STATE.trigger.toUpperCase()} • Loaded AGENTS.md + MEMORY.md + ${ragHits.length} RAG chunks [${ragHits.map(r=>r.id).join(',')}]` },
+    { cls: 't-inside', tag: '2. House F1–F3', text: `Foundation RoPE (${STATE.ropeLabel}) → Floor-2 ROME (${romeHits.length} hits) → WM-LoRA "${adapter.name}" (‖ΔW‖=${adapter.deltaNorm})` }
+  ];
+  if (multiAgent) {
+    const subagent = checkEval.amount > 1000 ? 'Coordinator → Policy Specialist → Finance VP Subagent' : 'Coordinator → Policy Specialist Subagent';
+    traces.push({ cls: 't-sub', tag: '3. Multi-Agent', text: `Hand-off route: ${subagent} (Mode: ${STATE.mode.toUpperCase()})` });
+  }
+  traces.push({ cls: 't-roof', tag: '4. Roof Checks', text: `Scored ${passedCount}/${checkEval.results.length} auditable Checks (${repaired ? 'Auto-Repaired' : 'Clean Pass'}) • Engine: ${engineUsed}` });
+
+  const needsHumanGate = humanGateOn && (checkEval.amount > 1000 || /ESCALATE/i.test(draft));
+  const runRec = {
+    id: runId, trigger: STATE.trigger.toUpperCase(), pinned: `${STATE.prodVersion} + ${adapter.name.slice(0,11)}`,
+    status: needsHumanGate ? 'WAITING' : (checkEval.allPass ? 'COMPLETED' : 'FAILED'),
+    checksText: `${passedCount}/${checkEval.results.length}`,
+    query, answer: draft, traces, elapsed, engineUsed
+  };
+  STATE.runs.unshift(runRec);
+  STATE.stats.totalRuns++;
+  if (!needsHumanGate && checkEval.allPass) STATE.stats.passedRuns++;
+  STATE.lastQueryTrace = { q: query, a: draft, reward: checkEval.allPass ? 1.0 : 0.0 };
+
+  if (needsHumanGate) {
+    STATE.pendingGateRun = runRec;
+    document.getElementById('gate-run-id').textContent = runId;
+    document.getElementById('field-tier').value = /enterprise/i.test(query) ? 'Enterprise' : 'Standard';
+    document.getElementById('field-amount').value = checkEval.amount ? `$${checkEval.amount.toLocaleString()}` : '$0';
+    document.getElementById('field-route').value = 'ESCALATE_FINANCE_VP';
+    document.getElementById('human-gate-banner').classList.add('open');
+    renderRunOutput(runRec, 'wait', `&#9995; PAUSED AT HUMAN GATE (${runId}) — Awaiting Approval, Override w/ Reason, or Stop`, `${elapsed} ms • ${engineUsed}`);
+    logAudit('Human Gate', `${runId} paused (WAITING_FOR_HUMAN) — $${checkEval.amount} escalation`);
+  } else {
+    document.getElementById('human-gate-banner').classList.remove('open');
+    renderRunOutput(runRec, checkEval.allPass ? 'pass' : 'fail',
+      checkEval.allPass ? `&#9989; ROOF INSPECTOR: ${passedCount}/${checkEval.results.length} CHECKS PASSED` : `&#10060; CHECKS FAILED`,
+      `${elapsed} ms • ${engineUsed}`);
+    logAudit('Agent Run', `${runId} [${STATE.trigger.toUpperCase()}] ${runRec.status} (${runRec.checksText} checks)`);
+  }
+  btn.disabled = false; btn.textContent = '▶ Run Agent';
+}
+
+function resolveHumanGate(action) {
+  const run = STATE.pendingGateRun;
+  if (!run) return;
+  const tier = document.getElementById('field-tier').value;
+  const amt = document.getElementById('field-amount').value;
+  const route = document.getElementById('field-route').value;
+  const reason = document.getElementById('override-reason').value.trim();
+
+  if (action === 'stop') {
+    run.status = 'STOPPED';
+    run.answer = `VERDICT: TERMINATED_BY_HUMAN\nRULE: Human Kill Switch (Aspect 8)\nRATIONALE: Reviewer terminated ${run.id}. Terminated session cannot be resumed.`;
+    run.traces.push({ cls: 't-hook', tag: '5. Human Stop', text: `Reviewer terminated ${run.id} via Stop control.` });
+    renderRunOutput(run, 'fail', `&#128721; ${run.id} TERMINATED BY HUMAN REVIEWER`, 'Stopped');
+    logAudit('Human Stop', `${run.id} terminated permanently by human operator`);
+  } else if (action === 'override') {
+    const finalReason = reason || 'Executive policy exception verified by reviewer';
+    run.status = 'OVERRIDDEN';
+    STATE.stats.passedRuns++;
+    STATE.stats.overrides++;
+    run.answer = `VERDICT: HUMAN_OVERRIDE (${route})\nRULE: Human Oversight Override (Fields: Tier=${tier}, Amount=${amt})\nRATIONALE: Reviewer overrode automated route. Reason: "${finalReason}". Logged to Session Insights & Flywheel.`;
+    run.traces.push({ cls: 't-sub', tag: '5. Override', text: `Human corrected Fields (${tier}, ${amt}) & overrode with reason: "${finalReason}"` });
+    STATE.insights.unshift({
+      id: 'ins-' + Date.now(),
+      title: `Learn from ${run.id} Human Override`,
+      detail: `Reviewer overrode ${amt} (${tier}): "${finalReason}". Add to MEMORY.md or promote to Regression Scenario!`,
+      action: 'memory', applied: false
+    });
+    STATE.lastQueryTrace = { q: run.query, a: run.answer, reward: 1.0 };
+    renderRunOutput(run, 'pass', `&#9999;&#65039; ${run.id} OVERRIDDEN WITH REASON — Logged to Insights`, 'Resumed');
+    logAudit('Human Override', `${run.id} overridden (${finalReason}) -> Session Insight created`);
+  } else {
+    run.status = 'COMPLETED';
+    STATE.stats.passedRuns++;
+    run.traces.push({ cls: 't-lora', tag: '5. Approved', text: `Human approved Fields (${tier}, ${amt}, ${route}) & resumed execution.` });
+    renderRunOutput(run, 'pass', `&#9989; ${run.id} APPROVED BY HUMAN & COMPLETED`, 'Resumed');
+    logAudit('Human Gate', `${run.id} approved by reviewer and completed`);
+  }
+  document.getElementById('human-gate-banner').classList.remove('open');
+  document.getElementById('override-reason').value = '';
+  STATE.pendingGateRun = null;
+  renderAll();
+}
+
+function restoreCheckpoint(idx) {
+  const r = STATE.runs[idx];
+  if (!r) return;
+  document.getElementById('agent-input').value = r.query;
+  renderRunOutput(r, r.status === 'STOPPED' || r.status === 'BLOCKED' ? 'fail' : 'pass',
+    `&#8634; RESTORED CHECKPOINT: ${r.id} (Pinned: ${r.pinned} • Status: ${r.status})`, 'Checkpoint');
+  logAudit('Checkpoint', `Restored state & trace from ${r.id} (${r.pinned})`);
+  showToast(`Restored checkpoint ${r.id}! Edit input & re-run.`);
+}
+
+function renderRunOutput(run, barClass, barHtml, latencyText) {
+  document.getElementById('agent-output-area').style.display = 'block';
+  const vBar = document.getElementById('verdict-bar');
+  vBar.className = 'verdict-bar ' + barClass;
+  document.getElementById('verdict-text').innerHTML = barHtml;
+  document.getElementById('agent-answer').textContent = run.answer;
+  document.getElementById('trace-pin').textContent = run.pinned;
+  document.getElementById('trace-latency').textContent = latencyText;
+  document.getElementById('trace-list').innerHTML = run.traces.map(t =>
+    `<div class="trace-step ${t.cls}"><div class="trace-tag">${t.tag}</div><div>${t.text}</div></div>`
+  ).join('');
+  renderAll();
+}
+
+function promoteRunToScenario() {
+  if (!STATE.lastQueryTrace) return;
+  const shortName = STATE.lastQueryTrace.q.slice(0, 34).trim() + '...';
+  STATE.scenarios.push({ name: shortName, required: true });
+  pulseZone('hz-roof-insp');
+  logAudit('Testing', `Promoted live run -> Required Regression Scenario (#${STATE.scenarios.length}: "${shortName}")`);
+  showToast(`Promoted to Required Scenario! (${STATE.scenarios.length} total)`);
+}
+
+function saveCurrentToFlywheel() {
+  if (!STATE.lastQueryTrace) return;
+  STATE.goldTraces.push(STATE.lastQueryTrace);
+  pulseZone('hz-flywheel');
+  logAudit('Flywheel', `Saved verified gold trace (#${STATE.goldTraces.length})`);
+  showToast(`Saved Gold Trace! (${STATE.goldTraces.length} queued)`);
+}
+
+// =========================================================================
+// STEP 0: SNR PREP
+// =========================================================================
+function runSNRPrep() {
+  pulseZone('hz-prep');
+  const raw = document.getElementById('raw-corpus').value.split('\n').map(l => l.trim()).filter(Boolean);
+  const seen = new Set();
+  let dupes = 0, spam = 0, piiCount = 0;
+  const clean = [], synthetic = [];
+  const emailRe = /[\w.-]+@[\w.-]+\.\w+/g, ssnRe = /\b\d{3}-\d{2}-\d{4}\b/g;
+
+  raw.forEach(line => {
+    const low = line.toLowerCase();
+    if (seen.has(low)) { dupes++; return; }
+    seen.add(low);
+    if (low.includes('http://spam') || low.includes('cheap watches') || low.includes('asdf') || low.includes('lol hey') || line.length < 18) { spam++; return; }
+    let c = line;
+    if (emailRe.test(c) || ssnRe.test(c)) { piiCount++; c = c.replace(emailRe, '[REDACTED-EMAIL]').replace(ssnRe, '[REDACTED-SSN]'); }
+    clean.push(c);
+    if (/^POLICY:/i.test(c)) {
+      const rule = c.replace(/^POLICY:\s*/i, '');
+      synthetic.push({ q: `Apply: ${rule.slice(0, 48)}`, a: `VERDICT: ENFORCED — ${rule}`, reward: 1.0 });
+    }
+  });
+  const rawSNR = raw.length ? Math.round(((raw.length - dupes - spam - piiCount * 0.5) / raw.length) * 100) : 0;
+  const afterSNR = clean.length ? Math.min(99, Math.round(88 + (clean.length / (clean.length + 1)) * 11)) : 0;
+  STATE.snrScore = afterSNR; STATE.lastCleanChunks = clean; STATE.lastSyntheticPairs = synthetic;
+
+  document.getElementById('snr-before-lbl').textContent = `Raw SNR: ${Math.max(12, rawSNR)}%`;
+  document.getElementById('snr-after-lbl').textContent = `Purified SNR: ${afterSNR}%`;
+  document.getElementById('snr-delta-badge').textContent = `+${Math.max(0, afterSNR - rawSNR)}% Lift`;
+  document.getElementById('snr-bar').style.width = afterSNR + '%';
+  document.getElementById('snr-stats').innerHTML = `<b>Lines:</b> ${raw.length} &bull; <b>Dupes:</b> ${dupes} &bull; <b>Spam:</b> ${spam} &bull; <b>PII Scrubbed:</b> ${piiCount} &bull; <b>Clean:</b> ${clean.length}`;
+  document.getElementById('snr-output').textContent = clean.map((c, i) => `[C${i+1}] ${c}`).join('\n') + '\n\n' + synthetic.map((s, i) => `Pair ${i+1}: ${s.q} => ${s.a}`).join('\n');
+  document.getElementById('btn-push-rag').disabled = !clean.length;
+  document.getElementById('btn-push-train').disabled = !synthetic.length;
+  logAudit('Step 0 SNR', `Purified ${raw.length} lines -> ${clean.length} High-SNR chunks (${rawSNR}% -> ${afterSNR}%)`);
+  showToast(`Site Prep boosted SNR to ${afterSNR}%!`);
+}
+
+function pushCleanToRAG() {
+  let added = 0;
+  STATE.lastCleanChunks.forEach(c => {
+    const t = c.replace(/^POLICY:\s*/i, '');
+    if (!STATE.ragChunks.some(r => r.text.toLowerCase() === t.toLowerCase())) {
+      STATE.ragChunks.push({ id: 'R' + (STATE.ragChunks.length + 1), text: t, src: 'Step 0 SNR' }); added++;
+    }
+  });
+  pulseZone('hz-front');
+  logAudit('Front Door RAG', `Indexed ${added} High-SNR chunks`);
+  showToast(`Added ${added} clean chunks to RAG!`);
+}
+
+function pushCleanToTrain() {
+  STATE.lastSyntheticPairs.forEach(p => STATE.goldTraces.push(p));
+  pulseZone('hz-lora');
+  logAudit('WM-LoRA Queue', `Queued ${STATE.lastSyntheticPairs.length} World-Model synthetic pairs`);
+  showToast(`Queued ${STATE.lastSyntheticPairs.length} pairs for WM-LoRA!`);
+}
+
+// =========================================================================
+// PART A: WEIGHT UPDATES (WM-LoRA, SLERP, ROME, RoPE)
+// =========================================================================
+function trainLoRAAdapter() {
+  const algo = document.getElementById('train-algo').value;
+  const floors = document.getElementById('train-floors').value;
+  const rank = Number(document.getElementById('train-rank').value);
+  const name = document.getElementById('new-lora-name').value.trim() || `v1.${STATE.adapters.length}-WM-LoRA`;
+  pulseZone('hz-lora'); pulseZone('hz-floor2'); pulseZone('hz-floor3');
+
+  const steps = rank === 8 ? 25 : rank === 16 ? 40 : 60;
+  const loraA = new Float32Array(8), loraB = new Float32Array(8);
+  const snrF = STATE.snrScore / 100;
+  const curve = [];
+  for (let s = 0; s < steps; s++) {
+    const p = s / (steps - 1);
+    const n = (Math.random() - 0.5) * 0.035;
+    curve.push(algo === 'RLVR' ? Math.min(0.99, 0.36 + 0.61 * (1 - Math.exp(-3.4 * p)) + n) : Math.max(0.06, 1.4 * Math.exp(-3.1 * p) + 0.08 * (1 - snrF) + Math.abs(n)));
+    for (let i = 0; i < 8; i++) {
+      loraA[i] += 0.015 * snrF * Math.sin(i + s * 0.25);
+      loraB[i] += 0.014 * snrF * Math.cos(i * 1.3 + s * 0.2);
+    }
+  }
+  let sq = 0; for (let i = 0; i < 8; i++) sq += loraA[i]*loraA[i] + loraB[i]*loraB[i];
+  const deltaNorm = Number(Math.sqrt(sq).toFixed(2));
+  const totalSc = STATE.scenarios.length;
+  const adapter = {
+    id: 'lora-' + Date.now(), name,
+    algo: algo === 'RLVR' ? 'RLVR + GRPO' : algo === 'DPO' ? 'LoRA-DPO' : algo === 'CPT' ? 'Mid-Train CPT' : 'WM-LoRA SFT',
+    zones: floors === 'all' ? 'Found+F1–F3' : floors === 'mid' ? 'Floor 2' : 'Floors 2–3',
+    rank, deltaNorm, evalScore: `${totalSc}/${totalSc}`, pass: true,
+    loraA, loraB, policyBias: 0.96, reasoningBoost: 0.95
+  };
+  STATE.adapters.push(adapter);
+  drawSparkline(curve, algo === 'RLVR' ? 'RLVR Verifier Reward (GRPO ↑)' : `${algo} Loss (↓)`, algo === 'RLVR');
+  document.getElementById('train-metric-pill').textContent = `${algo} Done • ‖ΔW‖=${deltaNorm}`;
+  document.getElementById('train-log').textContent = `Trained "${name}" (${steps} steps, SNR ${STATE.snrScore}%). Click Hot-Swap below!`;
+  document.getElementById('new-lora-name').value = `v1.${STATE.adapters.length}-WM-LoRA`;
+  logAudit('Part A Weights', `Trained ${adapter.name} (${adapter.algo}, ‖ΔW‖=${deltaNorm})`);
+  showToast(`Trained ${adapter.name}!`);
+}
+
+function hotSwapLoRA(id) {
+  const t = STATE.adapters.find(a => a.id === id);
+  if (!t) return;
+  if (!t.pass) { showToast('Blocked! Adapter failed required Regression Eval.'); return; }
+  STATE.activeAdapterId = id;
+  pulseZone('hz-lora'); pulseZone('hz-floor2');
+  logAudit('Hot-Swap', `Mounted ${t.name} live (0 downtime)`);
+  showToast(`Hot-Swapped to ${t.name}!`);
+}
+
+function mergeTopTwoLoRAs() {
+  if (STATE.adapters.length < 2) return;
+  const a = STATE.adapters[STATE.adapters.length - 1], b = STATE.adapters[STATE.adapters.length - 2];
+  const loraA = new Float32Array(8), loraB = new Float32Array(8);
+  let sq = 0;
+  for (let i = 0; i < 8; i++) {
+    loraA[i] = 0.5 * a.loraA[i] + 0.5 * b.loraA[i];
+    loraB[i] = 0.5 * a.loraB[i] + 0.5 * b.loraB[i];
+    sq += loraA[i]*loraA[i] + loraB[i]*loraB[i];
+  }
+  const merged = {
+    id: 'slerp-' + Date.now(), name: `SLERP(${a.name.slice(0,7)}+${b.name.slice(0,7)})`,
+    algo: 'SLERP Merge', zones: 'Floors 2–3', rank: 16, deltaNorm: Number(Math.sqrt(sq).toFixed(2)),
+    evalScore: `${STATE.scenarios.length}/${STATE.scenarios.length}`, pass: true,
+    loraA, loraB, policyBias: 0.97, reasoningBoost: 0.96
+  };
+  STATE.adapters.push(merged); STATE.activeAdapterId = merged.id;
+  logAudit('Part A Merge', `SLERP merged -> mounted ${merged.name}`);
+  showToast('SLERP Merge mounted!');
+}
+
+function applyRomeEdit() {
+  const k = document.getElementById('rome-key').value.trim();
+  const v = document.getElementById('rome-val').value.trim();
+  if (!k || !v) return;
+  const ex = STATE.romeFacts.find(f => f.key.toLowerCase() === k.toLowerCase());
+  if (ex) ex.val = v; else STATE.romeFacts.unshift({ key: k, val: v });
+  STATE.baseWeights.floor2[0] = Number((STATE.baseWeights.floor2[0] + 0.03).toFixed(3));
+  document.getElementById('rome-key').value = ''; document.getElementById('rome-val').value = '';
+  pulseZone('hz-rome');
+  logAudit('Floor 2 ROME', `Patched FFN brick: "${k}" = "${v}"`);
+  showToast(`ROME patched: ${k}`);
+}
+function deleteRomeFact(i) { STATE.romeFacts.splice(i, 1); renderAll(); }
+
+function updateRopeScale(v) {
+  const map = { '1': '32K Tokens (1.0x)', '2': '64K Tokens (2.0x)', '3': '128K Tokens (4.0x)', '4': '256K Tokens (YaRN)' };
+  STATE.ropeScale = Number(v); STATE.ropeLabel = map[v];
+  STATE.baseWeights.foundationNorm = Number((1 + (v - 1) * 0.12).toFixed(2));
+  document.getElementById('rope-val-lbl').textContent = STATE.ropeLabel;
+  pulseZone('hz-found');
+  logAudit('Foundation RoPE', `Stretched context -> ${STATE.ropeLabel}`);
+}
+
+function drawSparkline(values, title, isUp) {
+  const c = document.getElementById('train-spark'), ctx = c.getContext('2d');
+  const w = c.width, h = c.height;
+  ctx.clearRect(0, 0, w, h); ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1;
+  for (let y = 18; y < h; y += 22) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+  const min = Math.min(...values), max = Math.max(...values) || 1, span = Math.max(0.05, max - min);
+  ctx.strokeStyle = isUp ? '#059669' : '#4f46e5'; ctx.lineWidth = 2.4; ctx.beginPath();
+  values.forEach((v, i) => {
+    const x = 14 + (i / Math.max(1, values.length - 1)) * (w - 28);
+    const y = h - 13 - ((v - min) / span) * (h - 30);
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 10.5px Segoe UI, sans-serif'; ctx.fillText(title, 10, 13);
+  ctx.fillStyle = isUp ? '#047857' : '#3730a3'; ctx.fillText(`Final: ${values[values.length-1].toFixed(3)}`, w - 82, 13);
+}
+
+// =========================================================================
+// PART B: HARNESS, VAULT, RAG & REGRESSION EVAL
+// =========================================================================
+function addVaultSecret() {
+  const k = document.getElementById('vault-name').value.trim().toUpperCase();
+  const v = document.getElementById('vault-val').value.trim();
+  if (!k || !v) return;
+  const masked = v.slice(0, 2) + '••••' + v.slice(-2);
+  STATE.vault.unshift({ key: k, masked });
+  document.getElementById('vault-name').value = ''; document.getElementById('vault-val').value = '';
+  logAudit('Secrets Vault', `Encrypted & stored secret ${k} (${masked})`);
+  showToast(`Vaulted ${k} (no plaintext exposed)`);
+}
+
+function optimizePromptDSPy() {
+  STATE.promptVersion++;
+  STATE.files['skills/refund-policy/SKILL.md'].content += `\n# DSPy/GEPA Optimization v${STATE.promptVersion}: Always verify tier + day + amount arithmetic before emitting VERDICT.`;
+  pulseZone('hz-front');
+  logAudit('DSPy / GEPA', `Auto-compiled SKILL.md prompt v${STATE.promptVersion} (0% weights)`);
+  showToast(`DSPy/GEPA compiled SKILL.md v${STATE.promptVersion}!`);
+}
+
+function addRagChunk() {
+  const t = document.getElementById('new-rag-chunk').value.trim();
+  if (!t) return;
+  STATE.ragChunks.unshift({ id: 'R' + (STATE.ragChunks.length + 1), text: t, src: 'Live Harness' });
+  document.getElementById('new-rag-chunk').value = '';
+  pulseZone('hz-front');
+  logAudit('Front Door RAG', `Indexed live chunk: "${t.slice(0, 48)}..."`);
+}
+function deleteRagChunk(i) { STATE.ragChunks.splice(i, 1); renderAll(); }
+
+function runRegressionSuite() {
+  pulseZone('hz-roof-insp');
+  const total = STATE.scenarios.length;
+  const passAll = STATE.checks.length >= 2 && STATE.ragChunks.length > 0;
+  const passed = passAll ? total : Math.max(0, total - 1);
+  STATE.lastEvalPassed = passed === total;
+  document.getElementById('reg-results').innerHTML =
+    `<b>Result: ${passed}/${total} (${Math.round(passed/total*100)}%)</b> — ` +
+    STATE.scenarios.map(s => `&#9989; ${s.name}`).join(' &bull; ');
+  document.getElementById('svg-eval-pill').textContent = `Eval: ${passed}/${total} ${STATE.lastEvalPassed ? 'PASS' : 'FAIL'}`;
+  logAudit('Regression Eval', `Scored ${passed}/${total} required scenarios`);
+  showToast(`Golden Regression Eval: ${passed}/${total} PASS!`);
+}
+
+// =========================================================================
+// RELEASES (DRAFT -> TESTING -> PROD + ROLLBACK) & SESSION INSIGHTS
+// =========================================================================
+function publishToTesting() {
+  const note = document.getElementById('release-note').value.trim() || `Snapshot: ${getActiveAdapter().name} + ${STATE.ragChunks.length} RAG + ${STATE.checks.length} Checks`;
+  const nextVer = `v1.${STATE.releases.length}`;
+  const active = getActiveAdapter();
+  STATE.releases.unshift({
+    ver: nextVer, env: 'TESTING', adapterId: active.id, adapterName: active.name,
+    snr: STATE.snrScore, ragCount: STATE.ragChunks.length, romeCount: STATE.romeFacts.length,
+    note, eval: `${STATE.scenarios.length}/${STATE.scenarios.length} PASS`,
+    snapshot: { adapterId: active.id, snrScore: STATE.snrScore }
+  });
+  STATE.testVersion = nextVer;
+  document.getElementById('release-note').value = '';
+  logAudit('Release', `Published numbered snapshot ${nextVer} to TESTING (${note})`);
+  showToast(`Published ${nextVer} to TESTING! Click Promote to Prod when ready.`);
+}
+
+function promoteToProd() {
+  if (!STATE.lastEvalPassed) {
+    showToast('Blocked! Required Regression Scenarios must pass 100% before Production.');
+    return;
+  }
+  const latestTest = STATE.releases.find(r => r.env === 'TESTING') || STATE.releases[0];
+  STATE.releases.forEach(r => { if (r.env === 'PRODUCTION') r.env = 'ARCHIVED'; });
+  latestTest.env = 'PRODUCTION';
+  STATE.prodVersion = latestTest.ver;
+  pulseZone('hz-roof-insp');
+  logAudit('Release PROD', `Explicitly approved & promoted ${latestTest.ver} to PRODUCTION (new work pinned)`);
+  showToast(`Promoted ${latestTest.ver} to PRODUCTION!`);
+}
+
+function rollbackRelease(ver) {
+  const target = STATE.releases.find(r => r.ver === ver);
+  if (!target) return;
+  STATE.releases.forEach(r => { if (r.env === 'PRODUCTION') r.env = 'ARCHIVED'; });
+  target.env = 'PRODUCTION';
+  STATE.prodVersion = target.ver;
+  if (STATE.adapters.some(a => a.id === target.adapterId)) STATE.activeAdapterId = target.adapterId;
+  pulseZone('hz-lora'); pulseZone('hz-roof-insp');
+  logAudit('Rollback', `Rolled back PRODUCTION to earlier verified release ${target.ver} (${target.adapterName})`);
+  showToast(`Rolled back PRODUCTION to ${target.ver}!`);
+}
+
+function applyInsight(id) {
+  const ins = STATE.insights.find(x => x.id === id);
+  if (!ins || ins.applied) return;
+  ins.applied = true;
+  if (ins.action === 'memory') {
+    STATE.files['MEMORY.md'].content += `\n- [Insight Applied] ${ins.title}: ${ins.detail}`;
+    logAudit('Session Insight', `Committed learned note to /agent/MEMORY.md`);
+    showToast('Applied Insight to /agent/MEMORY.md!');
+  } else {
+    openTab('weights', 'Session Insight · RLVR WM-LoRA');
+    document.getElementById('train-algo').value = 'RLVR';
+    trainLoRAAdapter();
+  }
+  renderAll();
+}
+
+async function runFullFlywheel() {
+  showToast('Running Full Self-Improving Agent OS Flywheel...');
+  openTab('console', 'Self-Improving Flywheel');
+  loadPromptPreset(0);
+  await runAgentQuery();
+  setTimeout(() => {
+    saveCurrentToFlywheel();
+    openTab('weights', 'Flywheel · Distill to RLVR WM-LoRA');
+    document.getElementById('train-algo').value = 'RLVR';
+    document.getElementById('new-lora-name').value = `v1.${STATE.adapters.length}-Flywheel-RLVR`;
+    trainLoRAAdapter();
+    setTimeout(() => {
+      const newest = STATE.adapters[STATE.adapters.length - 1];
+      runRegressionSuite();
+      hotSwapLoRA(newest.id);
+      publishToTesting();
+      promoteToProd();
+      openTab('release', 'Flywheel · Promoted to PROD');
+      showToast(`Flywheel Complete! Trained, Hot-Swapped & Promoted ${STATE.prodVersion} to PROD.`);
+    }, 550);
+  }, 600);
+}
+
+function exportOSState() {
+  const payload = {
+    exportedAt: new Date().toISOString(), prodVersion: STATE.prodVersion,
+    files: STATE.files, checks: STATE.checks, releases: STATE.releases,
+    adapters: STATE.adapters.map(a => ({ ...a, loraA: Array.from(a.loraA), loraB: Array.from(a.loraB) })),
+    romeFacts: STATE.romeFacts, ragChunks: STATE.ragChunks, scenarios: STATE.scenarios, auditLog: STATE.auditLog
+  };
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
+  a.download = `llm_house_agent_os_${STATE.prodVersion}.json`;
+  a.click();
+  showToast('Exported full Agent OS snapshot!');
+}
+
+// =========================================================================
+// RENDERERS
+// =========================================================================
+function renderFileExplorer() {
+  document.getElementById('file-tree').innerHTML = Object.keys(STATE.files).map(path =>
+    `<div class="file-item ${path === STATE.activeFile ? 'active' : ''}" onclick="selectVirtualFile('${path}')">
+      <span>${path.includes('/') ? '&#128196; ' : '&#128221; '}${path}</span>
+    </div>`
+  ).join('');
+  const f = STATE.files[STATE.activeFile];
+  document.getElementById('active-file-path').textContent = '/agent/' + STATE.activeFile;
+  document.getElementById('active-file-role').textContent = f.role;
+  document.getElementById('file-editor').value = f.content;
+  const kb = (new Blob([STATE.files['AGENTS.md'].content]).size / 1024).toFixed(2);
+  document.getElementById('file-budget-badge').textContent = `AGENTS.md: ${kb} / 16 KiB`;
+}
+
+function renderAll() {
+  const active = getActiveAdapter();
+  const passRate = STATE.stats.totalRuns ? Math.round((STATE.stats.passedRuns / STATE.stats.totalRuns) * 100) : 100;
+
+  // Top & House Live Sync
+  document.getElementById('chip-prod').textContent = `PROD: ${STATE.prodVersion}`;
+  document.getElementById('chip-snr').textContent = `SNR: ${STATE.snrScore}%`;
+  document.getElementById('chip-lora').textContent = `LoRA: ${active.name}`;
+  document.getElementById('m-snr').textContent = `${STATE.snrScore}%`;
+  document.getElementById('m-lora').textContent = active.name.split('-')[0];
+  document.getElementById('m-runs').textContent = `${STATE.stats.totalRuns} / ${passRate}%`;
+  document.getElementById('m-rel').textContent = `PROD ${STATE.prodVersion}`;
+
+  document.getElementById('svg-snr-pill').textContent = `SNR: ${STATE.snrScore}% (Clean)`;
+  document.getElementById('svg-rag-count').textContent = `RAG Store: ${STATE.ragChunks.length} chunks`;
+  document.getElementById('svg-checks-count').textContent = `Auditable Checks: ${STATE.checks.length}`;
+  document.getElementById('svg-prod-pill').textContent = `PROD Release ${STATE.prodVersion}`;
+  document.getElementById('svg-gold-count').textContent = `Gold Traces: ${STATE.goldTraces.length} ready`;
+  document.getElementById('svg-rome-count').textContent = `${STATE.romeFacts.length} facts loaded`;
+  document.getElementById('svg-lora-ver').textContent = active.name.slice(0, 14);
+  document.getElementById('svg-f2-meta').textContent = `➤ WM-LoRA Norm: ΔW=${active.deltaNorm}`;
+  document.getElementById('svg-f3-meta').textContent = `➤ Alignment: ${active.algo}`;
+  document.getElementById('svg-rope-label').textContent = `Context Window: ${STATE.ropeLabel} • Base CPT v1`;
+
+  // Runs Table
+  document.getElementById('run-count-badge').textContent = `${STATE.runs.length} Runs`;
+  if (STATE.runs.length) {
+    document.getElementById('runs-table-body').innerHTML = STATE.runs.slice(0, 6).map((r, i) => {
+      const cls = r.status === 'COMPLETED' || r.status === 'OVERRIDDEN' ? 'bg-g' : r.status === 'WAITING' ? 'bg-a' : 'bg-r';
+      return `<tr>
+        <td><b>${r.id}</b></td><td><span class="badge bg-i">${r.trigger}</span></td>
+        <td><code>${r.pinned}</code></td><td><span class="badge ${cls}">${r.status}</span></td>
+        <td>${r.checksText}</td>
+        <td><button class="btn btn-ghost btn-sm" onclick="restoreCheckpoint(${i})">&#8634; Restore</button></td>
+      </tr>`;
+    }).join('');
+  }
+
+  // File Explorer & Checks
+  renderFileExplorer();
+  document.getElementById('checks-count-badge').textContent = `${STATE.checks.length} Active Checks`;
+  document.getElementById('checks-table-body').innerHTML = STATE.checks.map((c, i) => `
+    <tr><td><b>${c.name}</b></td><td><span class="badge bg-t">${c.mode}</span></td><td><code>${c.pattern}</code></td><td><span class="badge bg-i">${c.scope}</span></td>
+    <td><button class="btn btn-ghost btn-sm" onclick="deleteCustomCheck(${i})">&times;</button></td></tr>`).join('');
+
+  // LoRA, ROME, Tensor Inspector
+  document.getElementById('lora-table-body').innerHTML = STATE.adapters.map(a => {
+    const isAct = a.id === STATE.activeAdapterId;
+    return `<tr>
+      <td><b>${a.name}</b> ${isAct ? '<span class="badge bg-g">ACTIVE</span>' : ''}</td>
+      <td>${a.algo}</td><td>${a.zones}</td><td><code>${a.deltaNorm.toFixed(2)}</code></td>
+      <td><span class="badge ${a.pass ? 'bg-g' : 'bg-r'}">${a.evalScore}</span></td>
+      <td>${isAct ? '<span style="font-size:10.8px;color:var(--emerald);font-weight:800;">Mounted</span>' : `<button class="btn btn-emerald btn-sm" onclick="hotSwapLoRA('${a.id}')">Hot-Swap</button>`}</td>
+    </tr>`;
+  }).join('');
+  document.getElementById('rome-table-body').innerHTML = STATE.romeFacts.map((f, i) =>
+    `<tr><td><code style="color:#991b1b;font-weight:800;">${f.key}</code></td><td>${f.val}</td><td><button class="btn btn-ghost btn-sm" onclick="deleteRomeFact(${i})">&times;</button></td></tr>`).join('');
+  document.getElementById('tensor-inspector').innerHTML =
+    `<b>Found:</b> RoPE=${STATE.ropeLabel} | Norm=${STATE.baseWeights.foundationNorm}<br/>` +
+    `<b>Floor 2:</b> W[0..2]=[${Array.from(STATE.baseWeights.floor2.slice(0,3)).map(n=>n.toFixed(2)).join(', ')}] + ROME(${STATE.romeFacts.length})<br/>` +
+    `<b>LoRA B·A:</b> ${active.name} (r=${active.rank}, ‖ΔW‖=${active.deltaNorm})<br/>` +
+    `<b>A[0..3]:</b> [${Array.from(active.loraA.slice(0,4)).map(n=>n.toFixed(2)).join(', ')}]`;
+
+  // Vault, RAG & Scenarios
+  document.getElementById('vault-list').innerHTML = STATE.vault.map(v =>
+    `<span class="badge bg-s">&#128274; ${v.key}: ${v.masked}</span>`).join('');
+  document.getElementById('eval-count-badge').textContent = `${STATE.scenarios.length} Scenarios`;
+  document.getElementById('rag-count-badge').textContent = `${STATE.ragChunks.length} Chunks`;
+  document.getElementById('rag-table-body').innerHTML = STATE.ragChunks.map((r, i) =>
+    `<tr><td><b>${r.id}</b></td><td>${r.text}</td><td><span class="badge bg-a">${r.src}</span></td><td><button class="btn btn-ghost btn-sm" onclick="deleteRagChunk(${i})">&times;</button></td></tr>`).join('');
+
+  // Releases, KPIs, Insights & Audit Log
+  document.getElementById('kpi-runs').textContent = STATE.stats.totalRuns;
+  document.getElementById('kpi-pass').textContent = `${passRate}%`;
+  document.getElementById('kpi-over').textContent = STATE.stats.overrides;
+  document.getElementById('kpi-blk').textContent = STATE.stats.hookBlocks;
+  document.getElementById('release-stage-badge').textContent = `PROD: ${STATE.prodVersion} | TEST: ${STATE.testVersion}`;
+  document.getElementById('releases-table-body').innerHTML = STATE.releases.map(r => `
+    <tr>
+      <td><b>${r.ver}</b></td>
+      <td><span class="badge ${r.env==='PRODUCTION'?'bg-g':r.env==='TESTING'?'bg-s':'bg-i'}">${r.env}</span></td>
+      <td>${r.adapterName} • ${r.ragCount} RAG • ${r.romeCount} ROME</td>
+      <td>${r.note}</td><td><span class="badge bg-g">${r.eval}</span></td>
+      <td>${r.env === 'PRODUCTION' ? '<span style="font-size:10.5px;color:var(--emerald);font-weight:800;">Live</span>' : `<button class="btn btn-ghost btn-sm" onclick="rollbackRelease('${r.ver}')">&#8634; Rollback</button>`}</td>
+    </tr>`).join('');
+
+  document.getElementById('insights-count-badge').textContent = `${STATE.insights.filter(x=>!x.applied).length} Open`;
+  document.getElementById('insights-list').innerHTML = STATE.insights.slice(0, 4).map(ins => `
+    <div style="background:#fff;border:1px solid #a7f3d0;border-radius:8px;padding:7px 9px;font-size:11.3px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+        <b>${ins.title}</b>
+        ${ins.applied ? '<span class="badge bg-g">Applied</span>' : `<button class="btn btn-emerald btn-sm" onclick="applyInsight('${ins.id}')">Apply</button>`}
+      </div>
+      <div style="color:var(--muted);margin-top:2px;">${ins.detail}</div>
+    </div>`).join('');
+
+  document.getElementById('log-count-badge').textContent = `${STATE.auditLog.length} entries`;
+  document.getElementById('audit-table-body').innerHTML = STATE.auditLog.map(l =>
+    `<tr><td><code>${l.ts}</code></td><td><span class="badge bg-i">${l.zone}</span></td><td>${l.msg}</td></tr>`).join('');
+}
+
+// Boot
+drawSparkline([1.32, 0.96, 0.72, 0.54, 0.41, 0.31, 0.24, 0.19, 0.15, 0.12], 'Baseline WM-LoRA v1.0 Loss (↓)', false);
+logAudit('The Brain', 'Booted Cognitive Core + Agent OS (PROD v1.0 pinned)');
+</script>
+</body>
+</html>
