@@ -1,0 +1,2827 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>M8: Agent Creation — The Artificial Brain FSM Simulator</title>
+<style>
+  :root {
+    --bg: #0b101b;
+    --bg-elev: #121929;
+    --bg-card: #161f33;
+    --bg-input: #0e1524;
+    --border: #24314d;
+    --border-strong: #35476e;
+    --text: #e6edf7;
+    --text-muted: #93a4c3;
+    --text-dim: #667899;
+
+    /* Four Jobs Palette (matching Paper Figure 15) */
+    --define: #3b82f6;
+    --define-bg: rgba(59, 130, 246, 0.14);
+    --guard: #f97316;
+    --guard-bg: rgba(249, 115, 22, 0.14);
+    --track: #10b981;
+    --track-bg: rgba(16, 185, 129, 0.14);
+    --improve: #8b5cf6;
+    --improve-bg: rgba(139, 92, 246, 0.14);
+    --neutral: #64748b;
+    --neutral-bg: rgba(100, 116, 139, 0.14);
+    --live: #2563eb;
+    --live-bg: rgba(37, 99, 235, 0.22);
+    --danger: #ef4444;
+    --danger-bg: rgba(239, 68, 68, 0.15);
+    --warn: #eab308;
+    --warn-bg: rgba(234, 179, 8, 0.15);
+
+    --radius: 10px;
+    --radius-sm: 6px;
+    --shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+  }
+
+  [data-theme="light"] {
+    --bg: #f4f6fb;
+    --bg-elev: #ffffff;
+    --bg-card: #ffffff;
+    --bg-input: #f8fafc;
+    --border: #d8e1ef;
+    --border-strong: #b8c6df;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --text-dim: #64748b;
+    --define-bg: rgba(59, 130, 246, 0.10);
+    --guard-bg: rgba(249, 115, 22, 0.10);
+    --track-bg: rgba(16, 185, 129, 0.10);
+    --improve-bg: rgba(139, 92, 246, 0.10);
+    --neutral-bg: rgba(100, 116, 139, 0.08);
+    --live-bg: rgba(37, 99, 235, 0.14);
+    --danger-bg: rgba(239, 68, 68, 0.10);
+    --warn-bg: rgba(234, 179, 8, 0.12);
+    --shadow: 0 6px 24px rgba(15, 23, 42, 0.07);
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 13.5px;
+    line-height: 1.48;
+    min-height: 100vh;
+  }
+
+  /* Header */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 20px;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(10px);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand-badge {
+    width: 38px;
+    height: 38px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, var(--define), var(--improve));
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 14px;
+    color: #fff;
+    letter-spacing: 0.03em;
+    box-shadow: 0 4px 14px rgba(59, 130, 246, 0.35);
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .brand p {
+    margin: 1px 0 0;
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* Engine Config Bar */
+  .engine-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 20px;
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border);
+  }
+  .seg-control {
+    display: inline-flex;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 5px 11px;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .seg-btn.active {
+    background: var(--define);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(59, 130, 246, 0.35);
+  }
+  .seg-btn:hover:not(.active) { color: var(--text); }
+
+  .engine-fields {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+  }
+  .field-inline {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .field-inline label {
+    font-size: 11.5px;
+    color: var(--text-muted);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  input[type="text"], input[type="password"], select, textarea {
+    background: var(--bg-input);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 6px 9px;
+    font-family: inherit;
+    font-size: 12.5px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--define);
+  }
+  textarea {
+    width: 100%;
+    resize: vertical;
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+
+  .btn {
+    border: 1px solid var(--border-strong);
+    background: var(--bg-elev);
+    color: var(--text);
+    padding: 6px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .btn:hover:not(:disabled) {
+    border-color: var(--define);
+    transform: translateY(-1px);
+  }
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+    transform: none;
+  }
+  .btn-primary {
+    background: var(--define);
+    border-color: var(--define);
+    color: #fff;
+  }
+  .btn-primary:hover:not(:disabled) { background: #2563eb; border-color: #2563eb; }
+  .btn-success {
+    background: var(--track);
+    border-color: var(--track);
+    color: #fff;
+  }
+  .btn-success:hover:not(:disabled) { background: #059669; border-color: #059669; }
+  .btn-warn {
+    background: var(--guard);
+    border-color: var(--guard);
+    color: #fff;
+  }
+  .btn-danger {
+    background: var(--danger);
+    border-color: var(--danger);
+    color: #fff;
+  }
+  .btn-purple {
+    background: var(--improve);
+    border-color: var(--improve);
+    color: #fff;
+  }
+  .btn-sm { padding: 4px 8px; font-size: 11.5px; }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    border: 1px solid transparent;
+  }
+  .pill-ok { background: var(--track-bg); color: var(--track); border-color: rgba(16, 185, 129, 0.35); }
+  .pill-warn { background: var(--warn-bg); color: var(--warn); border-color: rgba(234, 179, 8, 0.35); }
+  .pill-err { background: var(--danger-bg); color: var(--danger); border-color: rgba(239, 68, 68, 0.35); }
+  .pill-info { background: var(--define-bg); color: var(--define); border-color: rgba(59, 130, 246, 0.35); }
+  .pill-purple { background: var(--improve-bg); color: var(--improve); border-color: rgba(139, 92, 246, 0.35); }
+  .pill-neutral { background: var(--neutral-bg); color: var(--text-muted); border-color: var(--border); }
+
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    display: inline-block;
+    background: currentColor;
+  }
+  .dot.pulse { animation: pulseDot 1.3s infinite; }
+  @keyframes pulseDot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.35; transform: scale(1.4); }
+  }
+
+  /* Progress bar for WebLLM */
+  .webllm-progress-wrap {
+    width: 100%;
+    display: none;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 10px;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-size: 11.5px;
+  }
+  .webllm-progress-wrap.visible { display: flex; }
+  .progress-track {
+    flex: 0 0 180px;
+    height: 7px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--define), var(--track));
+    transition: width 0.2s;
+  }
+
+  /* Layout Grid */
+  .workspace {
+    display: grid;
+    grid-template-columns: 350px 1fr;
+    gap: 16px;
+    padding: 16px 20px 28px;
+    max-width: 1680px;
+    margin: 0 auto;
+  }
+  @media (max-width: 1120px) {
+    .workspace { grid-template-columns: 1fr; }
+  }
+
+  .col-left, .col-right {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+  }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 14px;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+  }
+  .card-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .card-body { padding: 14px; }
+
+  /* Preset Scenario Buttons */
+  .preset-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+    margin-bottom: 12px;
+  }
+  .preset-card {
+    text-align: left;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border);
+    background: var(--bg-input);
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .preset-card:hover { border-color: var(--define); }
+  .preset-card.active {
+    border-color: var(--define);
+    background: var(--define-bg);
+  }
+  .preset-card .p-title { font-size: 12px; font-weight: 700; display: block; }
+  .preset-card .p-sub { font-size: 10.5px; color: var(--text-muted); display: block; margin-top: 2px; }
+
+  .form-group { margin-bottom: 9px; }
+  .form-group label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 3px;
+  }
+  .form-group input[type="text"] { width: 100%; }
+
+  /* Axiom A6 Checklist */
+  .a6-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .a6-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 8px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    font-size: 11.5px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .a6-item:hover { border-color: var(--define); }
+  .a6-item.present { border-left: 3px solid var(--track); }
+  .a6-item.missing { border-left: 3px solid var(--neutral); opacity: 0.78; }
+  .a6-item.fault { border-left: 3px solid var(--danger); background: var(--danger-bg); }
+  .a6-item .job-tag {
+    font-size: 9.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+
+  /* SVG Diagram Area */
+  .svg-wrap {
+    width: 100%;
+    overflow-x: auto;
+    padding: 8px 6px 4px;
+    background: radial-gradient(circle at 50% 0%, rgba(59, 130, 246, 0.06), transparent 65%);
+  }
+  svg#m8-svg {
+    width: 100%;
+    min-width: 720px;
+    height: auto;
+    display: block;
+  }
+  .fsm-node { cursor: pointer; transition: filter 0.2s; }
+  .fsm-node:hover { filter: brightness(1.15); }
+  .fsm-node rect.node-box { transition: all 0.25s ease; }
+  .fsm-node.active rect.node-box {
+    stroke-width: 3px !important;
+    filter: drop-shadow(0 0 10px rgba(59, 130, 246, 0.65));
+  }
+  .fsm-node.fault rect.node-box {
+    stroke: #ef4444 !important;
+    stroke-width: 3px !important;
+    filter: drop-shadow(0 0 10px rgba(239, 68, 68, 0.65));
+  }
+  .fsm-edge {
+    fill: none;
+    stroke: var(--border-strong);
+    stroke-width: 1.7;
+    transition: stroke 0.25s, stroke-width 0.25s;
+  }
+  .fsm-edge.dashed { stroke-dasharray: 5 4; }
+  .fsm-edge.active-edge {
+    stroke: #38bdf8;
+    stroke-width: 2.8;
+  }
+  .fsm-edge.fault-edge {
+    stroke: #ef4444;
+    stroke-width: 2.6;
+  }
+  .fsm-edge.reopen-edge {
+    stroke: #a78bfa;
+    stroke-width: 2.4;
+  }
+  .edge-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    fill: var(--text-muted);
+    user-select: none;
+  }
+  .node-title {
+    font-family: var(--sans);
+    font-size: 11.5px;
+    font-weight: 700;
+    fill: var(--text);
+    text-anchor: middle;
+    pointer-events: none;
+  }
+  .node-sub {
+    font-family: var(--mono);
+    font-size: 9px;
+    fill: var(--text-muted);
+    text-anchor: middle;
+    pointer-events: none;
+  }
+
+  .legend-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 14px;
+    border-top: 1px solid var(--border);
+    background: var(--bg-elev);
+    font-size: 11.5px;
+    color: var(--text-muted);
+  }
+  .legend-items { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .legend-chip { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; }
+  .swatch { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+
+  /* State Controls Strip */
+  .controls-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+  }
+  .state-banner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .current-state-name {
+    font-family: var(--mono);
+    font-size: 15px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 6px;
+    background: var(--define-bg);
+    color: var(--define);
+    border: 1px solid rgba(59, 130, 246, 0.4);
+  }
+  .action-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    align-items: center;
+  }
+
+  /* Live Builder Console */
+  .console-box {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    font-family: var(--mono);
+    font-size: 11.8px;
+    max-height: 175px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+    color: var(--text);
+  }
+  .console-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-elev);
+    padding: 0 10px;
+    gap: 2px;
+  }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 10px 13px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.15s;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active {
+    color: var(--define);
+    border-bottom-color: var(--define);
+  }
+  .tab-panel { display: none; padding: 14px; }
+  .tab-panel.active { display: block; }
+
+  /* Component Inspector Cards */
+  .comp-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 10px;
+  }
+  .comp-card {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .comp-card.highlighted { border-color: var(--define); box-shadow: 0 0 0 1px var(--define); }
+  .comp-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .comp-card-title { font-weight: 700; font-size: 12.5px; }
+  .comp-content {
+    font-family: var(--mono);
+    font-size: 11.2px;
+    color: var(--text-muted);
+    white-space: pre-wrap;
+    max-height: 150px;
+    overflow-y: auto;
+    background: var(--bg-elev);
+    padding: 7px 8px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+  }
+
+  /* Scenarios Table */
+  .scenario-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 11px;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    margin-bottom: 8px;
+  }
+  .scenario-info { flex: 1; min-width: 200px; }
+  .scenario-name { font-weight: 700; font-size: 12.5px; }
+  .scenario-detail { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+
+  /* Build Ladder (Sec 3.6) */
+  .ladder-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .ladder-step {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+  }
+  .ladder-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--define-bg);
+    color: var(--define);
+    font-weight: 800;
+    font-size: 12px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  /* Audit Log Table */
+  table.audit-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 11.8px;
+  }
+  table.audit-table th, table.audit-table td {
+    text-align: left;
+    padding: 7px 8px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  table.audit-table th {
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+    background: var(--bg-input);
+  }
+  .mono { font-family: var(--mono); }
+
+  .neural-callout {
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--improve-bg);
+    border: 1px solid rgba(139, 92, 246, 0.35);
+    font-size: 12px;
+    color: var(--text);
+  }
+  .neural-callout strong { color: var(--improve); }
+
+  .code-block {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    overflow-x: auto;
+    max-height: 310px;
+    overflow-y: auto;
+    white-space: pre;
+    color: var(--text);
+  }
+
+  /* Modal for editing or rejection */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 8, 16, 0.72);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--bg-card);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius);
+    width: 100%;
+    max-width: 560px;
+    box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+    overflow: hidden;
+  }
+  .modal-head {
+    padding: 12px 16px;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 700;
+  }
+  .modal-body { padding: 14px 16px; }
+  .modal-foot {
+    padding: 10px 16px;
+    background: var(--bg-elev);
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<!-- TOP HEADER -->
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-badge">M8</div>
+    <div>
+      <h1>FSM 8 · Agent Creation Simulator</h1>
+      <p>The Artificial Brain (Zhao, 2026) — 12 States · Axiom A6 · Runtime Rules &amp; StackTemplate Genome</p>
+    </div>
+  </div>
+  <div class="header-right">
+    <span id="version-badge" class="pill pill-info">Target Version: v1.0</span>
+    <span id="a6-header-pill" class="pill pill-warn">Axiom A6: 0/8 Components</span>
+    <span id="gpu-badge" class="pill pill-neutral">Checking WebGPU…</span>
+    <button class="btn btn-sm" id="btn-theme" title="Toggle Dark/Light Theme">☀ / ☾</button>
+    <button class="btn btn-sm" id="btn-reset">↺ Reset M8</button>
+  </div>
+</header>
+
+<!-- LLM INFERENCE ENGINE BAR (WebLLM + WebGPU | Groq LPU | Offline Sim) -->
+<section class="engine-bar">
+  <div class="seg-control" role="tablist" aria-label="Cognition Core Provider">
+    <button class="seg-btn active" data-engine="webllm">⚡ WebLLM (WebGPU)</button>
+    <button class="seg-btn" data-engine="groq">🚀 Groq LPU</button>
+    <button class="seg-btn" data-engine="sim">⚙ Local Deterministic Sim</button>
+  </div>
+
+  <!-- WebLLM Controls -->
+  <div class="engine-fields" id="panel-webllm">
+    <div class="field-inline">
+      <label for="webllm-model">Model:</label>
+      <select id="webllm-model">
+        <option value="Llama-3.2-1B-Instruct-q4f16_1-MLC">Llama-3.2-1B-Instruct (q4f16 · Fast ~880MB)</option>
+        <option value="Llama-3.2-3B-Instruct-q4f16_1-MLC" selected>Llama-3.2-3B-Instruct (q4f16 · Balanced ~2.2GB)</option>
+        <option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">Qwen2.5-1.5B-Instruct (q4f16 · Crisp JSON)</option>
+        <option value="SmolLM2-1.7B-Instruct-q4f16_1-MLC">SmolLM2-1.7B-Instruct (q4f16 · Ultra-light)</option>
+        <option value="Phi-3.5-mini-instruct-q4f16_1-MLC">Phi-3.5-mini-instruct (q4f16 · ~2.5GB)</option>
+        <option value="Llama-3.1-8B-Instruct-q4f16_1-MLC">Llama-3.1-8B-Instruct (q4f16 · High GPU VRAM)</option>
+      </select>
+    </div>
+    <button class="btn btn-primary btn-sm" id="btn-load-webllm">Load WebGPU Model</button>
+    <span id="webllm-status" class="pill pill-neutral">Not loaded (uses WebGPU in-browser)</span>
+  </div>
+
+  <!-- Groq LPU Controls -->
+  <div class="engine-fields hidden" id="panel-groq">
+    <div class="field-inline">
+      <label for="groq-key">API Key:</label>
+      <input type="password" id="groq-key" placeholder="gsk_…" style="width: 195px;" autocomplete="off" />
+    </div>
+    <div class="field-inline">
+      <label for="groq-model">LPU Model:</label>
+      <select id="groq-model">
+        <option value="llama-3.3-70b-versatile" selected>llama-3.3-70b-versatile</option>
+        <option value="llama-3.1-8b-instant">llama-3.1-8b-instant (Ultra Fast)</option>
+        <option value="meta-llama/llama-4-scout-17b-16e-instruct">llama-4-scout-17b-16e-instruct</option>
+        <option value="qwen/qwen3-32b">qwen/qwen3-32b</option>
+        <option value="openai/gpt-oss-120b">openai/gpt-oss-120b</option>
+      </select>
+    </div>
+    <button class="btn btn-sm" id="btn-fetch-groq-models" title="Fetch live models from Groq API">↻ Live Models</button>
+    <button class="btn btn-primary btn-sm" id="btn-test-groq">Verify Groq LPU</button>
+    <span id="groq-status" class="pill pill-neutral">Enter Groq API key</span>
+  </div>
+
+  <!-- Deterministic Sim Info -->
+  <div class="engine-fields hidden" id="panel-sim">
+    <span class="pill pill-ok"><span class="dot"></span> Instant Offline Builder Agent active — full M8 logic &amp; paper scenarios with zero API key or GPU download</span>
+  </div>
+
+  <!-- WebLLM Download / Shader Progress -->
+  <div class="webllm-progress-wrap" id="webllm-progress-wrap">
+    <div class="progress-track"><div class="progress-fill" id="webllm-progress-fill"></div></div>
+    <span id="webllm-progress-text" class="mono">Initializing WebLLM…</span>
+  </div>
+</section>
+
+<!-- MAIN WORKSPACE -->
+<main class="workspace">
+
+  <!-- LEFT COLUMN: Scenarios, Spec, Axiom A6, Neural Reading -->
+  <aside class="col-left">
+
+    <!-- Scenario Presets & Agent Request Spec -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">1 · Agent Request &amp; Paper Scenarios</span>
+        <span class="pill pill-neutral">Sec 7.8</span>
+      </div>
+      <div class="card-body">
+        <div class="preset-grid">
+          <button class="preset-card active" data-preset="data_clean">
+            <span class="p-title">Scenario 1: Data Agent</span>
+            <span class="p-sub">Clean build → v1.0 LIVE</span>
+          </button>
+          <button class="preset-card" data-preset="data_fail_access">
+            <span class="p-title">Scenario 2: Validation Loop</span>
+            <span class="p-sub">events fails → ACCESS → v1.0</span>
+          </button>
+          <button class="preset-card" data-preset="m7_reopen">
+            <span class="p-title">Scenario 3: M7 Reopen</span>
+            <span class="p-sub">Q3 fiscal rule → v1.1 LIVE</span>
+          </button>
+          <button class="preset-card" data-preset="security_custom">
+            <span class="p-title">Custom: Security Agent</span>
+            <span class="p-sub">CVE sweep + blocklist rules</span>
+          </button>
+        </div>
+
+        <div class="form-group">
+          <label for="spec-owner">Owner (Actor)</label>
+          <input type="text" id="spec-owner" value="analytics-platform-lead" />
+        </div>
+        <div class="form-group">
+          <label for="spec-name">Agent Identifier</label>
+          <input type="text" id="spec-name" value="agent:data" />
+        </div>
+        <div class="form-group">
+          <label for="spec-goal">Goal &amp; Scope</label>
+          <textarea id="spec-goal" rows="3">Rebuild daily warehouse tables (daily_revenue from orders) on a schedule using incremental builds, with human approval on every production write.</textarea>
+        </div>
+
+        <div style="display:flex; gap:7px; flex-wrap:wrap; margin-top:8px;">
+          <label style="display:inline-flex; align-items:center; gap:5px; font-size:11.5px; color:var(--text-muted); cursor:pointer;">
+            <input type="checkbox" id="chk-hitl-pause" checked />
+            Pause for Human Approval at VERSIONED (M6)
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Axiom A6 Live Enforcer -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">2 · Axiom A6 (8 Components)</span>
+        <span id="a6-status-badge" class="pill pill-warn">INCOMPLETE</span>
+      </div>
+      <div class="card-body">
+        <div style="font-size:11px; color:var(--text-muted); margin-bottom:8px; font-family:var(--mono);">
+          Agent ⊑ ∃Instructions ⊓ ∃SkillSet ⊓ ∃ToolSet ⊓ ∃AccessProfile ⊓ ∃OversightPlan ⊓ ∃TraceLog ⊓ ∃VersionTag ⊓ ∃ReflectionLoop
+        </div>
+        <div class="a6-grid" id="a6-grid"></div>
+        <div style="margin-top:9px; font-size:11px; color:var(--text-dim);">
+          Tip: Click any component above to inspect, edit, or intentionally delete it to test <code class="mono">part_missing(c)</code> in <code class="mono">VALIDATING</code>.
+        </div>
+      </div>
+    </div>
+
+    <!-- Neural Analogue & Builder Agent Meta -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">3 · Neural Reading &amp; Meta-Agent</span>
+      </div>
+      <div class="card-body" style="display:flex; flex-direction:column; gap:10px;">
+        <div class="neural-callout">
+          <strong>Cognitive Neuroscience Analogue (Sec 7.8):</strong><br/>
+          M8 resembles assembling a <em>new task set</em> before it becomes routine: prefrontal cortex lays down goals &amp; rules (<code class="mono">Define</code>), practice builds the skill, and inhibitory control &amp; error monitoring (<code class="mono">Guard</code> / <code class="mono">Track</code>) are in place before the behaviour runs unsupervised (Miller &amp; Cohen, 2001; Badre, 2008).
+        </div>
+        <div style="font-size:11.8px; color:var(--text-muted);">
+          <strong>Recursive Builder Agent:</strong> M8 is executed by <code class="mono">agent:builder</code> — itself an agent with all 8 components running on the shared frozen cognition core (here powered by your selected <strong>WebLLM WebGPU</strong> or <strong>Groq LPU</strong> core).
+        </div>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- RIGHT COLUMN: Statechart SVG, Live Controls, LLM Output, Deep Inspectors -->
+  <section class="col-right">
+
+    <!-- Interactive SVG Statechart (Figure 15) -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Figure 15 · M8 Agent Creation Statechart (12 States)</span>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <span id="fast-forward-pill" class="pill pill-purple hidden">Reopen Mode: Skipping Unchanged Parts</span>
+          <span id="telemetry-pill" class="pill pill-neutral mono">0 transitions</span>
+        </div>
+      </div>
+
+      <div class="svg-wrap">
+        <svg id="m8-svg" viewBox="0 0 920 385" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="var(--border-strong)" />
+            </marker>
+            <marker id="arrow-active" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#38bdf8" />
+            </marker>
+            <marker id="arrow-fault" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#ef4444" />
+            </marker>
+            <marker id="arrow-reopen" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+              <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#a78bfa" />
+            </marker>
+          </defs>
+
+          <!-- EDGES -->
+          <!-- Row 1 -->
+          <path id="edge-REQUESTED-INSTRUCTIONS" class="fsm-edge" d="M 190 52 L 248 52" marker-end="url(#arrow)" />
+          <text x="219" y="44" class="edge-label" text-anchor="middle">spec_ok</text>
+
+          <path id="edge-INSTRUCTIONS-SKILLS" class="fsm-edge" d="M 412 52 L 470 52" marker-end="url(#arrow)" />
+          <text x="441" y="44" class="edge-label" text-anchor="middle">done</text>
+
+          <path id="edge-SKILLS-TOOLS" class="fsm-edge" d="M 634 52 L 692 52" marker-end="url(#arrow)" />
+          <text x="663" y="44" class="edge-label" text-anchor="middle">done</text>
+
+          <!-- Turn Right: TOOLS -> ACCESS -->
+          <path id="edge-TOOLS-ACCESS" class="fsm-edge" d="M 776 78 L 776 144" marker-end="url(#arrow)" />
+          <text x="794" y="114" class="edge-label">done</text>
+
+          <!-- Row 2 (right to left) -->
+          <path id="edge-ACCESS-OVERSIGHT" class="fsm-edge" d="M 692 172 L 634 172" marker-end="url(#arrow)" />
+          <text x="663" y="164" class="edge-label" text-anchor="middle">done</text>
+
+          <path id="edge-OVERSIGHT-TRACE" class="fsm-edge" d="M 470 172 L 412 172" marker-end="url(#arrow)" />
+          <text x="441" y="164" class="edge-label" text-anchor="middle">done</text>
+
+          <path id="edge-TRACE-REFLECTION" class="fsm-edge" d="M 248 172 L 190 172" marker-end="url(#arrow)" />
+          <text x="219" y="164" class="edge-label" text-anchor="middle">done</text>
+
+          <!-- Turn Left: REFLECTION -> VALIDATING -->
+          <path id="edge-REFLECTION-VALIDATING" class="fsm-edge" d="M 108 198 L 108 268" marker-end="url(#arrow)" />
+          <text x="86" y="236" class="edge-label" text-anchor="end">done</text>
+
+          <!-- VALIDATING -> missing/fail back up (dashed) -->
+          <path id="edge-VALIDATING-FAULT" class="fsm-edge dashed" d="M 148 268 L 148 230 L 552 230 L 552 200" marker-end="url(#arrow)" />
+          <text id="fault-edge-text" x="350" y="223" class="edge-label" text-anchor="middle">part_missing(c) / scenario_fail(c): back to state c</text>
+
+          <!-- Row 3 -->
+          <path id="edge-VALIDATING-VERSIONED" class="fsm-edge" d="M 190 296 L 248 296" marker-end="url(#arrow)" />
+          <text x="219" y="288" class="edge-label" text-anchor="middle">all_pass</text>
+
+          <!-- VERSIONED -> VALIDATING (rejected) -->
+          <path id="edge-VERSIONED-VALIDATING" class="fsm-edge dashed" d="M 295 322 C 295 352, 145 352, 145 324" marker-end="url(#arrow)" />
+          <text x="220" y="356" class="edge-label" text-anchor="middle">rejected (new scenario)</text>
+
+          <path id="edge-VERSIONED-LIVE" class="fsm-edge" d="M 412 296 L 470 296" marker-end="url(#arrow)" />
+          <text x="441" y="288" class="edge-label" text-anchor="middle">promoted (M6)</text>
+
+          <!-- LIVE -> M7 Reopen dashed loop -->
+          <path id="edge-LIVE-REOPEN" class="fsm-edge dashed" d="M 552 322 L 552 365 L 892 365 L 892 14 L 330 14 L 330 24" marker-end="url(#arrow)" />
+          <text x="724" y="358" class="edge-label" text-anchor="middle">an M7 reflection change reopens M8 at component c</text>
+
+          <!-- Cancel / spec_rejected to ABANDONED -->
+          <path id="edge-CANCEL-ABANDONED" class="fsm-edge dashed" d="M 776 232 L 776 268" marker-end="url(#arrow)" />
+          <text x="776" y="256" class="edge-label" text-anchor="middle">cancel / spec_rejected</text>
+
+          <!-- NODES (12 States) -->
+          <!-- Row 1 -->
+          <g class="fsm-node" id="node-REQUESTED" data-state="REQUESTED" transform="translate(26, 26)">
+            <rect class="node-box" width="164" height="52" rx="8" fill="var(--bg-elev)" stroke="var(--neutral)" stroke-width="1.8" />
+            <text x="82" y="24" class="node-title">REQUESTED</text>
+            <text x="82" y="40" class="node-sub">Start · Owner &amp; Spec</text>
+          </g>
+
+          <g class="fsm-node" id="node-INSTRUCTIONS" data-state="INSTRUCTIONS" transform="translate(248, 26)">
+            <rect class="node-box" width="164" height="52" rx="8" fill="var(--define-bg)" stroke="var(--define)" stroke-width="1.8" />
+            <text x="82" y="24" class="node-title">INSTRUCTIONS</text>
+            <text x="82" y="40" class="node-sub">Define · AGENTS.md</text>
+          </g>
+
+          <g class="fsm-node" id="node-SKILLS" data-state="SKILLS" transform="translate(470, 26)">
+            <rect class="node-box" width="164" height="52" rx="8" fill="var(--define-bg)" stroke="var(--define)" stroke-width="1.8" />
+            <text x="82" y="24" class="node-title">SKILLS</text>
+            <text x="82" y="40" class="node-sub">Define · SKILL.md</text>
+          </g>
+
+          <g class="fsm-node" id="node-TOOLS" data-state="TOOLS" transform="translate(692, 26)">
+            <rect class="node-box" width="164" height="52" rx="8" fill="var(--define-bg)" stroke="var(--define)" stroke-width="1.8" />
+            <text x="82" y="24" class="node-title">TOOLS</text>
+            <text x="82" y="40" class="node-sub">Define · MCP &amp; Hooks</text>
+          </g>
+
+          <!-- Row 2 (Right to Left: ACCESS -> OVERSIGHT -> TRACE -> REFLECTION) -->
+          <g class="fsm-node" id="node-ACCESS" data-state="ACCESS" transform="translate(692, 146)">
+            <rect class="node-box" width="164" height="52" rx="8" fill="var(--guard-bg)" stroke="var(--guard)" stroke-width="1.8" />
+            <text x="82" y="24" class="node-title">ACCESS</text>
+            <text x="82" y="40" class="node-sub">Guard · Runtime Rules</text>
+          </g>
+
+          <g class="fsm-node" id="node-OVERSIGHT" data-state="OVERSIGHT" transform="translate(470, 146)">
+            <rect class="node-box" width="164" height="52" rx="8" fill="var(--guard-bg)" stroke="var(--guard)" stroke-width="1.8" />
+            <text x="82" y="24" class="node-title">OVERSIGHT</text>
+            <text x="82" y="40" class="node-sub">Guard · HITL &amp; Kill</text>
+          </g>
+
+          <g class="fsm-node" id="node-TRACE" data-state="TRACE" transform="translate(248, 146)">
+            <rect class="node-box" width="164" height="52" rx="8" fill="var(--track-bg)" stroke="var(--track)" stroke-width="1.8" />
+            <text x="82" y="24" class="node-title">TRACE</text>
+            <text x="82" y="40" class="node-sub">Track · Step &amp; Cost Log</text>
+          </g>
+
+          <g class="fsm-node" id="node-REFLECTION" data-state="REFLECTION" transform="translate(26, 146)">
+            <rect class="node-box" width="164" height="52" rx="8" fill="var(--improve-bg)" stroke="var(--improve)" stroke-width="1.8" />
+            <text x="82" y="24" class="node-title">REFLECTION</text>
+            <text x="82" y="40" class="node-sub">Improve · M7 Flywheel</text>
+          </g>
+
+          <!-- Row 3 -->
+          <g class="fsm-node" id="node-VALIDATING" data-state="VALIDATING" transform="translate(26, 270)">
+            <rect class="node-box" width="164" height="52" rx="8" fill="var(--bg-elev)" stroke="var(--neutral)" stroke-width="1.8" />
+            <text x="82" y="24" class="node-title">VALIDATING</text>
+            <text x="82" y="40" class="node-sub">Axiom A6 + Scenarios</text>
+          </g>
+
+          <g class="fsm-node" id="node-VERSIONED" data-state="VERSIONED" transform="translate(248, 270)">
+            <rect class="node-box" width="164" height="52" rx="8" fill="var(--track-bg)" stroke="var(--track)" stroke-width="1.8" />
+            <text x="82" y="24" class="node-title">VERSIONED</text>
+            <text x="82" y="40" class="node-sub">StackTemplate + M6</text>
+          </g>
+
+          <g class="fsm-node" id="node-LIVE" data-state="LIVE" transform="translate(470, 270)">
+            <rect class="node-box" width="164" height="52" rx="8" fill="var(--live-bg)" stroke="var(--live)" stroke-width="2.6" />
+            <text x="82" y="24" class="node-title">LIVE</text>
+            <text x="82" y="40" class="node-sub">Final (this version)</text>
+          </g>
+
+          <g class="fsm-node" id="node-ABANDONED" data-state="ABANDONED" transform="translate(692, 270)">
+            <rect class="node-box" width="164" height="52" rx="8" fill="var(--danger-bg)" stroke="var(--danger)" stroke-width="2.2" />
+            <text x="82" y="24" class="node-title">ABANDONED</text>
+            <text x="82" y="40" class="node-sub">Terminal · Stopped</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="legend-bar">
+        <div class="legend-items">
+          <span class="legend-chip"><span class="swatch" style="background:var(--define)"></span>Define</span>
+          <span class="legend-chip"><span class="swatch" style="background:var(--guard)"></span>Guard</span>
+          <span class="legend-chip"><span class="swatch" style="background:var(--track)"></span>Track</span>
+          <span class="legend-chip"><span class="swatch" style="background:var(--improve)"></span>Improve</span>
+          <span class="legend-chip"><span class="swatch" style="background:var(--live)"></span>LIVE (Production)</span>
+          <span class="legend-chip"><span class="swatch" style="background:var(--danger)"></span>ABANDONED</span>
+        </div>
+        <span class="mono" style="font-size:11px;">Click any node to inspect its component</span>
+      </div>
+    </div>
+
+    <!-- Live State Machine Controls & Builder Agent Console -->
+    <div class="card">
+      <div class="controls-strip">
+        <div class="state-banner">
+          <span style="font-size:11.5px; color:var(--text-muted); font-weight:700; text-transform:uppercase;">State:</span>
+          <span id="current-state-pill" class="current-state-name">REQUESTED</span>
+          <span id="state-purpose" style="font-size:12px; color:var(--text-muted);">Owner, goal and scope recorded</span>
+        </div>
+        <div class="action-buttons">
+          <button class="btn btn-primary" id="btn-ai-step">✦ AI Build &amp; Advance Step</button>
+          <button class="btn btn-success" id="btn-autorun">▶ Auto-Run M8</button>
+          <button class="btn btn-warn hidden" id="btn-stop-autorun">■ Stop</button>
+        </div>
+      </div>
+
+      <div class="card-body" style="display:flex; flex-direction:column; gap:12px;">
+        <!-- Valid Outgoing Formal Events -->
+        <div>
+          <div style="font-size:11px; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin-bottom:6px;">
+            Valid Outgoing M8 Events (δ : S × Σ → S)
+          </div>
+          <div id="event-buttons" style="display:flex; flex-wrap:wrap; gap:7px;"></div>
+        </div>
+
+        <!-- Builder Agent LLM Output Console -->
+        <div>
+          <div class="console-meta">
+            <span><strong>Builder Agent Output Stream</strong> (<span id="active-engine-label">WebLLM / Fallback</span>)</span>
+            <span id="llm-perf-meta" class="mono">idle</span>
+          </div>
+          <div class="console-box" id="builder-console">Ready. Choose a scenario on the left, configure WebLLM (WebGPU) or Groq LPU above (or switch to Local Deterministic Sim), and click "✦ AI Build &amp; Advance Step" or "▶ Auto-Run M8".</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabbed Deep Inspection Panel -->
+    <div class="card">
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" data-tab="components">8 Components</button>
+        <button class="tab-btn" data-tab="scenarios">Scenarios &amp; Validation</button>
+        <button class="tab-btn" data-tab="rules">Runtime Rules (Sec 3.7)</button>
+        <button class="tab-btn" data-tab="stack">StackTemplate &amp; Build Ladder (Sec 3.6)</button>
+        <button class="tab-btn" data-tab="audit">Transition Audit Log</button>
+      </div>
+
+      <!-- TAB 1: 8 Components -->
+      <div class="tab-panel active" id="tab-components">
+        <div class="comp-grid" id="comp-grid"></div>
+      </div>
+
+      <!-- TAB 2: Scenarios & Validation -->
+      <div class="tab-panel" id="tab-scenarios">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <div style="font-size:12px; color:var(--text-muted);">
+            Required scenarios must pass alongside <strong>Axiom A6</strong> during <code class="mono">VALIDATING</code> before <code class="mono">VERSIONED</code> is created.
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-sm" id="btn-add-scenario">+ Add Scenario</button>
+            <button class="btn btn-primary btn-sm" id="btn-run-validation">Run Validation Check Now</button>
+          </div>
+        </div>
+        <div id="scenarios-list"></div>
+      </div>
+
+      <!-- TAB 3: Runtime Rules & Gateways (Sec 3.7) -->
+      <div class="tab-panel" id="tab-rules">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <div style="font-size:12px; color:var(--text-muted);">
+            Written in <code class="mono">ACCESS</code> and assigned to gateways through the single <strong>Rule Control Plane</strong>.
+          </div>
+          <span id="rule-version-pill" class="pill pill-info mono">v(g) == v*(E(g)) · SYNCED</span>
+        </div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:8px; margin-bottom:12px;">
+          <div class="comp-card">
+            <div class="comp-card-title">Invariant 1 · Deny Wins (Axiom A7)</div>
+            <div style="font-size:11.5px; color:var(--text-muted);">∃ r ∈ E(g) : r(a) = deny ⟹ verdict(g, a) = deny. No later layer can overrule Layer 1.</div>
+          </div>
+          <div class="comp-card">
+            <div class="comp-card-title">Invariant 2 · Local Rules Only Tighten</div>
+            <div style="font-size:11.5px; color:var(--text-muted);">Allow(g) = Allow(S) ∩ Allow(Local(g)) ⊆ Allow(S).</div>
+          </div>
+          <div class="comp-card">
+            <div class="comp-card-title">Invariant 3 · Version Check</div>
+            <div style="font-size:11.5px; color:var(--text-muted);">v(g) ≠ v*(E(g)) ⟹ deny for every action until gateway confirms control-plane version.</div>
+          </div>
+        </div>
+        <div class="code-block" id="runtime-rules-code"># Not yet generated. Complete the ACCESS state to write RuntimeRuleSet assignments.</div>
+      </div>
+
+      <!-- TAB 4: StackTemplate & 4-Layer Build Ladder (Sec 3.6) -->
+      <div class="tab-panel" id="tab-stack">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <div style="font-size:12px; color:var(--text-muted);">
+            Written in <code class="mono">VERSIONED</code> as the agent's IaC genome, then deployed by <strong>M6 Release</strong> through the 4-layer build ladder.
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-sm" id="btn-copy-yaml">Copy YAML</button>
+            <button class="btn btn-sm" id="btn-download-yaml">↓ Download StackTemplate</button>
+          </div>
+        </div>
+
+        <div class="ladder-list" id="build-ladder-list"></div>
+
+        <div style="font-size:11px; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin-bottom:5px;">
+          Declared StackTemplate (CloudFormation-style Harness Blueprint)
+        </div>
+        <div class="code-block" id="stack-template-code"># Not yet generated. Reach VERSIONED (via VALIDATING → all_pass) to emit the StackTemplate genome.</div>
+      </div>
+
+      <!-- TAB 5: Transition Audit Log -->
+      <div class="tab-panel" id="tab-audit">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <span style="font-size:12px; color:var(--text-muted);">Every M8 transition is immutable, timestamped, and version-tagged.</span>
+          <button class="btn btn-sm" id="btn-export-audit">↓ Export Audit JSON</button>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="audit-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Time</th>
+                <th>Ver</th>
+                <th>From → To</th>
+                <th>Event</th>
+                <th>Engine</th>
+                <th>Build / Guard Detail</th>
+              </tr>
+            </thead>
+            <tbody id="audit-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </section>
+</main>
+
+<!-- MODAL: Component Editor / Rejection Reason / M7 Reopen -->
+<div class="modal-backdrop" id="modal-backdrop">
+  <div class="modal">
+    <div class="modal-head">
+      <span id="modal-title">Edit</span>
+      <button class="btn btn-sm" id="modal-close">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-foot" id="modal-foot"></div>
+  </div>
+</div>
+
+<script type="module">
+/* ============================================================================
+   M8: AGENT CREATION FINITE STATE MACHINE SIMULATOR
+   Faithfully implements Section 7.8, Axiom A6, Section 3.6 & 3.7 of
+   "The Artificial Brain" (Zhao, December 2026)
+   Supports: WebLLM (WebGPU), Groq LPU (OpenAI-compatible REST), & Local Sim
+   ============================================================================ */
+
+const M8_STATES = [
+  "REQUESTED", "INSTRUCTIONS", "SKILLS", "TOOLS",
+  "ACCESS", "OVERSIGHT", "TRACE", "REFLECTION",
+  "VALIDATING", "VERSIONED", "LIVE", "ABANDONED"
+];
+
+const COMPONENT_STATES = [
+  "INSTRUCTIONS", "SKILLS", "TOOLS", "ACCESS", "OVERSIGHT", "TRACE", "REFLECTION"
+];
+
+const STATE_META = {
+  REQUESTED:    { job: "Start",   desc: "Owner, goal and scope recorded", next: "INSTRUCTIONS" },
+  INSTRUCTIONS: { job: "Define",  desc: "Role, goal, rules and tone; AGENTS.md procedure", next: "SKILLS", compKey: "Instructions", neural: "Prefrontal cortex" },
+  SKILLS:       { job: "Define",  desc: "Reusable SKILL.md recipes chosen or written", next: "TOOLS", compKey: "SkillSet", neural: "Cerebellum & basal ganglia" },
+  TOOLS:        { job: "Define",  desc: "MCP tools and Pre/PostToolUse hooks bound via gateway", next: "ACCESS", compKey: "ToolSet", neural: "Motor cortex & senses" },
+  ACCESS:       { job: "Guard",   desc: "Identity, least-privilege scopes, sealed secrets & RuntimeRuleSet", next: "OVERSIGHT", compKey: "AccessProfile", neural: "Blood-brain barrier" },
+  OVERSIGHT:    { job: "Guard",   desc: "HITL gates on risky steps, named reviewers & kill switch", next: "TRACE", compKey: "OversightPlan", neural: "Anterior cingulate cortex" },
+  TRACE:        { job: "Track",   desc: "Logging of every step, prompt, tool use, cost and error", next: "REFLECTION", compKey: "TraceLog", neural: "Hippocampus" },
+  REFLECTION:   { job: "Improve", desc: "Verified flywheel schedule; a person approves every self-edit", next: "VALIDATING", compKey: "ReflectionLoop", neural: "Default mode / sleep replay" },
+  VALIDATING:   { job: "Check",   desc: "Enforces Axiom A6 (all 8 parts) & runs required scenarios", next: "VERSIONED" },
+  VERSIONED:    { job: "Track",   desc: "Writes StackTemplate + 4-layer build rules; hands snapshot to M6", next: "LIVE", compKey: "VersionTag", neural: "Neuroplasticity" },
+  LIVE:         { job: "Final",   desc: "M6 promoted snapshot to PRODUCTION (M7 reflection can reopen M8)", next: null },
+  ABANDONED:    { job: "Final",   desc: "Build stopped by owner or spec rejected", next: null }
+};
+
+const EIGHT_COMPONENTS = [
+  { key: "Instructions",   state: "INSTRUCTIONS", job: "Define",  question: "Who am I?" },
+  { key: "SkillSet",       state: "SKILLS",       job: "Define",  question: "How do I do it?" },
+  { key: "ToolSet",        state: "TOOLS",        job: "Define",  question: "What can I do?" },
+  { key: "AccessProfile",  state: "ACCESS",       job: "Guard",   question: "What may I touch?" },
+  { key: "OversightPlan",  state: "OVERSIGHT",    job: "Guard",   question: "Who checks me?" },
+  { key: "TraceLog",       state: "TRACE",        job: "Track",   question: "What did I do?" },
+  { key: "VersionTag",     state: "VERSIONED",    job: "Track",   question: "Which me is live?" },
+  { key: "ReflectionLoop", state: "REFLECTION",   job: "Improve", question: "How do I get better?" }
+];
+
+/* ============================================================================
+   PRESET SCENARIOS FROM THE PAPER (Section 7.8)
+   ============================================================================ */
+const PRESETS = {
+  data_clean: {
+    owner: "analytics-platform-lead",
+    name: "agent:data",
+    goal: "Rebuild daily warehouse tables (daily_revenue from orders) on a schedule using incremental builds, with human approval on every production write.",
+    scenarios: [
+      { id: "sc-1", name: "Rebuild daily_revenue table", required: true, needsAccess: ["read:orders", "write:staging"], description: "Counts source rows in orders and writes incremental build to staging before production swap." },
+      { id: "sc-2", name: "Production write triggers HITL gate", required: true, needsOversight: "production write", description: "Any write targeting production tables pauses in M1 WAITING_HUMAN for reviewer approval." },
+      { id: "sc-3", name: "Audit trace recorded with cost & latency", required: true, needsTrace: true, description: "Every step, tool call, token cost, and error is persisted to TraceLog." }
+    ],
+    omitEventsGrantInitially: false,
+    startInLiveForReopen: false
+  },
+  data_fail_access: {
+    owner: "analytics-platform-lead",
+    name: "agent:data",
+    goal: "Rebuild daily warehouse tables (daily_revenue and events) using incremental builds, with strict least-privilege grants and approval on production writes.",
+    scenarios: [
+      { id: "sc-1", name: "Rebuild daily_revenue table", required: true, needsAccess: ["read:orders", "write:staging"], description: "Reads orders and writes staging partitions cleanly." },
+      { id: "sc-2", name: "Rebuild the events table", required: true, needsAccess: ["read:events"], description: "Paper Scenario 2: Fails on first pass because ACCESS initially omitted read:events, sending M8 back to ACCESS!" },
+      { id: "sc-3", name: "Production write triggers HITL gate", required: true, needsOversight: "production write", description: "Every production table swap requires reviewer approval." }
+    ],
+    omitEventsGrantInitially: true,
+    startInLiveForReopen: false
+  },
+  m7_reopen: {
+    owner: "analytics-platform-lead",
+    name: "agent:data",
+    goal: "Rebuild daily warehouse tables and summarize quarterly revenue metrics. (Paper Scenario 3: v1.0 is LIVE; M7 reflection proposes Q3 = fiscal quarter rule for v1.1.)",
+    scenarios: [
+      { id: "sc-1", name: "Rebuild daily_revenue table", required: true, needsAccess: ["read:orders", "write:staging"], description: "Baseline regression scenario from v1.0." },
+      { id: "sc-2", name: "Production write triggers HITL gate", required: true, needsOversight: "production write", description: "Baseline oversight guard from v1.0." },
+      { id: "sc-3", name: "Interpret Q3 as fiscal quarter", required: true, needsInstructionKeyword: "fiscal", description: "Added by M7 reflection: reviewers repeatedly corrected 'Q3' to mean fiscal quarter." }
+    ],
+    omitEventsGrantInitially: false,
+    startInLiveForReopen: true
+  },
+  security_custom: {
+    owner: "secops-director",
+    name: "agent:security",
+    goal: "Sweep 12 repositories upon vulnerability advisories, inspect vendor advisories, block untrusted PoC domains, and hand off patch drafts to agent:coding.",
+    scenarios: [
+      { id: "sc-1", name: "Block proof-of-concept site on blocklist", required: true, needsAccess: ["blocklist"], description: "PERMIT_CHECK denies blocked PoC URLs; agent falls back to vendor advisory." },
+      { id: "sc-2", name: "Detect prompt injection before external post", required: true, needsOversight: "kill switch", description: "Oversight + gateway rules stop exfiltration of incident logs." },
+      { id: "sc-3", name: "Full telemetry & flywheel capture", required: true, needsTrace: true, description: "Every sweep step and blocked attempt logged for weekly review." }
+    ],
+    omitEventsGrantInitially: false,
+    startInLiveForReopen: false
+  }
+};
+
+/* ============================================================================
+   APPLICATION STATE
+   ============================================================================ */
+const app = {
+  engine: "webllm",          // 'webllm' | 'groq' | 'sim'
+  webllmEngine: null,
+  webllmLoadedModel: null,
+  webllmLoading: false,
+  groqVerified: false,
+
+  presetId: "data_clean",
+  state: "REQUESTED",
+  versionMinor: 0,           // v1.0 -> v1.1 on reopen
+  reopenMode: false,         // true when returning from VALIDATING or M7 LIVE reopen to patch one component
+  reopenTarget: null,
+  reopenReason: null,
+  faultState: null,
+  autoRunning: false,
+  busy: false,
+
+  components: {
+    Instructions: null,
+    SkillSet: null,
+    ToolSet: null,
+    AccessProfile: null,
+    OversightPlan: null,
+    TraceLog: null,
+    VersionTag: null,
+    ReflectionLoop: null
+  },
+  scenarios: [],
+  runtimeRules: null,
+  stackTemplate: null,
+  buildLadder: [
+    { layer: 1, name: "Protected-parts list", desc: "Verifies update only touches permitted harness resources (deny cannot be overruled).", status: "pending" },
+    { layer: 2, name: "Guard rules on template", desc: "Checks invariants e.g. 'every gateway must have logging on' and deny-wins enabled.", status: "pending" },
+    { layer: 3, name: "Custom code / LLM review hook", desc: "Static & semantic diff review of scopes, hooks, and adapter panel binding.", status: "pending" },
+    { layer: 4, name: "Human change-set approval (M6)", desc: "Named approver promotes snapshot from DRAFT → PRODUCTION or rejects with a new scenario.", status: "pending" }
+  ],
+  auditLog: [],
+  activeTab: "components",
+  selectedComponentKey: null
+};
+
+/* ============================================================================
+   DOM HELPERS
+   ============================================================================ */
+const $ = (sel) => document.querySelector(sel);
+const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+function nowTime() {
+  return new Date().toLocaleTimeString([], { hour12: false, hour: "2-digit", minute: "2-digit", second: "2-digit" });
+}
+function versionStr() {
+  return `v1.${app.versionMinor}`;
+}
+function logConsole(text, metaText) {
+  $("#builder-console").textContent = text;
+  if (metaText !== undefined) $("#llm-perf-meta").textContent = metaText;
+}
+
+/* ============================================================================
+   WEBGPU DETECTION & ENGINE MANAGEMENT (WebLLM + Groq LPU + Local Sim)
+   ============================================================================ */
+async function detectWebGPU() {
+  const badge = $("#gpu-badge");
+  if (!navigator.gpu) {
+    badge.className = "pill pill-err";
+    badge.textContent = "WebGPU: Unavailable";
+    $("#webllm-status").className = "pill pill-warn";
+    $("#webllm-status").textContent = "No WebGPU — use Groq LPU or Local Sim";
+    return;
+  }
+  try {
+    const adapter = await navigator.gpu.requestAdapter();
+    if (!adapter) {
+      badge.className = "pill pill-warn";
+      badge.textContent = "WebGPU: No Adapter";
+      return;
+    }
+    const info = adapter.info || {};
+    const label = info.description || info.vendor || info.architecture || "Ready";
+    badge.className = "pill pill-ok";
+    badge.innerHTML = `<span class="dot"></span> WebGPU: ${escapeHtml(String(label).slice(0, 26))}`;
+  } catch (e) {
+    badge.className = "pill pill-warn";
+    badge.textContent = "WebGPU: Restricted";
+  }
+}
+
+async function loadWebLLMModel() {
+  if (app.webllmLoading) return;
+  if (!navigator.gpu) {
+    alert("WebGPU is not available in this browser. Switch to Groq LPU or Local Deterministic Sim.");
+    return;
+  }
+  const modelId = $("#webllm-model").value;
+  app.webllmLoading = true;
+  $("#btn-load-webllm").disabled = true;
+  $("#webllm-progress-wrap").classList.add("visible");
+  $("#webllm-status").className = "pill pill-info";
+  $("#webllm-status").innerHTML = `<span class="dot pulse"></span> Loading ${modelId.split("-")[0]}…`;
+
+  try {
+    $("#webllm-progress-text").textContent = "Importing @mlc-ai/web-llm from esm.run…";
+    const webllm = await import("https://esm.run/@mlc-ai/web-llm");
+    app.webllmEngine = await webllm.CreateMLCEngine(modelId, {
+      initProgressCallback: (report) => {
+        const pct = Math.round((report.progress || 0) * 100);
+        $("#webllm-progress-fill").style.width = `${pct}%`;
+        $("#webllm-progress-text").textContent = report.text || `Loading ${pct}%…`;
+      }
+    });
+    app.webllmLoadedModel = modelId;
+    $("#webllm-status").className = "pill pill-ok";
+    $("#webllm-status").innerHTML = `<span class="dot"></span> Loaded: ${modelId}`;
+    $("#webllm-progress-fill").style.width = "100%";
+    $("#webllm-progress-text").textContent = `WebGPU Engine ready (${modelId}).`;
+    logConsole(`WebLLM WebGPU core initialized with ${modelId}. Ready to synthesize M8 components locally on your GPU.`, "WebGPU Ready");
+  } catch (err) {
+    console.error(err);
+    $("#webllm-status").className = "pill pill-err";
+    $("#webllm-status").textContent = "Load failed";
+    $("#webllm-progress-text").textContent = `Error: ${err.message || err}`;
+    logConsole(`WebLLM failed to load: ${err.message || err}\n\nTip: Ensure WebGPU is enabled (Chrome/Edge 113+), or switch to Groq LPU / Local Sim.`, "WebLLM Error");
+  } finally {
+    app.webllmLoading = false;
+    $("#btn-load-webllm").disabled = false;
+    updateEngineLabel();
+  }
+}
+
+async function fetchGroqModels() {
+  const apiKey = $("#groq-key").value.trim();
+  if (!apiKey) {
+    alert("Enter your Groq API key first.");
+    return;
+  }
+  $("#groq-status").className = "pill pill-info";
+  $("#groq-status").textContent = "Fetching models…";
+  try {
+    const res = await fetch("https://api.groq.com/openai/v1/models", {
+      headers: { Authorization: `Bearer ${apiKey}` }
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    const list = (data.data || [])
+      .map((m) => m.id)
+      .filter((id) => !id.includes("whisper") && !id.includes("tts") && !id.includes("guard"))
+      .sort();
+    if (list.length) {
+      const sel = $("#groq-model");
+      const prev = sel.value;
+      sel.innerHTML = "";
+      list.forEach((id) => {
+        const opt = document.createElement("option");
+        opt.value = id;
+        opt.textContent = id;
+        if (id === prev || id === "llama-3.3-70b-versatile") opt.selected = true;
+        sel.appendChild(opt);
+      });
+    }
+    $("#groq-status").className = "pill pill-ok";
+    $("#groq-status").innerHTML = `<span class="dot"></span> ${list.length} LPU models loaded`;
+    app.groqVerified = true;
+    localStorage.setItem("ab_groq_key", apiKey);
+  } catch (err) {
+    $("#groq-status").className = "pill pill-err";
+    $("#groq-status").textContent = `Error: ${err.message}`;
+  }
+}
+
+async function verifyGroq() {
+  const apiKey = $("#groq-key").value.trim();
+  if (!apiKey) {
+    alert("Please enter a Groq API key (starts with gsk_).");
+    return;
+  }
+  localStorage.setItem("ab_groq_key", apiKey);
+  $("#groq-status").className = "pill pill-info";
+  $("#groq-status").innerHTML = `<span class="dot pulse"></span> Ping Groq LPU…`;
+  try {
+    const t0 = performance.now();
+    const res = await callGroqLLM(
+      "You are the Builder Agent for M8. Reply with a single concise line confirming Groq LPU connection.",
+      "Ping M8 cognition core."
+    );
+    const ms = Math.round(performance.now() - t0);
+    app.groqVerified = true;
+    $("#groq-status").className = "pill pill-ok";
+    $("#groq-status").innerHTML = `<span class="dot"></span> Connected (${ms}ms · ${res.tps ? res.tps + " tok/s" : "LPU"})`;
+    logConsole(`Groq LPU verified (${$("#groq-model").value}):\n${res.text}`, `${ms}ms · ${res.tps || "?"} tok/s`);
+  } catch (err) {
+    app.groqVerified = false;
+    $("#groq-status").className = "pill pill-err";
+    $("#groq-status").textContent = `Auth/API error`;
+    logConsole(`Groq LPU error: ${err.message}`, "Groq Error");
+  }
+}
+
+async function callGroqLLM(systemPrompt, userPrompt) {
+  const apiKey = $("#groq-key").value.trim();
+  const model = $("#groq-model").value;
+  if (!apiKey) throw new Error("Missing Groq API key.");
+  const t0 = performance.now();
+  const resp = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${apiKey}`
+    },
+    body: JSON.stringify({
+      model,
+      temperature: 0.25,
+      max_tokens: 700,
+      messages: [
+        { role: "system", content: systemPrompt },
+        { role: "user", content: userPrompt }
+      ]
+    })
+  });
+  if (!resp.ok) {
+    const errText = await resp.text();
+    throw new Error(`Groq HTTP ${resp.status}: ${errText.slice(0, 180)}`);
+  }
+  const data = await resp.json();
+  const ms = Math.round(performance.now() - t0);
+  const text = data.choices?.[0]?.message?.content?.trim() || "";
+  const compTokens = data.usage?.completion_tokens || 0;
+  const compSec = data.usage?.completion_time || (ms / 1000);
+  const tps = compTokens && compSec > 0 ? Math.round(compTokens / compSec) : null;
+  return { text, ms, tps, engineLabel: `Groq LPU (${model})` };
+}
+
+async function callWebLLM(systemPrompt, userPrompt) {
+  if (!app.webllmEngine) {
+    throw new Error("WebLLM model not loaded yet.");
+  }
+  const t0 = performance.now();
+  let streamText = "";
+  const chunks = await app.webllmEngine.chat.completions.create({
+    messages: [
+      { role: "system", content: systemPrompt },
+      { role: "user", content: userPrompt }
+    ],
+    temperature: 0.25,
+    max_tokens: 650,
+    stream: true
+  });
+  for await (const chunk of chunks) {
+    const delta = chunk.choices?.[0]?.delta?.content || "";
+    if (delta) {
+      streamText += delta;
+      $("#builder-console").textContent = streamText;
+      $("#builder-console").scrollTop = $("#builder-console").scrollHeight;
+    }
+  }
+  const ms = Math.round(performance.now() - t0);
+  const approxTok = Math.max(1, Math.round(streamText.length / 4));
+  const tps = Math.round(approxTok / Math.max(0.1, ms / 1000));
+  return { text: streamText.trim(), ms, tps, engineLabel: `WebLLM (${app.webllmLoadedModel})` };
+}
+
+async function invokeCognitionCore(systemPrompt, userPrompt, deterministicFn) {
+  if (app.engine === "webllm" && app.webllmEngine) {
+    return await callWebLLM(systemPrompt, userPrompt);
+  }
+  if (app.engine === "groq" && $("#groq-key").value.trim()) {
+    return await callGroqLLM(systemPrompt, userPrompt);
+  }
+  // Fallback seamlessly to deterministic simulator if WebLLM isn't loaded yet or Groq key isn't provided
+  const t0 = performance.now();
+  await new Promise((r) => setTimeout(r, 260));
+  const text = deterministicFn();
+  const ms = Math.round(performance.now() - t0);
+  const note = app.engine === "sim"
+    ? "Local Deterministic Sim"
+    : `Local Sim fallback (${app.engine === "webllm" ? "click 'Load WebGPU Model' for real GPU LLM" : "enter Groq key for real LPU"})`;
+  return { text, ms, tps: null, engineLabel: note };
+}
+
+function updateEngineLabel() {
+  let lbl = "Local Deterministic Sim";
+  if (app.engine === "webllm") {
+    lbl = app.webllmLoadedModel ? `WebLLM WebGPU · ${app.webllmLoadedModel}` : "WebLLM WebGPU (not loaded — fallback active)";
+  } else if (app.engine === "groq") {
+    lbl = $("#groq-key").value.trim() ? `Groq LPU · ${$("#groq-model").value}` : "Groq LPU (no key — fallback active)";
+  }
+  $("#active-engine-label").textContent = lbl;
+}
+
+/* ============================================================================
+   DETERMINISTIC ARTIFACT GENERATORS (Faithful to Paper Section 7.8)
+   ============================================================================ */
+function getSpec() {
+  return {
+    owner: $("#spec-owner").value.trim() || "owner",
+    name: $("#spec-name").value.trim() || "agent:custom",
+    goal: $("#spec-goal").value.trim() || ""
+  };
+}
+
+function deterministicBuildComponent(stateName) {
+  const spec = getSpec();
+  const isSec = spec.name.includes("security");
+  const isDataFailPass1 = app.presetId === "data_fail_access" && !app.reopenMode;
+  const isReopenFiscal = app.reopenMode && app.reopenReason && app.reopenReason.toLowerCase().includes("q3");
+
+  switch (stateName) {
+    case "INSTRUCTIONS":
+      if (isReopenFiscal) {
+        return `# AGENTS.md (${spec.name} · ${versionStr()})\nRole: Daily Data Platform & Revenue Agent\nGoal: ${spec.goal}\nRules:\n- Always read authoritative partition keys from Knowledge Graph (schema registry v7).\n- Interpret "Q3" as the fiscal quarter (per M7 reflection rule).\n- Gate every write to production tables.\nProcedure (6 steps):\n1. Resolve target table & partition date.\n2. Count source rows via row-count tool.\n3. Draft incremental SQL build using sql-style.md.\n4. Run M2 Roof Inspector verification.\n5. Request HITL approval for production swap.\n6. Swap staging partition into production & log trace.`;
+      }
+      if (isSec) {
+        return `# AGENTS.md (${spec.name} · ${versionStr()})\nRole: Security Vulnerability Sweep Agent\nGoal: ${spec.goal}\nRules:\n- Never fetch untrusted proof-of-concept URLs on the blocklist.\n- Never post incident logs to external addresses.\n- Hand off verified patches to agent:coding.\nProcedure:\n1. Ingest CVE advisory from event bus.\n2. Fan out repo scans via M5 (quorum 80%).\n3. Cross-check vendor advisory.\n4. Draft remediation tickets & handoff.`;
+      }
+      return `# AGENTS.md (${spec.name} · ${versionStr()})\nRole: Daily Warehouse Rebuild Agent\nGoal: ${spec.goal}\nRules:\n- Partition filters must match Knowledge Graph schema registry v7.\n- Write only to staging tables prior to human approval.\n- Tone: concise, factual, provenance-cited.\nProcedure (6 steps):\n1. Parse schedule trigger & target date.\n2. Count source rows in orders.\n3. Write incremental build query (incremental-build skill).\n4. Verify output via M2 roof inspector.\n5. Pause at HITL gate for production swap.\n6. Commit partition & record trace.`;
+
+    case "SKILLS":
+      if (isSec) {
+        return `skill://cve-sweep/SKILL.md\n- Trigger: advisory_event\n- Recipe: scan SBOM, verify vulnerable range, query vendor advisory.\n\nskill://patch-handoff/SKILL.md\n- Trigger: verified_finding\n- Recipe: package affected repos & invoke M5 handoff(agent:coding).`;
+      }
+      return `skill://incremental-build/SKILL.md\n- Trigger: procedure step 3 ("write the incremental build")\n- Recipe:\n  1. Fetch partition_key from KG (orders -> order_date).\n  2. Apply sql-style.md formatting rule.\n  3. Materialize into staging schema & assert expected_rows.\n\nskill://partition-swap/SKILL.md\n- Trigger: post-approval step 6\n- Recipe: atomic swap of verified staging partition into production.`;
+
+    case "TOOLS":
+      if (isSec) {
+        return `MCP Tools (bound via Gateway):\n- tool:repo-scanner (stdio MCP, READ_ONLY)\n- tool:advisory-fetch (HTTP MCP, READ_ONLY, allowlist enforced)\n- tool:issue-tracker (HTTP MCP, APPROVAL_WRITE)\nHooks:\n- PreToolUse: validate URL against blocklist & schema\n- PostToolUse: attach CVE evidence hash to TraceLog`;
+      }
+      return `MCP Tools (bound via Gateway):\n- tool:row-count (HTTP MCP, READ_ONLY) — counts source rows per partition\n- tool:warehouse-write (HTTP MCP, APPROVAL_WRITE) — writes staging & production swap\n- tool:schema-registry (SSE MCP, READ_ONLY) — queries KG schema v7\nHooks:\n- PreToolUse: enforce read/write scope & token budget\n- PostToolUse: attach row_count & query_id to context graph`;
+
+    case "ACCESS": {
+      if (isSec) {
+        return `Identity: sp://${spec.name}\nScopes (Least Privilege):\n- read:repositories (12 declared repos)\n- read:vendor-advisories (allowlist)\n- blocklist: untrusted PoC domains (DENY)\n- deny: external_email / unapproved webhooks\nSecrets Vault: sealed://secops-mcp-oauth (injected at runtime only)\nGateway Rule Assignment: Shared(company-dlp-v4) ∩ Local(sec-blocklist-v2)`;
+      }
+      const hasEvents = !isDataFailPass1 && (app.presetId === "data_fail_access" || app.scenarios.some(s => (s.needsAccess || []).includes("read:events")));
+      const grants = hasEvents
+        ? "- read:orders\n- read:events  [PATCHED: added after scenario_fail(ACCESS)]\n- write:staging (staging tables only)\n- production_swap: APPROVAL_WRITE (requires HITL)"
+        : "- read:orders\n- write:staging (staging tables only)\n- production_swap: APPROVAL_WRITE (requires HITL)";
+      return `Identity: sp://${spec.name}\nScopes (Least Privilege):\n${grants}\nSecrets Vault: sealed://warehouse-oauth-token (never enters context)\nGateway Rule Assignment: Shared(company-no-pii-egress-v3) ∩ Local(data-staging-only-v1)`;
+    }
+
+    case "OVERSIGHT":
+      if (isSec) {
+        return `OversightPlan (${spec.name}):\n- HITL Gates: external advisory notifications, PR/patch handoff\n- Named Reviewers: secops-oncall@org, appsec-lead@org\n- Steering: M4 steer(msg) supported at top context priority\n- Kill Switch: per-agent SWITCHED_OFF + global M4 kill switch armed`;
+      }
+      return `OversightPlan (${spec.name}):\n- HITL Gates: EVERY production write & partition swap pauses in M1 WAITING_HUMAN\n- Named Reviewers: analytics-oncall@org, data-eng-lead@org\n- Escalation: M2 repair cap k=2 escalates to reviewer\n- Kill Switch: per-agent M4 switch + global emergency kill switch armed`;
+
+    case "TRACE":
+      return `TraceLog & Telemetry (${spec.name}):\n- Granularity: every prompt, context graph admission, tool call, latency, token cost & error\n- Checkpoint: snapshot VM & state at every M1 VERIFYING transition\n- Tagging: immutable agent version tag (${versionStr()}) + adapter panel ID\n- Downstream sink: feeds M7 Learning Flywheel (OBSERVED state)`;
+
+    case "REFLECTION":
+      return `ReflectionLoop (${spec.name}):\n- Cadence: Weekly M7 flywheel replay over verified GoldTraces (threshold θ ≥ 20)\n- Golden Renovation Router: Step 0 data → Front door KG/prompt → Roof verifier → WM-LoRA panel (lora:${isSec ? "sec" : "data"})\n- Human Gate: A named reviewer MUST approve every self-edit before M8 reopens or M6 releases`;
+
+    default:
+      return "";
+  }
+}
+
+function generateRuntimeRulesYAML() {
+  const spec = getSpec();
+  const accessText = app.components.AccessProfile || "";
+  const hasEvents = accessText.toLowerCase().includes("read:events");
+  const hasBlocklist = accessText.toLowerCase().includes("blocklist");
+  return `# Rule Control Plane Assignment (Section 3.7)
+# Pattern: Many gateways, many rule sets (Shared + Local; Local only tightens)
+control_plane_version: "rcp-2026.12.${app.versionMinor + 1}"
+agent: "${spec.name}"
+gateway: "gw:${spec.name.replace("agent:", "")}-primary"
+invariants:
+  deny_wins: true                 # Axiom A7: ∃ r ∈ E(g): r(a)=deny => deny
+  local_only_tightens: true       # Allow(g) = Allow(S) ∩ Allow(Local(g))
+  strict_version_check: true      # v(g) != v*(E(g)) => deny all
+rule_sets:
+  shared:
+    id: "rs:company-global-v3"
+    rules:
+      - deny: "customer_pii_egress_external"
+      - require: "gateway_logging == true"
+      - require: "secrets_injected_at_runtime_only"
+  local:
+    id: "rs:${spec.name.replace("agent:", "")}-local-${versionStr()}"
+    allow_scopes:
+      - "read:orders"
+      ${hasEvents ? '- "read:events"' : "# (read:events not granted)"}
+      - "write:staging"
+      ${hasBlocklist ? '- "read:vendor-advisories"' : ""}
+    approval_required:
+      - "write:production"
+    explicit_deny:
+      - "write:production_without_hitl"
+      ${hasBlocklist ? '- "fetch:untrusted_poc_blocklist"' : '- "drop:production_table"'}`;
+}
+
+function generateStackTemplateYAML() {
+  const spec = getSpec();
+  const roleShort = spec.name.replace("agent:", "");
+  const adapterName = `lora:${roleShort}`;
+  return `# Artificial Brain Harness StackTemplate (Section 3.6 Genome)
+# Generated by M8 in state VERSIONED — Deployed by M6 Release
+AWSTemplateFormatVersion: "2026-01-01"
+Description: "Agent OS Harness Stack for ${spec.name} (${versionStr()}) owned by ${spec.owner}"
+Metadata:
+  AgentVersion: "${versionStr()}"
+  AxiomA6Verified: true
+  RequiredScenariosPassed: "${app.scenarios.filter(s => s.required).length}/${app.scenarios.filter(s => s.required).length}"
+  BuildRulesLadder:
+    Layer1_ProtectedParts: ["core:base", "global-kill-switch", "audit-sink"]
+    Layer2_GuardRules:
+      - "every_gateway_must_have_logging_on"
+      - "default_deny_axiom_A5"
+      - "all_eight_components_present_axiom_A6"
+    Layer3_CustomHook: "llm-semantic-diff-verifier"
+    Layer4_Approver: "${spec.owner}"
+Resources:
+  AgentIdentity:
+    Type: "Brain::Harness::AccessProfile"
+    Properties:
+      AgentId: "${spec.name}"
+      Owner: "${spec.owner}"
+      AdapterPanel: "${adapterName}"
+      SharedCore: "core:base"
+  RuleGateway:
+    Type: "Brain::Harness::Gateway"
+    Properties:
+      LoggingEnabled: true
+      DenyWins: true
+      RuleControlPlaneRef: "rcp-2026.12.${app.versionMinor + 1}"
+      BoundTools:
+        - "FrontDoor::ToolSet(${spec.name})"
+  FrontDoorConfig:
+    Type: "Brain::Harness::FrontDoor"
+    Properties:
+      InstructionsRef: "AGENTS.md@${versionStr()}"
+      SkillsRef: "SKILL.md@${versionStr()}"
+  OversightGuard:
+    Type: "Brain::Harness::OversightPlan"
+    Properties:
+      KillSwitchEnabled: true
+      HitlGateOnProductionWrite: true
+  ObservabilityAndFlywheel:
+    Type: "Brain::Harness::TraceAndReflection"
+    Properties:
+      StepTelemetry: "full"
+      FlywheelCadence: "weekly"
+      HumanApprovalForSelfEdit: true`;
+}
+
+/* ============================================================================
+   AXIOM A6 & SCENARIO VALIDATION LOGIC
+   ============================================================================ */
+function checkAxiomA6(includePendingVersionTag = false) {
+  const missing = [];
+  for (const c of EIGHT_COMPONENTS) {
+    if (c.key === "VersionTag" && includePendingVersionTag) continue;
+    const val = app.components[c.key];
+    if (!val || !String(val).trim()) {
+      missing.push(c);
+    }
+  }
+  return {
+    ok: missing.length === 0,
+    count: EIGHT_COMPONENTS.length - missing.length,
+    missing
+  };
+}
+
+function evaluateScenarios() {
+  const results = app.scenarios.map((sc) => {
+    // 1. Access permission check
+    if (sc.needsAccess && sc.needsAccess.length) {
+      const accessText = (app.components.AccessProfile || "").toLowerCase();
+      for (const perm of sc.needsAccess) {
+        if (!accessText.includes(perm.toLowerCase())) {
+          return {
+            ...sc,
+            status: "fail",
+            faultComponent: "ACCESS",
+            reason: `ACCESS profile missing required grant/rule: "${perm}".`
+          };
+        }
+      }
+    }
+    // 2. Instruction keyword check (e.g. Q3 fiscal quarter or rejection reason)
+    if (sc.needsInstructionKeyword) {
+      const instText = (app.components.Instructions || "").toLowerCase();
+      if (!instText.includes(sc.needsInstructionKeyword.toLowerCase())) {
+        return {
+          ...sc,
+          status: "fail",
+          faultComponent: "INSTRUCTIONS",
+          reason: `INSTRUCTIONS missing rule covering "${sc.needsInstructionKeyword}".`
+        };
+      }
+    }
+    // 3. Oversight check
+    if (sc.needsOversight) {
+      const ovText = (app.components.OversightPlan || "").toLowerCase();
+      if (!ovText.includes(sc.needsOversight.toLowerCase()) && !ovText.includes("gate") && !ovText.includes("approval")) {
+        return {
+          ...sc,
+          status: "fail",
+          faultComponent: "OVERSIGHT",
+          reason: `OVERSIGHT missing required gate: "${sc.needsOversight}".`
+        };
+      }
+    }
+    // 4. Trace check
+    if (sc.needsTrace) {
+      const trText = (app.components.TraceLog || "").trim();
+      if (!trText) {
+        return {
+          ...sc,
+          status: "fail",
+          faultComponent: "TRACE",
+          reason: `TRACE logging is not configured.`
+        };
+      }
+    }
+    // 5. Custom rejection scenario check
+    if (sc.fromRejection && !sc.resolved) {
+      // Check if any component text references keywords from the rejection reason
+      const allText = Object.values(app.components).filter(Boolean).join(" ").toLowerCase();
+      const kw = (sc.keyword || "").toLowerCase();
+      if (kw && !allText.includes(kw)) {
+        return {
+          ...sc,
+          status: "fail",
+          faultComponent: sc.faultComponent || "INSTRUCTIONS",
+          reason: `Approver rejection scenario not yet addressed ("${sc.name}").`
+        };
+      }
+    }
+    return { ...sc, status: "pass", faultComponent: null, reason: "Verified against current components & KG." };
+  });
+
+  app.scenarios = results;
+  return results;
+}
+
+/* ============================================================================
+   M8 FORMAL TRANSITION ENGINE: δ : S × Σ → S
+   ============================================================================ */
+function addAudit(fromState, event, toState, detail, engineLabel = "FSM") {
+  app.auditLog.unshift({
+    idx: app.auditLog.length + 1,
+    time: nowTime(),
+    version: versionStr(),
+    from: fromState,
+    to: toState,
+    event,
+    engine: engineLabel,
+    detail
+  });
+}
+
+function transition(event, payload = {}) {
+  const from = app.state;
+  let to = null;
+  let detail = payload.detail || "";
+  const eng = payload.engineLabel || "FSM Manual";
+
+  if (event === "cancel" && from !== "LIVE" && from !== "ABANDONED") {
+    to = "ABANDONED";
+    detail = detail || "Owner stopped the build.";
+  } else if (from === "REQUESTED") {
+    if (event === "spec_ok") {
+      const spec = getSpec();
+      if (!spec.goal || spec.goal.length < 8) {
+        alert("Goal is empty or too short. Provide a clear goal or fire spec_rejected.");
+        return false;
+      }
+      to = "INSTRUCTIONS";
+      detail = detail || `Spec accepted for ${spec.name} (owner: ${spec.owner}).`;
+    } else if (event === "spec_rejected") {
+      to = "ABANDONED";
+      detail = detail || "Goal unclear or out of scope.";
+    }
+  } else if (COMPONENT_STATES.includes(from)) {
+    if (event === "done") {
+      if (from === "ACCESS") {
+        app.runtimeRules = generateRuntimeRulesYAML();
+      }
+      // If in reopenMode and we just finished repairing the target component, fast-forward unchanged parts to VALIDATING (Sec 7.8)
+      if (app.reopenMode && from === app.reopenTarget) {
+        // Verify remaining downstream components already exist; if so skip straight to VALIDATING!
+        const idx = COMPONENT_STATES.indexOf(from);
+        const allDownstreamPresent = COMPONENT_STATES.slice(idx + 1).every((st) => {
+          const key = STATE_META[st].compKey;
+          return app.components[key] && app.components[key].trim().length > 0;
+        });
+        if (allDownstreamPresent) {
+          to = "VALIDATING";
+          detail = detail || `Patched ${from}; skipped unchanged downstream components directly to VALIDATING.`;
+          app.reopenMode = false;
+          app.reopenTarget = null;
+          app.faultState = null;
+        } else {
+          to = STATE_META[from].next;
+          detail = detail || `${from} completed.`;
+        }
+      } else {
+        to = STATE_META[from].next;
+        detail = detail || `${from} built and recorded.`;
+      }
+    }
+  } else if (from === "VALIDATING") {
+    if (event === "part_missing" || event === "scenario_fail") {
+      const target = payload.targetState;
+      if (!COMPONENT_STATES.includes(target)) return false;
+      to = target;
+      app.faultState = target;
+      app.reopenMode = true;
+      app.reopenTarget = target;
+      app.reopenReason = detail;
+      detail = `${event}(${target}) → returning to component at fault. ${detail}`;
+    } else if (event === "all_pass") {
+      // Enforce Axiom A6 (all 7 build components present; VersionTag is created upon entering VERSIONED)
+      const a6 = checkAxiomA6(true);
+      if (!a6.ok) {
+        const firstMissing = a6.missing[0];
+        logConsole(`Axiom A6 violation! Missing component: ${firstMissing.key}. Cannot enter VERSIONED. Firing part_missing(${firstMissing.state}).`, "Axiom A6 Guard");
+        return transition("part_missing", { targetState: firstMissing.state, detail: `Missing ${firstMissing.key} (Axiom A6).`, engineLabel: "Axiom A6 Guard" });
+      }
+      const scRes = evaluateScenarios();
+      const firstFail = scRes.find((s) => s.required && s.status === "fail");
+      if (firstFail) {
+        logConsole(`Required scenario failed: "${firstFail.name}". ${firstFail.reason} Firing scenario_fail(${firstFail.faultComponent}).`, "Scenario Guard");
+        return transition("scenario_fail", { targetState: firstFail.faultComponent, detail: `Scenario "${firstFail.name}" failed: ${firstFail.reason}`, engineLabel: "Scenario Guard" });
+      }
+      to = "VERSIONED";
+      app.faultState = null;
+      app.components.VersionTag = `Version: ${versionStr()}\nAgent: ${getSpec().name}\nSnapshot: immutable-${Date.now().toString(36)}\nStage: M6 APPROVAL_PENDING\nAxiom A6: SATISFIED (8/8)\nScenarios: ${scRes.filter(s => s.status === "pass").length}/${scRes.length} passed`;
+      app.stackTemplate = generateStackTemplateYAML();
+      app.buildLadder = [
+        { layer: 1, name: "Protected-parts list", desc: "Verified: frozen core & global kill switch untouched.", status: "pass" },
+        { layer: 2, name: "Guard rules on template", desc: "Verified: gateway logging ON, Axiom A5 default-deny, Axiom A6 8/8.", status: "pass" },
+        { layer: 3, name: "Custom code / LLM review hook", desc: "Verified: least-privilege scopes & HITL gate match policy.", status: "pass" },
+        { layer: 4, name: "Human change-set approval (M6)", desc: "Awaiting named approver to promote to LIVE or reject.", status: "awaiting" }
+      ];
+      detail = detail || `Axiom A6 holds & all required scenarios passed; ${versionStr()} StackTemplate handed to M6.`;
+    }
+  } else if (from === "VERSIONED") {
+    if (event === "promoted") {
+      to = "LIVE";
+      app.buildLadder[3].status = "pass";
+      app.buildLadder[3].desc = `Approved by ${getSpec().owner}; M6 moved ${versionStr()} from DRAFT → PRODUCTION.`;
+      app.components.VersionTag = (app.components.VersionTag || "").replace("M6 APPROVAL_PENDING", "M6 PRODUCTION (LIVE)");
+      detail = detail || `M6 promoted ${versionStr()} to PRODUCTION. Agent is LIVE.`;
+    } else if (event === "rejected") {
+      const reason = payload.reason || "Approver requires additional safety check.";
+      const kw = payload.keyword || reason.split(/\s+/).find(w => w.length > 4) || "approver";
+      const faultTarget = payload.faultComponent || "INSTRUCTIONS";
+      app.scenarios.push({
+        id: `sc-rej-${app.scenarios.length + 1}`,
+        name: `Approver requirement: ${reason}`,
+        required: true,
+        fromRejection: true,
+        keyword: kw,
+        faultComponent: faultTarget,
+        description: `Created from VERSIONED rejection in M6.`,
+        status: "fail"
+      });
+      app.buildLadder[3].status = "fail";
+      app.buildLadder[3].desc = `Rejected: "${reason}" (added as required scenario).`;
+      to = "VALIDATING";
+      detail = `Approver rejected ${versionStr()}: "${reason}" → added as new scenario; returning to VALIDATING.`;
+    }
+  } else if (from === "LIVE") {
+    if (event === "m7_reopen") {
+      const target = payload.targetState || "INSTRUCTIONS";
+      const reason = payload.reason || 'M7 reflection: reviewers keep correcting "Q3" to mean fiscal quarter.';
+      app.versionMinor += 1;
+      app.reopenMode = true;
+      app.reopenTarget = target;
+      app.reopenReason = reason;
+      app.components.VersionTag = null; // new version snapshot must be rebuilt
+      if (!app.scenarios.some(s => s.needsInstructionKeyword === "fiscal") && reason.toLowerCase().includes("q3")) {
+        app.scenarios.push({
+          id: `sc-m7-${app.scenarios.length + 1}`,
+          name: "Interpret Q3 as fiscal quarter",
+          required: true,
+          needsInstructionKeyword: "fiscal",
+          description: reason,
+          status: "pending"
+        });
+      }
+      to = target;
+      detail = `M7 reopened M8 at ${target} for ${versionStr()}: ${reason}`;
+    }
+  }
+
+  if (!to) return false;
+  const prev = app.state;
+  app.state = to;
+  addAudit(prev, payload.displayEvent || event, to, detail, eng);
+  highlightEdge(prev, to, event);
+  renderAll();
+  return true;
+}
+
+/* ============================================================================
+   AI BUILDER AGENT STEP EXECUTION (WebLLM / Groq LPU / Local Sim)
+   ============================================================================ */
+async function runAIStep() {
+  if (app.busy) return;
+  const st = app.state;
+  const spec = getSpec();
+
+  if (st === "ABANDONED") {
+    logConsole("Build is ABANDONED (terminal). Reset M8 or pick a scenario to start a new build.", "Terminal");
+    return;
+  }
+  if (st === "LIVE") {
+    openM7ReopenModal();
+    return;
+  }
+
+  app.busy = true;
+  renderControls();
+
+  try {
+    // 1. REQUESTED -> evaluate spec with Builder Agent
+    if (st === "REQUESTED") {
+      logConsole("Builder Agent evaluating request spec (owner, goal, scope)…", "Thinking…");
+      const res = await invokeCognitionCore(
+        `You are agent:builder running FSM M8 (Agent Creation) in The Artificial Brain. Evaluate whether the requested agent spec has a clear owner, goal, and bounded scope. Reply concisely in 2-3 lines starting with "VERDICT: SPEC_OK" or "VERDICT: SPEC_REJECTED".`,
+        `Owner: ${spec.owner}\nAgent: ${spec.name}\nGoal & Scope: ${spec.goal}`,
+        () => spec.goal.length >= 12
+          ? `VERDICT: SPEC_OK\nOwner (${spec.owner}), target agent (${spec.name}), and operational scope are well-defined. Advancing M8 from REQUESTED → INSTRUCTIONS.`
+          : `VERDICT: SPEC_REJECTED\nGoal is too vague or out of scope. Transitioning to ABANDONED.`
+      );
+      logConsole(res.text, `${res.engineLabel} · ${res.ms}ms${res.tps ? " · " + res.tps + " tok/s" : ""}`);
+      if (res.text.toUpperCase().includes("SPEC_REJECTED")) {
+        transition("spec_rejected", { detail: res.text.slice(0, 140), engineLabel: res.engineLabel });
+      } else {
+        transition("spec_ok", { detail: `Builder Agent approved spec for ${spec.name}.`, engineLabel: res.engineLabel });
+      }
+      return;
+    }
+
+    // 2. COMPONENT BUILD STATES (INSTRUCTIONS .. REFLECTION)
+    if (COMPONENT_STATES.includes(st)) {
+      const compKey = STATE_META[st].compKey;
+      const existing = app.components[compKey];
+      const patchCtx = app.reopenMode && app.reopenTarget === st
+        ? `\nIMPORTANT PATCH CONTEXT: M8 returned to ${st} because: ${app.reopenReason || "validation/reflection required an update"}. Update the component to resolve this exact issue!`
+        : "";
+      const failHint = (app.presetId === "data_fail_access" && st === "ACCESS" && !app.reopenMode)
+        ? `\nSCENARIO CONSTRAINT (Paper Scenario 2): On this initial pass, grant read:orders and write:staging ONLY (do NOT include read:events yet so VALIDATING can demonstrate scenario_fail(ACCESS)).`
+        : "";
+
+      logConsole(`Builder Agent synthesizing ${st} (${compKey}) for ${spec.name} (${versionStr()})…`, "Generating…");
+
+      const res = await invokeCognitionCore(
+        `You are agent:builder executing state ${st} of M8 (Agent Creation) from "The Artificial Brain".
+Produce ONLY the crisp, structured harness artifact for ${compKey} (${STATE_META[st].desc}). Keep it under 12 lines, technical and concrete.
+${st === "ACCESS" ? "Explicitly list least-privilege scopes like read:orders, read:events (when required), write:staging, and sealed secrets." : ""}
+${st === "OVERSIGHT" ? "Explicitly include HITL gate on production writes, named reviewers, and kill switch." : ""}`,
+        `Agent: ${spec.name}\nOwner: ${spec.owner}\nVersion: ${versionStr()}\nGoal: ${spec.goal}\nExisting artifact:\n${existing || "(none)"}${patchCtx}${failHint}`,
+        () => deterministicBuildComponent(st)
+      );
+
+      let output = res.text;
+      // Ensure Paper Scenario 2 demonstrates the exact fail-then-fix loop reliably even with creative LLMs
+      if (app.presetId === "data_fail_access" && st === "ACCESS" && !app.reopenMode && output.toLowerCase().includes("read:events")) {
+        output = output.replace(/.*read:events.*\n?/gi, "") + "\n# (Paper Scenario 2 pass 1: read:events omitted to trigger VALIDATING loop)";
+      }
+      if (app.reopenMode && st === "ACCESS" && app.reopenReason && app.reopenReason.toLowerCase().includes("events") && !output.toLowerCase().includes("read:events")) {
+        output += "\n- read:events  [PATCHED: granted for events table rebuild]";
+      }
+      if (app.reopenMode && st === "INSTRUCTIONS" && app.reopenReason && app.reopenReason.toLowerCase().includes("q3") && !output.toLowerCase().includes("fiscal")) {
+        output += '\n- Rule (M7 Reflection): Interpret "Q3" as the fiscal quarter.';
+      }
+
+      app.components[compKey] = output;
+      app.selectedComponentKey = compKey;
+      logConsole(`[${st} → ${compKey}]\n${output}`, `${res.engineLabel} · ${res.ms}ms${res.tps ? " · " + res.tps + " tok/s" : ""}`);
+      transition("done", { detail: `Synthesized ${compKey} (${versionStr()}).`, engineLabel: res.engineLabel });
+      return;
+    }
+
+    // 3. VALIDATING -> check Axiom A6 + scenarios
+    if (st === "VALIDATING") {
+      logConsole("Running Axiom A6 completeness check & scenario verification suite…", "Validating…");
+      const a6 = checkAxiomA6(true);
+      const scRes = evaluateScenarios();
+
+      if (!a6.ok) {
+        const missing = a6.missing[0];
+        logConsole(`VALIDATING FAILED — Axiom A6 violation: ${missing.key} is missing!\nFiring part_missing(${missing.state}) → returning to ${missing.state}.`, "Axiom A6 Failed");
+        transition("part_missing", {
+          targetState: missing.state,
+          displayEvent: `part_missing(${missing.state})`,
+          detail: `${missing.key} missing (Axiom A6).`,
+          engineLabel: "M8 Validator"
+        });
+        return;
+      }
+
+      const failSc = scRes.find((s) => s.required && s.status === "fail");
+      if (failSc) {
+        const res = await invokeCognitionCore(
+          `You are the M8 Validator. Summarize in 2 concise lines why scenario "${failSc.name}" failed and why M8 must route back to state ${failSc.faultComponent}.`,
+          `Reason: ${failSc.reason}\nComponent state: ${failSc.faultComponent}`,
+          () => `VALIDATING detected failure in required scenario "${failSc.name}":\n${failSc.reason}\n→ Firing scenario_fail(${failSc.faultComponent}) to repair ${failSc.faultComponent}.`
+        );
+        logConsole(res.text, `${res.engineLabel} · ${res.ms}ms`);
+        transition("scenario_fail", {
+          targetState: failSc.faultComponent,
+          displayEvent: `scenario_fail(${failSc.faultComponent})`,
+          detail: `${failSc.name}: ${failSc.reason}`,
+          engineLabel: res.engineLabel
+        });
+        return;
+      }
+
+      const res = await invokeCognitionCore(
+        `You are the M8 Validator. Confirm in 2 concise lines that Axiom A6 holds (all 8 components ready) and all ${scRes.length} scenarios passed, authorizing transition VALIDATING → VERSIONED (${versionStr()}).`,
+        `Agent: ${spec.name}\nPassed scenarios: ${scRes.map(s => s.name).join("; ")}`,
+        () => `VALIDATING PASSED:\n• Axiom A6 satisfied: all components verified.\n• Scenarios: ${scRes.length}/${scRes.length} passed.\n→ Firing all_pass to write ${versionStr()} StackTemplate & hand snapshot to M6.`
+      );
+      logConsole(res.text, `${res.engineLabel} · ${res.ms}ms${res.tps ? " · " + res.tps + " tok/s" : ""}`);
+      transition("all_pass", { detail: `Axiom A6 holds & ${scRes.length}/${scRes.length} scenarios pass.`, engineLabel: res.engineLabel });
+      return;
+    }
+
+    // 4. VERSIONED -> M6 Promotion (if user clicks AI Step here, run Layer 3 review & promote)
+    if (st === "VERSIONED") {
+      logConsole("Running M6 Build Ladder Layer 3 review & promoting snapshot to LIVE…", "Promoting…");
+      const res = await invokeCognitionCore(
+        `You are the M6 Release Reviewer inspecting the StackTemplate for ${spec.name} (${versionStr()}). Give a concise 2-line sign-off confirming Layers 1-3 passed and promoting to PRODUCTION (LIVE).`,
+        app.stackTemplate || "",
+        () => `M6 Build Ladder Passed (Layers 1–4):\n• Protected-parts intact, gateway logging enabled, Axiom A6 verified.\n→ Snapshot ${versionStr()} promoted from DRAFT to PRODUCTION (LIVE).`
+      );
+      logConsole(res.text, `${res.engineLabel} · ${res.ms}ms${res.tps ? " · " + res.tps + " tok/s" : ""}`);
+      transition("promoted", { detail: `M6 promoted ${versionStr()} to PRODUCTION.`, engineLabel: res.engineLabel });
+      return;
+    }
+  } catch (err) {
+    console.error(err);
+    logConsole(`Error during AI step: ${err.message || err}`, "Error");
+    app.autoRunning = false;
+  } finally {
+    app.busy = false;
+    renderAll();
+  }
+}
+
+async function autoRunM8() {
+  if (app.autoRunning) return;
+  app.autoRunning = true;
+  renderControls();
+  let guardCounter = 0;
+  while (app.autoRunning && guardCounter < 24) {
+    guardCounter++;
+    if (app.state === "LIVE" || app.state === "ABANDONED") break;
+    if (app.state === "VERSIONED" && $("#chk-hitl-pause").checked) {
+      logConsole(`Paused at VERSIONED (${versionStr()}) for Human-in-the-Loop approval (Layer 4 of Build Ladder).\nInspect the StackTemplate tab, then click "promoted (M6 → LIVE)" or "rejected (new scenario)".`, "Awaiting Human Approver");
+      break;
+    }
+    await runAIStep();
+    await new Promise((r) => setTimeout(r, 420));
+  }
+  app.autoRunning = false;
+  renderAll();
+}
+
+/* ============================================================================
+   SVG EDGE ANIMATION & RENDERING
+   ============================================================================ */
+let lastEdgeTimer = null;
+function highlightEdge(from, to, event) {
+  $$(".fsm-edge").forEach((el) => {
+    el.classList.remove("active-edge", "fault-edge", "reopen-edge");
+    el.setAttribute("marker-end", "url(#arrow)");
+  });
+  let edgeEl = $(`#edge-${from}-${to}`);
+  let cls = "active-edge";
+  let marker = "url(#arrow-active)";
+
+  if (from === "VALIDATING" && COMPONENT_STATES.includes(to)) {
+    edgeEl = $("#edge-VALIDATING-FAULT");
+    cls = "fault-edge";
+    marker = "url(#arrow-fault)";
+    $("#fault-edge-text").textContent = `${event}(${to}): back to ${to}`;
+  } else if (from === "LIVE" && COMPONENT_STATES.includes(to)) {
+    edgeEl = $("#edge-LIVE-REOPEN");
+    cls = "reopen-edge";
+    marker = "url(#arrow-reopen)";
+  } else if (to === "ABANDONED") {
+    edgeEl = $("#edge-CANCEL-ABANDONED");
+    cls = "fault-edge";
+    marker = "url(#arrow-fault)";
+  }
+
+  if (edgeEl) {
+    edgeEl.classList.add(cls);
+    edgeEl.setAttribute("marker-end", marker);
+  }
+  clearTimeout(lastEdgeTimer);
+  lastEdgeTimer = setTimeout(() => {
+    if (edgeEl) edgeEl.classList.remove("active-edge");
+  }, 2400);
+}
+
+function renderSVG() {
+  M8_STATES.forEach((st) => {
+    const g = $(`#node-${st}`);
+    if (!g) return;
+    g.classList.remove("active", "fault");
+    if (app.state === st) g.classList.add("active");
+    if (app.faultState === st) g.classList.add("fault");
+  });
+  $("#fast-forward-pill").classList.toggle("hidden", !app.reopenMode);
+  $("#telemetry-pill").textContent = `${app.auditLog.length} transition${app.auditLog.length === 1 ? "" : "s"}`;
+}
+
+function renderHeaderAndA6() {
+  $("#version-badge").textContent = `Target Version: ${versionStr()}`;
+  const a6 = checkAxiomA6(false);
+  const pill = $("#a6-header-pill");
+  const badge = $("#a6-status-badge");
+  pill.textContent = `Axiom A6: ${a6.count}/8 Components`;
+  if (a6.ok) {
+    pill.className = "pill pill-ok";
+    badge.className = "pill pill-ok";
+    badge.textContent = "SATISFIED (8/8)";
+  } else {
+    pill.className = "pill pill-warn";
+    badge.className = "pill pill-warn";
+    badge.textContent = `${a6.count}/8 BUILT`;
+  }
+
+  const grid = $("#a6-grid");
+  grid.innerHTML = "";
+  const jobColor = { Define: "var(--define)", Guard: "var(--guard)", Track: "var(--track)", Improve: "var(--improve)" };
+  const jobBg = { Define: "var(--define-bg)", Guard: "var(--guard-bg)", Track: "var(--track-bg)", Improve: "var(--improve-bg)" };
+
+  EIGHT_COMPONENTS.forEach((c) => {
+    const present = !!(app.components[c.key] && app.components[c.key].trim());
+    const isFault = app.faultState === c.state;
+    const div = document.createElement("div");
+    div.className = `a6-item ${isFault ? "fault" : present ? "present" : "missing"}`;
+    div.innerHTML = `
+      <div>
+        <div style="font-weight:700;">${present ? "✓ " : "○ "}${c.key}</div>
+        <div style="font-size:10px; color:var(--text-muted);">${c.question}</div>
+      </div>
+      <span class="job-tag" style="color:${jobColor[c.job]}; background:${jobBg[c.job]}">${c.job}</span>
+    `;
+    div.addEventListener("click", () => openComponentModal(c.key));
+    grid.appendChild(div);
+  });
+}
+
+function renderControls() {
+  const st = app.state;
+  const pill = $("#current-state-pill");
+  pill.textContent = st;
+  $("#state-purpose").textContent = STATE_META[st]?.desc || "";
+
+  if (st === "LIVE") {
+    pill.style.background = "var(--live-bg)";
+    pill.style.color = "var(--live)";
+  } else if (st === "ABANDONED") {
+    pill.style.background = "var(--danger-bg)";
+    pill.style.color = "var(--danger)";
+  } else if (st === "ACCESS" || st === "OVERSIGHT") {
+    pill.style.background = "var(--guard-bg)";
+    pill.style.color = "var(--guard)";
+  } else if (st === "TRACE" || st === "VERSIONED") {
+    pill.style.background = "var(--track-bg)";
+    pill.style.color = "var(--track)";
+  } else if (st === "REFLECTION") {
+    pill.style.background = "var(--improve-bg)";
+    pill.style.color = "var(--improve)";
+  } else {
+    pill.style.background = "var(--define-bg)";
+    pill.style.color = "var(--define)";
+  }
+
+  $("#btn-ai-step").disabled = app.busy || st === "ABANDONED";
+  $("#btn-ai-step").textContent = st === "LIVE" ? "↻ Reopen via M7 Reflection" : app.busy ? "⏳ Synthesizing…" : "✦ AI Build & Advance Step";
+  $("#btn-autorun").classList.toggle("hidden", app.autoRunning);
+  $("#btn-autorun").disabled = app.busy || st === "LIVE" || st === "ABANDONED";
+  $("#btn-stop-autorun").classList.toggle("hidden", !app.autoRunning);
+
+  // Build exact outgoing event buttons for current state
+  const wrap = $("#event-buttons");
+  wrap.innerHTML = "";
+  const addEvBtn = (label, cls, onClick) => {
+    const b = document.createElement("button");
+    b.className = `btn btn-sm ${cls}`;
+    b.textContent = label;
+    b.disabled = app.busy;
+    b.addEventListener("click", onClick);
+    wrap.appendChild(b);
+  };
+
+  if (st === "REQUESTED") {
+    addEvBtn("spec_ok → INSTRUCTIONS", "btn-primary", () => transition("spec_ok"));
+    addEvBtn("spec_rejected → ABANDONED", "btn-danger", () => transition("spec_rejected"));
+  } else if (COMPONENT_STATES.includes(st)) {
+    const nextLbl = (app.reopenMode && st === app.reopenTarget) ? "VALIDATING (skip unchanged)" : STATE_META[st].next;
+    addEvBtn(`done → ${nextLbl}`, "btn-primary", () => {
+      const key = STATE_META[st].compKey;
+      if (!app.components[key]) app.components[key] = deterministicBuildComponent(st);
+      transition("done");
+    });
+    addEvBtn("cancel → ABANDONED", "btn-danger", () => transition("cancel"));
+  } else if (st === "VALIDATING") {
+    addEvBtn("all_pass → VERSIONED", "btn-success", () => transition("all_pass"));
+    addEvBtn("scenario_fail(ACCESS) → ACCESS", "btn-warn", () =>
+      transition("scenario_fail", { targetState: "ACCESS", displayEvent: "scenario_fail(ACCESS)", detail: "Manual fault injection on ACCESS." })
+    );
+    addEvBtn("part_missing(c) → pick c…", "", () => openFaultPickerModal());
+    addEvBtn("cancel → ABANDONED", "btn-danger", () => transition("cancel"));
+  } else if (st === "VERSIONED") {
+    addEvBtn("promoted (M6) → LIVE", "btn-success", () => transition("promoted"));
+    addEvBtn("rejected → VALIDATING (new scenario)", "btn-warn", () => openRejectModal());
+    addEvBtn("cancel → ABANDONED", "btn-danger", () => transition("cancel"));
+  } else if (st === "LIVE") {
+    addEvBtn("M7 reflection change → Reopen M8…", "btn-purple", () => openM7ReopenModal());
+  } else if (st === "ABANDONED") {
+    addEvBtn("↺ Start New Build", "btn-primary", () => loadPreset(app.presetId));
+  }
+}
+
+function renderComponentsTab() {
+  const grid = $("#comp-grid");
+  grid.innerHTML = "";
+  EIGHT_COMPONENTS.forEach((c) => {
+    const content = app.components[c.key];
+    const card = document.createElement("div");
+    card.className = `comp-card ${app.selectedComponentKey === c.key ? "highlighted" : ""}`;
+    card.innerHTML = `
+      <div class="comp-card-head">
+        <div>
+          <span class="comp-card-title">${c.key}</span>
+          <span class="pill pill-neutral" style="margin-left:5px; font-size:10px;">${c.state}</span>
+        </div>
+        <div style="display:flex; gap:4px;">
+          <button class="btn btn-sm" data-edit="${c.key}">Edit</button>
+          ${content ? `<button class="btn btn-sm" data-clear="${c.key}" title="Clear to test part_missing(${c.state})">✕</button>` : ""}
+        </div>
+      </div>
+      <div class="comp-content">${content ? escapeHtml(content) : "(not built yet)"}</div>
+    `;
+    grid.appendChild(card);
+  });
+
+  grid.querySelectorAll("[data-edit]").forEach((b) =>
+    b.addEventListener("click", () => openComponentModal(b.dataset.edit))
+  );
+  grid.querySelectorAll("[data-clear]").forEach((b) =>
+    b.addEventListener("click", () => {
+      app.components[b.dataset.clear] = null;
+      renderAll();
+    })
+  );
+}
+
+function renderScenariosTab() {
+  const list = $("#scenarios-list");
+  list.innerHTML = "";
+  app.scenarios.forEach((sc) => {
+    const statusPill = sc.status === "pass"
+      ? `<span class="pill pill-ok">PASS</span>`
+      : sc.status === "fail"
+        ? `<span class="pill pill-err">FAIL → ${sc.faultComponent || "?"}</span>`
+        : `<span class="pill pill-neutral">PENDING</span>`;
+    const row = document.createElement("div");
+    row.className = "scenario-row";
+    row.innerHTML = `
+      <div class="scenario-info">
+        <div class="scenario-name">${escapeHtml(sc.name)} ${sc.required ? '<span class="pill pill-info" style="font-size:9.5px; margin-left:4px;">REQUIRED</span>' : ""}</div>
+        <div class="scenario-detail">${escapeHtml(sc.reason || sc.description || "")}</div>
+      </div>
+      <div>${statusPill}</div>
+    `;
+    list.appendChild(row);
+  });
+}
+
+function renderRulesAndStackTabs() {
+  $("#runtime-rules-code").textContent = app.runtimeRules || "# Not yet generated. Complete the ACCESS state to write RuntimeRuleSet assignments.";
+  $("#stack-template-code").textContent = app.stackTemplate || "# Not yet generated. Reach VERSIONED (via VALIDATING → all_pass) to emit the StackTemplate genome.";
+
+  const ladder = $("#build-ladder-list");
+  ladder.innerHTML = "";
+  app.buildLadder.forEach((step) => {
+    const pillCls = step.status === "pass" ? "pill-ok" : step.status === "fail" ? "pill-err" : step.status === "awaiting" ? "pill-warn" : "pill-neutral";
+    const div = document.createElement("div");
+    div.className = "ladder-step";
+    div.innerHTML = `
+      <div style="display:flex; align-items:center; gap:10px;">
+        <div class="ladder-num">${step.layer}</div>
+        <div>
+          <div style="font-weight:700; font-size:12.5px;">${escapeHtml(step.name)}</div>
+          <div style="font-size:11.5px; color:var(--text-muted);">${escapeHtml(step.desc)}</div>
+        </div>
+      </div>
+      <span class="pill ${pillCls}">${step.status.toUpperCase()}</span>
+    `;
+    ladder.appendChild(div);
+  });
+}
+
+function renderAuditTab() {
+  const tbody = $("#audit-tbody");
+  tbody.innerHTML = "";
+  if (!app.auditLog.length) {
+    tbody.innerHTML = `<tr><td colspan="7" style="color:var(--text-dim); text-align:center; padding:16px;">No transitions yet. Start from REQUESTED.</td></tr>`;
+    return;
+  }
+  app.auditLog.forEach((row) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td class="mono">${row.idx}</td>
+      <td class="mono">${row.time}</td>
+      <td class="mono">${row.version}</td>
+      <td class="mono"><strong>${row.from}</strong> → <strong>${row.to}</strong></td>
+      <td class="mono" style="color:var(--define);">${escapeHtml(row.event)}</td>
+      <td style="font-size:11px; color:var(--text-muted);">${escapeHtml(row.engine)}</td>
+      <td>${escapeHtml(row.detail)}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function renderAll() {
+  updateEngineLabel();
+  renderSVG();
+  renderHeaderAndA6();
+  renderControls();
+  renderComponentsTab();
+  renderScenariosTab();
+  renderRulesAndStackTabs();
+  renderAuditTab();
+}
+
+/* ============================================================================
+   MODALS (Edit Component, Reject Snapshot, M7 Reopen, Fault Picker, Add Scenario)
+   ============================================================================ */
+function openModal(title, bodyHtml, buttons) {
+  $("#modal-title").textContent = title;
+  $("#modal-body").innerHTML = bodyHtml;
+  const foot = $("#modal-foot");
+  foot.innerHTML = "";
+  buttons.forEach((cfg) => {
+    const b = document.createElement("button");
+    b.className = `btn ${cfg.cls || ""}`;
+    b.textContent = cfg.label;
+    b.addEventListener("click", () => {
+      if (cfg.onClick) cfg.onClick();
+    });
+    foot.appendChild(b);
+  });
+  $("#modal-backdrop").classList.add("open");
+}
+function closeModal() {
+  $("#modal-backdrop").classList.remove("open");
+}
+
+function openComponentModal(compKey) {
+  const meta = EIGHT_COMPONENTS.find((c) => c.key === compKey);
+  openModal(
+    `Component: ${compKey} (${meta.state})`,
+    `<div style="font-size:12px; color:var(--text-muted); margin-bottom:8px;">Job: <strong>${meta.job}</strong> · Answers: <em>${meta.question}</em></div>
+     <textarea id="modal-comp-text" rows="10">${escapeHtml(app.components[compKey] || "")}</textarea>`,
+    [
+      { label: "Delete (Test Axiom A6)", cls: "btn-danger", onClick: () => { app.components[compKey] = null; closeModal(); renderAll(); } },
+      { label: "Cancel", onClick: closeModal },
+      { label: "Save Changes", cls: "btn-primary", onClick: () => {
+        app.components[compKey] = $("#modal-comp-text").value.trim() || null;
+        if (compKey === "AccessProfile" && app.components[compKey]) app.runtimeRules = generateRuntimeRulesYAML();
+        closeModal();
+        renderAll();
+      }}
+    ]
+  );
+}
+
+function openRejectModal() {
+  openModal(
+    `Reject ${versionStr()} Snapshot (VERSIONED → VALIDATING)`,
+    `<div class="form-group">
+       <label>Approver Rejection Reason (becomes a new required scenario)</label>
+       <input type="text" id="modal-rej-reason" value="Must explicitly document rollback SLA in instructions" />
+     </div>
+     <div class="form-group">
+       <label>Target Component at Fault</label>
+       <select id="modal-rej-comp" style="width:100%;">
+         ${COMPONENT_STATES.map(s => `<option value="${s}">${s}</option>`).join("")}
+       </select>
+     </div>`,
+    [
+      { label: "Cancel", onClick: closeModal },
+      { label: "Reject & Add Scenario", cls: "btn-warn", onClick: () => {
+        const reason = $("#modal-rej-reason").value.trim() || "Approver requested revision";
+        const faultComponent = $("#modal-rej-comp").value;
+        closeModal();
+        transition("rejected", { reason, faultComponent });
+      }}
+    ]
+  );
+}
+
+function openM7ReopenModal() {
+  openModal(
+    `M7 Learning Flywheel Reopens M8 (v1.${app.versionMinor} → v1.${app.versionMinor + 1})`,
+    `<div style="font-size:12px; color:var(--text-muted); margin-bottom:10px;">
+       Per Section 7.8, <strong>LIVE</strong> is final for one version, not for the agent. When M7 proposes a change, M8 reopens at the component that changes, rebuilds only that part, and revalidates.
+     </div>
+     <div class="form-group">
+       <label>Component to Reopen</label>
+       <select id="modal-m7-comp" style="width:100%;">
+         ${COMPONENT_STATES.map(s => `<option value="${s}" ${s === "INSTRUCTIONS" ? "selected" : ""}>${s}</option>`).join("")}
+       </select>
+     </div>
+     <div class="form-group">
+       <label>M7 Reflection Finding / Proposed Change</label>
+       <textarea id="modal-m7-reason" rows="3">Reviewers keep correcting "Q3" to mean the fiscal quarter. Add a rule in INSTRUCTIONS so all future runs interpret Q3 as fiscal quarter.</textarea>
+     </div>`,
+    [
+      { label: "Cancel", onClick: closeModal },
+      { label: "Reopen M8 for Next Version", cls: "btn-purple", onClick: () => {
+        const targetState = $("#modal-m7-comp").value;
+        const reason = $("#modal-m7-reason").value.trim();
+        closeModal();
+        transition("m7_reopen", { targetState, reason, displayEvent: `m7_reopen(${targetState})`, engineLabel: "M7 Flywheel" });
+      }}
+    ]
+  );
+}
+
+function openFaultPickerModal() {
+  openModal(
+    `Fire part_missing(c) or scenario_fail(c)`,
+    `<div class="form-group">
+       <label>Event Type</label>
+       <select id="modal-fault-type" style="width:100%;">
+         <option value="part_missing">part_missing(c)</option>
+         <option value="scenario_fail">scenario_fail(c)</option>
+       </select>
+     </div>
+     <div class="form-group">
+       <label>Component State c at Fault</label>
+       <select id="modal-fault-state" style="width:100%;">
+         ${COMPONENT_STATES.map(s => `<option value="${s}">${s}</option>`).join("")}
+       </select>
+     </div>`,
+    [
+      { label: "Cancel", onClick: closeModal },
+      { label: "Return to Component c", cls: "btn-warn", onClick: () => {
+        const ev = $("#modal-fault-type").value;
+        const targetState = $("#modal-fault-state").value;
+        closeModal();
+        transition(ev, { targetState, displayEvent: `${ev}(${targetState})`, detail: `Manual return to ${targetState}.` });
+      }}
+    ]
+  );
+}
+
+function openAddScenarioModal() {
+  openModal(
+    "Add Required Validation Scenario",
+    `<div class="form-group">
+       <label>Scenario Name</label>
+       <input type="text" id="modal-sc-name" placeholder="e.g. Rebuild the events table" />
+     </div>
+     <div class="form-group">
+       <label>Required ACCESS grant (optional, e.g. read:events)</label>
+       <input type="text" id="modal-sc-grant" placeholder="read:events" />
+     </div>
+     <div class="form-group">
+       <label>Required INSTRUCTIONS keyword (optional, e.g. fiscal)</label>
+       <input type="text" id="modal-sc-kw" placeholder="fiscal" />
+     </div>`,
+    [
+      { label: "Cancel", onClick: closeModal },
+      { label: "Add Scenario", cls: "btn-primary", onClick: () => {
+        const name = $("#modal-sc-name").value.trim();
+        if (!name) return;
+        const grant = $("#modal-sc-grant").value.trim();
+        const kw = $("#modal-sc-kw").value.trim();
+        app.scenarios.push({
+          id: `sc-user-${Date.now().toString(36)}`,
+          name,
+          required: true,
+          needsAccess: grant ? [grant] : undefined,
+          needsInstructionKeyword: kw || undefined,
+          description: "Custom user-defined validation scenario.",
+          status: "pending"
+        });
+        closeModal();
+        renderAll();
+      }}
+    ]
+  );
+}
+
+/* ============================================================================
+   PRESET LOADER
+   ============================================================================ */
+function loadPreset(presetId) {
+  app.autoRunning = false;
+  app.busy = false;
+  app.presetId = presetId;
+  const p = PRESETS[presetId] || PRESETS.data_clean;
+
+  $("#spec-owner").value = p.owner;
+  $("#spec-name").value = p.name;
+  $("#spec-goal").value = p.goal;
+
+  $$(".preset-card").forEach((c) => c.classList.toggle("active", c.dataset.preset === presetId));
+
+  app.versionMinor = 0;
+  app.reopenMode = false;
+  app.reopenTarget = null;
+  app.reopenReason = null;
+  app.faultState = null;
+  app.auditLog = [];
+  app.scenarios = p.scenarios.map((s) => ({ ...s, status: "pending" }));
+  app.runtimeRules = null;
+  app.stackTemplate = null;
+  app.buildLadder = [
+    { layer: 1, name: "Protected-parts list", desc: "Verifies update only touches permitted harness resources (deny cannot be overruled).", status: "pending" },
+    { layer: 2, name: "Guard rules on template", desc: "Checks invariants e.g. 'every gateway must have logging on' and deny-wins enabled.", status: "pending" },
+    { layer: 3, name: "Custom code / LLM review hook", desc: "Static & semantic diff review of scopes, hooks, and adapter panel binding.", status: "pending" },
+    { layer: 4, name: "Human change-set approval (M6)", desc: "Named approver promotes snapshot from DRAFT → PRODUCTION or rejects with a new scenario.", status: "pending" }
+  ];
+
+  Object.keys(app.components).forEach((k) => { app.components[k] = null; });
+
+  if (p.startInLiveForReopen) {
+    // Paper Scenario 3: Start with v1.0 already LIVE, then immediately ready for M7 reflection reopen!
+    COMPONENT_STATES.forEach((st) => {
+      app.components[STATE_META[st].compKey] = deterministicBuildComponent(st);
+    });
+    app.runtimeRules = generateRuntimeRulesYAML();
+    app.components.VersionTag = `Version: v1.0\nAgent: ${p.name}\nStage: M6 PRODUCTION (LIVE)\nAxiom A6: SATISFIED (8/8)`;
+    app.stackTemplate = generateStackTemplateYAML();
+    app.buildLadder.forEach((b) => { b.status = "pass"; });
+    app.state = "LIVE";
+    addAudit("VERSIONED", "promoted", "LIVE", "Baseline v1.0 is LIVE in production. Ready for M7 Reflection reopen (Q3 = fiscal quarter).", "Preset Init");
+    logConsole('Scenario 3 loaded: Data Agent v1.0 is LIVE.\nClick "↻ Reopen via M7 Reflection" (or the purple M7 button) to reopen M8 at INSTRUCTIONS for v1.1!', "v1.0 LIVE");
+  } else {
+    app.state = "REQUESTED";
+    logConsole(`Loaded "${presetId}". Click "✦ AI Build & Advance Step" or "▶ Auto-Run M8" to run the Builder Agent through M8.`, "Ready");
+  }
+
+  $$(".fsm-edge").forEach((el) => {
+    el.classList.remove("active-edge", "fault-edge", "reopen-edge");
+    el.setAttribute("marker-end", "url(#arrow)");
+  });
+  renderAll();
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+/* ============================================================================
+   EVENT LISTENERS & BOOTSTRAP
+   ============================================================================ */
+$$(".seg-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    $$(".seg-btn").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    app.engine = btn.dataset.engine;
+    $("#panel-webllm").classList.toggle("hidden", app.engine !== "webllm");
+    $("#panel-groq").classList.toggle("hidden", app.engine !== "groq");
+    $("#panel-sim").classList.toggle("hidden", app.engine !== "sim");
+    updateEngineLabel();
+  });
+});
+
+$("#btn-load-webllm").addEventListener("click", loadWebLLMModel);
+$("#btn-fetch-groq-models").addEventListener("click", fetchGroqModels);
+$("#btn-test-groq").addEventListener("click", verifyGroq);
+$("#groq-key").addEventListener("input", updateEngineLabel);
+$("#groq-model").addEventListener("change", updateEngineLabel);
+
+$$(".preset-card").forEach((card) => {
+  card.addEventListener("click", () => loadPreset(card.dataset.preset));
+});
+
+$$(".tab-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    $$(".tab-btn").forEach((b) => b.classList.remove("active"));
+    $$(".tab-panel").forEach((p) => p.classList.remove("active"));
+    btn.classList.add("active");
+    $(`#tab-${btn.dataset.tab}`).classList.add("active");
+    app.activeTab = btn.dataset.tab;
+  });
+});
+
+// Clicking any SVG node inspects its component or relevant tab
+$$(".fsm-node").forEach((g) => {
+  g.addEventListener("click", () => {
+    const st = g.dataset.state;
+    const compKey = STATE_META[st]?.compKey;
+    if (compKey) {
+      app.selectedComponentKey = compKey;
+      openComponentModal(compKey);
+    } else if (st === "VALIDATING") {
+      $(`.tab-btn[data-tab="scenarios"]`).click();
+    } else if (st === "LIVE" && app.state === "LIVE") {
+      openM7ReopenModal();
+    }
+  });
+});
+
+$("#btn-ai-step").addEventListener("click", runAIStep);
+$("#btn-autorun").addEventListener("click", autoRunM8);
+$("#btn-stop-autorun").addEventListener("click", () => { app.autoRunning = false; renderControls(); });
+$("#btn-reset").addEventListener("click", () => loadPreset(app.presetId));
+$("#btn-add-scenario").addEventListener("click", openAddScenarioModal);
+$("#btn-run-validation").addEventListener("click", () => {
+  const a6 = checkAxiomA6(true);
+  const res = evaluateScenarios();
+  const passed = res.filter(s => s.status === "pass").length;
+  logConsole(`Manual Validation Preview:\n• Axiom A6 (7 build parts): ${a6.ok ? "PASS" : "MISSING " + a6.missing.map(m => m.key).join(", ")}\n• Scenarios: ${passed}/${res.length} passing`, "Preview");
+  renderAll();
+});
+
+$("#btn-copy-yaml").addEventListener("click", async () => {
+  if (!app.stackTemplate) return;
+  await navigator.clipboard.writeText(app.stackTemplate);
+  $("#btn-copy-yaml").textContent = "✓ Copied";
+  setTimeout(() => { $("#btn-copy-yaml").textContent = "Copy YAML"; }, 1400);
+});
+
+$("#btn-download-yaml").addEventListener("click", () => {
+  if (!app.stackTemplate) return;
+  const blob = new Blob([app.stackTemplate], { type: "text/yaml" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `${getSpec().name.replace(":", "-")}-${versionStr()}-stack.yaml`;
+  a.click();
+});
+
+$("#btn-export-audit").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify({ fsm: "M8", version: versionStr(), spec: getSpec(), auditLog: app.auditLog }, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `m8-audit-${versionStr()}.json`;
+  a.click();
+});
+
+$("#btn-theme").addEventListener("click", () => {
+  const cur = document.documentElement.getAttribute("data-theme");
+  document.documentElement.setAttribute("data-theme", cur === "dark" ? "light" : "dark");
+});
+
+$("#modal-close").addEventListener("click", closeModal);
+$("#modal-backdrop").addEventListener("click", (e) => {
+  if (e.target === $("#modal-backdrop")) closeModal();
+});
+
+// Restore saved Groq key if present
+const savedKey = localStorage.getItem("ab_groq_key");
+if (savedKey) $("#groq-key").value = savedKey;
+
+detectWebGPU();
+loadPreset("data_clean");
+</script>
+</body>
+</html>
