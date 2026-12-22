@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>M5: Multi-Agent Orchestration — The Artificial Brain FSM Simulator</title>
+<style>
+  :root {
+    --bg: #0b101b; --bg-elev: #121929; --bg-card: #161f33; --bg-input: #0e1524;
+    --border: #24314d; --border-strong: #35476e; --text: #e6edf7; --text-muted: #93a4c3; --text-dim: #667899;
+    --blue: #3b82f6; --blue-bg: rgba(59,130,246,0.14);
+    --green: #10b981; --green-bg: rgba(16,185,129,0.14);
+    --orange: #f97316; --orange-bg: rgba(249,115,22,0.14);
+    --purple: #8b5cf6; --purple-bg: rgba(139,92,246,0.14);
+    --danger: #ef4444; --danger-bg: rgba(239,68,68,0.15);
+    --warn: #eab308; --warn-bg: rgba(234,179,8,0.15);
+    --neutral: #64748b; --neutral-bg: rgba(100,116,139,0.14);
+    --radius: 10px; --radius-sm: 6px; --shadow: 0 6px 24px rgba(0,0,0,0.3);
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+  }
+  [data-theme="light"] {
+    --bg: #f5f7fb; --bg-elev: #ffffff; --bg-card: #ffffff; --bg-input: #f8fafc;
+    --border: #d7e0ee; --border-strong: #b6c4dc; --text: #0f172a; --text-muted: #475569; --text-dim: #64748b;
+    --blue: #2563eb; --blue-bg: rgba(37,99,235,0.10);
+    --green: #059669; --green-bg: rgba(5,150,105,0.10);
+    --orange: #ea580c; --orange-bg: rgba(234,88,12,0.10);
+    --purple: #6d28d9; --purple-bg: rgba(109,40,217,0.10);
+    --danger: #dc2626; --danger-bg: rgba(220,38,38,0.10);
+    --warn: #b45309; --warn-bg: rgba(217,119,6,0.12);
+    --neutral: #64748b; --neutral-bg: rgba(100,116,139,0.09);
+    --shadow: 0 4px 18px rgba(15,23,42,0.06);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 13.5px; line-height: 1.45; min-height: 100vh; }
+  .topbar { position: sticky; top: 0; z-index: 40; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 18px; background: var(--bg-elev); border-bottom: 1px solid var(--border); }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-badge { width: 34px; height: 34px; border-radius: 8px; background: linear-gradient(135deg, #0284c7, var(--purple)); display: grid; place-items: center; font-weight: 800; font-size: 13px; color: #fff; }
+  .brand h1 { margin: 0; font-size: 15px; font-weight: 700; }
+  .brand p { margin: 0; font-size: 11px; color: var(--text-muted); }
+  .header-right { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .engine-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 18px; background: var(--bg-card); border-bottom: 1px solid var(--border); }
+  .seg-control { display: inline-flex; background: var(--bg-input); border: 1px solid var(--border); border-radius: 7px; padding: 2px; gap: 2px; }
+  .seg-btn { border: none; background: transparent; color: var(--text-muted); padding: 4px 10px; font-size: 11.8px; font-weight: 600; border-radius: 5px; cursor: pointer; }
+  .seg-btn.active { background: var(--blue); color: #fff; }
+  .engine-fields { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; flex: 1; }
+  .field-inline { display: flex; align-items: center; gap: 5px; }
+  .field-inline label { font-size: 11.5px; color: var(--text-muted); font-weight: 600; }
+  input[type="text"], input[type="password"], select { background: var(--bg-input); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 5px 8px; font-size: 12.2px; }
+  .btn { border: 1px solid var(--border-strong); background: var(--bg-elev); color: var(--text); padding: 5px 11px; border-radius: var(--radius-sm); font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .btn:hover:not(:disabled) { border-color: var(--blue); transform: translateY(-1px); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .btn-success { background: var(--green); border-color: var(--green); color: #fff; }
+  .btn-warn { background: var(--orange); border-color: var(--orange); color: #fff; }
+  .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+  .btn-purple { background: var(--purple); border-color: var(--purple); color: #fff; }
+  .btn-sm { padding: 4px 8px; font-size: 11.4px; }
+  .pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; font-size: 10.8px; font-weight: 700; border: 1px solid transparent; }
+  .pill-ok { background: var(--green-bg); color: var(--green); border-color: rgba(5,150,105,0.3); }
+  .pill-warn { background: var(--warn-bg); color: var(--warn); border-color: rgba(180,83,9,0.3); }
+  .pill-err { background: var(--danger-bg); color: var(--danger); border-color: rgba(220,38,38,0.3); }
+  .pill-info { background: var(--blue-bg); color: var(--blue); border-color: rgba(37,99,235,0.3); }
+  .pill-purple { background: var(--purple-bg); color: var(--purple); border-color: rgba(109,40,217,0.3); }
+  .pill-neutral { background: var(--neutral-bg); color: var(--text-muted); border-color: var(--border); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; background: currentColor; }
+  .webllm-progress-wrap { width: 100%; display: none; align-items: center; gap: 10px; padding: 5px 10px; background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 11.2px; }
+  .webllm-progress-wrap.visible { display: flex; }
+  .progress-track { flex: 0 0 180px; height: 6px; background: var(--border); border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--blue), var(--purple)); }
+
+  .main-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 0 18px; background: var(--bg-elev); border-bottom: 1px solid var(--border); }
+  .main-tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+  .main-tab-btn { border: none; background: transparent; color: var(--text-muted); padding: 11px 15px; font-size: 12.8px; font-weight: 700; cursor: pointer; border-bottom: 3px solid transparent; display: inline-flex; align-items: center; gap: 7px; }
+  .main-tab-btn.active { color: var(--blue); border-bottom-color: var(--blue); }
+  .tab-count { font-size: 10.2px; font-family: var(--mono); padding: 1px 6px; border-radius: 999px; background: var(--neutral-bg); color: var(--text-muted); border: 1px solid var(--border); }
+  .main-tab-btn.active .tab-count { background: var(--blue-bg); color: var(--blue); }
+  .quick-scenarios { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; padding: 6px 0; }
+  .scen-pill { border: 1px solid var(--border); background: var(--bg-input); color: var(--text-muted); padding: 4px 9px; border-radius: 999px; font-size: 11.2px; font-weight: 600; cursor: pointer; }
+  .scen-pill.active { background: var(--blue-bg); border-color: var(--blue); color: var(--blue); }
+
+  .stage { max-width: 1560px; margin: 0 auto; padding: 14px 18px 24px; }
+  .view-panel { display: none; }
+  .view-panel.active { display: block; }
+  .split-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 1020px) { .split-2 { grid-template-columns: 1fr; } }
+
+  .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+  .card-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 14px; background: var(--bg-elev); border-bottom: 1px solid var(--border); }
+  .card-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+  .card-body { padding: 13px 14px; }
+
+  .svg-wrap { width: 100%; overflow-x: auto; padding: 8px; background: radial-gradient(circle at 50% 0%, rgba(37,99,235,0.05), transparent 65%); }
+  svg#m5-svg { width: 100%; max-height: 225px; min-width: 720px; height: auto; display: block; margin: 0 auto; }
+  .fsm-node.active rect.node-box { stroke-width: 3px !important; filter: drop-shadow(0 0 8px rgba(37,99,235,0.5)); }
+  .fsm-edge { fill: none; stroke: var(--border-strong); stroke-width: 1.7; }
+  .fsm-edge.active-edge { stroke: var(--blue); stroke-width: 2.8; }
+  .fsm-edge.err-edge { stroke: var(--danger); stroke-width: 2.8; }
+  .edge-label { font-family: var(--mono); font-size: 9.8px; fill: var(--text-muted); }
+  .node-title { font-family: var(--sans); font-size: 11px; font-weight: 700; fill: var(--text); text-anchor: middle; }
+  .node-sub { font-family: var(--mono); font-size: 8.8px; fill: var(--text-muted); text-anchor: middle; }
+
+  .console-box { background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; font-family: var(--mono); font-size: 11.8px; height: 170px; overflow-y: auto; white-space: pre-wrap; color: var(--text); }
+  .child-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 8px; }
+  .child-box { padding: 8px 10px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--bg-input); font-size: 11.5px; cursor: pointer; }
+  .child-box.done { border-left: 3px solid var(--green); background: var(--green-bg); }
+  .child-box.timeout { border-left: 3px solid var(--danger); background: var(--danger-bg); }
+  .child-box.running { border-left: 3px solid var(--blue); }
+  table.audit-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  table.audit-table th, table.audit-table td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); }
+  table.audit-table th { font-size: 10.3px; text-transform: uppercase; color: var(--text-muted); background: var(--bg-input); }
+  .mono { font-family: var(--mono); }
+  .neural-callout { padding: 9px 11px; border-radius: var(--radius-sm); background: var(--purple-bg); border: 1px solid rgba(109,40,217,0.3); font-size: 11.8px; margin-top: 9px; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-badge">M5</div>
+    <div>
+      <h1>FSM 5 · Multi-Agent Orchestration Simulator</h1>
+      <p>The Artificial Brain (Zhao, 2026) — 6 States · Shared Core + Hot-Swapped LoRA Panels · Quorum &amp; Handoff</p>
+    </div>
+  </div>
+  <div class="header-right">
+    <span id="quorum-pill" class="pill pill-info mono">Quorum: 80% (0/12)</span>
+    <span id="adapter-pill" class="pill pill-purple mono">Panel: lora:sec</span>
+    <span id="gpu-badge" class="pill pill-neutral">Checking WebGPU…</span>
+    <button class="btn btn-sm" id="btn-theme">☀ / ☾</button>
+    <button class="btn btn-sm" id="btn-reset">↺ Reset</button>
+  </div>
+</header>
+
+<section class="engine-bar">
+  <div class="seg-control">
+    <button class="seg-btn active" data-engine="webllm">⚡ WebLLM (WebGPU)</button>
+    <button class="seg-btn" data-engine="groq">🚀 Groq LPU</button>
+    <button class="seg-btn" data-engine="sim">⚙ Local Sim</button>
+  </div>
+  <div class="engine-fields" id="panel-webllm">
+    <div class="field-inline">
+      <label for="webllm-model">Model:</label>
+      <select id="webllm-model">
+        <option value="Llama-3.2-1B-Instruct-q4f16_1-MLC">Llama-3.2-1B-Instruct (Fast)</option>
+        <option value="Llama-3.2-3B-Instruct-q4f16_1-MLC" selected>Llama-3.2-3B-Instruct (Balanced)</option>
+        <option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">Qwen2.5-1.5B-Instruct</option>
+      </select>
+    </div>
+    <button class="btn btn-primary btn-sm" id="btn-load-webllm">Load WebGPU Model</button>
+    <span id="webllm-status" class="pill pill-neutral">Not loaded (fallback ready)</span>
+  </div>
+  <div class="engine-fields hidden" id="panel-groq">
+    <div class="field-inline"><label for="groq-key">API Key:</label><input type="password" id="groq-key" placeholder="gsk_…" style="width:170px;" /></div>
+    <div class="field-inline"><label for="groq-model">LPU:</label>
+      <select id="groq-model">
+        <option value="llama-3.3-70b-versatile" selected>llama-3.3-70b-versatile</option>
+        <option value="llama-3.1-8b-instant">llama-3.1-8b-instant</option>
+        <option value="qwen/qwen3-32b">qwen/qwen3-32b</option>
+      </select>
+    </div>
+    <button class="btn btn-sm" id="btn-fetch-groq-models">↻ Live Models</button>
+    <button class="btn btn-primary btn-sm" id="btn-test-groq">Verify Groq</button>
+    <span id="groq-status" class="pill pill-neutral">Enter key</span>
+  </div>
+  <div class="engine-fields hidden" id="panel-sim">
+    <span class="pill pill-ok"><span class="dot"></span> Instant Offline Multi-Agent Coordinator active</span>
+  </div>
+  <div class="webllm-progress-wrap" id="webllm-progress-wrap">
+    <div class="progress-track"><div class="progress-fill" id="webllm-progress-fill"></div></div>
+    <span id="webllm-progress-text" class="mono">Initializing…</span>
+  </div>
+</section>
+
+<nav class="main-nav">
+  <div class="main-tabs">
+    <button class="main-tab-btn active" data-view="sim">1 · Live M5 Coordinator <span id="tab-state-badge" class="tab-count">SINGLE</span></button>
+    <button class="main-tab-btn" data-view="children">2 · Child Agents (12 Repos) <span id="tab-child-badge" class="tab-count">0/12</span></button>
+    <button class="main-tab-btn" data-view="core">3 · Shared Core &amp; LoRA Swap <span class="tab-count">core:base</span></button>
+    <button class="main-tab-btn" data-view="audit">4 · Orchestration Audit <span id="tab-audit-badge" class="tab-count">0 logs</span></button>
+  </div>
+  <div class="quick-scenarios">
+    <span style="font-size:11px;font-weight:700;color:var(--text-muted);">Scenario:</span>
+    <button class="scen-pill active" data-preset="cve_quorum">1 · Paper: 12-Repo Sweep (11/12 Quorum)</button>
+    <button class="scen-pill" data-preset="quorum_miss">2 · Deadline Missed (No Quorum → ABORTED)</button>
+    <button class="scen-pill" data-preset="handoff_code">3 · Handoff (n=1 → agent:coding)</button>
+  </div>
+</nav>
+
+<main class="stage">
+  <!-- TAB 1: LIVE M5 COORDINATOR -->
+  <section class="view-panel active" id="view-sim">
+    <div class="card" style="margin-bottom:14px;">
+      <div class="card-header">
+        <span class="card-title">Figure 12 · M5 Multi-Agent Orchestration Statechart (6 States)</span>
+        <span id="telemetry-pill" class="pill pill-neutral mono">0 transitions</span>
+      </div>
+      <div class="svg-wrap">
+        <svg id="m5-svg" viewBox="0 0 920 215" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 1.2 L9 5 L0 8.8 z" fill="var(--border-strong)"/></marker>
+            <marker id="arr-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 1.2 L9 5 L0 8.8 z" fill="#2563eb"/></marker>
+            <marker id="arr-e" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 1.2 L9 5 L0 8.8 z" fill="#dc2626"/></marker>
+          </defs>
+          <!-- Top Row -->
+          <path id="edge-SINGLE-FANNING_OUT" class="fsm-edge" d="M 164 52 L 208 52" marker-end="url(#arr)"/>
+          <text x="186" y="43" class="edge-label" text-anchor="middle">split(n)</text>
+
+          <path id="edge-FANNING_OUT-WAITING_CHILDREN" class="fsm-edge" d="M 352 52 L 396 52" marker-end="url(#arr)"/>
+          <text x="374" y="43" class="edge-label" text-anchor="middle">all_spawned</text>
+
+          <path id="edge-WAITING_CHILDREN-MERGING" class="fsm-edge" d="M 556 52 L 600 52" marker-end="url(#arr)"/>
+          <text x="578" y="34" class="edge-label" text-anchor="middle">all_done /</text>
+          <text x="578" y="46" class="edge-label" text-anchor="middle">quorum</text>
+
+          <path id="edge-MERGING-MERGED" class="fsm-edge" d="M 738 52 L 774 52" marker-end="url(#arr)"/>
+          <text x="756" y="43" class="edge-label" text-anchor="middle">merged</text>
+
+          <!-- Handoff shortcut -->
+          <path id="edge-SINGLE-WAITING_CHILDREN" class="fsm-edge" d="M 94 78 L 94 116 L 440 116 L 440 80" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+          <text x="266" y="110" class="edge-label" text-anchor="middle">handoff(agent) [n = 1]</text>
+
+          <!-- Aborted -->
+          <path id="edge-WAITING_CHILDREN-ABORTED" class="fsm-edge" d="M 480 78 L 480 144" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+          <text x="488" y="116" class="edge-label">deadline, no quorum</text>
+
+          <!-- 6 Nodes -->
+          <g class="fsm-node" id="node-SINGLE" transform="translate(20, 26)"><rect class="node-box" width="144" height="52" rx="8" fill="var(--bg-elev)" stroke="var(--neutral)" stroke-width="1.8"/><text x="72" y="24" class="node-title">SINGLE</text><text x="72" y="40" class="node-sub">Coordinator M1</text></g>
+          <g class="fsm-node" id="node-FANNING_OUT" transform="translate(210, 26)"><rect class="node-box" width="142" height="52" rx="8" fill="var(--blue-bg)" stroke="var(--blue)" stroke-width="1.8"/><text x="71" y="24" class="node-title">FANNING_OUT</text><text x="71" y="40" class="node-sub">Spawn n Child M1s</text></g>
+          <g class="fsm-node" id="node-WAITING_CHILDREN" transform="translate(398, 26)"><rect class="node-box" width="158" height="52" rx="8" fill="var(--warn-bg)" stroke="var(--warn)" stroke-width="1.8"/><text x="79" y="24" class="node-title">WAITING_CHILDREN</text><text x="79" y="40" class="node-sub">20-Min Deadline Timer</text></g>
+          <g class="fsm-node" id="node-MERGING" transform="translate(602, 26)"><rect class="node-box" width="136" height="52" rx="8" fill="var(--green-bg)" stroke="var(--green)" stroke-width="1.8"/><text x="68" y="24" class="node-title">MERGING</text><text x="68" y="40" class="node-sub">Collect to Context</text></g>
+          <g class="fsm-node" id="node-MERGED" transform="translate(776, 26)"><rect class="node-box" width="124" height="52" rx="8" fill="var(--blue-bg)" stroke="var(--blue)" stroke-width="2.5"/><text x="62" y="24" class="node-title">MERGED</text><text x="62" y="40" class="node-sub">Final · Continue</text></g>
+          <g class="fsm-node" id="node-ABORTED" transform="translate(404, 146)"><rect class="node-box" width="152" height="50" rx="8" fill="var(--danger-bg)" stroke="var(--danger)" stroke-width="2.4"/><text x="76" y="22" class="node-title">ABORTED</text><text x="76" y="38" class="node-sub">Final · Parent FAILED</text></g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="split-2">
+      <div class="card">
+        <div class="card-header">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="card-title">Orchestration Controls</span>
+            <span id="cur-state-pill" class="pill pill-info mono">SINGLE</span>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-primary btn-sm" id="btn-ai-step">✦ AI Orchestrate Step</button>
+            <button class="btn btn-success btn-sm" id="btn-autorun">▶ Auto-Run M5</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div id="scen-desc" style="font-size:12px;color:var(--text-muted);margin-bottom:9px;"></div>
+          <div id="event-buttons" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+          <div class="neural-callout">
+            <strong>Neural Reading (Sec 7.5):</strong> Delegation mirrors how prefrontal cortex switches task sets across sub-goals while N agents share one frozen core by hot-swapping LoRA panels (<code class="mono">lora:sec</code> → <code class="mono">lora:code</code>).
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Coordinator Synthesis (<span id="active-engine-label" style="text-transform:none;color:var(--blue);">Local Sim</span>)</span>
+          <span id="llm-perf-meta" class="pill pill-neutral mono">idle</span>
+        </div>
+        <div class="card-body">
+          <div class="console-box" id="console-box">Ready. Run the 12-repo vulnerability sweep (11/12 finish → 91.7% ≥ 80% quorum → merge &amp; hand off patch work to agent:coding)!</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: 12 CHILD RUNS -->
+  <section class="view-panel" id="view-children">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Parallel Child M1 Runs (Click Any Child to Toggle Done / Timeout)</span>
+        <span id="quorum-bar-pill" class="pill pill-info mono">0 / 12 done (0%) · Need ≥ 80%</span>
+      </div>
+      <div class="card-body"><div class="child-grid" id="child-grid"></div></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: SHARED CORE & LORA SWAP -->
+  <section class="view-panel" id="view-core">
+    <div class="card">
+      <div class="card-header"><span class="card-title">One Frozen Cognition Core (core:base) Serving Multiple Hot-Swapped LoRA Panels</span></div>
+      <div class="card-body" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;">
+        <div class="child-box done"><strong>core:base (Frozen)</strong><div>Shared foundation + 3 floors + roof. Zero weight copies per child run.</div></div>
+        <div class="child-box running"><strong>lora:sec (&lt;1% params)</strong><div>Hot-swapped onto all 12 security sweep child runs (M1 pinned to security v1.4).</div></div>
+        <div class="child-box"><strong>lora:code (&lt;1% params)</strong><div>Swapped in on handoff(agent:coding) to generate verified dependency patches.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: AUDIT -->
+  <section class="view-panel" id="view-audit">
+    <div class="card">
+      <div class="card-header"><span class="card-title">M5 Multi-Agent Audit Log</span><button class="btn btn-sm" id="btn-export-audit">↓ Export JSON</button></div>
+      <div class="card-body" style="overflow-x:auto;">
+        <table class="audit-table">
+          <thead><tr><th>#</th><th>Time</th><th>Quorum</th><th>From → To</th><th>Event</th><th>Engine</th><th>Notes</th></tr></thead>
+          <tbody id="audit-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script type="module">
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const nowTime = () => new Date().toLocaleTimeString([], { hour12: false });
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+const REPOS = ["auth-service","billing-api","checkout-web","data-pipeline","edge-gateway","fraud-ml","ledger-core","mobile-sdk","notif-worker","reporting-ui","search-index","monolith-legacy"];
+
+const app = {
+  engine: "webllm", webllmEngine: null, webllmModel: null, busy: false,
+  preset: "cve_quorum", state: "SINGLE", quorumTarget: 80, adapter: "lora:sec",
+  children: [], audit: []
+};
+
+function log(t, m) { $("#console-box").textContent = t; if (m !== undefined) $("#llm-perf-meta").textContent = m; }
+function donePct() { return app.children.length ? Math.round((app.children.filter(c => c.status === "done").length / app.children.length) * 100) : 0; }
+function addAudit(from, ev, to, notes, eng = "M5") {
+  app.audit.unshift({ idx: app.audit.length+1, time: nowTime(), q: `${donePct()}%`, from, to, ev, eng, notes });
+}
+
+function loadPreset(preset) {
+  app.preset = preset; app.state = "SINGLE"; app.audit = [];
+  app.adapter = preset === "handoff_code" ? "lora:code" : "lora:sec";
+  app.children = preset === "handoff_code"
+    ? [{ id: "child-1", repo: "patch-work (agent:coding)", status: "idle", panel: "lora:code" }]
+    : REPOS.map((r, i) => ({ id: `sec-${i+1}`, repo: r, status: "idle", panel: "lora:sec" }));
+  $$(".fsm-edge").forEach(e => { e.classList.remove("active-edge","err-edge"); e.setAttribute("marker-end","url(#arr)"); });
+  log(`Loaded "${preset}". Coordinator starts in SINGLE.`, "Ready");
+  renderAll();
+}
+
+/* Engine */
+async function detectWebGPU() {
+  if (!navigator.gpu) { $("#gpu-badge").textContent = "WebGPU: Unavailable"; $("#gpu-badge").className = "pill pill-err"; return; }
+  const ad = await navigator.gpu.requestAdapter().catch(() => null);
+  $("#gpu-badge").className = ad ? "pill pill-ok" : "pill pill-warn";
+  $("#gpu-badge").textContent = ad ? "WebGPU: Ready" : "WebGPU: No Adapter";
+}
+async function loadWebLLM() {
+  if (!navigator.gpu) return alert("WebGPU unavailable.");
+  const id = $("#webllm-model").value;
+  $("#btn-load-webllm").disabled = true; $("#webllm-progress-wrap").classList.add("visible");
+  try {
+    const webllm = await import("https://esm.run/@mlc-ai/web-llm");
+    app.webllmEngine = await webllm.CreateMLCEngine(id, { initProgressCallback: r => { $("#webllm-progress-fill").style.width = `${Math.round((r.progress||0)*100)}%`; $("#webllm-progress-text").textContent = r.text || ""; } });
+    app.webllmModel = id; $("#webllm-status").className = "pill pill-ok"; $("#webllm-status").textContent = "Loaded";
+  } catch (e) { $("#webllm-status").className = "pill pill-err"; $("#webllm-status").textContent = "Error"; log(e.message, "Error"); }
+  finally { $("#btn-load-webllm").disabled = false; updateEngineLabel(); }
+}
+async function callGroq(sys, usr) {
+  const key = $("#groq-key").value.trim(), model = $("#groq-model").value, t0 = performance.now();
+  const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+    method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+    body: JSON.stringify({ model, temperature: 0.2, max_tokens: 240, messages: [{ role: "system", content: sys }, { role: "user", content: usr }] })
+  });
+  if (!r.ok) throw new Error(`Groq HTTP ${r.status}`);
+  const d = await r.json(); const ms = Math.round(performance.now() - t0);
+  const tps = d.usage?.completion_time ? Math.round(d.usage.completion_tokens / d.usage.completion_time) : null;
+  return { text: d.choices?.[0]?.message?.content?.trim() || "", ms, tps, label: `Groq LPU (${model})` };
+}
+async function callCore(sys, usr, fallbackFn) {
+  if (app.engine === "webllm" && app.webllmEngine) {
+    const t0 = performance.now(); let out = "";
+    const st = await app.webllmEngine.chat.completions.create({ messages: [{ role: "system", content: sys }, { role: "user", content: usr }], temperature: 0.2, max_tokens: 240, stream: true });
+    for await (const c of st) { const d = c.choices?.[0]?.delta?.content || ""; if (d) { out += d; $("#console-box").textContent = out; } }
+    return { text: out.trim(), ms: Math.round(performance.now() - t0), tps: null, label: `WebLLM (${app.webllmModel})` };
+  }
+  if (app.engine === "groq" && $("#groq-key").value.trim()) return await callGroq(sys, usr);
+  await new Promise(r => setTimeout(r, 180));
+  return { text: fallbackFn(), ms: 180, tps: null, label: app.engine === "sim" ? "Local Sim" : "Local Sim fallback" };
+}
+function updateEngineLabel() {
+  $("#active-engine-label").textContent = app.engine === "webllm" ? (app.webllmModel || "WebLLM (fallback)") : app.engine === "groq" ? ($("#groq-key").value.trim() ? $("#groq-model").value : "Groq (no key)") : "Local Deterministic Sim";
+}
+
+function fire(event, eng = "M5 Manual", note = "") {
+  const from = app.state; let to = null;
+  if (from === "SINGLE" && event === "split") {
+    app.children.forEach(c => c.status = "running"); to = "FANNING_OUT";
+    note = note || `Spawning ${app.children.length} child M1 runs on core:base wearing ${app.adapter}.`;
+  }
+  else if (from === "SINGLE" && event === "handoff") {
+    app.adapter = "lora:code";
+    app.children = [{ id: "coding-1", repo: "CVE patch PRs (agent:coding)", status: "done", panel: "lora:code" }];
+    to = "WAITING_CHILDREN"; note = note || "Handoff (n=1): agent:coding wearing lora:code owns patch work.";
+  }
+  else if (from === "FANNING_OUT" && event === "all_spawned") {
+    // Simulate child outcomes based on preset
+    if (app.preset === "cve_quorum") {
+      app.children.forEach((c, i) => c.status = i < 11 ? "done" : "timeout");
+    } else if (app.preset === "quorum_miss") {
+      app.children.forEach((c, i) => c.status = i < 6 ? "done" : "timeout");
+    } else app.children.forEach(c => c.status = "done");
+    to = "WAITING_CHILDREN"; note = note || `All ${app.children.length} child runs spawned; 20-minute deadline timer started.`;
+  }
+  else if (from === "WAITING_CHILDREN" && event === "quorum_met") {
+    if (donePct() < app.quorumTarget) { log(`Only ${donePct()}% finished (< ${app.quorumTarget}% quorum)! Trigger deadline_no_quorum or mark more children done in Tab 2.`, "Quorum Guard"); return false; }
+    to = "MERGING"; note = note || `${donePct()}% completed (≥ 80% quorum); collecting outputs into context graph & filing timed-out repo as follow-up.`;
+  }
+  else if (from === "WAITING_CHILDREN" && event === "no_quorum") {
+    to = "ABORTED"; note = note || `Deadline expired with ${donePct()}% (< 80% quorum) → ABORTED (Parent M1 → FAILED).`;
+  }
+  else if (from === "MERGING" && event === "merged") {
+    to = "MERGED"; app.adapter = "lora:code";
+    note = note || "Merged child findings cleanly; handed patch work to agent:coding (lora:code).";
+  }
+
+  if (!to) return false;
+  app.state = to;
+  addAudit(from, event, to, note, eng);
+  $$(".fsm-edge").forEach(e => { e.classList.remove("active-edge","err-edge"); e.setAttribute("marker-end","url(#arr)"); });
+  const el = $(`#edge-${from}-${to}`);
+  if (el) { const isE = to === "ABORTED"; el.classList.add(isE ? "err-edge" : "active-edge"); el.setAttribute("marker-end", isE ? "url(#arr-e)" : "url(#arr-b)"); }
+  renderAll();
+  return true;
+}
+
+async function runAIStep() {
+  if (app.busy || ["MERGED","ABORTED"].includes(app.state)) return;
+  app.busy = true; renderAll();
+  try {
+    const s = app.state; let ev = null;
+    if (s === "SINGLE") ev = app.preset === "handoff_code" ? "handoff" : "split";
+    else if (s === "FANNING_OUT") ev = "all_spawned";
+    else if (s === "WAITING_CHILDREN") ev = donePct() >= app.quorumTarget ? "quorum_met" : "no_quorum";
+    else if (s === "MERGING") ev = "merged";
+
+    const res = await callCore(
+      `You are the M5 Multi-Agent Coordinator in The Artificial Brain. Explain transition ${s} → ${ev} in 2 concise lines (mentioning quorum %, shared core:base, and lora:sec/lora:code).`,
+      `Done: ${app.children.filter(c=>c.status==="done").length}/${app.children.length} (${donePct()}%), Quorum: ${app.quorumTarget}%`,
+      () => `M5 [${s} → ${ev}]:\n• Completed: ${app.children.filter(c=>c.status==="done").length}/${app.children.length} (${donePct()}% vs 80% quorum).\n• ${ev === "merged" ? "Merged 11 repo reports, filed monolith-legacy follow-up, and handed patches to agent:coding (lora:code)." : ev === "no_quorum" ? "Deadline expired below 80% quorum — aborting parent M1 run." : "Coordinating parallel M1 children on shared core:base."}`
+    );
+    log(res.text, `${res.label} · ${res.ms}ms${res.tps ? " · " + res.tps + " t/s" : ""}`);
+    fire(ev, res.label, res.text.slice(0, 140));
+  } finally { app.busy = false; renderAll(); }
+}
+
+async function autoRun() {
+  for (let i = 0; i < 6; i++) {
+    if (["MERGED","ABORTED"].includes(app.state)) break;
+    await runAIStep();
+    await new Promise(r => setTimeout(r, 340));
+  }
+}
+
+function renderAll() {
+  updateEngineLabel();
+  const doneCnt = app.children.filter(c => c.status === "done").length;
+  const pct = donePct();
+  $("#quorum-pill").textContent = `Quorum: 80% (${doneCnt}/${app.children.length})`;
+  $("#adapter-pill").textContent = `Panel: ${app.adapter}`;
+  $("#tab-state-badge").textContent = app.state;
+  $("#tab-child-badge").textContent = `${doneCnt}/${app.children.length}`;
+  $("#tab-audit-badge").textContent = `${app.audit.length} logs`;
+  $("#telemetry-pill").textContent = `${app.audit.length} transitions`;
+  $("#quorum-bar-pill").textContent = `${doneCnt} / ${app.children.length} done (${pct}%) · Need ≥ 80%`;
+  $("#quorum-bar-pill").className = pct >= 80 ? "pill pill-ok mono" : "pill pill-warn mono";
+
+  ["SINGLE","FANNING_OUT","WAITING_CHILDREN","MERGING","MERGED","ABORTED"].forEach(st => $(`#node-${st}`).classList.toggle("active", app.state === st));
+  $("#cur-state-pill").textContent = app.state;
+  $("#scen-desc").textContent = app.preset === "cve_quorum"
+    ? "Vulnerability advisory hits event bus: split across 12 repos (lora:sec); 11 finish within 20 min, 1 times out (91.7% ≥ 80% quorum)."
+    : app.preset === "quorum_miss"
+    ? "Only 6 of 12 repos finish before deadline (50% < 80% quorum) → ABORTED."
+    : "Direct single-agent handoff(agent:coding) on shared core:base wearing lora:code.";
+
+  const btns = $("#event-buttons"); btns.innerHTML = "";
+  const addB = (l, c, f) => { const b = document.createElement("button"); b.className = `btn btn-sm ${c}`; b.textContent = l; b.disabled = app.busy; b.onclick = f; btns.appendChild(b); };
+  const s = app.state;
+  if (s === "SINGLE") { addB("split(12) → FANNING_OUT", "btn-primary", () => fire("split")); addB("handoff(agent:coding) → WAITING", "btn-purple", () => fire("handoff")); }
+  else if (s === "FANNING_OUT") addB("all_spawned → WAITING_CHILDREN", "btn-primary", () => fire("all_spawned"));
+  else if (s === "WAITING_CHILDREN") { addB("deadline & quorum met → MERGING", "btn-success", () => fire("quorum_met")); addB("deadline & no quorum → ABORTED", "btn-danger", () => fire("no_quorum")); }
+  else if (s === "MERGING") addB("merged → MERGED", "btn-success", () => fire("merged"));
+
+  $("#child-grid").innerHTML = app.children.map((c, idx) => `
+    <div class="child-box ${c.status}" data-idx="${idx}">
+      <div style="display:flex;justify-content:space-between;align-items:center;"><strong>${esc(c.repo)}</strong><span class="mono" style="font-size:10px;">${c.panel}</span></div>
+      <div style="margin-top:4px;"><span class="pill ${c.status==="done"?"pill-ok":c.status==="timeout"?"pill-err":"pill-neutral"}">${c.status.toUpperCase()}</span></div>
+    </div>
+  `).join("");
+  $$(".child-box[data-idx]").forEach(el => el.onclick = () => {
+    const c = app.children[+el.dataset.idx];
+    c.status = c.status === "done" ? "timeout" : "done";
+    renderAll();
+  });
+
+  $("#audit-tbody").innerHTML = app.audit.map(a => `
+    <tr><td class="mono">${a.idx}</td><td class="mono">${a.time}</td><td class="mono">${a.q}</td><td class="mono">${a.from} → ${a.to}</td><td class="mono" style="color:var(--blue);">${esc(a.ev)}</td><td>${esc(a.eng)}</td><td>${esc(a.notes)}</td></tr>
+  `).join("");
+}
+
+$$(".main-tab-btn").forEach(b => b.onclick = () => { $$(".main-tab-btn").forEach(x=>x.classList.remove("active")); $$(".view-panel").forEach(x=>x.classList.remove("active")); b.classList.add("active"); $(`#view-${b.dataset.view}`).classList.add("active"); });
+$$(".seg-btn").forEach(b => b.onclick = () => { $$(".seg-btn").forEach(x=>x.classList.remove("active")); b.classList.add("active"); app.engine = b.dataset.engine; $("#panel-webllm").classList.toggle("hidden", app.engine!=="webllm"); $("#panel-groq").classList.toggle("hidden", app.engine!=="groq"); $("#panel-sim").classList.toggle("hidden", app.engine!=="sim"); updateEngineLabel(); });
+$$(".scen-pill").forEach(p => p.onclick = () => { $$(".scen-pill").forEach(x=>x.classList.remove("active")); p.classList.add("active"); loadPreset(p.dataset.preset); });
+$("#btn-ai-step").onclick = runAIStep; $("#btn-autorun").onclick = autoRun; $("#btn-reset").onclick = () => loadPreset(app.preset);
+$("#btn-load-webllm").onclick = loadWebLLM;
+$("#btn-fetch-groq-models").onclick = async () => {
+  const k = $("#groq-key").value.trim(); if (!k) return alert("Enter Groq key.");
+  localStorage.setItem("ab_groq_key", k);
+  const r = await fetch("https://api.groq.com/openai/v1/models", { headers: { Authorization: `Bearer ${k}` } });
+  const d = await r.json(); const ids = (d.data||[]).map(m=>m.id).filter(i=>!i.includes("whisper")&&!i.includes("tts")).sort();
+  if (ids.length) $("#groq-model").innerHTML = ids.map(i=>`<option value="${i}" ${i==="llama-3.3-70b-versatile"?"selected":""}>${i}</option>`).join("");
+  $("#groq-status").className = "pill pill-ok"; $("#groq-status").textContent = `${ids.length} models`;
+};
+$("#btn-test-groq").onclick = async () => {
+  const k = $("#groq-key").value.trim(); if (!k) return alert("Enter Groq key.");
+  localStorage.setItem("ab_groq_key", k);
+  try { const r = await callGroq("Confirm Groq LPU in 5 words.", "Ping M5."); $("#groq-status").className = "pill pill-ok"; $("#groq-status").textContent = `${r.ms}ms`; log(r.text, `${r.ms}ms`); }
+  catch (e) { $("#groq-status").className = "pill pill-err"; $("#groq-status").textContent = "Error"; log(e.message, "Error"); }
+};
+$("#btn-export-audit").onclick = () => {
+  const b = new Blob([JSON.stringify({ fsm: "M5", children: app.children, audit: app.audit }, null, 2)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "m5-multi-agent-audit.json"; a.click();
+};
+$("#btn-theme").onclick = () => document.documentElement.setAttribute("data-theme", document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark");
+
+const sk = localStorage.getItem("ab_groq_key"); if (sk) $("#groq-key").value = sk;
+detectWebGPU(); loadPreset("cve_quorum");
+</script>
+</body>
+</html>

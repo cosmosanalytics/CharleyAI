@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>M6: Release — The Artificial Brain FSM Simulator</title>
+<style>
+  :root {
+    --bg: #0b101b; --bg-elev: #121929; --bg-card: #161f33; --bg-input: #0e1524;
+    --border: #24314d; --border-strong: #35476e; --text: #e6edf7; --text-muted: #93a4c3; --text-dim: #667899;
+    --accent: #059669; --accent-bg: rgba(5, 150, 105, 0.15);
+    --blue: #3b82f6; --blue-bg: rgba(59, 130, 246, 0.14);
+    --orange: #f97316; --orange-bg: rgba(249, 115, 22, 0.14);
+    --purple: #8b5cf6; --purple-bg: rgba(139, 92, 246, 0.14);
+    --danger: #ef4444; --danger-bg: rgba(239, 68, 68, 0.15);
+    --warn: #eab308; --warn-bg: rgba(234, 179, 8, 0.15);
+    --neutral: #64748b; --neutral-bg: rgba(100, 116, 139, 0.14);
+    --radius: 10px; --radius-sm: 6px; --shadow: 0 6px 24px rgba(0,0,0,0.3);
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+  }
+  [data-theme="light"] {
+    --bg: #f5f7fb; --bg-elev: #ffffff; --bg-card: #ffffff; --bg-input: #f8fafc;
+    --border: #d7e0ee; --border-strong: #b6c4dc; --text: #0f172a; --text-muted: #475569; --text-dim: #64748b;
+    --accent: #059669; --accent-bg: rgba(5, 150, 105, 0.10);
+    --blue: #2563eb; --blue-bg: rgba(37, 99, 235, 0.10);
+    --orange: #ea580c; --orange-bg: rgba(234, 88, 12, 0.10);
+    --purple: #6d28d9; --purple-bg: rgba(109, 40, 217, 0.10);
+    --danger: #dc2626; --danger-bg: rgba(220, 38, 38, 0.10);
+    --warn: #b45309; --warn-bg: rgba(217, 119, 6, 0.12);
+    --neutral: #64748b; --neutral-bg: rgba(100, 116, 139, 0.09);
+    --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 13.5px; line-height: 1.45; min-height: 100vh; }
+  .topbar { position: sticky; top: 0; z-index: 40; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 18px; background: var(--bg-elev); border-bottom: 1px solid var(--border); }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-badge { width: 34px; height: 34px; border-radius: 8px; background: linear-gradient(135deg, var(--accent), var(--blue)); display: grid; place-items: center; font-weight: 800; font-size: 13px; color: #fff; }
+  .brand h1 { margin: 0; font-size: 15px; font-weight: 700; }
+  .brand p { margin: 0; font-size: 11px; color: var(--text-muted); }
+  .header-right { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .engine-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 18px; background: var(--bg-card); border-bottom: 1px solid var(--border); }
+  .seg-control { display: inline-flex; background: var(--bg-input); border: 1px solid var(--border); border-radius: 7px; padding: 2px; gap: 2px; }
+  .seg-btn { border: none; background: transparent; color: var(--text-muted); padding: 4px 10px; font-size: 11.8px; font-weight: 600; border-radius: 5px; cursor: pointer; }
+  .seg-btn.active { background: var(--blue); color: #fff; }
+  .engine-fields { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; flex: 1; }
+  .field-inline { display: flex; align-items: center; gap: 5px; }
+  .field-inline label { font-size: 11.5px; color: var(--text-muted); font-weight: 600; }
+  input[type="text"], input[type="password"], select, textarea { background: var(--bg-input); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 5px 8px; font-family: inherit; font-size: 12.2px; outline: none; }
+  input:focus, select:focus, textarea:focus { border-color: var(--blue); }
+  .btn { border: 1px solid var(--border-strong); background: var(--bg-elev); color: var(--text); padding: 5px 11px; border-radius: var(--radius-sm); font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; transition: all 0.15s; white-space: nowrap; }
+  .btn:hover:not(:disabled) { border-color: var(--blue); transform: translateY(-1px); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+  .btn-primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .btn-success { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-warn { background: var(--orange); border-color: var(--orange); color: #fff; }
+  .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+  .btn-purple { background: var(--purple); border-color: var(--purple); color: #fff; }
+  .btn-sm { padding: 4px 8px; font-size: 11.4px; }
+  .pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; font-size: 10.8px; font-weight: 700; border: 1px solid transparent; }
+  .pill-ok { background: var(--accent-bg); color: var(--accent); border-color: rgba(5,150,105,0.3); }
+  .pill-warn { background: var(--warn-bg); color: var(--warn); border-color: rgba(180,83,9,0.3); }
+  .pill-err { background: var(--danger-bg); color: var(--danger); border-color: rgba(220,38,38,0.3); }
+  .pill-info { background: var(--blue-bg); color: var(--blue); border-color: rgba(37,99,235,0.3); }
+  .pill-purple { background: var(--purple-bg); color: var(--purple); border-color: rgba(109,40,217,0.3); }
+  .pill-neutral { background: var(--neutral-bg); color: var(--text-muted); border-color: var(--border); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; background: currentColor; }
+  .webllm-progress-wrap { width: 100%; display: none; align-items: center; gap: 10px; padding: 5px 10px; background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 11.2px; }
+  .webllm-progress-wrap.visible { display: flex; }
+  .progress-track { flex: 0 0 180px; height: 6px; background: var(--border); border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--blue), var(--accent)); transition: width 0.2s; }
+
+  .main-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 0 18px; background: var(--bg-elev); border-bottom: 1px solid var(--border); }
+  .main-tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+  .main-tab-btn { border: none; background: transparent; color: var(--text-muted); padding: 11px 15px; font-size: 12.8px; font-weight: 700; cursor: pointer; border-bottom: 3px solid transparent; display: inline-flex; align-items: center; gap: 7px; }
+  .main-tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .tab-count { font-size: 10.2px; font-family: var(--mono); padding: 1px 6px; border-radius: 999px; background: var(--neutral-bg); color: var(--text-muted); border: 1px solid var(--border); }
+  .main-tab-btn.active .tab-count { background: var(--accent-bg); color: var(--accent); border-color: rgba(5,150,105,0.3); }
+  .quick-scenarios { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; padding: 6px 0; }
+  .scen-pill { border: 1px solid var(--border); background: var(--bg-input); color: var(--text-muted); padding: 4px 9px; border-radius: 999px; font-size: 11.2px; font-weight: 600; cursor: pointer; }
+  .scen-pill.active { background: var(--accent-bg); border-color: var(--accent); color: var(--accent); }
+
+  .stage { max-width: 1560px; margin: 0 auto; padding: 14px 18px 24px; }
+  .view-panel { display: none; }
+  .view-panel.active { display: block; }
+  .split-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 1020px) { .split-2 { grid-template-columns: 1fr; } }
+
+  .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+  .card-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 14px; background: var(--bg-elev); border-bottom: 1px solid var(--border); }
+  .card-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+  .card-body { padding: 13px 14px; }
+
+  .svg-wrap { width: 100%; overflow-x: auto; padding: 8px 8px 4px; background: radial-gradient(circle at 50% 0%, rgba(5,150,105,0.05), transparent 65%); }
+  svg#m6-svg { width: 100%; max-height: 250px; min-width: 720px; height: auto; display: block; margin: 0 auto; }
+  .fsm-node { cursor: pointer; }
+  .fsm-node.active rect.node-box { stroke-width: 3px !important; filter: drop-shadow(0 0 8px rgba(37,99,235,0.48)); }
+  .fsm-node.prod rect.node-box { stroke: var(--blue) !important; stroke-width: 2.6px; }
+  .fsm-edge { fill: none; stroke: var(--border-strong); stroke-width: 1.8; transition: stroke 0.25s; }
+  .fsm-edge.active-edge { stroke: var(--blue); stroke-width: 2.8; }
+  .fsm-edge.warn-edge { stroke: var(--orange); stroke-width: 2.6; }
+  .edge-label { font-family: var(--mono); font-size: 10px; fill: var(--text-muted); }
+  .node-title { font-family: var(--sans); font-size: 11.5px; font-weight: 700; fill: var(--text); text-anchor: middle; }
+  .node-sub { font-family: var(--mono); font-size: 9px; fill: var(--text-muted); text-anchor: middle; }
+
+  .console-box { background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; font-family: var(--mono); font-size: 11.8px; height: 170px; overflow-y: auto; white-space: pre-wrap; color: var(--text); }
+  .ver-card { padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-input); margin-bottom: 8px; cursor: pointer; transition: all 0.15s; }
+  .ver-card.selected { border-color: var(--blue); background: var(--blue-bg); }
+  .ver-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
+  .ladder-step { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: var(--radius-sm); background: var(--bg-input); border: 1px solid var(--border); margin-bottom: 7px; }
+  .ladder-num { width: 22px; height: 22px; border-radius: 50%; background: var(--blue-bg); color: var(--blue); font-weight: 800; font-size: 11px; display: grid; place-items: center; flex-shrink: 0; }
+  .code-block { background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 9px 11px; font-family: var(--mono); font-size: 11.2px; max-height: 220px; overflow: auto; white-space: pre; }
+  .session-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius-sm); margin-bottom: 7px; font-size: 12px; }
+  table.audit-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  table.audit-table th, table.audit-table td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); }
+  table.audit-table th { font-size: 10.3px; text-transform: uppercase; color: var(--text-muted); background: var(--bg-input); }
+  .mono { font-family: var(--mono); }
+  .neural-callout { padding: 9px 11px; border-radius: var(--radius-sm); background: var(--purple-bg); border: 1px solid rgba(109,40,217,0.3); font-size: 11.8px; margin-top: 10px; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-badge">M6</div>
+    <div>
+      <h1>FSM 6 · Release &amp; Rollback Simulator</h1>
+      <p>The Artificial Brain (Zhao, 2026) — 6 States · Axiom A4 · 4-Layer Build Ladder · Drift Homeostasis</p>
+    </div>
+  </div>
+  <div class="header-right">
+    <span id="prod-pill" class="pill pill-info">PRODUCTION: v1.4</span>
+    <span id="selected-pill" class="pill pill-ok">Inspecting: v1.5</span>
+    <span id="gpu-badge" class="pill pill-neutral">Checking WebGPU…</span>
+    <button class="btn btn-sm" id="btn-theme">☀ / ☾</button>
+    <button class="btn btn-sm" id="btn-reset">↺ Reset</button>
+  </div>
+</header>
+
+<section class="engine-bar">
+  <div class="seg-control">
+    <button class="seg-btn active" data-engine="webllm">⚡ WebLLM (WebGPU)</button>
+    <button class="seg-btn" data-engine="groq">🚀 Groq LPU</button>
+    <button class="seg-btn" data-engine="sim">⚙ Local Sim</button>
+  </div>
+  <div class="engine-fields" id="panel-webllm">
+    <div class="field-inline">
+      <label for="webllm-model">Model:</label>
+      <select id="webllm-model">
+        <option value="Llama-3.2-1B-Instruct-q4f16_1-MLC">Llama-3.2-1B-Instruct (Fast)</option>
+        <option value="Llama-3.2-3B-Instruct-q4f16_1-MLC" selected>Llama-3.2-3B-Instruct (Balanced)</option>
+        <option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">Qwen2.5-1.5B-Instruct</option>
+        <option value="SmolLM2-1.7B-Instruct-q4f16_1-MLC">SmolLM2-1.7B-Instruct</option>
+      </select>
+    </div>
+    <button class="btn btn-primary btn-sm" id="btn-load-webllm">Load WebGPU Model</button>
+    <span id="webllm-status" class="pill pill-neutral">Not loaded (fallback ready)</span>
+  </div>
+  <div class="engine-fields hidden" id="panel-groq">
+    <div class="field-inline"><label for="groq-key">API Key:</label><input type="password" id="groq-key" placeholder="gsk_…" style="width:170px;" /></div>
+    <div class="field-inline"><label for="groq-model">LPU:</label>
+      <select id="groq-model">
+        <option value="llama-3.3-70b-versatile" selected>llama-3.3-70b-versatile</option>
+        <option value="llama-3.1-8b-instant">llama-3.1-8b-instant</option>
+        <option value="qwen/qwen3-32b">qwen/qwen3-32b</option>
+      </select>
+    </div>
+    <button class="btn btn-sm" id="btn-fetch-groq-models">↻ Live Models</button>
+    <button class="btn btn-primary btn-sm" id="btn-test-groq">Verify Groq</button>
+    <span id="groq-status" class="pill pill-neutral">Enter key</span>
+  </div>
+  <div class="engine-fields hidden" id="panel-sim">
+    <span class="pill pill-ok"><span class="dot"></span> Instant Offline Release Controller active</span>
+  </div>
+  <div class="webllm-progress-wrap" id="webllm-progress-wrap">
+    <div class="progress-track"><div class="progress-fill" id="webllm-progress-fill"></div></div>
+    <span id="webllm-progress-text" class="mono">Initializing…</span>
+  </div>
+</section>
+
+<nav class="main-nav">
+  <div class="main-tabs">
+    <button class="main-tab-btn active" data-view="sim">1 · Live M6 Simulator <span id="tab-state-badge" class="tab-count">DRAFT</span></button>
+    <button class="main-tab-btn" data-view="registry">2 · Releases &amp; Pinned Runs <span id="tab-ver-badge" class="tab-count">3 vers</span></button>
+    <button class="main-tab-btn" data-view="ladder">3 · Build Ladder &amp; Drift <span id="tab-drift-badge" class="tab-count">Clean</span></button>
+    <button class="main-tab-btn" data-view="audit">4 · Release Audit Log <span id="tab-audit-badge" class="tab-count">0 logs</span></button>
+  </div>
+  <div class="quick-scenarios">
+    <span style="font-size:11px;font-weight:700;color:var(--text-muted);">Scenario:</span>
+    <button class="scen-pill active" data-preset="three_releases">1 · Paper: v1.3 / v1.4 / v1.5</button>
+    <button class="scen-pill" data-preset="rollback_incident">2 · v1.5 Breaks → Rollback v1.4</button>
+    <button class="scen-pill" data-preset="drift_remediate">3 · Manual Drift Detected</button>
+  </div>
+</nav>
+
+<main class="stage">
+  <!-- TAB 1: LIVE M6 SIMULATOR -->
+  <section class="view-panel active" id="view-sim">
+    <div class="card" style="margin-bottom:14px;">
+      <div class="card-header">
+        <span class="card-title">Figure 13 · M6 Release Statechart (6 States)</span>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span style="font-size:11.5px;color:var(--text-muted);">Active Version Target:</span>
+          <select id="active-ver-select" style="font-weight:700;"></select>
+          <span id="telemetry-pill" class="pill pill-neutral mono">0 transitions</span>
+        </div>
+      </div>
+      <div class="svg-wrap">
+        <svg id="m6-svg" viewBox="0 0 880 230" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 1.2 L9 5 L0 8.8 z" fill="var(--border-strong)"/></marker>
+            <marker id="arr-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 1.2 L9 5 L0 8.8 z" fill="#2563eb"/></marker>
+            <marker id="arr-w" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 1.2 L9 5 L0 8.8 z" fill="#ea580c"/></marker>
+          </defs>
+          <!-- Top Row Edges -->
+          <path id="edge-DRAFT-TESTING" class="fsm-edge" d="M 196 52 L 246 52" marker-end="url(#arr)"/>
+          <text x="221" y="43" class="edge-label" text-anchor="middle">submit</text>
+
+          <path id="edge-TESTING-DRAFT" class="fsm-edge" d="M 332 78 C 332 115, 110 115, 110 80" stroke-dasharray="5 4" marker-end="url(#arr)"/>
+          <text x="221" y="114" class="edge-label" text-anchor="middle">scenario_fail</text>
+
+          <path id="edge-TESTING-APPROVAL_PENDING" class="fsm-edge" d="M 418 52 L 468 52" marker-end="url(#arr)"/>
+          <text x="443" y="43" class="edge-label" text-anchor="middle">required_pass</text>
+
+          <path id="edge-APPROVAL_PENDING-PRODUCTION" class="fsm-edge" d="M 640 52 L 690 52" marker-end="url(#arr)"/>
+          <text x="665" y="43" class="edge-label" text-anchor="middle">approved</text>
+
+          <!-- Vertical Production <-> Superseded -->
+          <path id="edge-PRODUCTION-SUPERSEDED" class="fsm-edge" d="M 745 78 L 745 148" marker-end="url(#arr)"/>
+          <text x="735" y="116" class="edge-label" text-anchor="end">newer_promoted</text>
+
+          <path id="edge-SUPERSEDED-PRODUCTION" class="fsm-edge" d="M 795 148 L 795 80" stroke-dasharray="5 4" marker-end="url(#arr)"/>
+          <text x="805" y="116" class="edge-label">rollback</text>
+
+          <!-- Superseded -> Archived -->
+          <path id="edge-SUPERSEDED-ARCHIVED" class="fsm-edge" d="M 690 174 L 640 174" marker-end="url(#arr)"/>
+          <text x="665" y="166" class="edge-label" text-anchor="middle">retire</text>
+
+          <!-- Nodes -->
+          <g class="fsm-node" id="node-DRAFT" transform="translate(26, 26)">
+            <rect class="node-box" width="170" height="52" rx="8" fill="var(--bg-elev)" stroke="var(--neutral)" stroke-width="1.8"/>
+            <text x="85" y="24" class="node-title">DRAFT</text>
+            <text x="85" y="40" class="node-sub">Start · Snapshot &amp; Diff</text>
+          </g>
+          <g class="fsm-node" id="node-TESTING" transform="translate(248, 26)">
+            <rect class="node-box" width="170" height="52" rx="8" fill="var(--warn-bg)" stroke="var(--warn)" stroke-width="1.8"/>
+            <text x="85" y="24" class="node-title">TESTING</text>
+            <text x="85" y="40" class="node-sub">Axiom A4 · Scenarios</text>
+          </g>
+          <g class="fsm-node" id="node-APPROVAL_PENDING" transform="translate(470, 26)">
+            <rect class="node-box" width="170" height="52" rx="8" fill="var(--orange-bg)" stroke="var(--orange)" stroke-width="1.8"/>
+            <text x="85" y="24" class="node-title">APPROVAL_PENDING</text>
+            <text x="85" y="40" class="node-sub">Build Ladder L1–L4</text>
+          </g>
+          <g class="fsm-node prod" id="node-PRODUCTION" transform="translate(692, 26)">
+            <rect class="node-box" width="170" height="52" rx="8" fill="var(--blue-bg)" stroke="var(--blue)" stroke-width="2.4"/>
+            <text x="85" y="24" class="node-title">PRODUCTION</text>
+            <text x="85" y="40" class="node-sub">Active Habit (New Runs)</text>
+          </g>
+          <g class="fsm-node" id="node-SUPERSEDED" transform="translate(692, 148)">
+            <rect class="node-box" width="170" height="52" rx="8" fill="var(--accent-bg)" stroke="var(--accent)" stroke-width="1.8"/>
+            <text x="85" y="24" class="node-title">SUPERSEDED</text>
+            <text x="85" y="40" class="node-sub">Kept for 1-Step Rollback</text>
+          </g>
+          <g class="fsm-node" id="node-ARCHIVED" transform="translate(470, 148)">
+            <rect class="node-box" width="170" height="52" rx="8" fill="var(--neutral-bg)" stroke="var(--neutral)" stroke-width="2.2"/>
+            <text x="85" y="24" class="node-title">ARCHIVED</text>
+            <text x="85" y="40" class="node-sub">Final · Retired</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="split-2">
+      <div class="card">
+        <div class="card-header">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="card-title">Release Controls</span>
+            <span id="cur-state-pill" class="pill pill-info mono">TESTING</span>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-primary btn-sm" id="btn-ai-step">✦ AI Evaluate &amp; Advance</button>
+            <button class="btn btn-success btn-sm" id="btn-autorun">▶ Auto-Promote</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div id="ver-summary" style="font-size:12px;color:var(--text-muted);margin-bottom:9px;"></div>
+          <div style="font-size:10.8px;font-weight:700;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px;">Valid M6 Events (δ : S × Σ → S)</div>
+          <div id="event-buttons" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;"></div>
+          <div class="neural-callout">
+            <strong>Neural Reading (Sec 7.6):</strong> A released version is a <em>habit</em> — a stable routine running without deliberation. Rollback resembles <em>extinction</em> and the return of an earlier habit when a new one stops paying off.
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">M6 Release Reviewer (<span id="active-engine-label" style="text-transform:none;color:var(--blue);">Local Sim</span>)</span>
+          <span id="llm-perf-meta" class="pill pill-neutral mono">idle</span>
+        </div>
+        <div class="card-body">
+          <div class="console-box" id="console-box">Ready. Pick a scenario pill above (e.g. Paper Three Releases or v1.5 Rollback), then click "✦ AI Evaluate &amp; Advance" or trigger formal M6 events directly.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: RELEASES & PINNED SESSIONS -->
+  <section class="view-panel" id="view-registry">
+    <div class="split-2">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Version Registry (Select to Drive in M6)</span>
+          <button class="btn btn-sm btn-primary" id="btn-new-draft">+ New Draft Snapshot</button>
+        </div>
+        <div class="card-body" id="versions-list"></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Live Running Sessions (Axiom A1 Pinning)</span>
+          <button class="btn btn-sm" id="btn-spawn-session">+ Spawn Run on Prod</button>
+        </div>
+        <div class="card-body">
+          <div style="font-size:12px;color:var(--text-muted);margin-bottom:9px;">
+            <strong>Axiom A1:</strong> Every run is pinned to <em>exactly one</em> version. When you promote v1.5 or roll back to v1.4, sessions already running finish cleanly on their pinned version!
+          </div>
+          <div id="sessions-list"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: BUILD LADDER & DRIFT DETECTION -->
+  <section class="view-panel" id="view-ladder">
+    <div class="split-2">
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">4-Layer Build Ladder (Sec 3.6)</span>
+          <span id="ladder-verdict" class="pill pill-ok">ALL GATES CLEAR</span>
+        </div>
+        <div class="card-body" id="ladder-list"></div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">StackTemplate Drift Detection (Homeostasis)</span>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-warn btn-sm" id="btn-inject-drift">⚡ Inject Hand-Made Drift</button>
+            <button class="btn btn-success btn-sm" id="btn-reconcile">↺ Reconcile to Template</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div id="drift-status" style="margin-bottom:8px;"></div>
+          <div class="code-block" id="template-diff-code"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: AUDIT LOG -->
+  <section class="view-panel" id="view-audit">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Immutable M6 Release Audit Trail</span>
+        <button class="btn btn-sm" id="btn-export-audit">↓ Export JSON</button>
+      </div>
+      <div class="card-body" style="overflow-x:auto;">
+        <table class="audit-table">
+          <thead><tr><th>#</th><th>Time</th><th>Version</th><th>From → To</th><th>Event</th><th>Engine</th><th>Notes</th></tr></thead>
+          <tbody id="audit-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script type="module">
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const nowTime = () => new Date().toLocaleTimeString([], { hour12: false });
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+const app = {
+  engine: "webllm", webllmEngine: null, webllmModel: null, busy: false,
+  preset: "three_releases", selectedVer: "v1.5", driftDetected: false,
+  versions: [], sessions: [], audit: []
+};
+
+function makeInitialData(preset) {
+  app.driftDetected = (preset === "drift_remediate");
+  if (preset === "rollback_incident") {
+    app.versions = [
+      { id: "v1.3", state: "ARCHIVED", reqPassed: 3, reqTotal: 3, optPassed: 0, optTotal: 0, note: "Added parallel child agents for vulnerability sweeps." },
+      { id: "v1.4", state: "SUPERSEDED", reqPassed: 4, reqTotal: 4, optPassed: 0, optTotal: 0, note: "Added pre-use HITL hook and new model router. Proven stable." },
+      { id: "v1.5", state: "PRODUCTION", reqPassed: 3, reqTotal: 3, optPassed: 0, optTotal: 1, note: "Context compaction & fallback format — INCIDENT: breaking downstream parser!" }
+    ];
+    app.sessions = [
+      { id: "run-901", pinned: "v1.5", task: "daily_revenue rebuild (mid-flight)", status: "RUNNING (stays pinned to v1.5)" },
+      { id: "run-902", pinned: "v1.5", task: "schema audit", status: "RUNNING (stays pinned to v1.5)" }
+    ];
+    app.selectedVer = "v1.4";
+  } else {
+    app.versions = [
+      { id: "v1.3", state: "ARCHIVED", reqPassed: 3, reqTotal: 3, optPassed: 0, optTotal: 0, note: "Added parallel child agents for vulnerability sweeps (3/3 scenarios)." },
+      { id: "v1.4", state: "PRODUCTION", reqPassed: 4, reqTotal: 4, optPassed: 0, optTotal: 0, note: "Added pre-use HITL hook and new model router (4/4 scenarios)." },
+      { id: "v1.5", state: preset === "drift_remediate" ? "DRAFT" : "TESTING", reqPassed: 3, reqTotal: 3, optPassed: 0, optTotal: 1, note: preset === "drift_remediate" ? "Remediation draft triggered by manual gateway drift detection." : "Adds context compaction & fallback output format (3/4 scenarios; all 3 required pass)." }
+    ];
+    app.sessions = [
+      { id: "run-841", pinned: "v1.4", task: "daily_revenue rebuild", status: "RUNNING (pinned to v1.4)" }
+    ];
+    app.selectedVer = "v1.5";
+  }
+  app.audit = [];
+  addAudit("INIT", "load_preset", curVer().state, curVer().id, `Loaded scenario "${preset}".`, "Preset");
+  log(`Loaded "${preset}". Inspecting ${curVer().id} (${curVer().state}).`, "Ready");
+}
+
+const curVer = () => app.versions.find(v => v.id === app.selectedVer) || app.versions[app.versions.length - 1];
+const prodVer = () => app.versions.find(v => v.state === "PRODUCTION");
+function log(t, m) { $("#console-box").textContent = t; if (m !== undefined) $("#llm-perf-meta").textContent = m; }
+function addAudit(from, ev, to, ver, notes, eng = "FSM") {
+  app.audit.unshift({ idx: app.audit.length + 1, time: nowTime(), ver, from, to, ev, eng, notes });
+}
+
+/* Engine Layer */
+async function detectWebGPU() {
+  if (!navigator.gpu) { $("#gpu-badge").textContent = "WebGPU: Unavailable"; $("#gpu-badge").className = "pill pill-err"; return; }
+  try {
+    const ad = await navigator.gpu.requestAdapter();
+    $("#gpu-badge").className = ad ? "pill pill-ok" : "pill pill-warn";
+    $("#gpu-badge").textContent = ad ? "WebGPU: Ready" : "WebGPU: No Adapter";
+  } catch { $("#gpu-badge").textContent = "WebGPU: Restricted"; }
+}
+async function loadWebLLM() {
+  if (!navigator.gpu) return alert("WebGPU unavailable. Use Groq LPU or Local Sim.");
+  const id = $("#webllm-model").value;
+  $("#btn-load-webllm").disabled = true; $("#webllm-progress-wrap").classList.add("visible");
+  $("#webllm-status").textContent = "Loading…";
+  try {
+    const webllm = await import("https://esm.run/@mlc-ai/web-llm");
+    app.webllmEngine = await webllm.CreateMLCEngine(id, {
+      initProgressCallback: r => { $("#webllm-progress-fill").style.width = `${Math.round((r.progress||0)*100)}%`; $("#webllm-progress-text").textContent = r.text || ""; }
+    });
+    app.webllmModel = id;
+    $("#webllm-status").className = "pill pill-ok"; $("#webllm-status").textContent = "Loaded";
+    log(`WebLLM ready (${id}).`, "WebGPU Ready");
+  } catch (e) { $("#webllm-status").className = "pill pill-err"; $("#webllm-status").textContent = "Failed"; log(`WebLLM error: ${e.message}`, "Error"); }
+  finally { $("#btn-load-webllm").disabled = false; updateEngineLabel(); }
+}
+async function callGroq(sys, usr) {
+  const key = $("#groq-key").value.trim(), model = $("#groq-model").value;
+  const t0 = performance.now();
+  const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+    method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+    body: JSON.stringify({ model, temperature: 0.2, max_tokens: 350, messages: [{ role: "system", content: sys }, { role: "user", content: usr }] })
+  });
+  if (!r.ok) throw new Error(`Groq HTTP ${r.status}`);
+  const d = await r.json(); const ms = Math.round(performance.now() - t0);
+  const tps = d.usage?.completion_time ? Math.round(d.usage.completion_tokens / d.usage.completion_time) : null;
+  return { text: d.choices?.[0]?.message?.content?.trim() || "", ms, tps, label: `Groq LPU (${model})` };
+}
+async function callCore(sys, usr, fallbackFn) {
+  if (app.engine === "webllm" && app.webllmEngine) {
+    const t0 = performance.now(); let out = "";
+    const st = await app.webllmEngine.chat.completions.create({ messages: [{ role: "system", content: sys }, { role: "user", content: usr }], temperature: 0.2, max_tokens: 350, stream: true });
+    for await (const c of st) { const d = c.choices?.[0]?.delta?.content || ""; if (d) { out += d; $("#console-box").textContent = out; } }
+    return { text: out.trim(), ms: Math.round(performance.now() - t0), tps: null, label: `WebLLM (${app.webllmModel})` };
+  }
+  if (app.engine === "groq" && $("#groq-key").value.trim()) return await callGroq(sys, usr);
+  await new Promise(r => setTimeout(r, 200));
+  return { text: fallbackFn(), ms: 200, tps: null, label: app.engine === "sim" ? "Local Sim" : "Local Sim fallback" };
+}
+function updateEngineLabel() {
+  $("#active-engine-label").textContent = app.engine === "webllm" ? (app.webllmModel || "WebLLM (fallback)") : app.engine === "groq" ? ($("#groq-key").value.trim() ? $("#groq-model").value : "Groq (no key)") : "Local Deterministic Sim";
+}
+
+/* M6 Formal Transitions */
+function fire(event, eng = "FSM Manual", customNote = "") {
+  const v = curVer(); const from = v.state; let to = null; let note = customNote;
+  if (from === "DRAFT" && event === "submit") { to = "TESTING"; note = note || `Snapshot ${v.id} numbered with change note & entered TESTING.`; }
+  else if (from === "TESTING" && event === "scenario_fail") { to = "DRAFT"; note = note || "Required scenario failed; returned to DRAFT for fix."; }
+  else if (from === "TESTING" && event === "required_pass") {
+    if (v.reqPassed < v.reqTotal) { log(`Axiom A4 blocked promotion: only ${v.reqPassed}/${v.reqTotal} required scenarios pass!`, "Axiom A4 Guard"); return false; }
+    to = "APPROVAL_PENDING"; note = note || `All ${v.reqPassed}/${v.reqTotal} required scenarios pass (Axiom A4).`;
+  }
+  else if (from === "APPROVAL_PENDING" && event === "approved") {
+    if (app.driftDetected) { log("Build Ladder blocked promotion: unresolved manual drift on running harness! Reconcile drift in Tab 3 first.", "Drift Guard"); return false; }
+    const oldProd = prodVer();
+    if (oldProd && oldProd.id !== v.id) {
+      oldProd.state = "SUPERSEDED";
+      addAudit("PRODUCTION", "newer_promoted", "SUPERSEDED", oldProd.id, `Superseded by ${v.id}; kept for 1-step rollback.`, eng);
+    }
+    to = "PRODUCTION";
+    note = note || `${v.id} promoted to PRODUCTION for new runs; existing sessions stay pinned.`;
+  }
+  else if (from === "SUPERSEDED" && event === "rollback") {
+    const oldProd = prodVer();
+    if (oldProd && oldProd.id !== v.id) {
+      oldProd.state = "SUPERSEDED";
+      addAudit("PRODUCTION", "newer_promoted", "SUPERSEDED", oldProd.id, `Displaced by rollback to ${v.id}; in-flight runs on ${oldProd.id} stay pinned.`, eng);
+    }
+    to = "PRODUCTION";
+    note = note || `1-step rollback returned ${v.id} to PRODUCTION! Running sessions on previous version stay pinned.`;
+  }
+  else if (from === "SUPERSEDED" && event === "retire") { to = "ARCHIVED"; note = note || `${v.id} retired and no longer selectable.`; }
+
+  if (!to) return false;
+  v.state = to;
+  addAudit(from, event, to, v.id, note, eng);
+  highlightEdge(from, to);
+  renderAll();
+  return true;
+}
+
+function highlightEdge(from, to) {
+  $$(".fsm-edge").forEach(e => { e.classList.remove("active-edge", "warn-edge"); e.setAttribute("marker-end", "url(#arr)"); });
+  const el = $(`#edge-${from}-${to}`);
+  if (el) {
+    const isWarn = (to === "DRAFT" || (from === "SUPERSEDED" && to === "PRODUCTION"));
+    el.classList.add(isWarn ? "warn-edge" : "active-edge");
+    el.setAttribute("marker-end", isWarn ? "url(#arr-w)" : "url(#arr-b)");
+  }
+}
+
+async function runAIStep() {
+  if (app.busy) return;
+  const v = curVer();
+  app.busy = true; renderAll();
+  try {
+    let ev = null;
+    if (v.state === "DRAFT") ev = "submit";
+    else if (v.state === "TESTING") ev = v.reqPassed >= v.reqTotal ? "required_pass" : "scenario_fail";
+    else if (v.state === "APPROVAL_PENDING") ev = "approved";
+    else if (v.state === "SUPERSEDED") ev = app.preset === "rollback_incident" ? "rollback" : "retire";
+    else { log(`${v.id} is in ${v.state}. Select another version (e.g., v1.4 to rollback or v1.5 to promote) or spawn a new Draft in Tab 2.`, "Idle"); return; }
+
+    const res = await callCore(
+      `You are the M6 Release Controller in The Artificial Brain. Evaluate version ${v.id} in state ${v.state} for transition "${ev}". Give a crisp 2-line release-gate verdict citing Axiom A4 / 4-layer build ladder.`,
+      `Version: ${v.id}\nState: ${v.state}\nRequired scenarios: ${v.reqPassed}/${v.reqTotal}\nDrift detected: ${app.driftDetected}\nChange note: ${v.note}`,
+      () => `M6 Gate Check [${v.id} · ${v.state} → ${ev}]:\n• Required scenarios: ${v.reqPassed}/${v.reqTotal} (Axiom A4 ${v.reqPassed >= v.reqTotal ? "PASS" : "FAIL"}), Drift: ${app.driftDetected ? "BLOCKED" : "CLEAN"}.\n• Executing ${ev} (${v.note}).`
+    );
+    log(res.text, `${res.label} · ${res.ms}ms${res.tps ? " · " + res.tps + " t/s" : ""}`);
+    fire(ev, res.label, res.text.slice(0, 140));
+  } finally { app.busy = false; renderAll(); }
+}
+
+async function autoPromote() {
+  for (let i = 0; i < 4; i++) {
+    const s = curVer().state;
+    if (s === "PRODUCTION" || s === "ARCHIVED") break;
+    await runAIStep();
+    await new Promise(r => setTimeout(r, 350));
+    if (app.driftDetected) break;
+  }
+}
+
+function renderAll() {
+  updateEngineLabel();
+  const v = curVer(); const pv = prodVer();
+  $("#prod-pill").textContent = `PRODUCTION: ${pv ? pv.id : "None"}`;
+  $("#selected-pill").textContent = `Inspecting: ${v.id}`;
+  $("#tab-state-badge").textContent = `${v.id}: ${v.state}`;
+  $("#tab-ver-badge").textContent = `${app.versions.length} vers`;
+  $("#tab-drift-badge").textContent = app.driftDetected ? "DRIFT!" : "Clean";
+  $("#tab-audit-badge").textContent = `${app.audit.length} logs`;
+  $("#telemetry-pill").textContent = `${app.audit.length} transitions`;
+
+  // Version dropdown
+  const sel = $("#active-ver-select");
+  sel.innerHTML = app.versions.map(x => `<option value="${x.id}" ${x.id === v.id ? "selected" : ""}>${x.id} (${x.state})</option>`).join("");
+
+  // SVG Nodes
+  ["DRAFT","TESTING","APPROVAL_PENDING","PRODUCTION","SUPERSEDED","ARCHIVED"].forEach(st => {
+    const g = $(`#node-${st}`);
+    g.classList.toggle("active", v.state === st);
+  });
+
+  $("#cur-state-pill").textContent = `${v.id} · ${v.state}`;
+  $("#ver-summary").textContent = `${v.note} | Required scenarios: ${v.reqPassed}/${v.reqTotal} (Optional: ${v.optPassed}/${v.optTotal}).`;
+
+  const btns = $("#event-buttons"); btns.innerHTML = "";
+  const addB = (lbl, cls, fn) => { const b = document.createElement("button"); b.className = `btn btn-sm ${cls}`; b.textContent = lbl; b.disabled = app.busy; b.onclick = fn; btns.appendChild(b); };
+  if (v.state === "DRAFT") addB("submit → TESTING", "btn-primary", () => fire("submit"));
+  if (v.state === "TESTING") {
+    addB("required_pass → APPROVAL_PENDING", "btn-success", () => fire("required_pass"));
+    addB("scenario_fail → DRAFT", "btn-warn", () => fire("scenario_fail"));
+  }
+  if (v.state === "APPROVAL_PENDING") addB("approved → PRODUCTION", "btn-success", () => fire("approved"));
+  if (v.state === "SUPERSEDED") {
+    addB("rollback → PRODUCTION (1-step)", "btn-warn", () => fire("rollback"));
+    addB("retire → ARCHIVED", "", () => fire("retire"));
+  }
+  if (v.state === "PRODUCTION") addB("Spawn Run Pinned to " + v.id, "btn-primary", () => {
+    app.sessions.unshift({ id: `run-${Math.floor(910 + Math.random()*89)}`, pinned: v.id, task: "scheduled table rebuild", status: `RUNNING (pinned to ${v.id})` });
+    renderAll();
+  });
+
+  // Tab 2: Versions & Sessions
+  $("#versions-list").innerHTML = app.versions.map(x => `
+    <div class="ver-card ${x.id === v.id ? "selected" : ""}" data-vid="${x.id}">
+      <div class="ver-head">
+        <strong>${x.id}</strong>
+        <span class="pill ${x.state === "PRODUCTION" ? "pill-info" : x.state === "SUPERSEDED" ? "pill-ok" : x.state === "ARCHIVED" ? "pill-neutral" : "pill-warn"}">${x.state}</span>
+      </div>
+      <div style="font-size:11.5px;color:var(--text-muted);">${esc(x.note)}</div>
+      <div style="font-size:11px;margin-top:4px;" class="mono">Required Scenarios: ${x.reqPassed}/${x.reqTotal} (Axiom A4: ${x.reqPassed >= x.reqTotal ? "PASS" : "FAIL"})</div>
+    </div>
+  `).join("");
+  $$(".ver-card").forEach(c => c.onclick = () => { app.selectedVer = c.dataset.vid; renderAll(); });
+
+  $("#sessions-list").innerHTML = app.sessions.map(s => `
+    <div class="session-row">
+      <div><strong class="mono">${s.id}</strong> · ${esc(s.task)}</div>
+      <span class="pill pill-info mono">pinnedTo: ${s.pinned}</span>
+    </div>
+  `).join("");
+
+  // Tab 3: Build Ladder & Drift
+  const ladder = [
+    { l: 1, name: "Protected-parts list", desc: "Core frozen floors & global kill switch untouched.", ok: true },
+    { l: 2, name: "Guard rules on StackTemplate", desc: "Every gateway has logging ON; Axiom A5 default-deny.", ok: !app.driftDetected },
+    { l: 3, name: "Custom code / LLM review hook", desc: "Change set diff verified against previous production snapshot.", ok: v.reqPassed >= v.reqTotal },
+    { l: 4, name: "Human change-set sign-off", desc: "Approver reviews risky changes before PRODUCTION.", ok: v.state === "PRODUCTION" }
+  ];
+  $("#ladder-verdict").className = app.driftDetected ? "pill pill-err" : "pill pill-ok";
+  $("#ladder-verdict").textContent = app.driftDetected ? "BLOCKED BY LAYER 2 DRIFT" : "GATES READY";
+  $("#ladder-list").innerHTML = ladder.map(s => `
+    <div class="ladder-step">
+      <div style="display:flex;align-items:center;gap:9px;">
+        <div class="ladder-num">${s.l}</div>
+        <div><div style="font-weight:700;font-size:12px;">${s.name}</div><div style="font-size:11px;color:var(--text-muted);">${s.desc}</div></div>
+      </div>
+      <span class="pill ${s.ok ? "pill-ok" : "pill-err"}">${s.ok ? "PASS" : "BLOCK / WAIT"}</span>
+    </div>
+  `).join("");
+
+  $("#drift-status").innerHTML = app.driftDetected
+    ? `<span class="pill pill-err">⚠ DRIFT DETECTED: Hand-made edit disabled gateway logging in live harness! Promotion blocked until reconciled.</span>`
+    : `<span class="pill pill-ok">✓ HOMEOSTASIS: Running harness matches declared StackTemplate (${v.id}).</span>`;
+  $("#template-diff-code").textContent = app.driftDetected
+    ? `# StackTemplate Drift Report (${v.id})\n  Resource: RuleGateway\n-   LoggingEnabled: true   # declared in StackTemplate\n+   LoggingEnabled: false  # manual console edit detected!\n  Action: Reconcile back to template (homeostasis) and route change through M6.`
+    : `# StackTemplate Verification (${v.id})\n  Status: IN_SYNC\n  LoggingEnabled: true\n  DenyWins: true\n  PinnedSessionsProtected: true`;
+
+  // Tab 4: Audit
+  $("#audit-tbody").innerHTML = app.audit.map(a => `
+    <tr><td class="mono">${a.idx}</td><td class="mono">${a.time}</td><td class="mono"><strong>${a.ver}</strong></td><td class="mono">${a.from} → ${a.to}</td><td class="mono" style="color:var(--blue);">${esc(a.ev)}</td><td>${esc(a.eng)}</td><td>${esc(a.notes)}</td></tr>
+  `).join("");
+}
+
+/* Events */
+$$(".main-tab-btn").forEach(b => b.onclick = () => {
+  $$(".main-tab-btn").forEach(x => x.classList.remove("active"));
+  $$(".view-panel").forEach(x => x.classList.remove("active"));
+  b.classList.add("active"); $(`#view-${b.dataset.view}`).classList.add("active");
+});
+$$(".seg-btn").forEach(b => b.onclick = () => {
+  $$(".seg-btn").forEach(x => x.classList.remove("active")); b.classList.add("active");
+  app.engine = b.dataset.engine;
+  $("#panel-webllm").classList.toggle("hidden", app.engine !== "webllm");
+  $("#panel-groq").classList.toggle("hidden", app.engine !== "groq");
+  $("#panel-sim").classList.toggle("hidden", app.engine !== "sim");
+  updateEngineLabel();
+});
+$$(".scen-pill").forEach(p => p.onclick = () => {
+  $$(".scen-pill").forEach(x => x.classList.remove("active")); p.classList.add("active");
+  app.preset = p.dataset.preset; makeInitialData(app.preset); renderAll();
+});
+$("#active-ver-select").onchange = e => { app.selectedVer = e.target.value; renderAll(); };
+$("#btn-ai-step").onclick = runAIStep;
+$("#btn-autorun").onclick = autoPromote;
+$("#btn-reset").onclick = () => { makeInitialData(app.preset); renderAll(); };
+$("#btn-load-webllm").onclick = loadWebLLM;
+$("#btn-fetch-groq-models").onclick = async () => {
+  const k = $("#groq-key").value.trim(); if (!k) return alert("Enter Groq API key.");
+  localStorage.setItem("ab_groq_key", k);
+  const r = await fetch("https://api.groq.com/openai/v1/models", { headers: { Authorization: `Bearer ${k}` } });
+  const d = await r.json(); const ids = (d.data||[]).map(m => m.id).filter(i => !i.includes("whisper")&&!i.includes("tts")).sort();
+  if (ids.length) $("#groq-model").innerHTML = ids.map(i => `<option value="${i}" ${i==="llama-3.3-70b-versatile"?"selected":""}>${i}</option>`).join("");
+  $("#groq-status").className = "pill pill-ok"; $("#groq-status").textContent = `${ids.length} models`;
+};
+$("#btn-test-groq").onclick = async () => {
+  const k = $("#groq-key").value.trim(); if (!k) return alert("Enter Groq API key.");
+  localStorage.setItem("ab_groq_key", k);
+  try { const r = await callGroq("Confirm Groq LPU connection in 5 words.", "Ping M6."); $("#groq-status").className = "pill pill-ok"; $("#groq-status").textContent = `${r.ms}ms`; log(r.text, `${r.ms}ms`); }
+  catch (e) { $("#groq-status").className = "pill pill-err"; $("#groq-status").textContent = "Error"; log(e.message, "Error"); }
+};
+$("#btn-new-draft").onclick = () => {
+  const nextMinor = app.versions.length + 3;
+  const id = `v1.${nextMinor}`;
+  app.versions.push({ id, state: "DRAFT", reqPassed: 4, reqTotal: 4, optPassed: 1, optTotal: 1, note: "New candidate snapshot from M8 VERSIONED." });
+  app.selectedVer = id;
+  addAudit("M8", "snapshot_handed", "DRAFT", id, "New immutable StackTemplate snapshot created.", "M8→M6");
+  renderAll();
+};
+$("#btn-spawn-session").onclick = () => {
+  const pv = prodVer(); if (!pv) return;
+  app.sessions.unshift({ id: `run-${Math.floor(910+Math.random()*89)}`, pinned: pv.id, task: "ad-hoc query run", status: `RUNNING (pinned to ${pv.id})` });
+  renderAll();
+};
+$("#btn-inject-drift").onclick = () => { app.driftDetected = true; addAudit(curVer().state, "drift_detected", curVer().state, curVer().id, "Manual edit disabled gateway logging — Layer 2 guard blocks release.", "Drift Monitor"); renderAll(); };
+$("#btn-reconcile").onclick = () => { app.driftDetected = false; addAudit(curVer().state, "reconcile_homeostasis", curVer().state, curVer().id, "Restored live harness to declared StackTemplate.", "Homeostasis"); renderAll(); };
+$("#btn-export-audit").onclick = () => {
+  const b = new Blob([JSON.stringify({ fsm: "M6", versions: app.versions, audit: app.audit }, null, 2)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "m6-release-audit.json"; a.click();
+};
+$("#btn-theme").onclick = () => document.documentElement.setAttribute("data-theme", document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+
+const sk = localStorage.getItem("ab_groq_key"); if (sk) $("#groq-key").value = sk;
+detectWebGPU(); makeInitialData("three_releases"); renderAll();
+</script>
+</body>
+</html>

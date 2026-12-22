@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>M7: Learning Flywheel — The Artificial Brain FSM Simulator</title>
+<style>
+  :root {
+    --bg: #0b101b; --bg-elev: #121929; --bg-card: #161f33; --bg-input: #0e1524;
+    --border: #24314d; --border-strong: #35476e; --text: #e6edf7; --text-muted: #93a4c3; --text-dim: #667899;
+    --purple: #8b5cf6; --purple-bg: rgba(139,92,246,0.14);
+    --blue: #3b82f6; --blue-bg: rgba(59,130,246,0.14);
+    --green: #10b981; --green-bg: rgba(16,185,129,0.14);
+    --orange: #f97316; --orange-bg: rgba(249,115,22,0.14);
+    --danger: #ef4444; --danger-bg: rgba(239,68,68,0.15);
+    --warn: #eab308; --warn-bg: rgba(234,179,8,0.15);
+    --neutral: #64748b; --neutral-bg: rgba(100,116,139,0.14);
+    --radius: 10px; --radius-sm: 6px; --shadow: 0 6px 24px rgba(0,0,0,0.3);
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+  }
+  [data-theme="light"] {
+    --bg: #f5f7fb; --bg-elev: #ffffff; --bg-card: #ffffff; --bg-input: #f8fafc;
+    --border: #d7e0ee; --border-strong: #b6c4dc; --text: #0f172a; --text-muted: #475569; --text-dim: #64748b;
+    --purple: #6d28d9; --purple-bg: rgba(109,40,217,0.10);
+    --blue: #2563eb; --blue-bg: rgba(37,99,235,0.10);
+    --green: #059669; --green-bg: rgba(5,150,105,0.10);
+    --orange: #ea580c; --orange-bg: rgba(234,88,12,0.10);
+    --danger: #dc2626; --danger-bg: rgba(220,38,38,0.10);
+    --warn: #b45309; --warn-bg: rgba(217,119,6,0.12);
+    --neutral: #64748b; --neutral-bg: rgba(100,116,139,0.09);
+    --shadow: 0 4px 18px rgba(15,23,42,0.06);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 13.5px; line-height: 1.45; min-height: 100vh; }
+  .topbar { position: sticky; top: 0; z-index: 40; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 18px; background: var(--bg-elev); border-bottom: 1px solid var(--border); }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-badge { width: 34px; height: 34px; border-radius: 8px; background: linear-gradient(135deg, var(--purple), var(--blue)); display: grid; place-items: center; font-weight: 800; font-size: 13px; color: #fff; }
+  .brand h1 { margin: 0; font-size: 15px; font-weight: 700; }
+  .brand p { margin: 0; font-size: 11px; color: var(--text-muted); }
+  .header-right { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .engine-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 18px; background: var(--bg-card); border-bottom: 1px solid var(--border); }
+  .seg-control { display: inline-flex; background: var(--bg-input); border: 1px solid var(--border); border-radius: 7px; padding: 2px; gap: 2px; }
+  .seg-btn { border: none; background: transparent; color: var(--text-muted); padding: 4px 10px; font-size: 11.8px; font-weight: 600; border-radius: 5px; cursor: pointer; }
+  .seg-btn.active { background: var(--purple); color: #fff; }
+  .engine-fields { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; flex: 1; }
+  .field-inline { display: flex; align-items: center; gap: 5px; }
+  .field-inline label { font-size: 11.5px; color: var(--text-muted); font-weight: 600; }
+  input[type="text"], input[type="password"], select { background: var(--bg-input); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 5px 8px; font-size: 12.2px; }
+  .btn { border: 1px solid var(--border-strong); background: var(--bg-elev); color: var(--text); padding: 5px 11px; border-radius: var(--radius-sm); font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .btn:hover:not(:disabled) { border-color: var(--purple); transform: translateY(-1px); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: var(--purple); border-color: var(--purple); color: #fff; }
+  .btn-success { background: var(--green); border-color: var(--green); color: #fff; }
+  .btn-warn { background: var(--orange); border-color: var(--orange); color: #fff; }
+  .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+  .btn-sm { padding: 4px 8px; font-size: 11.4px; }
+  .pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; font-size: 10.8px; font-weight: 700; border: 1px solid transparent; }
+  .pill-ok { background: var(--green-bg); color: var(--green); border-color: rgba(5,150,105,0.3); }
+  .pill-warn { background: var(--warn-bg); color: var(--warn); border-color: rgba(180,83,9,0.3); }
+  .pill-err { background: var(--danger-bg); color: var(--danger); border-color: rgba(220,38,38,0.3); }
+  .pill-info { background: var(--blue-bg); color: var(--blue); border-color: rgba(37,99,235,0.3); }
+  .pill-purple { background: var(--purple-bg); color: var(--purple); border-color: rgba(109,40,217,0.3); }
+  .pill-neutral { background: var(--neutral-bg); color: var(--text-muted); border-color: var(--border); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; background: currentColor; }
+  .webllm-progress-wrap { width: 100%; display: none; align-items: center; gap: 10px; padding: 5px 10px; background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 11.2px; }
+  .webllm-progress-wrap.visible { display: flex; }
+  .progress-track { flex: 0 0 180px; height: 6px; background: var(--border); border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--purple), var(--green)); }
+
+  .main-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 0 18px; background: var(--bg-elev); border-bottom: 1px solid var(--border); }
+  .main-tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+  .main-tab-btn { border: none; background: transparent; color: var(--text-muted); padding: 11px 15px; font-size: 12.8px; font-weight: 700; cursor: pointer; border-bottom: 3px solid transparent; display: inline-flex; align-items: center; gap: 7px; }
+  .main-tab-btn.active { color: var(--purple); border-bottom-color: var(--purple); }
+  .tab-count { font-size: 10.2px; font-family: var(--mono); padding: 1px 6px; border-radius: 999px; background: var(--neutral-bg); color: var(--text-muted); border: 1px solid var(--border); }
+  .main-tab-btn.active .tab-count { background: var(--purple-bg); color: var(--purple); }
+  .quick-scenarios { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; padding: 6px 0; }
+  .scen-pill { border: 1px solid var(--border); background: var(--bg-input); color: var(--text-muted); padding: 4px 9px; border-radius: 999px; font-size: 11.2px; font-weight: 600; cursor: pointer; }
+  .scen-pill.active { background: var(--purple-bg); border-color: var(--purple); color: var(--purple); }
+
+  .stage { max-width: 1560px; margin: 0 auto; padding: 14px 18px 24px; }
+  .view-panel { display: none; }
+  .view-panel.active { display: block; }
+  .split-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 1020px) { .split-2 { grid-template-columns: 1fr; } }
+
+  .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+  .card-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 14px; background: var(--bg-elev); border-bottom: 1px solid var(--border); }
+  .card-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+  .card-body { padding: 13px 14px; }
+
+  .svg-wrap { width: 100%; overflow-x: auto; padding: 8px; background: radial-gradient(circle at 50% 0%, rgba(109,40,217,0.05), transparent 65%); }
+  svg#m7-svg { width: 100%; max-height: 280px; min-width: 760px; height: auto; display: block; margin: 0 auto; }
+  .fsm-node.active rect.node-box { stroke-width: 3px !important; filter: drop-shadow(0 0 8px rgba(109,40,217,0.5)); }
+  .fsm-edge { fill: none; stroke: var(--border-strong); stroke-width: 1.7; }
+  .fsm-edge.active-edge { stroke: var(--purple); stroke-width: 2.8; }
+  .fsm-edge.err-edge { stroke: var(--danger); stroke-width: 2.6; }
+  .edge-label { font-family: var(--mono); font-size: 9.6px; fill: var(--text-muted); }
+  .node-title { font-family: var(--sans); font-size: 11px; font-weight: 700; fill: var(--text); text-anchor: middle; }
+  .node-sub { font-family: var(--mono); font-size: 8.8px; fill: var(--text-muted); text-anchor: middle; }
+
+  .console-box { background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; font-family: var(--mono); font-size: 11.8px; height: 170px; overflow-y: auto; white-space: pre-wrap; color: var(--text); }
+  .route-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 11px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-input); margin-bottom: 7px; font-size: 12px; }
+  .route-row.active-route { border-color: var(--purple); background: var(--purple-bg); }
+  .metric-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+  .metric-box { padding: 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-input); text-align: center; }
+  .metric-val { font-size: 20px; font-weight: 800; color: var(--purple); font-family: var(--mono); }
+  table.audit-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  table.audit-table th, table.audit-table td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); }
+  table.audit-table th { font-size: 10.3px; text-transform: uppercase; color: var(--text-muted); background: var(--bg-input); }
+  .mono { font-family: var(--mono); }
+  .neural-callout { padding: 9px 11px; border-radius: var(--radius-sm); background: var(--purple-bg); border: 1px solid rgba(109,40,217,0.3); font-size: 11.8px; margin-top: 9px; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-badge">M7</div>
+    <div>
+      <h1>FSM 7 · Learning Flywheel Simulator</h1>
+      <p>The Artificial Brain (Zhao, 2026) — 9 States · Axiom A3 (Gold Traces) · Golden Renovation Router · Shadow WM-LoRA</p>
+    </div>
+  </div>
+  <div class="header-right">
+    <span id="gold-pill" class="pill pill-purple mono">Gold Traces: 142 (31 pattern)</span>
+    <span id="route-pill" class="pill pill-info">Route: Pending</span>
+    <span id="gpu-badge" class="pill pill-neutral">Checking WebGPU…</span>
+    <button class="btn btn-sm" id="btn-theme">☀ / ☾</button>
+    <button class="btn btn-sm" id="btn-reset">↺ Reset</button>
+  </div>
+</header>
+
+<section class="engine-bar">
+  <div class="seg-control">
+    <button class="seg-btn active" data-engine="webllm">⚡ WebLLM (WebGPU)</button>
+    <button class="seg-btn" data-engine="groq">🚀 Groq LPU</button>
+    <button class="seg-btn" data-engine="sim">⚙ Local Sim</button>
+  </div>
+  <div class="engine-fields" id="panel-webllm">
+    <div class="field-inline">
+      <label for="webllm-model">Model:</label>
+      <select id="webllm-model">
+        <option value="Llama-3.2-1B-Instruct-q4f16_1-MLC">Llama-3.2-1B-Instruct (Fast)</option>
+        <option value="Llama-3.2-3B-Instruct-q4f16_1-MLC" selected>Llama-3.2-3B-Instruct (Balanced)</option>
+        <option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">Qwen2.5-1.5B-Instruct</option>
+      </select>
+    </div>
+    <button class="btn btn-primary btn-sm" id="btn-load-webllm">Load WebGPU Model</button>
+    <span id="webllm-status" class="pill pill-neutral">Not loaded (fallback ready)</span>
+  </div>
+  <div class="engine-fields hidden" id="panel-groq">
+    <div class="field-inline"><label for="groq-key">API Key:</label><input type="password" id="groq-key" placeholder="gsk_…" style="width:170px;" /></div>
+    <div class="field-inline"><label for="groq-model">LPU:</label>
+      <select id="groq-model">
+        <option value="llama-3.3-70b-versatile" selected>llama-3.3-70b-versatile</option>
+        <option value="llama-3.1-8b-instant">llama-3.1-8b-instant</option>
+        <option value="qwen/qwen3-32b">qwen/qwen3-32b</option>
+      </select>
+    </div>
+    <button class="btn btn-sm" id="btn-fetch-groq-models">↻ Live Models</button>
+    <button class="btn btn-primary btn-sm" id="btn-test-groq">Verify Groq</button>
+    <span id="groq-status" class="pill pill-neutral">Enter key</span>
+  </div>
+  <div class="engine-fields hidden" id="panel-sim">
+    <span class="pill pill-ok"><span class="dot"></span> Instant Offline Flywheel Router active</span>
+  </div>
+  <div class="webllm-progress-wrap" id="webllm-progress-wrap">
+    <div class="progress-track"><div class="progress-fill" id="webllm-progress-fill"></div></div>
+    <span id="webllm-progress-text" class="mono">Initializing…</span>
+  </div>
+</section>
+
+<nav class="main-nav">
+  <div class="main-tabs">
+    <button class="main-tab-btn active" data-view="sim">1 · Live M7 Flywheel <span id="tab-state-badge" class="tab-count">OBSERVED</span></button>
+    <button class="main-tab-btn" data-view="router">2 · Golden Renovation Router <span class="tab-count">6 Routes</span></button>
+    <button class="main-tab-btn" data-view="shadow">3 · Shadow Eval &amp; Axiom A3 <span id="tab-win-badge" class="tab-count">Shadow</span></button>
+    <button class="main-tab-btn" data-view="audit">4 · Flywheel Audit Log <span id="tab-audit-badge" class="tab-count">0 logs</span></button>
+  </div>
+  <div class="quick-scenarios">
+    <span style="font-size:11px;font-weight:700;color:var(--text-muted);">Scenario:</span>
+    <button class="scen-pill active" data-preset="weekly_lora">1 · Paper: Weekly WM-LoRA → v1.6</button>
+    <button class="scen-pill" data-preset="stale_fact_route">2 · Stale Fact → KG/Step 0 (Skip Core)</button>
+    <button class="scen-pill" data-preset="regression_reject">3 · Regression Caught → DISCARDED</button>
+  </div>
+</nav>
+
+<main class="stage">
+  <!-- TAB 1: LIVE M7 FLYWHEEL -->
+  <section class="view-panel active" id="view-sim">
+    <div class="card" style="margin-bottom:14px;">
+      <div class="card-header">
+        <span class="card-title">Figure 14 · M7 Learning Flywheel Statechart (9 States · Only Machine That Can Touch Core Panels)</span>
+        <span id="telemetry-pill" class="pill pill-neutral mono">0 transitions</span>
+      </div>
+      <div class="svg-wrap">
+        <svg id="m7-svg" viewBox="0 0 920 270" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 1.2 L9 5 L0 8.8 z" fill="var(--border-strong)"/></marker>
+            <marker id="arr-p" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 1.2 L9 5 L0 8.8 z" fill="#6d28d9"/></marker>
+            <marker id="arr-e" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 1.2 L9 5 L0 8.8 z" fill="#dc2626"/></marker>
+          </defs>
+          <!-- Top Row (L -> R) -->
+          <path id="edge-OBSERVED-VERIFIED" class="fsm-edge" d="M 190 50 L 246 50" marker-end="url(#arr)"/>
+          <text x="218" y="42" class="edge-label" text-anchor="middle">checks pass</text>
+          <path id="edge-VERIFIED-GOLD" class="fsm-edge" d="M 412 50 L 468 50" marker-end="url(#arr)"/>
+          <text x="440" y="42" class="edge-label" text-anchor="middle">reviewer_ok</text>
+          <path id="edge-GOLD-BATCHED" class="fsm-edge" d="M 634 50 L 690 50" marker-end="url(#arr)"/>
+          <text x="662" y="42" class="edge-label" text-anchor="middle">count ≥ θ</text>
+
+          <!-- Down right: BATCHED -> TRAINING -->
+          <path id="edge-BATCHED-TRAINING" class="fsm-edge" d="M 774 76 L 774 128" marker-end="url(#arr)"/>
+          <text x="782" y="106" class="edge-label">a skill (train)</text>
+
+          <!-- Row 2 (R -> L): TRAINING -> EVALUATING -> SHADOW -> HOT_SWAPPED -->
+          <path id="edge-TRAINING-EVALUATING" class="fsm-edge" d="M 690 156 L 634 156" marker-end="url(#arr)"/>
+          <text x="662" y="148" class="edge-label" text-anchor="middle">trained</text>
+          <path id="edge-EVALUATING-SHADOW" class="fsm-edge" d="M 468 156 L 412 156" marker-end="url(#arr)"/>
+          <text x="440" y="148" class="edge-label" text-anchor="middle">pass</text>
+          <path id="edge-SHADOW-HOT_SWAPPED" class="fsm-edge" d="M 246 156 L 190 156" marker-end="url(#arr)"/>
+          <text x="218" y="148" class="edge-label" text-anchor="middle">win_rate ≥ target</text>
+
+          <!-- Discarded branches -->
+          <path id="edge-EVALUATING-DISCARDED" class="fsm-edge" d="M 552 182 L 552 212" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+          <text x="560" y="201" class="edge-label">regression</text>
+          <path id="edge-BATCHED-DISCARDED" class="fsm-edge" d="M 856 50 L 896 50 L 896 238 L 636 238" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+          <text x="890" y="232" class="edge-label" text-anchor="end">not a skill: route to Step 0 / KG / Verifier</text>
+
+          <!-- 9 Nodes -->
+          <g class="fsm-node" id="node-OBSERVED" transform="translate(26, 24)"><rect class="node-box" width="164" height="52" rx="8" fill="var(--bg-elev)" stroke="var(--neutral)" stroke-width="1.8"/><text x="82" y="24" class="node-title">OBSERVED</text><text x="82" y="40" class="node-sub">Closed M1 Traces</text></g>
+          <g class="fsm-node" id="node-VERIFIED" transform="translate(248, 24)"><rect class="node-box" width="164" height="52" rx="8" fill="var(--green-bg)" stroke="var(--green)" stroke-width="1.8"/><text x="82" y="24" class="node-title">VERIFIED</text><text x="82" y="40" class="node-sub">Roof Checks Passed</text></g>
+          <g class="fsm-node" id="node-GOLD" transform="translate(470, 24)"><rect class="node-box" width="164" height="52" rx="8" fill="var(--warn-bg)" stroke="var(--warn)" stroke-width="1.8"/><text x="82" y="24" class="node-title">GOLD</text><text x="82" y="40" class="node-sub">Axiom A3 · Provenance</text></g>
+          <g class="fsm-node" id="node-BATCHED" transform="translate(692, 24)"><rect class="node-box" width="164" height="52" rx="8" fill="var(--purple-bg)" stroke="var(--purple)" stroke-width="2"/><text x="82" y="24" class="node-title">BATCHED</text><text x="82" y="40" class="node-sub">Golden Router (≥ θ)</text></g>
+
+          <g class="fsm-node" id="node-TRAINING" transform="translate(692, 130)"><rect class="node-box" width="164" height="52" rx="8" fill="var(--purple-bg)" stroke="var(--purple)" stroke-width="1.8"/><text x="82" y="24" class="node-title">TRAINING</text><text x="82" y="40" class="node-sub">WM-LoRA SFT+DPO/RLVR</text></g>
+          <g class="fsm-node" id="node-EVALUATING" transform="translate(470, 130)"><rect class="node-box" width="164" height="52" rx="8" fill="var(--orange-bg)" stroke="var(--orange)" stroke-width="1.8"/><text x="82" y="24" class="node-title">EVALUATING</text><text x="82" y="40" class="node-sub">Golden Regression Suite</text></g>
+          <g class="fsm-node" id="node-SHADOW" transform="translate(248, 130)"><rect class="node-box" width="164" height="52" rx="8" fill="var(--blue-bg)" stroke="var(--blue)" stroke-width="1.8"/><text x="82" y="24" class="node-title">SHADOW</text><text x="82" y="40" class="node-sub">2-Day Non-Serving Test</text></g>
+          <g class="fsm-node" id="node-HOT_SWAPPED" transform="translate(26, 130)"><rect class="node-box" width="164" height="52" rx="8" fill="var(--blue-bg)" stroke="var(--blue)" stroke-width="2.6"/><text x="82" y="24" class="node-title">HOT_SWAPPED</text><text x="82" y="40" class="node-sub">Final · Ship via M6 v1.6</text></g>
+
+          <g class="fsm-node" id="node-DISCARDED" transform="translate(470, 212)"><rect class="node-box" width="164" height="46" rx="8" fill="var(--danger-bg)" stroke="var(--danger)" stroke-width="2.2"/><text x="82" y="20" class="node-title">DISCARDED</text><text x="82" y="36" class="node-sub">Final · Stays in Harness</text></g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="split-2">
+      <div class="card">
+        <div class="card-header">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="card-title">Flywheel Controls</span>
+            <span id="cur-state-pill" class="pill pill-purple mono">OBSERVED</span>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-primary btn-sm" id="btn-ai-step">✦ AI Route &amp; Step</button>
+            <button class="btn btn-success btn-sm" id="btn-autorun">▶ Auto-Run M7</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div id="scen-desc" style="font-size:12px;color:var(--text-muted);margin-bottom:9px;"></div>
+          <div id="event-buttons" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+          <div class="neural-callout">
+            <strong>Neural Reading (Sec 7.7):</strong> Complementary learning systems — Gold traces are fast hippocampal episodes, <code class="mono">BATCHED</code> is sleep replay, and <code class="mono">SHADOW</code> checks that consolidation does not overwrite existing skills.
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Golden Router Reasoning (<span id="active-engine-label" style="text-transform:none;color:var(--purple);">Local Sim</span>)</span>
+          <span id="llm-perf-meta" class="pill pill-neutral mono">idle</span>
+        </div>
+        <div class="card-body">
+          <div class="console-box" id="console-box">Ready. Run the Weekly WM-LoRA scenario (142 gold traces, 31 recurring partition-filter fixes → SHADOW → HOT_SWAPPED v1.6) or watch stale facts bypass core training completely!</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: GOLDEN RENOVATION ROUTER (6 ROUTES) -->
+  <section class="view-panel" id="view-router">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Section 3.5 &amp; 7.7 · The Golden Renovation Rule (Cost Matched to Permanence)</span>
+        <span class="pill pill-purple">Purify data → Harness → Adapter → Weights last</span>
+      </div>
+      <div class="card-body" id="router-table"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: SHADOW EVAL & AXIOM A3 -->
+  <section class="view-panel" id="view-shadow">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Shadow Testing Metrics &amp; Axiom A3 Verification</span>
+        <span class="pill pill-ok mono">Axiom A3: LoRATraining ⊑ ∃trains⁻.GoldTrace</span>
+      </div>
+      <div class="card-body">
+        <div class="metric-grid" id="shadow-metrics"></div>
+        <div style="font-size:12px;color:var(--text-muted);">
+          In <code class="mono">SHADOW</code>, the candidate <code class="mono">lora:data</code> panel runs beside production for 48 hours without serving users. Only if win rate exceeds target with zero regression on the golden suite does M7 fire <code class="mono">HOT_SWAPPED</code> through a new M6 release (v1.6).
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: AUDIT -->
+  <section class="view-panel" id="view-audit">
+    <div class="card">
+      <div class="card-header"><span class="card-title">M7 Learning Flywheel Audit Log</span><button class="btn btn-sm" id="btn-export-audit">↓ Export JSON</button></div>
+      <div class="card-body" style="overflow-x:auto;">
+        <table class="audit-table">
+          <thead><tr><th>#</th><th>Time</th><th>Route</th><th>From → To</th><th>Event</th><th>Engine</th><th>Details</th></tr></thead>
+          <tbody id="audit-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script type="module">
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const nowTime = () => new Date().toLocaleTimeString([], { hour12: false });
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+const ROUTES = [
+  { id: "step0", evidence: "Wrong because data was dirty or stale", route: "Step 0: relabel & rechunk", cost: "Hours · fixes training + retrieval" },
+  { id: "kg", evidence: "Missing or changing fact (e.g. partition key)", route: "Front door: KG or retrieval update", cost: "Minutes · fully reversible" },
+  { id: "verifier", evidence: "Wrong format or broken rule", route: "Roof inspector: new verifier / schema", cost: "Minutes · fully reversible" },
+  { id: "lora", evidence: "Recurring multi-step skill (31 traces)", route: "WM-LoRA panel (SFT + DPO/RLVR)", cost: "Days · swappable" },
+  { id: "ffn", evidence: "One stable fact baked in wrong", route: "FFN fact edit (ROME / MEMIT / AlphaEdit)", cost: "Hours · surgical, permanent" },
+  { id: "cpt", evidence: "Broad domain gap", route: "Continued pre-training (CPT)", cost: "Weeks · permanent" }
+];
+
+const app = {
+  engine: "webllm", webllmEngine: null, webllmModel: null, busy: false,
+  preset: "weekly_lora", state: "OBSERVED", chosenRoute: null,
+  goldCount: 142, patternCount: 31, shadowWinRate: 0, regressionDrop: 0, audit: []
+};
+
+function log(t, m) { $("#console-box").textContent = t; if (m !== undefined) $("#llm-perf-meta").textContent = m; }
+function addAudit(from, ev, to, notes, eng = "M7") {
+  app.audit.unshift({ idx: app.audit.length+1, time: nowTime(), route: app.chosenRoute || "-", from, to, ev, eng, notes });
+}
+
+function loadPreset(preset) {
+  app.preset = preset; app.state = "OBSERVED"; app.chosenRoute = null; app.audit = [];
+  app.goldCount = 142; app.patternCount = preset === "stale_fact_route" ? 24 : 31;
+  app.shadowWinRate = 0; app.regressionDrop = 0;
+  $$(".fsm-edge").forEach(e => { e.classList.remove("active-edge","err-edge"); e.setAttribute("marker-end","url(#arr)"); });
+  log(`Loaded "${preset}". Flywheel begins at OBSERVED with 142 closed M1 traces.`, "Ready");
+  renderAll();
+}
+
+/* Engine */
+async function detectWebGPU() {
+  if (!navigator.gpu) { $("#gpu-badge").textContent = "WebGPU: Unavailable"; $("#gpu-badge").className = "pill pill-err"; return; }
+  const ad = await navigator.gpu.requestAdapter().catch(() => null);
+  $("#gpu-badge").className = ad ? "pill pill-ok" : "pill pill-warn";
+  $("#gpu-badge").textContent = ad ? "WebGPU: Ready" : "WebGPU: No Adapter";
+}
+async function loadWebLLM() {
+  if (!navigator.gpu) return alert("WebGPU unavailable.");
+  const id = $("#webllm-model").value;
+  $("#btn-load-webllm").disabled = true; $("#webllm-progress-wrap").classList.add("visible");
+  try {
+    const webllm = await import("https://esm.run/@mlc-ai/web-llm");
+    app.webllmEngine = await webllm.CreateMLCEngine(id, { initProgressCallback: r => { $("#webllm-progress-fill").style.width = `${Math.round((r.progress||0)*100)}%`; $("#webllm-progress-text").textContent = r.text || ""; } });
+    app.webllmModel = id; $("#webllm-status").className = "pill pill-ok"; $("#webllm-status").textContent = "Loaded";
+  } catch (e) { $("#webllm-status").className = "pill pill-err"; $("#webllm-status").textContent = "Error"; log(e.message, "Error"); }
+  finally { $("#btn-load-webllm").disabled = false; updateEngineLabel(); }
+}
+async function callGroq(sys, usr) {
+  const key = $("#groq-key").value.trim(), model = $("#groq-model").value, t0 = performance.now();
+  const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+    method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+    body: JSON.stringify({ model, temperature: 0.2, max_tokens: 240, messages: [{ role: "system", content: sys }, { role: "user", content: usr }] })
+  });
+  if (!r.ok) throw new Error(`Groq HTTP ${r.status}`);
+  const d = await r.json(); const ms = Math.round(performance.now() - t0);
+  const tps = d.usage?.completion_time ? Math.round(d.usage.completion_tokens / d.usage.completion_time) : null;
+  return { text: d.choices?.[0]?.message?.content?.trim() || "", ms, tps, label: `Groq LPU (${model})` };
+}
+async function callCore(sys, usr, fallbackFn) {
+  if (app.engine === "webllm" && app.webllmEngine) {
+    const t0 = performance.now(); let out = "";
+    const st = await app.webllmEngine.chat.completions.create({ messages: [{ role: "system", content: sys }, { role: "user", content: usr }], temperature: 0.2, max_tokens: 240, stream: true });
+    for await (const c of st) { const d = c.choices?.[0]?.delta?.content || ""; if (d) { out += d; $("#console-box").textContent = out; } }
+    return { text: out.trim(), ms: Math.round(performance.now() - t0), tps: null, label: `WebLLM (${app.webllmModel})` };
+  }
+  if (app.engine === "groq" && $("#groq-key").value.trim()) return await callGroq(sys, usr);
+  await new Promise(r => setTimeout(r, 180));
+  return { text: fallbackFn(), ms: 180, tps: null, label: app.engine === "sim" ? "Local Sim" : "Local Sim fallback" };
+}
+function updateEngineLabel() {
+  $("#active-engine-label").textContent = app.engine === "webllm" ? (app.webllmModel || "WebLLM (fallback)") : app.engine === "groq" ? ($("#groq-key").value.trim() ? $("#groq-model").value : "Groq (no key)") : "Local Deterministic Sim";
+}
+
+function fire(event, eng = "M7 Manual", note = "") {
+  const from = app.state; let to = null;
+  if (from === "OBSERVED" && event === "trace_closed") { to = "VERIFIED"; note = note || "Roof inspector checks pass with no reviewer override against traces."; }
+  else if (from === "VERIFIED" && event === "reviewer_ok") { to = "GOLD"; note = note || `Stored ${app.goldCount} GoldTraces with provenance (satisfies Axiom A3).`; }
+  else if (from === "GOLD" && event === "pattern_threshold") { to = "BATCHED"; note = note || `${app.patternCount} traces share the same pattern (≥ θ=20); entering Golden Router.`; }
+  else if (from === "BATCHED" && event === "train") { app.chosenRoute = "lora"; to = "TRAINING"; note = note || "Recurring multi-step skill → training lora:data via SFT + DPO/RLVR."; }
+  else if (from === "BATCHED" && event === "route_harness") { app.chosenRoute = "kg"; to = "DISCARDED"; note = note || "Stale fact (not a skill): fixed in minutes in KG + Step 0 relabel; never touched core weights!"; }
+  else if (from === "TRAINING" && event === "trained") { to = "EVALUATING"; note = note || "New lora:data panel trained; running golden regression suite."; }
+  else if (from === "EVALUATING" && event === "pass") { app.shadowWinRate = 94; app.regressionDrop = 0; to = "SHADOW"; note = note || "Passed regression suite (0% drop); running in SHADOW for 2 days."; }
+  else if (from === "EVALUATING" && event === "regression") { app.regressionDrop = 6.4; to = "DISCARDED"; note = note || "Regression (-6.4%) on held-out suite → panel REJECTED; patterns stay in harness."; }
+  else if (from === "SHADOW" && event === "win_rate_met") { to = "HOT_SWAPPED"; note = note || "Shadow win rate 94% ≥ target with 0 regressions → hot-swapped via M6 release v1.6!"; }
+
+  if (!to) return false;
+  app.state = to;
+  addAudit(from, event, to, note, eng);
+  $$(".fsm-edge").forEach(e => { e.classList.remove("active-edge","err-edge"); e.setAttribute("marker-end","url(#arr)"); });
+  const el = $(`#edge-${from}-${to}`);
+  if (el) { const isE = to === "DISCARDED"; el.classList.add(isE ? "err-edge" : "active-edge"); el.setAttribute("marker-end", isE ? "url(#arr-e)" : "url(#arr-p)"); }
+  renderAll();
+  return true;
+}
+
+async function runAIStep() {
+  if (app.busy || ["HOT_SWAPPED","DISCARDED"].includes(app.state)) return;
+  app.busy = true; renderAll();
+  try {
+    const s = app.state; let ev = null;
+    if (s === "OBSERVED") ev = "trace_closed";
+    else if (s === "VERIFIED") ev = "reviewer_ok";
+    else if (s === "GOLD") ev = "pattern_threshold";
+    else if (s === "BATCHED") ev = app.preset === "stale_fact_route" ? "route_harness" : "train";
+    else if (s === "TRAINING") ev = "trained";
+    else if (s === "EVALUATING") ev = app.preset === "regression_reject" ? "regression" : "pass";
+    else if (s === "SHADOW") ev = "win_rate_met";
+
+    const res = await callCore(
+      `You are the M7 Learning Flywheel router in The Artificial Brain. Explain state transition ${s} → ${ev} in 2 crisp lines applying the Golden Renovation Rule.`,
+      `Scenario: ${app.preset}, Gold traces: ${app.goldCount}, Pattern count: ${app.patternCount}`,
+      () => `M7 [${s} → ${ev}]:\n• ${ev === "route_harness" ? "Golden Rule: Stale partition key is a fact, not a skill → route to KG + Step 0 relabel (minutes, reversible). Core untouched." : ev === "train" ? "31 traces share recurring late-arriving partition skill → routing to WM-LoRA TRAINING." : ev === "regression" ? "Regression detected on old suite → discarding panel to prevent catastrophic forgetting." : ev === "win_rate_met" ? "2-day SHADOW test won (94%) with zero regressions → HOT_SWAPPED via M6 v1.6!" : "Trace quality & provenance verified."}`
+    );
+    log(res.text, `${res.label} · ${res.ms}ms${res.tps ? " · " + res.tps + " t/s" : ""}`);
+    fire(ev, res.label, res.text.slice(0, 140));
+  } finally { app.busy = false; renderAll(); }
+}
+
+async function autoRun() {
+  for (let i = 0; i < 9; i++) {
+    if (["HOT_SWAPPED","DISCARDED"].includes(app.state)) break;
+    await runAIStep();
+    await new Promise(r => setTimeout(r, 340));
+  }
+}
+
+function renderAll() {
+  updateEngineLabel();
+  $("#gold-pill").textContent = `Gold Traces: ${app.goldCount} (${app.patternCount} pattern)`;
+  $("#route-pill").textContent = `Route: ${app.chosenRoute ? app.chosenRoute.toUpperCase() : "Pending"}`;
+  $("#tab-state-badge").textContent = app.state;
+  $("#tab-win-badge").textContent = app.shadowWinRate ? `${app.shadowWinRate}% win` : "Shadow";
+  $("#tab-audit-badge").textContent = `${app.audit.length} logs`;
+  $("#telemetry-pill").textContent = `${app.audit.length} transitions`;
+
+  ["OBSERVED","VERIFIED","GOLD","BATCHED","TRAINING","EVALUATING","SHADOW","HOT_SWAPPED","DISCARDED"].forEach(st => $(`#node-${st}`).classList.toggle("active", app.state === st));
+  $("#cur-state-pill").textContent = app.state;
+  $("#scen-desc").textContent = app.preset === "weekly_lora"
+    ? "142 gold traces closed over 1 week; 31 share late-arriving partition filter corrections (a recurring skill) → WM-LoRA → SHADOW → HOT_SWAPPED v1.6."
+    : app.preset === "stale_fact_route"
+    ? "Batch contains stale schema fact ('created_at' vs 'order_date') → Golden Router fixes it in KG & Step 0, never training weights."
+    : "Candidate WM-LoRA causes -6.4% regression on golden suite → EVALUATING rejects panel to DISCARDED.";
+
+  const btns = $("#event-buttons"); btns.innerHTML = "";
+  const addB = (l, c, f) => { const b = document.createElement("button"); b.className = `btn btn-sm ${c}`; b.textContent = l; b.disabled = app.busy; b.onclick = f; btns.appendChild(b); };
+  const s = app.state;
+  if (s === "OBSERVED") addB("trace_closed → VERIFIED", "btn-primary", () => fire("trace_closed"));
+  else if (s === "VERIFIED") addB("reviewer_ok → GOLD (Axiom A3)", "btn-primary", () => fire("reviewer_ok"));
+  else if (s === "GOLD") addB("pattern_count ≥ θ → BATCHED", "btn-primary", () => fire("pattern_threshold"));
+  else if (s === "BATCHED") { addB("train (skill) → TRAINING", "btn-primary", () => fire("train")); addB("route to KG/Step 0 (skip core) → DISCARDED", "btn-warn", () => fire("route_harness")); }
+  else if (s === "TRAINING") addB("trained → EVALUATING", "btn-primary", () => fire("trained"));
+  else if (s === "EVALUATING") { addB("pass → SHADOW", "btn-success", () => fire("pass")); addB("regression → DISCARDED", "btn-danger", () => fire("regression")); }
+  else if (s === "SHADOW") addB("win_rate ≥ target → HOT_SWAPPED (M6 v1.6)", "btn-success", () => fire("win_rate_met"));
+
+  $("#router-table").innerHTML = ROUTES.map(r => `
+    <div class="route-row ${app.chosenRoute === r.id ? "active-route" : ""}">
+      <div><strong>${r.route}</strong><div style="font-size:11.3px;color:var(--text-muted);">Evidence: ${r.evidence}</div></div>
+      <span class="pill ${app.chosenRoute === r.id ? "pill-purple" : "pill-neutral"}">${r.cost}</span>
+    </div>
+  `).join("");
+
+  $("#shadow-metrics").innerHTML = `
+    <div class="metric-box"><div class="metric-val">${app.goldCount}</div><div style="font-size:11px;color:var(--text-muted);">Verified Gold Traces (A3)</div></div>
+    <div class="metric-box"><div class="metric-val">${app.shadowWinRate ? app.shadowWinRate + "%" : "—"}</div><div style="font-size:11px;color:var(--text-muted);">2-Day Shadow Win Rate</div></div>
+    <div class="metric-box"><div class="metric-val" style="color:${app.regressionDrop > 0 ? "var(--danger)" : "var(--green)"};">${app.regressionDrop ? "-" + app.regressionDrop + "%" : "0.0%"}</div><div style="font-size:11px;color:var(--text-muted);">Golden Suite Regression</div></div>
+  `;
+
+  $("#audit-tbody").innerHTML = app.audit.map(a => `
+    <tr><td class="mono">${a.idx}</td><td class="mono">${a.time}</td><td class="mono">${a.route}</td><td class="mono">${a.from} → ${a.to}</td><td class="mono" style="color:var(--purple);">${esc(a.ev)}</td><td>${esc(a.eng)}</td><td>${esc(a.notes)}</td></tr>
+  `).join("");
+}
+
+$$(".main-tab-btn").forEach(b => b.onclick = () => { $$(".main-tab-btn").forEach(x=>x.classList.remove("active")); $$(".view-panel").forEach(x=>x.classList.remove("active")); b.classList.add("active"); $(`#view-${b.dataset.view}`).classList.add("active"); });
+$$(".seg-btn").forEach(b => b.onclick = () => { $$(".seg-btn").forEach(x=>x.classList.remove("active")); b.classList.add("active"); app.engine = b.dataset.engine; $("#panel-webllm").classList.toggle("hidden", app.engine!=="webllm"); $("#panel-groq").classList.toggle("hidden", app.engine!=="groq"); $("#panel-sim").classList.toggle("hidden", app.engine!=="sim"); updateEngineLabel(); });
+$$(".scen-pill").forEach(p => p.onclick = () => { $$(".scen-pill").forEach(x=>x.classList.remove("active")); p.classList.add("active"); loadPreset(p.dataset.preset); });
+$("#btn-ai-step").onclick = runAIStep; $("#btn-autorun").onclick = autoRun; $("#btn-reset").onclick = () => loadPreset(app.preset);
+$("#btn-load-webllm").onclick = loadWebLLM;
+$("#btn-fetch-groq-models").onclick = async () => {
+  const k = $("#groq-key").value.trim(); if (!k) return alert("Enter Groq key.");
+  localStorage.setItem("ab_groq_key", k);
+  const r = await fetch("https://api.groq.com/openai/v1/models", { headers: { Authorization: `Bearer ${k}` } });
+  const d = await r.json(); const ids = (d.data||[]).map(m=>m.id).filter(i=>!i.includes("whisper")&&!i.includes("tts")).sort();
+  if (ids.length) $("#groq-model").innerHTML = ids.map(i=>`<option value="${i}" ${i==="llama-3.3-70b-versatile"?"selected":""}>${i}</option>`).join("");
+  $("#groq-status").className = "pill pill-ok"; $("#groq-status").textContent = `${ids.length} models`;
+};
+$("#btn-test-groq").onclick = async () => {
+  const k = $("#groq-key").value.trim(); if (!k) return alert("Enter Groq key.");
+  localStorage.setItem("ab_groq_key", k);
+  try { const r = await callGroq("Confirm Groq LPU in 5 words.", "Ping M7."); $("#groq-status").className = "pill pill-ok"; $("#groq-status").textContent = `${r.ms}ms`; log(r.text, `${r.ms}ms`); }
+  catch (e) { $("#groq-status").className = "pill pill-err"; $("#groq-status").textContent = "Error"; log(e.message, "Error"); }
+};
+$("#btn-export-audit").onclick = () => {
+  const b = new Blob([JSON.stringify({ fsm: "M7", route: app.chosenRoute, audit: app.audit }, null, 2)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "m7-flywheel-audit.json"; a.click();
+};
+$("#btn-theme").onclick = () => document.documentElement.setAttribute("data-theme", document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark");
+
+const sk = localStorage.getItem("ab_groq_key"); if (sk) $("#groq-key").value = sk;
+detectWebGPU(); loadPreset("weekly_lora");
+</script>
+</body>
+</html>

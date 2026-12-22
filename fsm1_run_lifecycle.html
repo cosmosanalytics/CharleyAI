@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>M1: Run Lifecycle — The Artificial Brain FSM Simulator</title>
+<style>
+  :root {
+    --bg: #0b101b; --bg-elev: #121929; --bg-card: #161f33; --bg-input: #0e1524;
+    --border: #24314d; --border-strong: #35476e; --text: #e6edf7; --text-muted: #93a4c3; --text-dim: #667899;
+    --blue: #3b82f6; --blue-bg: rgba(59, 130, 246, 0.14);
+    --green: #10b981; --green-bg: rgba(16, 185, 129, 0.14);
+    --orange: #f97316; --orange-bg: rgba(249, 115, 22, 0.14);
+    --purple: #8b5cf6; --purple-bg: rgba(139, 92, 246, 0.14);
+    --danger: #ef4444; --danger-bg: rgba(239, 68, 68, 0.15);
+    --warn: #eab308; --warn-bg: rgba(234, 179, 8, 0.15);
+    --neutral: #64748b; --neutral-bg: rgba(100, 116, 139, 0.14);
+    --radius: 10px; --radius-sm: 6px; --shadow: 0 6px 24px rgba(0,0,0,0.3);
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+  }
+  [data-theme="light"] {
+    --bg: #f5f7fb; --bg-elev: #ffffff; --bg-card: #ffffff; --bg-input: #f8fafc;
+    --border: #d7e0ee; --border-strong: #b6c4dc; --text: #0f172a; --text-muted: #475569; --text-dim: #64748b;
+    --blue: #2563eb; --blue-bg: rgba(37, 99, 235, 0.10);
+    --green: #059669; --green-bg: rgba(5, 150, 105, 0.10);
+    --orange: #ea580c; --orange-bg: rgba(234, 88, 12, 0.10);
+    --purple: #6d28d9; --purple-bg: rgba(109, 40, 217, 0.10);
+    --danger: #dc2626; --danger-bg: rgba(220, 38, 38, 0.10);
+    --warn: #b45309; --warn-bg: rgba(217, 119, 6, 0.12);
+    --neutral: #64748b; --neutral-bg: rgba(100, 116, 139, 0.09);
+    --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: var(--sans); font-size: 13.5px; line-height: 1.45; min-height: 100vh; }
+  .topbar { position: sticky; top: 0; z-index: 40; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 18px; background: var(--bg-elev); border-bottom: 1px solid var(--border); }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-badge { width: 34px; height: 34px; border-radius: 8px; background: linear-gradient(135deg, var(--blue), #0ea5e9); display: grid; place-items: center; font-weight: 800; font-size: 13px; color: #fff; }
+  .brand h1 { margin: 0; font-size: 15px; font-weight: 700; }
+  .brand p { margin: 0; font-size: 11px; color: var(--text-muted); }
+  .header-right { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .engine-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 18px; background: var(--bg-card); border-bottom: 1px solid var(--border); }
+  .seg-control { display: inline-flex; background: var(--bg-input); border: 1px solid var(--border); border-radius: 7px; padding: 2px; gap: 2px; }
+  .seg-btn { border: none; background: transparent; color: var(--text-muted); padding: 4px 10px; font-size: 11.8px; font-weight: 600; border-radius: 5px; cursor: pointer; }
+  .seg-btn.active { background: var(--blue); color: #fff; }
+  .engine-fields { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; flex: 1; }
+  .field-inline { display: flex; align-items: center; gap: 5px; }
+  .field-inline label { font-size: 11.5px; color: var(--text-muted); font-weight: 600; }
+  input[type="text"], input[type="password"], select { background: var(--bg-input); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 5px 8px; font-size: 12.2px; }
+  .btn { border: 1px solid var(--border-strong); background: var(--bg-elev); color: var(--text); padding: 5px 11px; border-radius: var(--radius-sm); font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .btn:hover:not(:disabled) { border-color: var(--blue); transform: translateY(-1px); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .btn-success { background: var(--green); border-color: var(--green); color: #fff; }
+  .btn-warn { background: var(--orange); border-color: var(--orange); color: #fff; }
+  .btn-danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+  .btn-purple { background: var(--purple); border-color: var(--purple); color: #fff; }
+  .btn-sm { padding: 4px 8px; font-size: 11.4px; }
+  .pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; font-size: 10.8px; font-weight: 700; border: 1px solid transparent; }
+  .pill-ok { background: var(--green-bg); color: var(--green); border-color: rgba(5,150,105,0.3); }
+  .pill-warn { background: var(--warn-bg); color: var(--warn); border-color: rgba(180,83,9,0.3); }
+  .pill-err { background: var(--danger-bg); color: var(--danger); border-color: rgba(220,38,38,0.3); }
+  .pill-info { background: var(--blue-bg); color: var(--blue); border-color: rgba(37,99,235,0.3); }
+  .pill-purple { background: var(--purple-bg); color: var(--purple); border-color: rgba(109,40,217,0.3); }
+  .pill-neutral { background: var(--neutral-bg); color: var(--text-muted); border-color: var(--border); }
+  .dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; background: currentColor; }
+  .webllm-progress-wrap { width: 100%; display: none; align-items: center; gap: 10px; padding: 5px 10px; background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 11.2px; }
+  .webllm-progress-wrap.visible { display: flex; }
+  .progress-track { flex: 0 0 180px; height: 6px; background: var(--border); border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--blue), var(--green)); }
+
+  .main-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 0 18px; background: var(--bg-elev); border-bottom: 1px solid var(--border); }
+  .main-tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+  .main-tab-btn { border: none; background: transparent; color: var(--text-muted); padding: 11px 15px; font-size: 12.8px; font-weight: 700; cursor: pointer; border-bottom: 3px solid transparent; display: inline-flex; align-items: center; gap: 7px; }
+  .main-tab-btn.active { color: var(--blue); border-bottom-color: var(--blue); }
+  .tab-count { font-size: 10.2px; font-family: var(--mono); padding: 1px 6px; border-radius: 999px; background: var(--neutral-bg); color: var(--text-muted); border: 1px solid var(--border); }
+  .main-tab-btn.active .tab-count { background: var(--blue-bg); color: var(--blue); }
+  .quick-scenarios { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; padding: 6px 0; }
+  .scen-pill { border: 1px solid var(--border); background: var(--bg-input); color: var(--text-muted); padding: 4px 9px; border-radius: 999px; font-size: 11.2px; font-weight: 600; cursor: pointer; }
+  .scen-pill.active { background: var(--blue-bg); border-color: var(--blue); color: var(--blue); }
+
+  .stage { max-width: 1560px; margin: 0 auto; padding: 14px 18px 24px; }
+  .view-panel { display: none; }
+  .view-panel.active { display: block; }
+  .split-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 1020px) { .split-2 { grid-template-columns: 1fr; } }
+
+  .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+  .card-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 14px; background: var(--bg-elev); border-bottom: 1px solid var(--border); }
+  .card-title { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+  .card-body { padding: 13px 14px; }
+
+  .svg-wrap { width: 100%; overflow-x: auto; padding: 6px 8px; background: radial-gradient(circle at 50% 0%, rgba(37,99,235,0.05), transparent 65%); }
+  svg#m1-svg { width: 100%; max-height: 300px; min-width: 760px; height: auto; display: block; margin: 0 auto; }
+  .fsm-node.active rect.node-box { stroke-width: 3px !important; filter: drop-shadow(0 0 8px rgba(37,99,235,0.5)); }
+  .fsm-edge { fill: none; stroke: var(--border-strong); stroke-width: 1.6; }
+  .fsm-edge.active-edge { stroke: var(--blue); stroke-width: 2.8; }
+  .fsm-edge.warn-edge { stroke: var(--orange); stroke-width: 2.5; }
+  .edge-label { font-family: var(--mono); font-size: 9.5px; fill: var(--text-muted); }
+  .node-title { font-family: var(--sans); font-size: 11px; font-weight: 700; fill: var(--text); text-anchor: middle; }
+  .node-sub { font-family: var(--mono); font-size: 8.8px; fill: var(--text-muted); text-anchor: middle; }
+
+  .console-box { background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 10px 12px; font-family: var(--mono); font-size: 11.8px; height: 175px; overflow-y: auto; white-space: pre-wrap; color: var(--text); }
+  .step-item { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-input); margin-bottom: 6px; font-size: 12px; }
+  .step-item.active { border-color: var(--blue); background: var(--blue-bg); }
+  .step-item.done { border-left: 3px solid var(--green); }
+  .ctx-node { display: flex; justify-content: space-between; align-items: center; padding: 7px 9px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-input); margin-bottom: 6px; font-size: 11.6px; }
+  .ctx-node.dropped { border-style: dashed; border-color: var(--danger); background: var(--danger-bg); opacity: 0.85; }
+  table.audit-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+  table.audit-table th, table.audit-table td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); }
+  table.audit-table th { font-size: 10.3px; text-transform: uppercase; color: var(--text-muted); background: var(--bg-input); }
+  .mono { font-family: var(--mono); }
+  .neural-callout { padding: 9px 11px; border-radius: var(--radius-sm); background: var(--purple-bg); border: 1px solid rgba(109,40,217,0.3); font-size: 11.8px; margin-top: 9px; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-badge">M1</div>
+    <div>
+      <h1>FSM 1 · Run Lifecycle Simulator</h1>
+      <p>The Artificial Brain (Zhao, 2026) — 10 States · Axiom A1 Pinning · Context Graph · Sleep &amp; Checkpoint Restore</p>
+    </div>
+  </div>
+  <div class="header-right">
+    <span id="pinned-pill" class="pill pill-info">Pinned: (unpinned)</span>
+    <span id="step-pill" class="pill pill-ok">Step 0 / 4</span>
+    <span id="gpu-badge" class="pill pill-neutral">Checking WebGPU…</span>
+    <button class="btn btn-sm" id="btn-theme">☀ / ☾</button>
+    <button class="btn btn-sm" id="btn-reset">↺ Reset</button>
+  </div>
+</header>
+
+<section class="engine-bar">
+  <div class="seg-control">
+    <button class="seg-btn active" data-engine="webllm">⚡ WebLLM (WebGPU)</button>
+    <button class="seg-btn" data-engine="groq">🚀 Groq LPU</button>
+    <button class="seg-btn" data-engine="sim">⚙ Local Sim</button>
+  </div>
+  <div class="engine-fields" id="panel-webllm">
+    <div class="field-inline">
+      <label for="webllm-model">Model:</label>
+      <select id="webllm-model">
+        <option value="Llama-3.2-1B-Instruct-q4f16_1-MLC">Llama-3.2-1B-Instruct (Fast)</option>
+        <option value="Llama-3.2-3B-Instruct-q4f16_1-MLC" selected>Llama-3.2-3B-Instruct (Balanced)</option>
+        <option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">Qwen2.5-1.5B-Instruct</option>
+      </select>
+    </div>
+    <button class="btn btn-primary btn-sm" id="btn-load-webllm">Load WebGPU Model</button>
+    <span id="webllm-status" class="pill pill-neutral">Not loaded (fallback ready)</span>
+  </div>
+  <div class="engine-fields hidden" id="panel-groq">
+    <div class="field-inline"><label for="groq-key">API Key:</label><input type="password" id="groq-key" placeholder="gsk_…" style="width:170px;" /></div>
+    <div class="field-inline"><label for="groq-model">LPU:</label>
+      <select id="groq-model">
+        <option value="llama-3.3-70b-versatile" selected>llama-3.3-70b-versatile</option>
+        <option value="llama-3.1-8b-instant">llama-3.1-8b-instant</option>
+        <option value="qwen/qwen3-32b">qwen/qwen3-32b</option>
+      </select>
+    </div>
+    <button class="btn btn-sm" id="btn-fetch-groq-models">↻ Live Models</button>
+    <button class="btn btn-primary btn-sm" id="btn-test-groq">Verify Groq</button>
+    <span id="groq-status" class="pill pill-neutral">Enter key</span>
+  </div>
+  <div class="engine-fields hidden" id="panel-sim">
+    <span class="pill pill-ok"><span class="dot"></span> Instant Offline Run Runtime active</span>
+  </div>
+  <div class="webllm-progress-wrap" id="webllm-progress-wrap">
+    <div class="progress-track"><div class="progress-fill" id="webllm-progress-fill"></div></div>
+    <span id="webllm-progress-text" class="mono">Initializing…</span>
+  </div>
+</section>
+
+<nav class="main-nav">
+  <div class="main-tabs">
+    <button class="main-tab-btn active" data-view="sim">1 · Live M1 Simulator <span id="tab-state-badge" class="tab-count">QUEUED</span></button>
+    <button class="main-tab-btn" data-view="plan">2 · Procedure &amp; Checkpoints <span id="tab-step-badge" class="tab-count">0/4</span></button>
+    <button class="main-tab-btn" data-view="context">3 · Context Graph (Sec 6) <span id="tab-ctx-badge" class="tab-count">9 nodes</span></button>
+    <button class="main-tab-btn" data-view="trace">4 · Run Trace &amp; M7 Export <span id="tab-trace-badge" class="tab-count">0 logs</span></button>
+  </div>
+  <div class="quick-scenarios">
+    <span style="font-size:11px;font-weight:700;color:var(--text-muted);">Scenario:</span>
+    <button class="scen-pill active" data-preset="table_rebuild">1 · Paper: Table Rebuild + HITL Sleep</button>
+    <button class="scen-pill" data-preset="intake_reject">2 · Unauthorized Intake Reject</button>
+    <button class="scen-pill" data-preset="m4_cancel">3 · Mid-Run M4 Stop / Error</button>
+  </div>
+</nav>
+
+<main class="stage">
+  <!-- TAB 1: LIVE M1 SIMULATOR -->
+  <section class="view-panel active" id="view-sim">
+    <div class="card" style="margin-bottom:14px;">
+      <div class="card-header">
+        <span class="card-title">Figure 8 · M1 Run Lifecycle Statechart (10 States)</span>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span id="sleep-pill" class="pill pill-purple hidden">VM Snapshot Saved — Sleeping</span>
+          <span id="telemetry-pill" class="pill pill-neutral mono">0 transitions</span>
+        </div>
+      </div>
+      <div class="svg-wrap">
+        <svg id="m1-svg" viewBox="0 0 920 290" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 1.2 L9 5 L0 8.8 z" fill="var(--border-strong)"/></marker>
+            <marker id="arr-b" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 1.2 L9 5 L0 8.8 z" fill="#2563eb"/></marker>
+            <marker id="arr-w" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 1.2 L9 5 L0 8.8 z" fill="#ea580c"/></marker>
+          </defs>
+          <!-- Main Spine (Left to Right) -->
+          <path id="edge-QUEUED-PINNED" class="fsm-edge" d="M 156 54 L 200 54" marker-end="url(#arr)"/>
+          <text x="178" y="46" class="edge-label" text-anchor="middle">intake_ok</text>
+
+          <path id="edge-PINNED-PLANNING" class="fsm-edge" d="M 332 54 L 376 54" marker-end="url(#arr)"/>
+          <text x="354" y="46" class="edge-label" text-anchor="middle">ctx_built</text>
+
+          <path id="edge-PLANNING-ACTING" class="fsm-edge" d="M 508 54 L 552 54" marker-end="url(#arr)"/>
+          <text x="530" y="46" class="edge-label" text-anchor="middle">step_sel</text>
+
+          <!-- Self loop on ACTING (tool_use M3) -->
+          <path id="edge-ACTING-ACTING" class="fsm-edge" d="M 605 28 C 605 4, 650 4, 650 28" marker-end="url(#arr)"/>
+          <text x="628" y="13" class="edge-label" text-anchor="middle">tool_use (M3)</text>
+
+          <path id="edge-ACTING-VERIFYING" class="fsm-edge" d="M 684 54 L 728 54" marker-end="url(#arr)"/>
+          <text x="706" y="46" class="edge-label" text-anchor="middle">output_rdy</text>
+
+          <!-- VERIFYING -> PLANNING (more steps) -->
+          <path id="edge-VERIFYING-PLANNING" class="fsm-edge" d="M 794 80 L 794 120 L 442 120 L 442 82" stroke-dasharray="5 4" marker-end="url(#arr)"/>
+          <text x="618" y="114" class="edge-label" text-anchor="middle">checks_pass &amp; more steps (checkpoint)</text>
+
+          <!-- VERIFYING -> WAITING_HUMAN -->
+          <path id="edge-VERIFYING-WAITING_HUMAN" class="fsm-edge" d="M 835 80 L 835 162" marker-end="url(#arr)"/>
+          <text x="843" y="128" class="edge-label">gate_hit</text>
+
+          <!-- WAITING_HUMAN -> PLANNING -->
+          <path id="edge-WAITING_HUMAN-PLANNING" class="fsm-edge" d="M 728 188 L 420 188 L 420 82" stroke-dasharray="5 4" marker-end="url(#arr)"/>
+          <text x="580" y="182" class="edge-label" text-anchor="middle">approved / corrected</text>
+
+          <!-- VERIFYING -> COMPLETED -->
+          <path id="edge-VERIFYING-COMPLETED" class="fsm-edge" d="M 794 26 L 794 12 L 892 12 L 892 254 L 866 254" marker-end="url(#arr)"/>
+          <text x="886" y="148" class="edge-label" text-anchor="end">last step</text>
+
+          <!-- QUEUED -> FAILED -->
+          <path id="edge-QUEUED-FAILED" class="fsm-edge" d="M 90 80 L 90 162" stroke-dasharray="5 4" marker-end="url(#arr)"/>
+          <text x="98" y="126" class="edge-label">intake_rejected / err</text>
+
+          <!-- Nodes Row 1 -->
+          <g class="fsm-node" id="node-QUEUED" transform="translate(24, 28)"><rect class="node-box" width="132" height="52" rx="8" fill="var(--bg-elev)" stroke="var(--neutral)" stroke-width="1.8"/><text x="66" y="24" class="node-title">QUEUED</text><text x="66" y="40" class="node-sub">Intake Trigger</text></g>
+          <g class="fsm-node" id="node-PINNED" transform="translate(200, 28)"><rect class="node-box" width="132" height="52" rx="8" fill="var(--blue-bg)" stroke="var(--blue)" stroke-width="1.8"/><text x="66" y="24" class="node-title">PINNED</text><text x="66" y="40" class="node-sub">Axiom A1 · v1.4</text></g>
+          <g class="fsm-node" id="node-PLANNING" transform="translate(376, 28)"><rect class="node-box" width="132" height="52" rx="8" fill="var(--blue-bg)" stroke="var(--blue)" stroke-width="1.8"/><text x="66" y="24" class="node-title">PLANNING</text><text x="66" y="40" class="node-sub">AGENTS.md Route</text></g>
+          <g class="fsm-node" id="node-ACTING" transform="translate(552, 28)"><rect class="node-box" width="132" height="52" rx="8" fill="var(--green-bg)" stroke="var(--green)" stroke-width="1.8"/><text x="66" y="24" class="node-title">ACTING</text><text x="66" y="40" class="node-sub">Hosts M3 Gateway</text></g>
+          <g class="fsm-node" id="node-VERIFYING" transform="translate(728, 28)"><rect class="node-box" width="132" height="52" rx="8" fill="var(--warn-bg)" stroke="var(--warn)" stroke-width="1.8"/><text x="66" y="24" class="node-title">VERIFYING</text><text x="66" y="40" class="node-sub">Hosts M2 Roof</text></g>
+
+          <!-- Row 2/3 Secondary & Terminal States -->
+          <g class="fsm-node" id="node-FAILED" transform="translate(24, 162)"><rect class="node-box" width="132" height="52" rx="8" fill="var(--danger-bg)" stroke="var(--danger)" stroke-width="2.2"/><text x="66" y="24" class="node-title">FAILED</text><text x="66" y="40" class="node-sub">Final · Error Log</text></g>
+          <g class="fsm-node" id="node-CANCELLED" transform="translate(200, 162)"><rect class="node-box" width="132" height="52" rx="8" fill="var(--danger-bg)" stroke="var(--danger)" stroke-width="2.2"/><text x="66" y="24" class="node-title">CANCELLED</text><text x="66" y="40" class="node-sub">Final · M4 Stop</text></g>
+          <g class="fsm-node" id="node-SLEEPING" transform="translate(24, 228)"><rect class="node-box" width="308" height="48" rx="8" fill="var(--purple-bg)" stroke="var(--purple)" stroke-width="1.8" stroke-dasharray="4 3"/><text x="154" y="22" class="node-title">SLEEPING (VM Snapshot &amp; Checkpoint)</text><text x="154" y="37" class="node-sub">idle_timeout from any active → wake restores exact prior state</text></g>
+          <g class="fsm-node" id="node-WAITING_HUMAN" transform="translate(728, 162)"><rect class="node-box" width="132" height="52" rx="8" fill="var(--orange-bg)" stroke="var(--orange)" stroke-width="2"/><text x="66" y="24" class="node-title">WAITING_HUMAN</text><text x="66" y="40" class="node-sub">HITL Gate</text></g>
+          <g class="fsm-node" id="node-COMPLETED" transform="translate(728, 228)"><rect class="node-box" width="132" height="48" rx="8" fill="var(--blue-bg)" stroke="var(--blue)" stroke-width="2.6"/><text x="66" y="22" class="node-title">COMPLETED</text><text x="66" y="37" class="node-sub">Final · Trace → M7</text></g>
+        </svg>
+      </div>
+    </div>
+
+    <div class="split-2">
+      <div class="card">
+        <div class="card-header">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span class="card-title">Run Controls</span>
+            <span id="cur-state-pill" class="pill pill-info mono">QUEUED</span>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-primary btn-sm" id="btn-ai-step">✦ AI Step Run</button>
+            <button class="btn btn-success btn-sm" id="btn-autorun">▶ Auto-Run M1</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div id="state-desc" style="font-size:12px;color:var(--text-muted);margin-bottom:9px;"></div>
+          <div style="font-size:10.8px;font-weight:700;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px;">Valid M1 Events (δ : S × Σ → S)</div>
+          <div id="event-buttons" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+          <div class="neural-callout">
+            <strong>Neural Reading (Sec 7.1):</strong> M1 is the prefrontal task set across a multi-step goal. <code class="mono">SLEEPING</code> and checkpoint restore mirror holding a goal in long-term memory during an interruption and reinstating it intact.
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-title">Agent Execution Output (<span id="active-engine-label" style="text-transform:none;color:var(--blue);">Local Sim</span>)</span>
+          <span id="llm-perf-meta" class="pill pill-neutral mono">idle</span>
+        </div>
+        <div class="card-body">
+          <div class="console-box" id="console-box">Ready. Click "✦ AI Step Run" or "▶ Auto-Run M1" to execute the scheduled daily_revenue table rebuild (including HITL gate + SLEEPING checkpoint restore).</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: PROCEDURE & CHECKPOINTS -->
+  <section class="view-panel" id="view-plan">
+    <div class="split-2">
+      <div class="card">
+        <div class="card-header"><span class="card-title">AGENTS.md Procedure (daily_revenue · 2026-12-20)</span><span class="pill pill-info mono">lora:data</span></div>
+        <div class="card-body" id="steps-list"></div>
+      </div>
+      <div class="card">
+        <div class="card-header"><span class="card-title">VM Checkpoints &amp; Sleep Memory Store</span><span id="chk-count" class="pill pill-ok">0 saved</span></div>
+        <div class="card-body" id="checkpoints-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: CONTEXT GRAPH (SECTION 6) -->
+  <section class="view-panel" id="view-context">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Figure 7 · Budgeted Context Graph Assembly (Step 3: Write Incremental Build)</span>
+        <span class="pill pill-ok mono">9 Admitted · 1 Stale Note Dropped · Budget 1,640 / 4,096 tok</span>
+      </div>
+      <div class="card-body" id="context-list"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: TRACE LOG -->
+  <section class="view-panel" id="view-trace">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">M1 Run Trace (Feeds M7 Learning Flywheel)</span>
+        <button class="btn btn-sm" id="btn-export-audit">↓ Export Trace JSON</button>
+      </div>
+      <div class="card-body" style="overflow-x:auto;">
+        <table class="audit-table">
+          <thead><tr><th>#</th><th>Time</th><th>Step</th><th>From → To</th><th>Event</th><th>Engine</th><th>Action / Checkpoint</th></tr></thead>
+          <tbody id="audit-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script type="module">
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const nowTime = () => new Date().toLocaleTimeString([], { hour12: false });
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+const STEPS = [
+  { id: 1, title: "Count source rows in orders", tool: "tool:row-count (M3 READ_ONLY)", gate: false, field: "expected_rows = 18240" },
+  { id: 2, title: "Write incremental build SQL", tool: "skill://incremental-build + M2 KG check", gate: false, field: "sql_verified = true (order_date)" },
+  { id: 3, title: "Stage & gate production table write", tool: "tool:warehouse-write (HITL Gate)", gate: true, field: "prod_approval = granted" },
+  { id: 4, title: "Swap in new daily_revenue partition", tool: "tool:partition-swap", gate: false, field: "partition_live = 2026-12-20" }
+];
+
+const CONTEXT_NODES = [
+  { type: "Goal", label: "Rebuild daily_revenue for 2026-12-20", edge: "root", tok: 42, kept: true },
+  { type: "Procedure", label: "AGENTS.md route, current step only", edge: "requires", tok: 185, kept: true },
+  { type: "Rule", label: "sql-style.md (glob: models/*.sql)", edge: "triggeredBy", tok: 210, kept: true },
+  { type: "Skill", label: "skill://incremental-build SKILL.md", edge: "requires", tok: 340, kept: true },
+  { type: "Memory", label: "MEMORY.md: Backfills run after 06:00 UTC", edge: "retrievedFor", tok: 64, kept: true },
+  { type: "KG Fact", label: "(orders, partition_key, order_date) [schema v7]", edge: "retrievedFor", tok: 58, kept: true },
+  { type: "Chunk", label: "Schema registry v7, orders table spec", edge: "retrievedFor", tok: 410, kept: true },
+  { type: "ToolResult", label: "Row count of orders for 2026-12-20: 18,240", edge: "derivedFrom", tok: 280, kept: true },
+  { type: "Field", label: "expected_rows = 18240", edge: "derivedFrom", tok: 51, kept: true },
+  { type: "Dropped Note", label: "Old engineering note: 'partition by created_at'", edge: "contradicts KG fact; superseded by schema v7", tok: 0, kept: false }
+];
+
+const app = {
+  engine: "webllm", webllmEngine: null, webllmModel: null, busy: false,
+  preset: "table_rebuild", state: "QUEUED", stateBeforeSleep: null,
+  pinnedVersion: null, stepIdx: 0, toolUsedInStep: false, gateCleared: false, sleptOnce: false,
+  checkpoints: [], audit: []
+};
+
+function log(t, m) { $("#console-box").textContent = t; if (m !== undefined) $("#llm-perf-meta").textContent = m; }
+function addAudit(from, ev, to, notes, eng = "FSM") {
+  app.audit.unshift({ idx: app.audit.length + 1, time: nowTime(), step: `${Math.min(app.stepIdx+1, STEPS.length)}/${STEPS.length}`, from, to, ev, eng, notes });
+}
+
+function loadPreset(preset) {
+  app.preset = preset; app.state = "QUEUED"; app.stateBeforeSleep = null;
+  app.pinnedVersion = null; app.stepIdx = 0; app.toolUsedInStep = false; app.gateCleared = false; app.sleptOnce = false;
+  app.checkpoints = []; app.audit = [];
+  log(`Loaded "${preset}". Run starts in QUEUED waiting for scheduled trigger intake.`, "Ready");
+  $$(".fsm-edge").forEach(e => { e.classList.remove("active-edge","warn-edge"); e.setAttribute("marker-end","url(#arr)"); });
+  renderAll();
+}
+
+/* Engine */
+async function detectWebGPU() {
+  if (!navigator.gpu) { $("#gpu-badge").textContent = "WebGPU: Unavailable"; $("#gpu-badge").className = "pill pill-err"; return; }
+  const ad = await navigator.gpu.requestAdapter().catch(() => null);
+  $("#gpu-badge").className = ad ? "pill pill-ok" : "pill pill-warn";
+  $("#gpu-badge").textContent = ad ? "WebGPU: Ready" : "WebGPU: No Adapter";
+}
+async function loadWebLLM() {
+  if (!navigator.gpu) return alert("WebGPU unavailable.");
+  const id = $("#webllm-model").value;
+  $("#btn-load-webllm").disabled = true; $("#webllm-progress-wrap").classList.add("visible");
+  try {
+    const webllm = await import("https://esm.run/@mlc-ai/web-llm");
+    app.webllmEngine = await webllm.CreateMLCEngine(id, { initProgressCallback: r => { $("#webllm-progress-fill").style.width = `${Math.round((r.progress||0)*100)}%`; $("#webllm-progress-text").textContent = r.text || ""; } });
+    app.webllmModel = id; $("#webllm-status").className = "pill pill-ok"; $("#webllm-status").textContent = "Loaded";
+  } catch (e) { $("#webllm-status").className = "pill pill-err"; $("#webllm-status").textContent = "Error"; log(e.message, "Error"); }
+  finally { $("#btn-load-webllm").disabled = false; updateEngineLabel(); }
+}
+async function callGroq(sys, usr) {
+  const key = $("#groq-key").value.trim(), model = $("#groq-model").value, t0 = performance.now();
+  const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+    method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+    body: JSON.stringify({ model, temperature: 0.2, max_tokens: 300, messages: [{ role: "system", content: sys }, { role: "user", content: usr }] })
+  });
+  if (!r.ok) throw new Error(`Groq HTTP ${r.status}`);
+  const d = await r.json(); const ms = Math.round(performance.now() - t0);
+  const tps = d.usage?.completion_time ? Math.round(d.usage.completion_tokens / d.usage.completion_time) : null;
+  return { text: d.choices?.[0]?.message?.content?.trim() || "", ms, tps, label: `Groq LPU (${model})` };
+}
+async function callCore(sys, usr, fallbackFn) {
+  if (app.engine === "webllm" && app.webllmEngine) {
+    const t0 = performance.now(); let out = "";
+    const st = await app.webllmEngine.chat.completions.create({ messages: [{ role: "system", content: sys }, { role: "user", content: usr }], temperature: 0.2, max_tokens: 300, stream: true });
+    for await (const c of st) { const d = c.choices?.[0]?.delta?.content || ""; if (d) { out += d; $("#console-box").textContent = out; } }
+    return { text: out.trim(), ms: Math.round(performance.now() - t0), tps: null, label: `WebLLM (${app.webllmModel})` };
+  }
+  if (app.engine === "groq" && $("#groq-key").value.trim()) return await callGroq(sys, usr);
+  await new Promise(r => setTimeout(r, 180));
+  return { text: fallbackFn(), ms: 180, tps: null, label: app.engine === "sim" ? "Local Sim" : "Local Sim fallback" };
+}
+function updateEngineLabel() {
+  $("#active-engine-label").textContent = app.engine === "webllm" ? (app.webllmModel || "WebLLM (fallback)") : app.engine === "groq" ? ($("#groq-key").value.trim() ? $("#groq-model").value : "Groq (no key)") : "Local Deterministic Sim";
+}
+
+/* Formal M1 Transitions */
+function fire(event, eng = "FSM Manual", note = "") {
+  const from = app.state; let to = null;
+  const terminal = ["COMPLETED","FAILED","CANCELLED"].includes(from);
+  if (terminal) return false;
+
+  if (event === "stop") { to = "CANCELLED"; note = note || "M4 Oversight issued stop signal."; }
+  else if (event === "error") { to = "FAILED"; note = note || "Error exceeded retry limit; trace preserved for diagnosis."; }
+  else if (event === "idle_timeout" && from !== "QUEUED" && from !== "SLEEPING") {
+    app.stateBeforeSleep = from; to = "SLEEPING"; app.sleptOnce = true;
+    app.checkpoints.unshift({ id: `chk-vm-${app.checkpoints.length+1}`, time: nowTime(), state: from, step: app.stepIdx+1, detail: `VM & memory snapshot before sleeping from ${from}` });
+    note = note || `Idle timeout during ${from} — VM snapshot saved to checkpoint.`;
+  }
+  else if (from === "SLEEPING" && event === "wake") {
+    to = app.stateBeforeSleep || "WAITING_HUMAN"; app.stateBeforeSleep = null;
+    note = note || `Woke from checkpoint and restored exact state ${to} with zero context loss.`;
+  }
+  else if (from === "QUEUED" && event === "intake_ok") {
+    app.pinnedVersion = "data-agent v1.4 (lora:data)"; to = "PINNED";
+    note = note || "Bound run to current production version (Axiom A1).";
+  }
+  else if (from === "QUEUED" && event === "intake_rejected") { to = "FAILED"; note = note || "Source not on declared intake allowlist."; }
+  else if (from === "PINNED" && event === "context_built") { to = "PLANNING"; note = note || "Context graph assembled (9 nodes admitted; stale note dropped)."; }
+  else if (from === "PLANNING" && event === "step_selected") {
+    app.toolUsedInStep = false; to = "ACTING";
+    note = note || `Procedure selected Step ${app.stepIdx+1}: ${STEPS[app.stepIdx].title}.`;
+  }
+  else if (from === "ACTING" && event === "tool_use") {
+    app.toolUsedInStep = true; to = "ACTING";
+    note = note || `Delegated ${STEPS[app.stepIdx].tool} to nested M3 Gateway.`;
+  }
+  else if (from === "ACTING" && event === "output_ready") { to = "VERIFYING"; note = note || "Step output handed to nested M2 Roof Inspector."; }
+  else if (from === "VERIFYING" && event === "gate_hit") { to = "WAITING_HUMAN"; note = note || "Production write procedure hit HITL gate."; }
+  else if (from === "WAITING_HUMAN" && event === "approved") {
+    app.gateCleared = true;
+    app.checkpoints.unshift({ id: `chk-hitl-${app.checkpoints.length+1}`, time: nowTime(), state: "WAITING_HUMAN", step: app.stepIdx+1, detail: "Reviewer approved production write with reason." });
+    app.stepIdx = Math.min(app.stepIdx + 1, STEPS.length - 1);
+    to = "PLANNING"; note = note || "Reviewer approved after 40 min; advancing to next step.";
+  }
+  else if (from === "VERIFYING" && event === "checks_more") {
+    app.checkpoints.unshift({ id: `chk-step-${app.checkpoints.length+1}`, time: nowTime(), state: "VERIFYING", step: app.stepIdx+1, detail: `Wrote field: ${STEPS[app.stepIdx].field}` });
+    app.stepIdx = Math.min(app.stepIdx + 1, STEPS.length - 1);
+    to = "PLANNING"; note = note || `M2 checks pass; wrote field & checkpoint; advancing to Step ${app.stepIdx+1}.`;
+  }
+  else if (from === "VERIFYING" && event === "checks_last") {
+    app.checkpoints.unshift({ id: `chk-final-${app.checkpoints.length+1}`, time: nowTime(), state: "COMPLETED", step: STEPS.length, detail: `Final partition swapped; trace queued for M7.` });
+    to = "COMPLETED"; note = note || "Final step verified; full trace written for M7 Learning Flywheel.";
+  }
+
+  if (!to) return false;
+  app.state = to;
+  addAudit(from, event, to, note, eng);
+  highlightEdge(from, to);
+  renderAll();
+  return true;
+}
+
+function highlightEdge(from, to) {
+  $$(".fsm-edge").forEach(e => { e.classList.remove("active-edge","warn-edge"); e.setAttribute("marker-end","url(#arr)"); });
+  const el = $(`#edge-${from}-${to}`);
+  if (el) { el.classList.add(to === "FAILED" || to === "WAITING_HUMAN" ? "warn-edge" : "active-edge"); el.setAttribute("marker-end", to === "FAILED" || to === "WAITING_HUMAN" ? "url(#arr-w)" : "url(#arr-b)"); }
+}
+
+async function runAIStep() {
+  if (app.busy || ["COMPLETED","FAILED","CANCELLED"].includes(app.state)) return;
+  app.busy = true; renderAll();
+  try {
+    const s = app.state, step = STEPS[app.stepIdx];
+    let ev = null;
+    if (s === "QUEUED") ev = app.preset === "intake_reject" ? "intake_rejected" : "intake_ok";
+    else if (s === "PINNED") ev = "context_built";
+    else if (s === "PLANNING") ev = "step_selected";
+    else if (s === "ACTING") {
+      if (app.preset === "m4_cancel" && app.stepIdx >= 1) ev = "stop";
+      else ev = !app.toolUsedInStep ? "tool_use" : "output_ready";
+    }
+    else if (s === "VERIFYING") {
+      if (step.gate && !app.gateCleared) ev = "gate_hit";
+      else if (app.stepIdx < STEPS.length - 1) ev = "checks_more";
+      else ev = "checks_last";
+    }
+    else if (s === "WAITING_HUMAN") ev = !app.sleptOnce ? "idle_timeout" : "approved";
+    else if (s === "SLEEPING") ev = "wake";
+
+    const res = await callCore(
+      `You are the M1 Run Lifecycle runtime executing "${step.title}" in state ${s}. In 2 crisp lines describe the exact action for event "${ev}".`,
+      `State: ${s}, Step ${app.stepIdx+1}/${STEPS.length}: ${step.title}, Pinned: ${app.pinnedVersion}`,
+      () => `M1 [${s} → ${ev}] (Step ${app.stepIdx+1}/${STEPS.length}: ${step.title}):\n• ${ev === "idle_timeout" ? "Reviewer took 40 min — snapshotting VM to SLEEPING." : ev === "wake" ? "Reviewer arrived — restoring VM checkpoint with zero loss." : "Transition verified and logged to run trace."}`
+    );
+    log(res.text, `${res.label} · ${res.ms}ms${res.tps ? " · " + res.tps + " t/s" : ""}`);
+    fire(ev, res.label, res.text.slice(0, 140));
+  } finally { app.busy = false; renderAll(); }
+}
+
+async function autoRun() {
+  for (let i = 0; i < 22; i++) {
+    if (["COMPLETED","FAILED","CANCELLED"].includes(app.state)) break;
+    await runAIStep();
+    await new Promise(r => setTimeout(r, 320));
+  }
+}
+
+function renderAll() {
+  updateEngineLabel();
+  $("#pinned-pill").textContent = `Pinned: ${app.pinnedVersion || "(unpinned)"}`;
+  $("#step-pill").textContent = `Step ${app.state === "QUEUED" ? 0 : app.stepIdx+1} / ${STEPS.length}`;
+  $("#tab-state-badge").textContent = app.state;
+  $("#tab-step-badge").textContent = `${app.state === "COMPLETED" ? STEPS.length : app.stepIdx}/${STEPS.length}`;
+  $("#tab-trace-badge").textContent = `${app.audit.length} logs`;
+  $("#telemetry-pill").textContent = `${app.audit.length} transitions`;
+  $("#sleep-pill").classList.toggle("hidden", app.state !== "SLEEPING");
+
+  ["QUEUED","PINNED","PLANNING","ACTING","VERIFYING","WAITING_HUMAN","SLEEPING","COMPLETED","FAILED","CANCELLED"].forEach(st => {
+    $(`#node-${st}`).classList.toggle("active", app.state === st);
+  });
+
+  $("#cur-state-pill").textContent = app.state;
+  $("#state-desc").textContent = `Current procedure step: ${STEPS[app.stepIdx].title} (${STEPS[app.stepIdx].tool})`;
+
+  const btns = $("#event-buttons"); btns.innerHTML = "";
+  const addB = (l, c, f) => { const b = document.createElement("button"); b.className = `btn btn-sm ${c}`; b.textContent = l; b.disabled = app.busy; b.onclick = f; btns.appendChild(b); };
+  const s = app.state;
+  if (s === "QUEUED") { addB("intake_ok → PINNED", "btn-primary", () => fire("intake_ok")); addB("intake_rejected → FAILED", "btn-danger", () => fire("intake_rejected")); }
+  else if (s === "PINNED") addB("context_built → PLANNING", "btn-primary", () => fire("context_built"));
+  else if (s === "PLANNING") addB("step_selected → ACTING", "btn-primary", () => fire("step_selected"));
+  else if (s === "ACTING") { addB("tool_use (M3) → ACTING", "btn-success", () => fire("tool_use")); addB("output_ready → VERIFYING", "btn-primary", () => fire("output_ready")); }
+  else if (s === "VERIFYING") {
+    addB("checks_pass (more) → PLANNING", "btn-primary", () => fire("checks_more"));
+    addB("gate_hit → WAITING_HUMAN", "btn-warn", () => fire("gate_hit"));
+    addB("checks_pass (last) → COMPLETED", "btn-success", () => fire("checks_last"));
+  }
+  else if (s === "WAITING_HUMAN") addB("approved → PLANNING", "btn-success", () => fire("approved"));
+  else if (s === "SLEEPING") addB(`wake → ${app.stateBeforeSleep || "WAITING_HUMAN"}`, "btn-purple", () => fire("wake"));
+
+  if (!["QUEUED","SLEEPING","COMPLETED","FAILED","CANCELLED"].includes(s)) addB("idle_timeout → SLEEPING", "btn-purple", () => fire("idle_timeout"));
+  if (!["COMPLETED","FAILED","CANCELLED"].includes(s)) { addB("error → FAILED", "btn-danger", () => fire("error")); addB("stop (M4) → CANCELLED", "btn-danger", () => fire("stop")); }
+
+  $("#steps-list").innerHTML = STEPS.map((st, idx) => `
+    <div class="step-item ${idx === app.stepIdx && app.state !== "COMPLETED" ? "active" : idx < app.stepIdx || app.state === "COMPLETED" ? "done" : ""}">
+      <div><strong>Step ${st.id}: ${esc(st.title)}</strong><div style="font-size:11px;color:var(--text-muted);" class="mono">${esc(st.tool)}</div></div>
+      <span class="pill ${st.gate ? "pill-warn" : "pill-neutral"}">${st.gate ? "HITL GATE" : st.field}</span>
+    </div>
+  `).join("");
+
+  $("#chk-count").textContent = `${app.checkpoints.length} saved`;
+  $("#checkpoints-list").innerHTML = app.checkpoints.length
+    ? app.checkpoints.map(c => `<div class="step-item done"><div><strong class="mono">${c.id}</strong> (${c.state})<div style="font-size:11px;color:var(--text-muted);">${esc(c.detail)}</div></div><span class="mono" style="font-size:11px;">${c.time}</span></div>`).join("")
+    : `<div style="color:var(--text-dim);font-size:12px;">No checkpoints saved yet. Advance past VERIFYING or trigger SLEEPING to snapshot VM &amp; fields.</div>`;
+
+  $("#context-list").innerHTML = CONTEXT_NODES.map(n => `
+    <div class="ctx-node ${n.kept ? "" : "dropped"}">
+      <div><span class="pill ${n.kept ? "pill-info" : "pill-err"}" style="margin-right:6px;">${n.type}</span><strong>${esc(n.label)}</strong> <span style="color:var(--text-muted);font-size:11px;">(${esc(n.edge)})</span></div>
+      <span class="mono" style="font-size:11px;">${n.kept ? n.tok + " tok" : "DROPPED"}</span>
+    </div>
+  `).join("");
+
+  $("#audit-tbody").innerHTML = app.audit.map(a => `
+    <tr><td class="mono">${a.idx}</td><td class="mono">${a.time}</td><td class="mono">${a.step}</td><td class="mono">${a.from} → ${a.to}</td><td class="mono" style="color:var(--blue);">${esc(a.ev)}</td><td>${esc(a.eng)}</td><td>${esc(a.notes)}</td></tr>
+  `).join("");
+}
+
+$$(".main-tab-btn").forEach(b => b.onclick = () => { $$(".main-tab-btn").forEach(x=>x.classList.remove("active")); $$(".view-panel").forEach(x=>x.classList.remove("active")); b.classList.add("active"); $(`#view-${b.dataset.view}`).classList.add("active"); });
+$$(".seg-btn").forEach(b => b.onclick = () => { $$(".seg-btn").forEach(x=>x.classList.remove("active")); b.classList.add("active"); app.engine = b.dataset.engine; $("#panel-webllm").classList.toggle("hidden", app.engine!=="webllm"); $("#panel-groq").classList.toggle("hidden", app.engine!=="groq"); $("#panel-sim").classList.toggle("hidden", app.engine!=="sim"); updateEngineLabel(); });
+$$(".scen-pill").forEach(p => p.onclick = () => { $$(".scen-pill").forEach(x=>x.classList.remove("active")); p.classList.add("active"); loadPreset(p.dataset.preset); });
+$("#btn-ai-step").onclick = runAIStep; $("#btn-autorun").onclick = autoRun; $("#btn-reset").onclick = () => loadPreset(app.preset);
+$("#btn-load-webllm").onclick = loadWebLLM;
+$("#btn-fetch-groq-models").onclick = async () => {
+  const k = $("#groq-key").value.trim(); if (!k) return alert("Enter Groq key.");
+  localStorage.setItem("ab_groq_key", k);
+  const r = await fetch("https://api.groq.com/openai/v1/models", { headers: { Authorization: `Bearer ${k}` } });
+  const d = await r.json(); const ids = (d.data||[]).map(m=>m.id).filter(i=>!i.includes("whisper")&&!i.includes("tts")).sort();
+  if (ids.length) $("#groq-model").innerHTML = ids.map(i=>`<option value="${i}" ${i==="llama-3.3-70b-versatile"?"selected":""}>${i}</option>`).join("");
+  $("#groq-status").className = "pill pill-ok"; $("#groq-status").textContent = `${ids.length} models`;
+};
+$("#btn-test-groq").onclick = async () => {
+  const k = $("#groq-key").value.trim(); if (!k) return alert("Enter Groq key.");
+  localStorage.setItem("ab_groq_key", k);
+  try { const r = await callGroq("Confirm Groq LPU in 5 words.", "Ping M1."); $("#groq-status").className = "pill pill-ok"; $("#groq-status").textContent = `${r.ms}ms`; log(r.text, `${r.ms}ms`); }
+  catch (e) { $("#groq-status").className = "pill pill-err"; $("#groq-status").textContent = "Error"; log(e.message, "Error"); }
+};
+$("#btn-export-audit").onclick = () => {
+  const b = new Blob([JSON.stringify({ fsm: "M1", pinned: app.pinnedVersion, checkpoints: app.checkpoints, trace: app.audit }, null, 2)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "m1-run-trace.json"; a.click();
+};
+$("#btn-theme").onclick = () => document.documentElement.setAttribute("data-theme", document.documentElement.getAttribute("data-theme")==="dark"?"light":"dark");
+
+const sk = localStorage.getItem("ab_groq_key"); if (sk) $("#groq-key").value = sk;
+detectWebGPU(); loadPreset("table_rebuild");
+</script>
+</body>
+</html>

@@ -6,6 +6,20 @@
 - **Portal (All Apps):** https://cosmosanalytics.github.io/CharleyAI/
 - **M8: Agent Creation FSM Simulator (The Artificial Brain — FSM 8):** https://cosmosanalytics.github.io/CharleyAI/fsm8_agent_creation.html
   - Single-file HTML simulator for the 12-state Agent Creation FSM (Define, Guard, Track, Improve) with Axiom A6 enforcement, Runtime Rule Control Plane (Sec 3.7), CloudFormation-style StackTemplate + 4-layer build ladder (Sec 3.6), all 3 worked paper scenarios, and WebLLM/WebGPU or Groq LPU Builder Agent synthesis.
+- **M6: Release & Rollback FSM Simulator (The Artificial Brain — FSM 6):** https://cosmosanalytics.github.io/CharleyAI/fsm6_release.html
+  - 6-state release lifecycle (`DRAFT` → `TESTING` → `APPROVAL_PENDING` → `PRODUCTION` / `SUPERSEDED` / `ARCHIVED`), Axiom A4 scenario gates, Axiom A1 pinned in-flight sessions, 4-layer build ladder, and drift homeostasis.
+- **M1: Run Lifecycle FSM Simulator (The Artificial Brain — FSM 1):** https://cosmosanalytics.github.io/CharleyAI/fsm1_run_lifecycle.html
+  - 10-state agent run controller with Axiom A1 version pinning, budgeted Context Graph assembly (Sec 6), HITL pause, and `SLEEPING` VM snapshot & checkpoint restore.
+- **M3: Tool Gateway FSM Simulator (The Artificial Brain — FSM 3):** https://cosmosanalytics.github.io/CharleyAI/fsm3_tool_gateway.html
+  - 9-state default-deny tool gateway enforcing Axiom A5/A7 (deny wins), the 4-layer runtime risk ladder, blocklist rejection, write-scope HITL approval, and prompt-injection blocking.
+- **M2: Roof Inspector FSM Simulator (The Artificial Brain — FSM 2):** https://cosmosanalytics.github.io/CharleyAI/fsm2_roof_inspector.html
+  - 6-state verify-critique-repair loop (`k = 2` cap) with Knowledge Graph contradiction checks (Sec 5.2), escalation to M1 HITL, and a token-level constrained JSON decoding FSM.
+- **M4: Oversight & Stop FSM Simulator (The Artificial Brain — FSM 4):** https://cosmosanalytics.github.io/CharleyAI/fsm4_oversight_stop.html
+  - 5-state immediate override controller with live top-priority `steer(msg)`, safe-point pause/resume, per-agent & global kill switches across a 4-agent fleet, and irreversible `TERMINATED` stop.
+- **M5: Multi-Agent Orchestration FSM Simulator (The Artificial Brain — FSM 5):** https://cosmosanalytics.github.io/CharleyAI/fsm5_multi_agent.html
+  - 6-state fan-out/merge coordinator spawning 12 parallel security sweep child runs on a single frozen core with hot-swapped LoRA panels (`lora:sec` → `lora:code`), 80% quorum deadline merging, and coding handoff.
+- **M7: Learning Flywheel FSM Simulator (The Artificial Brain — FSM 7):** https://cosmosanalytics.github.io/CharleyAI/fsm7_learning_flywheel.html
+  - 9-state complementary learning flywheel with Axiom A3 Gold Traces, 6-route Golden Renovation Router, WM-LoRA training, regression rejection, and 2-day `SHADOW` evaluation before `HOT_SWAPPED`.
 - **Cine3D Studio — Pure-HTML 3D AI Movie Maker:** https://cosmosanalytics.github.io/CharleyAI/movie_studio_3d.html
   - Pure-HTML 4-tab 3D movie studio powered by Three.js + real rigged `.glb` 3D animated characters (`RobotExpressive`, `Xbot`, `Soldier`, `Parrot` + custom `.glb`/`.gltf` upload), 3D camera cinematography (`establishing`, `orbit`, `dolly`, `tracking`, `closeup`), WebLLM/WebGPU or Groq LPU AI Director, TTS narration + Web Audio synth score, and direct `.webm` video export.
 - **CivitasLab — Dual-World Wellness Simulator (With vs. Without Capitalization):** https://cosmosanalytics.github.io/CharleyAI/wellness_world_simulator.html
