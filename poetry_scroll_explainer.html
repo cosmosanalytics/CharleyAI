@@ -212,11 +212,11 @@
       <div class="brand-badge">诗</div>
       <div>
         <h1>ScrollVision AI · Poetry &amp; Video Scroll Explainer</h1>
-        <p>Scroll 45 Classical Poetry &amp; Scenic Artworks + Drop Local Images &amp; 10-Sec Videos — Powered by WebLLM (WebGPU) &amp; Groq LPU Vision</p>
+        <p>Scroll 60 Classical Poetry &amp; Literary Artworks + Drop Local Images &amp; 10-Sec Videos — Powered by WebLLM (WebGPU) &amp; Groq LPU Vision</p>
       </div>
     </div>
     <div class="top-actions">
-      <span id="active-counter" class="pill pill-info mono">1 / 45</span>
+      <span id="active-counter" class="pill pill-info mono">1 / 60</span>
       <span id="gpu-badge" class="pill pill-neutral">Checking WebGPU…</span>
       <label class="btn btn-primary btn-sm" style="cursor:pointer;">
         + Add Images / Videos
@@ -238,7 +238,7 @@
     </div>
 
     <div class="engine-fields" id="panel-curated">
-      <span class="pill pill-ok">45 Classical Poetry &amp; Scenic Artworks pre-analyzed (EN + 中文) · Switch to Groq LPU or WebGPU to run live vision inference on any image or 10-sec video</span>
+      <span class="pill pill-ok">60 Classical Poetry &amp; Literary Artworks pre-analyzed (EN + 中文) · Switch to Groq LPU or WebGPU to run live vision inference on any image or 10-sec video</span>
     </div>
 
     <div class="engine-fields hidden" id="panel-groq">
@@ -573,6 +573,96 @@ const PRELOADED_SCENES = [
     title: "Crescent Moon & Lantern Boats on a Winding Night River",
     verse: "野旷天低树，江清月近人 · 舟行碧波上 (Nocturnal River Drift)",
     curated: "Beneath a starry indigo sky and crisp crescent moon, a wide tranquil river bends between dense mist-kissed tree banks and distant mountain silhouettes while wooden canopy boats drift quietly with glowing amber lanterns reflected on the surface."
+  },
+  {
+    id: "scene_46", type: "image", src: "poetry_media/scene_46.jpg",
+    title: "Three Peaks Beyond Azure Sky & Egret Isle",
+    verse: "三山半落青天外，二水中分白鹭洲 — 李白《登金陵凤凰台》",
+    curated: "From the elevated wooden balcony of Phoenix Terrace, a solitary poet gazes out over Jinling where the wide Yangtze splits around a lush, egret-filled green island beneath three misty peaks half-vanishing beyond the bright azure sky."
+  },
+  {
+    id: "scene_47", type: "image", src: "poetry_media/scene_47.jpg",
+    title: "Cicadas Deepen the Forest's Stillness (Ink Scroll)",
+    verse: "蝉噪林逾静，鸟鸣山更幽 — 王籍《入若耶溪》",
+    curated: "Traditional Chinese ink landscape inscribed with Wang Ji's celebrated paradox of sound and silence: gnarled pines arch over a mossy forest footpath and rushing brook while distant birds wheel above misty crags, a tiny pavilion, and cascading waterfalls."
+  },
+  {
+    id: "scene_48", type: "image", src: "poetry_media/scene_48.jpg",
+    title: "Jack Frost Painting the Big Woods in Autumn",
+    verse: "白天变短了，夜晚变凉了。一天晚上，杰克·弗罗斯特走过… —《大森林里的小木屋》",
+    curated: "Frost-rimed woodland ferns frame a sweeping autumn hillside ablaze in gold, scarlet, crimson, and russet foliage surrounding a smoking log cabin — illustrating Laura Ingalls Wilder's beloved 'Little House in the Big Woods' passage on Jack Frost."
+  },
+  {
+    id: "scene_49", type: "image", src: "poetry_media/scene_49.jpg",
+    title: "Bright Moon Rising Over Tianshan & Yumen Pass",
+    verse: "明月出天山，苍茫云海间。长风几万里，吹度玉门关 — 李白《关山月》",
+    curated: "An immense silvery full moon rises behind snow-clad Tianshan peaks above a boundless sea of clouds, illuminating a lone frontier garrison fortress at Yumen Pass where torch-bearing sentries watch in sweeping winds — faithfully visualizing Li Bai's frontier ballad."
+  },
+  {
+    id: "scene_50", type: "image", src: "poetry_media/scene_50.jpg",
+    title: "Midnight Bell of Hanshan Temple Reaching the Guest Boat",
+    verse: "姑苏城外寒山寺，夜半钟声到客船 — 张继《枫桥夜泊》",
+    curated: "Under a starry sky and crescent moon outside Suzhou, visible sound ripples radiate from Hanshan Temple's hillside bell tower across misty dark waters straight to a sleepless traveler seated inside a warm lantern-lit wooden boat."
+  },
+  {
+    id: "scene_51", type: "image", src: "poetry_media/scene_51.jpg",
+    title: "Golden Oriole & Blossoming Willow by the Lakeside Pavilion",
+    verse: "留连戏蝶时时舞，自在娇莺恰恰啼 (Spring Oriole & Riverside Pavilion)",
+    curated: "Warm classical ink-and-color illustration featuring a vivid yellow oriole perched on a delicate blossoming willow branch facing a glowing two-story timber pavilion, stone arch bridge, and drifting riverboats in soft spring light."
+  },
+  {
+    id: "scene_52", type: "image", src: "poetry_media/scene_52.jpg",
+    title: "Candlelit Night Study in a Misty Mountain Village",
+    verse: "半亩方塘一鉴开 · 孤灯夜读山村静 (Twilight Mountain Scholar)",
+    curated: "Nestled among steep, mist-shrouded peaks beneath a delicate crescent moon, a quiet cluster of dark timber houses sleeps beside a winding stream while a solitary scholar reads beside a glowing warm lamp in an open upstairs window."
+  },
+  {
+    id: "scene_53", type: "image", src: "poetry_media/scene_53.jpg",
+    title: "Dawn Over a Jiangnan Water Town",
+    verse: "枯藤老树昏鸦，小桥流水人家 · 水村山郭酒旗风",
+    curated: "Peaceful morning light unfolds over an ancient Jiangnan canal town where whitewashed, black-tiled courtyard homes line an emerald river spanned by stone arch bridges, with small black-awning boats gliding beneath misty green hills."
+  },
+  {
+    id: "scene_54", type: "image", src: "poetry_media/scene_54.jpg",
+    title: "Spring Thaw Along the Crooked Fence & Wildflower Meadow",
+    verse: "糖雪消融后，春天来了。鸟儿在沿着弯曲栅栏长出嫩叶的榛树灌木丛中歌唱… —《大森林里的小木屋》",
+    curated: "Sunlit spring meadow bursting with yellow buttercups, purple violets, and tiny white star-flowers along a weathered split-rail fence where songbirds perch among budding hazel thickets — visualizing the spring thaw in 'Little House in the Big Woods.'"
+  },
+  {
+    id: "scene_55", type: "image", src: "poetry_media/scene_55.jpg",
+    title: "Monochrome Deep Winter Snow Road",
+    verse: "千山鸟飞绝，万径人踪灭 (Classic Winter Snow Country Lane)",
+    curated: "Timeless black-and-white winter photograph of a quiet snow-drifted country road curving past a rail fence and snow-laden evergreens and oaks — capturing crisp wintry silence and stark tonal contrast."
+  },
+  {
+    id: "scene_56", type: "image", src: "poetry_media/scene_56.jpg",
+    title: "A Single Jade Conch on a Silver Platter (Dongting Lake)",
+    verse: "遥望洞庭山水翠，白银盘里一青螺 — 刘禹锡《望洞庭》",
+    curated: "High-angle panorama from a pine-framed cliff pavilion gazing across vast, mirror-bright Dongting Lake where a single lush emerald cone-shaped island floats in the gleaming silver expanse — a literal visual realization of Liu Yuxi's celebrated metaphor."
+  },
+  {
+    id: "scene_57", type: "image", src: "poetry_media/scene_57.jpg",
+    title: "Spring Dawn: Birds Singing Outside the Lattice Window",
+    verse: "春眠不觉晓，处处闻啼鸟 — 孟浩然《春晓》",
+    curated: "Viewed from a quiet bedroom through an intricately carved traditional Chinese lattice window at soft dawn, hundreds of songbirds fill the foreground branches and rise in dark clouds across pale blue misty mountain peaks beneath a fading crescent moon."
+  },
+  {
+    id: "scene_58", type: "image", src: "poetry_media/scene_58.jpg",
+    title: "Spring Outing on Horseback Through Lakeside Wildflowers",
+    verse: "乱花渐欲迷人眼，浅草才能没马蹄 — 白居易《钱塘湖春行》",
+    curated: "Tang-style riders in flowing pastel robes trot joyfully across a sunlit lakeside meadow thick with dazzling spring wildflowers and fresh green grass just brushing the horses' hooves, with pagodas and calm boats shimmering in the background."
+  },
+  {
+    id: "scene_59", type: "image", src: "poetry_media/scene_59.jpg",
+    title: "Lone Sail Vanishing Into the Bright Horizon of the Yangtze",
+    verse: "孤帆远影碧空尽，唯见长江天际流 — 李白《黄鹤楼送孟浩然之广陵》",
+    curated: "A solitary wooden sailboat with a warm backlit lugsail drifts smoothly down the vast, glassy expanse of the Yangtze River toward a luminous pale horizon where river and sky merge — echoing Li Bai's poignant farewell to Meng Haoran."
+  },
+  {
+    id: "scene_60", type: "image", src: "poetry_media/scene_60.jpg",
+    title: "Bamboo Dewdrop Rippling the Lotus Pond",
+    verse: "荷风送香气，竹露滴清响 — 孟浩然《夏日南亭怀辛大》",
+    curated: "Intimate summer garden vignette: fresh dewdrops slip from emerald bamboo leaves into a serene pond framed by pink and white lotus blossoms, creating crisp concentric ripples below a misty timber pavilion and arched stone bridge."
   }
 ];
 
