@@ -284,6 +284,7 @@
       <label style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--text-muted);cursor:pointer;">
         <input type="checkbox" id="chk-tts" /> 🔊 Read aloud
       </label>
+      <span id="tts-status" class="pill pill-info hidden">🔊 Speaking…</span>
     </div>
     <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
       <button class="btn btn-jade btn-sm" id="btn-autoscroll">▶ Auto-Scroll Tour</button>
@@ -960,9 +961,17 @@ const app = {
   webllmEngine: null,
   webllmModel: null,
   items: [],
+  filtered: [],
   activeIdx: 0,
+  lastScrolledId: null,
   gridMode: false,
+  autoScrollActive: false,
   autoScrollTimer: null,
+  autoScrollNextTimeout: null,
+  speakingId: null,
+  currentUtterance: null,
+  ttsWatchdog: null,
+  voices: [],
   queue: [],
   processingQueue: false,
   observer: null
@@ -1149,12 +1158,155 @@ async function processQueue() {
   app.processingQueue = false;
 }
 
+/* ============================================================================
+   ROBUST CROSS-BROWSER / MOBILE TEXT-TO-SPEECH (READ ALOUD)
+   ============================================================================ */
+function loadVoices() {
+  if (!("speechSynthesis" in window)) return;
+  const v = window.speechSynthesis.getVoices();
+  if (v && v.length) app.voices = v;
+}
+if ("speechSynthesis" in window) {
+  loadVoices();
+  window.speechSynthesis.onvoiceschanged = loadVoices;
+}
+
+function pickEnglishVoice() {
+  if (!app.voices.length) loadVoices();
+  return (
+    app.voices.find(v => /^en[-_]US$/i.test(v.lang) && /natural|google|samantha|aria|jenny|zira/i.test(v.name)) ||
+    app.voices.find(v => /^en[-_]US$/i.test(v.lang)) ||
+    app.voices.find(v => /^en/i.test(v.lang)) ||
+    null
+  );
+}
+
+function updateSpeakButtons(statusText = "", statusClass = "pill-info") {
+  $$("[data-speak]").forEach(btn => {
+    const isSpeaking = btn.dataset.speak === app.speakingId;
+    btn.textContent = isSpeaking ? "⏹" : "🔊";
+    btn.classList.toggle("btn-crimson", isSpeaking);
+    btn.title = isSpeaking ? "Stop reading" : "Read aloud";
+  });
+  const st = $("#tts-status");
+  if (!st) return;
+  if (statusText) {
+    st.textContent = statusText;
+    st.className = `pill ${statusClass}`;
+    st.classList.remove("hidden");
+  } else if (app.speakingId) {
+    st.textContent = "🔊 Speaking…";
+    st.className = "pill pill-info";
+    st.classList.remove("hidden");
+  } else {
+    st.classList.add("hidden");
+  }
+}
+
+function stopSpeech() {
+  clearTimeout(app.ttsWatchdog);
+  app.ttsWatchdog = null;
+  app.speakingId = null;
+  app.currentUtterance = null;
+  if ("speechSynthesis" in window) {
+    try { window.speechSynthesis.cancel(); } catch {}
+  }
+  updateSpeakButtons();
+}
+
+function advanceAutoScrollCard() {
+  const cards = $$(".media-card");
+  if (!cards.length) return;
+  const next = (app.activeIdx + 1) % cards.length;
+  cards[next].scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function speakItem(item, { toggle = false } = {}) {
+  if (!item) return;
+  if (toggle && app.speakingId === item.id) {
+    stopSpeech();
+    return;
+  }
+  if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
+    updateSpeakButtons("TTS unavailable in this preview — open in Chrome/Safari", "pill-warn");
+    return;
+  }
+  const body = (item.explanation || item.curated || "").replace(/[#*`]/g, "").trim();
+  const text = `${item.title}. ${body}`.trim();
+  if (!text) return;
+
+  const synth = window.speechSynthesis;
+  clearTimeout(app.ttsWatchdog);
+  clearTimeout(app.autoScrollNextTimeout);
+
+  const hadActive = synth.speaking || synth.pending;
+  if (hadActive) {
+    try { synth.cancel(); } catch {}
+  }
+  try { synth.resume(); } catch {}
+
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "en-US";
+  u.rate = 1.0;
+  u.pitch = 1.0;
+  u.volume = 1.0;
+  const voice = pickEnglishVoice();
+  if (voice) u.voice = voice;
+
+  let started = false;
+  app.speakingId = item.id;
+  app.currentUtterance = u; // Keep strong reference to prevent Chrome/Safari GC bug
+  updateSpeakButtons();
+
+  u.onstart = () => {
+    started = true;
+    clearTimeout(app.ttsWatchdog);
+    if (app.speakingId === item.id) updateSpeakButtons("🔊 Speaking…", "pill-ok");
+  };
+  u.onend = () => {
+    clearTimeout(app.ttsWatchdog);
+    if (app.speakingId === item.id) {
+      app.speakingId = null;
+      app.currentUtterance = null;
+      updateSpeakButtons();
+      if (app.autoScrollActive && $("#chk-tts").checked) {
+        app.autoScrollNextTimeout = setTimeout(advanceAutoScrollCard, 1200);
+      }
+    }
+  };
+  u.onerror = (ev) => {
+    clearTimeout(app.ttsWatchdog);
+    if (app.speakingId === item.id) {
+      app.speakingId = null;
+      app.currentUtterance = null;
+      if (ev && ev.error && ev.error !== "canceled" && ev.error !== "interrupted") {
+        const msg = ev.error === "not-allowed"
+          ? "Tap 🔊 on any card to enable audio"
+          : `TTS error (${ev.error}) — try Chrome/Safari`;
+        updateSpeakButtons(msg, "pill-warn");
+      } else {
+        updateSpeakButtons();
+      }
+    }
+  };
+
+  // Speak synchronously inside user gestures (required by iOS Safari)
+  synth.speak(u);
+
+  // Chrome cancel()+speak() watchdog: retry once if Chrome silently dropped it after cancel()
+  app.ttsWatchdog = setTimeout(() => {
+    if (app.speakingId === item.id && !started && !synth.speaking) {
+      try {
+        synth.resume();
+        synth.speak(u);
+      } catch {}
+    }
+  }, 350);
+}
+
 function speakIfEnabled(item) {
-  if (!$("#chk-tts").checked || !window.speechSynthesis || !item.explanation) return;
-  window.speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(`${item.title}. ${item.explanation}`);
-  u.rate = 1.02;
-  window.speechSynthesis.speak(u);
+  if (!$("#chk-tts").checked || !item) return;
+  speakItem(item);
 }
 
 /* ============================================================================
@@ -1179,6 +1331,7 @@ function renderGallery() {
   const filtered = app.items.filter(it =>
     !q || it.title.toLowerCase().includes(q) || (it.verse || "").toLowerCase().includes(q) || (it.explanation || it.curated || "").toLowerCase().includes(q)
   );
+  app.filtered = filtered;
 
   // Thumbnail rail
   $("#thumb-rail").innerHTML = filtered.map((it, idx) => `
@@ -1190,6 +1343,10 @@ function renderGallery() {
   $$(".thumb-btn").forEach(b => b.onclick = () => {
     const target = document.getElementById(`card-${b.dataset.jump}`);
     if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+    if ($("#chk-tts").checked) {
+      const it = app.items.find(x => x.id === b.dataset.jump);
+      if (it) { app.lastScrolledId = it.id; speakItem(it); }
+    }
   });
 
   // Main Scroll Feed
@@ -1225,11 +1382,9 @@ function renderGallery() {
   });
   $$("[data-speak]").forEach(b => b.onclick = () => {
     const it = app.items.find(x => x.id === b.dataset.speak);
-    if (it && window.speechSynthesis) {
-      window.speechSynthesis.cancel();
-      window.speechSynthesis.speak(new SpeechSynthesisUtterance(`${it.title}. ${it.explanation || it.curated || ""}`));
-    }
+    if (it) speakItem(it, { toggle: true });
   });
+  updateSpeakButtons();
 
   setupObserver(filtered);
   $("#active-counter").textContent = `${Math.min(app.activeIdx + 1, filtered.length)} / ${filtered.length}`;
@@ -1249,8 +1404,12 @@ function setupObserver(filtered) {
         $("#active-counter").textContent = `${idx + 1} / ${filtered.length}`;
         $$(".thumb-btn").forEach((tb, i) => tb.classList.toggle("active", i === idx));
         const it = app.items.find(x => x.id === card.dataset.id);
+        const changedCard = it && it.id !== app.lastScrolledId;
+        if (changedCard) app.lastScrolledId = it.id;
         if (it && $("#chk-auto-explain").checked && (app.engine !== "curated" || !it.explanation)) {
           enqueueExplain(it, false);
+        } else if (changedCard && $("#chk-tts").checked) {
+          speakItem(it);
         }
       } else {
         card.classList.remove("in-view");
@@ -1317,21 +1476,41 @@ $("#search-input").oninput = renderGallery;
 $("#btn-layout").onclick = () => { app.gridMode = !app.gridMode; renderGallery(); };
 $("#btn-explain-all").onclick = () => { app.items.forEach(it => enqueueExplain(it, true)); };
 
-$("#btn-autoscroll").onclick = () => {
-  if (app.autoScrollTimer) {
+$("#chk-tts").onchange = () => {
+  if ($("#chk-tts").checked) {
+    const cur = app.filtered[app.activeIdx] || app.items[0];
+    if (cur) speakItem(cur);
+  } else {
+    stopSpeech();
+  }
+  if (app.autoScrollActive) {
     clearInterval(app.autoScrollTimer); app.autoScrollTimer = null;
+    clearTimeout(app.autoScrollNextTimeout); app.autoScrollNextTimeout = null;
+    if (!$("#chk-tts").checked) {
+      app.autoScrollTimer = setInterval(advanceAutoScrollCard, 5500);
+    }
+  }
+};
+
+$("#btn-autoscroll").onclick = () => {
+  if (app.autoScrollActive) {
+    app.autoScrollActive = false;
+    clearInterval(app.autoScrollTimer); app.autoScrollTimer = null;
+    clearTimeout(app.autoScrollNextTimeout); app.autoScrollNextTimeout = null;
+    stopSpeech();
     $("#btn-autoscroll").textContent = "▶ Auto-Scroll Tour";
     $("#btn-autoscroll").className = "btn btn-jade btn-sm";
     return;
   }
+  app.autoScrollActive = true;
   $("#btn-autoscroll").textContent = "■ Stop Auto-Scroll";
   $("#btn-autoscroll").className = "btn btn-crimson btn-sm";
-  app.autoScrollTimer = setInterval(() => {
-    const cards = $$(".media-card");
-    if (!cards.length) return;
-    const next = (app.activeIdx + 1) % cards.length;
-    cards[next].scrollIntoView({ behavior: "smooth", block: "start" });
-  }, 5500);
+  if ($("#chk-tts").checked) {
+    const cur = app.filtered[app.activeIdx] || app.items[0];
+    if (cur) speakItem(cur);
+  } else {
+    app.autoScrollTimer = setInterval(advanceAutoScrollCard, 5500);
+  }
 };
 
 $("#btn-export").onclick = () => {
@@ -1357,6 +1536,7 @@ app.items = PRELOADED_SCENES.map(s => ({
   explanation: s.curated,
   meta: "Curated Bilingual Guide · Instant"
 }));
+window.addEventListener("pagehide", stopSpeech);
 detectWebGPU();
 renderGallery();
 </script>
