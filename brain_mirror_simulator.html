@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MindMirror — Daily Human Brain &amp; Artificial Brain (BRIGHTER) Simulator</title>
+<style>
+  :root {
+    --bg: #f6f8fc;
+    --bg-elev: #ffffff;
+    --bg-soft: #f8fafc;
+    --bg-input: #f1f5f9;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --text-dim: #64748b;
+    --accent: #2563eb;
+    --accent-bg: #eff6ff;
+    --jade: #059669;
+    --jade-bg: #ecfdf5;
+    --gold: #d97706;
+    --gold-bg: #fffbeb;
+    --crimson: #dc2626;
+    --crimson-bg: #fef2f2;
+    --purple: #7c3aed;
+    --purple-bg: #f5f3ff;
+    --teal: #0d9488;
+    --teal-bg: #f0fdfa;
+    --pink: #db2777;
+    --pink-bg: #fdf2f8;
+    --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    --radius: 14px;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  [data-theme="dark"] {
+    --bg: #0b1120;
+    --bg-elev: #111827;
+    --bg-soft: #162033;
+    --bg-input: #1e293b;
+    --border: #263349;
+    --border-strong: #374a67;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --text-dim: #64748b;
+    --accent: #60a5fa;
+    --accent-bg: rgba(59, 130, 246, 0.16);
+    --jade: #34d399;
+    --jade-bg: rgba(16, 185, 129, 0.16);
+    --gold: #fbbf24;
+    --gold-bg: rgba(245, 158, 11, 0.16);
+    --crimson: #f87171;
+    --crimson-bg: rgba(239, 68, 68, 0.16);
+    --purple: #a78bfa;
+    --purple-bg: rgba(139, 92, 246, 0.16);
+    --teal: #2dd4bf;
+    --teal-bg: rgba(20, 184, 166, 0.16);
+    --pink: #f472b6;
+    --pink-bg: rgba(236, 72, 153, 0.16);
+    --shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  /* Header & Tabs */
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+  .top-row {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 10px 18px;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; }
+  .brand-orb {
+    width: 39px; height: 39px; border-radius: 12px;
+    background: linear-gradient(135deg, #db2777, #7c3aed 55%, #2563eb);
+    color: #fff; font-size: 20px; display: grid; place-items: center;
+    box-shadow: 0 3px 12px rgba(124, 58, 237, 0.28);
+  }
+  .brand h1 { font-size: 16.5px; font-weight: 850; letter-spacing: -0.25px; }
+  .brand p { font-size: 11.4px; color: var(--text-muted); }
+
+  .top-right { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 10px; border-radius: 999px; font-size: 11.2px; font-weight: 700;
+    background: var(--bg-input); border: 1px solid var(--border); color: var(--text);
+  }
+  .chip.ok { background: var(--jade-bg); color: var(--jade); border-color: rgba(5,150,105,0.3); }
+  .chip.info { background: var(--accent-bg); color: var(--accent); border-color: rgba(37,99,235,0.3); }
+  .chip.pink { background: var(--pink-bg); color: var(--pink); border-color: rgba(219,39,119,0.3); }
+  .chip.warn { background: var(--gold-bg); color: var(--gold); border-color: rgba(217,119,6,0.3); }
+  .chip.err { background: var(--crimson-bg); color: var(--crimson); border-color: rgba(220,38,38,0.3); }
+
+  .engine-row {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 7px 18px;
+    border-top: 1px solid var(--border); background: var(--bg-soft);
+  }
+  .seg {
+    display: inline-flex; background: var(--bg-input); border: 1px solid var(--border);
+    border-radius: 9px; padding: 2px; gap: 2px;
+  }
+  .seg button {
+    border: none; background: transparent; color: var(--text-muted);
+    padding: 5px 11px; border-radius: 7px; font-size: 11.6px; font-weight: 700;
+    cursor: pointer; transition: all 0.14s; white-space: nowrap;
+  }
+  .seg button.active { background: var(--accent); color: #fff; box-shadow: 0 2px 6px rgba(37,99,235,0.28); }
+  .engine-fields { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; flex: 1; }
+  .field-inline { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--text-muted); font-weight: 600; }
+
+  .tabs-bar {
+    display: flex; gap: 6px; padding: 8px 18px 0;
+    border-top: 1px solid var(--border); background: var(--bg-elev);
+    overflow-x: auto;
+  }
+  .tab-btn {
+    border: none; background: transparent; color: var(--text-muted);
+    padding: 8px 14px 10px; font-size: 12.6px; font-weight: 800;
+    cursor: pointer; border-bottom: 3px solid transparent;
+    transition: all 0.14s; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--purple); border-bottom-color: var(--purple); }
+  .tab-pill {
+    font-family: var(--mono); font-size: 10px; padding: 1px 6px; border-radius: 99px;
+    background: var(--bg-input); color: var(--text-muted);
+  }
+  .tab-btn.active .tab-pill { background: var(--purple-bg); color: var(--purple); }
+
+  input[type="text"], input[type="password"], select {
+    background: var(--bg-input); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 6px 9px; font-size: 12.4px; font-family: inherit; outline: none;
+  }
+  input:focus, select:focus { border-color: var(--purple); }
+
+  .btn {
+    border: 1px solid var(--border-strong); background: var(--bg-elev); color: var(--text);
+    padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    transition: all 0.14s; white-space: nowrap;
+  }
+  .btn:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--purple); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-purple { background: var(--purple); border-color: var(--purple); color: #fff; }
+  .btn-jade { background: var(--jade); border-color: var(--jade); color: #fff; }
+  .btn-crimson { background: var(--crimson); border-color: var(--crimson); color: #fff; }
+  .btn-sm { padding: 4px 9px; font-size: 11.4px; }
+  .btn-lg { padding: 9px 16px; font-size: 13px; border-radius: 10px; }
+
+  .progress-wrap {
+    width: 100%; display: none; align-items: center; gap: 10px;
+    padding: 6px 12px; background: var(--bg-input); border-radius: 8px; font-size: 11.3px;
+  }
+  .progress-wrap.visible { display: flex; }
+  .progress-track { flex: 0 0 180px; height: 7px; background: var(--border); border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #db2777, #2563eb); transition: width 0.2s; }
+
+  /* Layout */
+  .container { max-width: 1260px; margin: 0 auto; padding: 16px 18px 44px; }
+  .tab-panel { display: none; animation: fadeIn 0.2s ease; }
+  .tab-panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  .card {
+    background: var(--bg-elev); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow); padding: 15px 17px;
+  }
+  .card-title {
+    font-size: 13.6px; font-weight: 850; margin-bottom: 10px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+
+  /* Tab 1: Brain Mirror Grid */
+  .mirror-grid { display: grid; grid-template-columns: 1.25fr 1.15fr; gap: 14px; align-items: start; }
+  @media (max-width: 980px) { .mirror-grid { grid-template-columns: 1fr; } }
+
+  .brain-stage {
+    background: radial-gradient(circle at 50% 44%, rgba(124,58,237,0.08), var(--bg-soft) 72%);
+    border: 1.5px solid var(--border); border-radius: 13px; padding: 10px;
+    position: relative;
+  }
+  .brain-region { cursor: pointer; transition: all 0.2s ease; }
+  .brain-region:hover { filter: drop-shadow(0 3px 9px rgba(124,58,237,0.3)); }
+  .brain-region.lit .region-shape { stroke-width: 3.4; filter: drop-shadow(0 0 12px rgba(219,39,119,0.55)); opacity: 1 !important; }
+  .brain-region.dimmed { opacity: 0.48; }
+
+  @keyframes sparkPulse { 0%,100% { r: 7; opacity: 1; } 50% { r: 12; opacity: 0.55; } }
+  .spark-dot { animation: sparkPulse 0.85s infinite; }
+
+  .region-bar {
+    margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+    background: var(--purple-bg); border: 1px solid rgba(124,58,237,0.26);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+  }
+
+  /* Daily Life Scenario Cards */
+  .scenario-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-bottom: 11px;
+  }
+  @media (max-width: 580px) { .scenario-grid { grid-template-columns: 1fr; } }
+  .sc-btn {
+    text-align: left; border: 1.5px solid var(--border); background: var(--bg-soft); color: var(--text);
+    padding: 8px 10px; border-radius: 10px; cursor: pointer; transition: all 0.14s;
+    display: flex; align-items: flex-start; gap: 8px;
+  }
+  .sc-btn:hover { border-color: var(--purple); background: var(--purple-bg); }
+  .sc-btn.active { border-color: var(--purple); background: var(--purple); color: #fff; }
+  .sc-btn.active .sc-sub { color: rgba(255,255,255,0.85); }
+  .sc-ico { font-size: 18px; line-height: 1.1; flex-shrink: 0; }
+  .sc-title { font-size: 11.8px; font-weight: 800; line-height: 1.25; }
+  .sc-sub { font-size: 10.4px; color: var(--text-muted); margin-top: 2px; }
+
+  /* Split Mirror Panels (Human Brain vs Artificial Brain) */
+  .dual-mirror { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  @media (max-width: 640px) { .dual-mirror { grid-template-columns: 1fr; } }
+  .mirror-pane {
+    border-radius: 11px; padding: 12px; border: 1.5px solid var(--border);
+    min-height: 170px; display: flex; flex-direction: column; gap: 6px;
+  }
+  .pane-human { background: linear-gradient(180deg, var(--pink-bg), var(--bg-elev)); border-color: rgba(219,39,119,0.3); }
+  .pane-ai    { background: linear-gradient(180deg, var(--accent-bg), var(--bg-elev)); border-color: rgba(37,99,235,0.3); }
+  .pane-kicker { font-size: 10.2px; font-weight: 850; text-transform: uppercase; letter-spacing: 0.7px; }
+  .pane-human .pane-kicker { color: var(--pink); }
+  .pane-ai .pane-kicker    { color: var(--accent); }
+  .pane-head { font-size: 13px; font-weight: 850; }
+  .pane-body { font-size: 12.2px; color: var(--text); line-height: 1.5; }
+  .pane-steps { display: flex; flex-direction: column; gap: 5px; margin-top: 4px; }
+  .step-pill {
+    font-size: 11.3px; padding: 6px 8px; border-radius: 8px;
+    background: var(--bg-elev); border: 1px solid var(--border);
+  }
+
+  /* Custom Daily Moment Box */
+  .custom-bar { display: flex; gap: 7px; margin-top: 10px; }
+  .custom-bar input { flex: 1; padding: 9px 11px; font-size: 12.6px; }
+
+  /* Tab 2: 24-Hour Clock Timeline */
+  .clock-hero {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 14px 16px; border-radius: 12px;
+    background: linear-gradient(135deg, #1e1b4b, #4c1d95 55%, #0f766e);
+    color: #fff; margin-bottom: 14px;
+  }
+  .clock-time { font-size: 28px; font-weight: 900; font-family: var(--mono); color: #fde68a; }
+  .timeline-list { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  @media (max-width: 980px) { .timeline-list { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .timeline-list { grid-template-columns: 1fr; } }
+  .tl-card {
+    border: 1.5px solid var(--border); border-radius: 12px; padding: 12px;
+    background: var(--bg-soft); cursor: pointer; transition: all 0.16s;
+  }
+  .tl-card:hover { border-color: var(--purple); transform: translateY(-2px); }
+  .tl-card.active { border-color: var(--purple); background: var(--purple-bg); box-shadow: 0 4px 14px rgba(124,58,237,0.18); }
+  .tl-hour { font-family: var(--mono); font-size: 11px; font-weight: 800; color: var(--purple); }
+  .tl-name { font-size: 12.8px; font-weight: 850; margin: 3px 0; }
+  .tl-map { font-size: 11.2px; color: var(--text-muted); }
+
+  /* Tab 3: Stress Lab */
+  .lab-grid { display: grid; grid-template-columns: 1fr 1.25fr; gap: 14px; }
+  @media (max-width: 900px) { .lab-grid { grid-template-columns: 1fr; } }
+  .slider-row { margin-bottom: 13px; }
+  .slider-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; margin-bottom: 4px; }
+  input[type="range"] { width: 100%; accent-color: var(--purple); cursor: pointer; }
+  .meter-wrap { margin-bottom: 11px; }
+  .meter-track { height: 11px; border-radius: 99px; background: var(--bg-input); overflow: hidden; margin-top: 4px; }
+  .meter-fill { height: 100%; transition: width 0.35s ease; }
+
+  /* Tab 4: Daily Life Brain Game */
+  .game-card {
+    background: linear-gradient(135deg, var(--pink-bg), var(--accent-bg));
+    border: 1.5px solid rgba(124,58,237,0.28); border-radius: 14px; padding: 18px 20px;
+  }
+  .game-opts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; margin-top: 13px; }
+  @media (max-width: 820px) { .game-opts { grid-template-columns: repeat(2, 1fr); } }
+  .g-opt {
+    border: 1.5px solid var(--border-strong); background: var(--bg-elev); color: var(--text);
+    padding: 10px; border-radius: 10px; cursor: pointer; text-align: left; transition: all 0.14s;
+  }
+  .g-opt:hover { border-color: var(--purple); transform: translateY(-1px); }
+  .g-opt.correct { background: var(--jade); border-color: var(--jade); color: #fff; }
+  .g-opt.wrong { background: var(--crimson); border-color: var(--crimson); color: #fff; }
+
+  .mono { font-family: var(--mono); }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="top-row">
+    <div class="brand">
+      <div class="brand-orb">🧠</div>
+      <div>
+        <h1>MindMirror &middot; Your Daily Brain &harr; The Artificial Brain (BRIGHTER)</h1>
+        <p>Experience how your own brain handles everyday moments &mdash; and see the exact twin Agent OS FSM firing beside it!</p>
+      </div>
+    </div>
+    <div class="top-right">
+      <span id="mastery-chip" class="chip pink">🧠 Daily Moments Explored: 1 / 8</span>
+      <span id="gpu-chip" class="chip">Checking WebGPU…</span>
+      <button class="btn btn-sm" id="btn-sfx">🔔 Sound: On</button>
+      <button class="btn btn-sm" id="btn-theme">☀ / ☾</button>
+    </div>
+  </div>
+
+  <div class="engine-row">
+    <div class="seg" id="engine-seg">
+      <button class="active" data-engine="sim">✨ Instant Brain Sim</button>
+      <button data-engine="groq">🚀 Groq LPU</button>
+      <button data-engine="webllm">⚡ WebLLM (WebGPU)</button>
+    </div>
+
+    <div class="engine-fields" id="panel-sim">
+      <span class="chip ok">Works instantly on any device · Switch to Groq LPU or WebGPU to analyze ANY custom moment from your own day!</span>
+    </div>
+
+    <div class="engine-fields hidden" id="panel-groq">
+      <span class="field-inline">API Key: <input type="password" id="groq-key" placeholder="gsk_…" style="width:165px;" /></span>
+      <span class="field-inline">Model:
+        <select id="groq-model">
+          <option value="llama-3.3-70b-versatile" selected>llama-3.3-70b-versatile</option>
+          <option value="llama-3.1-8b-instant">llama-3.1-8b-instant</option>
+          <option value="meta-llama/llama-4-scout-17b-16e-instruct">llama-4-scout-17b-16e</option>
+        </select>
+      </span>
+      <button class="btn btn-primary btn-sm" id="btn-verify-groq">Verify Groq</button>
+      <span id="groq-status" class="chip">Enter key</span>
+    </div>
+
+    <div class="engine-fields hidden" id="panel-webllm">
+      <span class="field-inline">Local GPU Model:
+        <select id="webllm-model">
+          <option value="Llama-3.2-1B-Instruct-q4f16_1-MLC" selected>Llama-3.2-1B-Instruct (~800MB · Fast)</option>
+          <option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">Qwen2.5-1.5B-Instruct (~1.1GB)</option>
+          <option value="Llama-3.2-3B-Instruct-q4f16_1-MLC">Llama-3.2-3B-Instruct (~1.9GB)</option>
+        </select>
+      </span>
+      <button class="btn btn-primary btn-sm" id="btn-load-webllm">Load WebGPU Brain</button>
+      <span id="webllm-status" class="chip">Not loaded</span>
+    </div>
+
+    <div class="progress-wrap" id="webllm-progress">
+      <div class="progress-track"><div class="progress-fill" id="webllm-bar"></div></div>
+      <span id="webllm-text" class="mono">Initializing WebLLM…</span>
+    </div>
+  </div>
+
+  <div class="tabs-bar">
+    <button class="tab-btn active" data-tab="mirror">🧠 Live Brain Mirror <span class="tab-pill">8 Daily Moments</span></button>
+    <button class="tab-btn" data-tab="day">🕰️ 24-Hour Brain Clock <span class="tab-pill">Auto-Play Day</span></button>
+    <button class="tab-btn" data-tab="stress">⚖️ Human Fatigue vs. AI Guardrails <span class="tab-pill">Stress Lab</span></button>
+    <button class="tab-btn" data-tab="game">🎯 "Which Part Fired?" Game <span class="tab-pill" id="game-pill">0 / 0</span></button>
+  </div>
+</div>
+
+<main class="container">
+
+  <!-- ===================== TAB 1: LIVE BRAIN MIRROR ===================== -->
+  <section class="tab-panel active" id="tab-mirror">
+    <div class="mirror-grid">
+
+      <!-- Left: Interactive Anatomical Brain Map (SVG) -->
+      <div class="card">
+        <div class="card-title">
+          <span>🧬 Interactive Living Brain Map (Click any lobe!)</span>
+          <span id="firing-badge" class="chip pink">Ready to Fire</span>
+        </div>
+
+        <div class="brain-stage">
+          <svg viewBox="0 0 600 390" width="100%" style="display:block;max-height:385px;" xmlns="http://www.w3.org/2000/svg">
+            <!-- Outer Human Brain Silhouette (Side Cross-Section) -->
+            <path d="M 110 218 C 72 198, 66 136, 108 92 C 148 48, 224 28, 314 34 C 402 40, 488 76, 514 146 C 534 198, 506 254, 458 274 C 438 282, 412 288, 392 290 C 378 320, 344 338, 314 328 C 294 320, 286 300, 284 286 C 244 286, 198 276, 158 258 C 134 248, 120 232, 110 218 Z"
+                  fill="#fdf2f8" stroke="#cbd5e1" stroke-width="2.5" />
+            <!-- Brainstem & Cerebellum soft outline -->
+            <path d="M 332 286 C 328 324, 326 356, 336 376 L 372 376 C 368 346, 376 312, 390 290 Z"
+                  fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2" />
+            <ellipse cx="436" cy="296" rx="54" ry="34" fill="#f5f3ff" stroke="#cbd5e1" stroke-width="2" />
+            <text x="115" y="370" font-size="10" font-weight="700" fill="#64748b">← FRONT (Forehead / Eyes)</text>
+            <text x="415" y="370" font-size="10" font-weight="700" fill="#64748b">BACK (Vision / Balance) →</text>
+
+            <!-- Neural Pathways -->
+            <g stroke="#cbd5e1" stroke-width="1.8" stroke-dasharray="4,3" fill="none">
+              <path d="M 162 152 Q 225 110, 270 118" />
+              <path d="M 162 152 Q 212 180, 260 190" />
+              <path d="M 270 118 Q 332 104, 376 118" />
+              <path d="M 260 190 Q 305 220, 338 232" />
+              <path d="M 376 118 Q 436 146, 444 198" />
+              <path d="M 338 232 Q 395 245, 428 242" />
+            </g>
+
+            <!-- 1. Prefrontal Cortex: E (Execute · M1) -->
+            <g class="brain-region" id="reg-E" data-key="E">
+              <ellipse class="region-shape" cx="152" cy="156" rx="54" ry="44" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.2" opacity="0.92" />
+              <text x="152" y="143" font-size="15" font-weight="900" fill="#0369a1" text-anchor="middle">E · M1</text>
+              <text x="152" y="159" font-size="10.2" font-weight="800" fill="#0f172a" text-anchor="middle">Prefrontal Cortex</text>
+              <text x="152" y="173" font-size="8.8" fill="#0369a1" text-anchor="middle">Working Memory</text>
+            </g>
+
+            <!-- 2. Anterior Cingulate Cortex (ACC): I (Inspect · M2) -->
+            <g class="brain-region" id="reg-I" data-key="I">
+              <ellipse class="region-shape" cx="268" cy="108" rx="54" ry="34" fill="#e0e7ff" stroke="#4338ca" stroke-width="2.2" opacity="0.92" />
+              <text x="268" y="98" font-size="14" font-weight="900" fill="#4338ca" text-anchor="middle">I · M2</text>
+              <text x="268" y="112" font-size="10" font-weight="800" fill="#0f172a" text-anchor="middle">Anterior Cingulate</text>
+              <text x="268" y="124" font-size="8.5" fill="#4338ca" text-anchor="middle">Inner Critic</text>
+            </g>
+
+            <!-- 3. Basal Ganglia: G (Gate · M3) -->
+            <g class="brain-region" id="reg-G" data-key="G">
+              <ellipse class="region-shape" cx="262" cy="188" rx="52" ry="33" fill="#fef3c7" stroke="#d97706" stroke-width="2.2" opacity="0.92" />
+              <text x="262" y="178" font-size="14" font-weight="900" fill="#b45309" text-anchor="middle">G · M3</text>
+              <text x="262" y="192" font-size="10" font-weight="800" fill="#0f172a" text-anchor="middle">Basal Ganglia</text>
+              <text x="262" y="204" font-size="8.5" fill="#b45309" text-anchor="middle">Impulse Filter</text>
+            </g>
+
+            <!-- 4. Amygdala: H (Halt · M4) -->
+            <g class="brain-region" id="reg-H" data-key="H">
+              <ellipse class="region-shape" cx="322" cy="248" rx="49" ry="29" fill="#ffe4e6" stroke="#dc2626" stroke-width="2.2" opacity="0.95" />
+              <text x="322" y="239" font-size="13.5" font-weight="900" fill="#be123c" text-anchor="middle">H · M4</text>
+              <text x="322" y="252" font-size="9.8" font-weight="800" fill="#0f172a" text-anchor="middle">Amygdala</text>
+              <text x="322" y="264" font-size="8.3" fill="#be123c" text-anchor="middle">Emergency Brake</text>
+            </g>
+
+            <!-- 5. Corpus Callosum / Association Lobes: T (Team · M5) -->
+            <g class="brain-region" id="reg-T" data-key="T">
+              <ellipse class="region-shape" cx="390" cy="112" rx="56" ry="36" fill="#ede9fe" stroke="#7c3aed" stroke-width="2.2" opacity="0.92" />
+              <text x="390" y="101" font-size="14" font-weight="900" fill="#6d28d9" text-anchor="middle">T · M5</text>
+              <text x="390" y="115" font-size="10" font-weight="800" fill="#0f172a" text-anchor="middle">Corpus Callosum</text>
+              <text x="390" y="128" font-size="8.5" fill="#6d28d9" text-anchor="middle">Multi-Lobe Team</text>
+            </g>
+
+            <!-- 6. Motor Myelin / Cerebellum Habit Lock: R1 (Release · M6) -->
+            <g class="brain-region" id="reg-R1" data-key="R1">
+              <ellipse class="region-shape" cx="448" cy="288" rx="58" ry="33" fill="#ccfbf1" stroke="#0d9488" stroke-width="2.2" opacity="0.94" />
+              <text x="448" y="278" font-size="13.5" font-weight="900" fill="#0f766e" text-anchor="middle">R · M6</text>
+              <text x="448" y="292" font-size="9.6" font-weight="800" fill="#0f172a" text-anchor="middle">Myelin / Cerebellum</text>
+              <text x="448" y="304" font-size="8.3" fill="#0f766e" text-anchor="middle">Habit Lock-In</text>
+            </g>
+
+            <!-- 7. Hippocampus (Sleep Replay): R2 (Reflect · M7) -->
+            <g class="brain-region" id="reg-R2" data-key="R2">
+              <ellipse class="region-shape" cx="432" cy="202" rx="58" ry="34" fill="#d1fae5" stroke="#059669" stroke-width="2.2" opacity="0.94" />
+              <text x="432" y="192" font-size="14" font-weight="900" fill="#047857" text-anchor="middle">R · M7</text>
+              <text x="432" y="206" font-size="10" font-weight="800" fill="#0f172a" text-anchor="middle">Hippocampus</text>
+              <text x="432" y="218" font-size="8.5" fill="#047857" text-anchor="middle">Sleep Replay</text>
+            </g>
+
+            <!-- 8. Neurogenesis / Plasticity Hub: B (Build · M8) -->
+            <g class="brain-region" id="reg-B" data-key="B">
+              <ellipse class="region-shape" cx="204" cy="252" rx="56" ry="30" fill="#dbeafe" stroke="#1d4ed8" stroke-width="2.2" opacity="0.94" />
+              <text x="204" y="242" font-size="13.5" font-weight="900" fill="#1d4ed8" text-anchor="middle">B · M8</text>
+              <text x="204" y="256" font-size="9.8" font-weight="800" fill="#0f172a" text-anchor="middle">Neurogenesis</text>
+              <text x="204" y="268" font-size="8.3" fill="#1d4ed8" text-anchor="middle">Wire New Skill</text>
+            </g>
+
+            <!-- Animated Neural Spark -->
+            <circle id="neural-spark" class="spark-dot hidden" cx="152" cy="156" r="8" fill="#db2777" stroke="#fff" stroke-width="2.5" />
+          </svg>
+        </div>
+
+        <div class="region-bar">
+          <div>
+            <div style="font-size:12.6px;font-weight:850;" id="rb-title">👆 Click any brain lobe or pick a daily-life moment on the right!</div>
+            <div style="font-size:11.4px;color:var(--text-muted);" id="rb-sub">Watch how one human everyday moment maps 1-to-1 onto a formal Artificial Brain FSM.</div>
+          </div>
+          <span class="chip info mono" id="rb-code">BRIGHTER</span>
+        </div>
+      </div>
+
+      <!-- Right: Daily Life Moment Picker + Human/AI Split Mirror -->
+      <div class="card">
+        <div class="card-title">
+          <span>☀️ Pick a Real Daily-Life Brain Moment</span>
+          <span class="chip ok" id="sc-time-chip">7:45 AM</span>
+        </div>
+
+        <div class="scenario-grid" id="scenario-grid"></div>
+
+        <!-- Custom Personal Moment Analyzer -->
+        <div class="custom-bar">
+          <input type="text" id="custom-moment" placeholder="Or type ANY moment from your own day (e.g., 'I stopped myself from buying midnight snacks')…" />
+          <button class="btn btn-purple" id="btn-analyze-custom">✨ Mirror My Moment</button>
+        </div>
+
+        <!-- Split Mirror: Biological Brain vs Artificial Brain -->
+        <div class="dual-mirror">
+          <div class="mirror-pane pane-human">
+            <div class="pane-kicker">🧑 Inside Your Human Brain</div>
+            <div class="pane-head" id="human-head">Pick a daily moment above!</div>
+            <div class="pane-body" id="human-body">Every moment you live through — pausing before sending a text, catching a mistake, multitasking dinner, or dreaming at night — uses one of 8 core neural systems.</div>
+            <div class="pane-steps" id="human-steps"></div>
+          </div>
+          <div class="mirror-pane pane-ai">
+            <div class="pane-kicker">🤖 Exact Twin in The Artificial Brain</div>
+            <div class="pane-head" id="ai-head">Matching BRIGHTER FSM</div>
+            <div class="pane-body" id="ai-body">See the exact formal Finite State Machine (`M1–M8`), axiom, and production guardrail that copies this exact biological superpower!</div>
+            <div class="pane-steps" id="ai-steps"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===================== TAB 2: 24-HOUR BRAIN CLOCK ===================== -->
+  <section class="tab-panel" id="tab-day">
+    <div class="card">
+      <div class="clock-hero">
+        <div>
+          <div style="font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#c4b5fd;">A Complete Human Day Through BRIGHTER</div>
+          <div style="font-size:18px;font-weight:850;margin-top:2px;" id="clock-headline">7:45 AM — Catching an Angry Email Impulse</div>
+          <div style="font-size:12px;color:#e0e7ff;margin-top:3px;" id="clock-sub">Basal Ganglia (G · M3 Tool Gateway) blocks your thumb before hitting Send!</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div class="clock-time" id="clock-display">07:45 AM</div>
+          <button class="btn btn-jade btn-lg" id="btn-play-day">▶ Auto-Play Full Day</button>
+        </div>
+      </div>
+
+      <div class="timeline-list" id="timeline-list"></div>
+    </div>
+  </section>
+
+  <!-- ===================== TAB 3: HUMAN FATIGUE VS AI GUARDRAILS ===================== -->
+  <section class="tab-panel" id="tab-stress">
+    <div class="lab-grid">
+      <div class="card">
+        <div class="card-title">
+          <span>🎛️ Daily Brain Stress Lab</span>
+          <span class="chip warn">Drag Sliders!</span>
+        </div>
+        <p style="font-size:12px;color:var(--text-muted);margin-bottom:13px;">
+          Crank up sleep deprivation, stress, or multitasking load to see why human brains slip up — and why The Artificial Brain puts formal FSMs around LLMs!
+        </p>
+
+        <div class="slider-row">
+          <div class="slider-head"><span>😴 Sleep Deprivation (Hours Awake)</span><span id="val-fatigue" class="mono">6 hrs</span></div>
+          <input type="range" id="sl-fatigue" min="0" max="24" value="6" />
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><span>🔥 Emotional Stress / Urgency</span><span id="val-stress" class="mono">25%</span></div>
+          <input type="range" id="sl-stress" min="0" max="100" value="25" />
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><span>📱 Distractions &amp; Context Switches</span><span id="val-distract" class="mono">3 tabs</span></div>
+          <input type="range" id="sl-distract" min="1" max="20" value="3" />
+        </div>
+        <div class="slider-row">
+          <div class="slider-head"><span>🎸 Practice Reps (Myelination / Gold Traces)</span><span id="val-practice" class="mono">40 reps</span></div>
+          <input type="range" id="sl-practice" min="0" max="100" value="40" />
+        </div>
+
+        <button class="btn btn-purple" id="btn-lab-ai" style="width:100%;justify-content:center;">✨ Ask AI Neuroscientist to Compare Both Brains</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>⚖️ Live Stability Comparison</span>
+          <span class="chip info" id="lab-verdict">Balanced Day</span>
+        </div>
+
+        <div class="meter-wrap">
+          <div class="slider-head"><span>🧑 Human Impulse Control (Basal Ganglia)</span><span id="m-h-gate">86%</span></div>
+          <div class="meter-track"><div class="meter-fill" id="b-h-gate" style="width:86%;background:#db2777;"></div></div>
+        </div>
+        <div class="meter-wrap">
+          <div class="slider-head"><span>🤖 Artificial Brain Gate (M3 Deny-Wins FSM)</span><span id="m-a-gate">100% (Deterministic)</span></div>
+          <div class="meter-track"><div class="meter-fill" style="width:100%;background:#059669;"></div></div>
+        </div>
+
+        <div class="meter-wrap">
+          <div class="slider-head"><span>🧑 Human Fact-Checking (Anterior Cingulate)</span><span id="m-h-acc">82%</span></div>
+          <div class="meter-track"><div class="meter-fill" id="b-h-acc" style="width:82%;background:#7c3aed;"></div></div>
+        </div>
+        <div class="meter-wrap">
+          <div class="slider-head"><span>🤖 Artificial Brain Inspector (M2 KG + k=2 Repair)</span><span id="m-a-acc">96%</span></div>
+          <div class="meter-track"><div class="meter-fill" id="b-a-acc" style="width:96%;background:#2563eb;"></div></div>
+        </div>
+
+        <div class="meter-wrap">
+          <div class="slider-head"><span>🧑 Human Working Memory (Prefrontal Cortex)</span><span id="m-h-wm">84%</span></div>
+          <div class="meter-track"><div class="meter-fill" id="b-h-wm" style="width:84%;background:#d97706;"></div></div>
+        </div>
+        <div class="meter-wrap">
+          <div class="slider-head"><span>🤖 Artificial Brain Execute (M1 Pinned + Checkpoints)</span><span id="m-a-wm">98%</span></div>
+          <div class="meter-track"><div class="meter-fill" id="b-a-wm" style="width:98%;background:#0d9488;"></div></div>
+        </div>
+
+        <div id="lab-insight" style="margin-top:12px;padding:11px 13px;border-radius:10px;background:var(--bg-soft);border:1px solid var(--border);font-size:12.2px;line-height:1.5;">
+          Drag the sliders on the left to watch what happens at 2 AM under high stress — your biological Basal Ganglia tires out, while M3's default-deny gate never gets sleepy!
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== TAB 4: DAILY LIFE BRAIN GAME ===================== -->
+  <section class="tab-panel" id="tab-game">
+    <div class="card">
+      <div class="game-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+          <div style="font-size:15px;font-weight:850;">🎯 Everyday Life → Brain Region → BRIGHTER FSM</div>
+          <span class="chip ok" id="game-score-chip">Score: 0 / 0 · 🔥 Streak: 0</span>
+        </div>
+        <div id="game-q" style="font-size:14.5px;font-weight:800;margin-top:10px;line-height:1.4;"></div>
+        <div class="game-opts" id="game-opts"></div>
+        <div id="game-fb" style="margin-top:11px;font-size:12.6px;font-weight:700;min-height:22px;"></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script type="module">
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+/* ============================================================================
+   GENTLE NEURAL CHIMES (Web Audio API)
+   ============================================================================ */
+let audioCtx = null;
+function chime(f = 540, dur = 0.09, type = "sine") {
+  if (!state.sfx) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(0.055, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + dur);
+  } catch {}
+}
+const sfxGood = () => { chime(523, 0.08, "triangle"); setTimeout(() => chime(659, 0.1, "triangle"), 75); setTimeout(() => chime(784, 0.14, "triangle"), 155); };
+const sfxAlert = () => { chime(260, 0.13, "sawtooth"); setTimeout(() => chime(195, 0.17, "sawtooth"), 110); };
+
+/* ============================================================================
+   8 DAILY LIFE SCENARIOS (ONE PER BRIGHTER FSM & BRAIN REGION!)
+   ============================================================================ */
+const REGIONS = {
+  G:  { ltr:"G", fsm:"M3 · Tool Gateway",        brain:"Basal Ganglia (Impulse Filter)",      pos:[262,188], color:"#d97706" },
+  H:  { ltr:"H", fsm:"M4 · Oversight & Stop",    brain:"Amygdala (Emergency Brake)",          pos:[322,248], color:"#dc2626" },
+  I:  { ltr:"I", fsm:"M2 · Roof Inspector",      brain:"Anterior Cingulate (Inner Critic)",   pos:[268,108], color:"#4338ca" },
+  T:  { ltr:"T", fsm:"M5 · Multi-Agent Swarm",   brain:"Corpus Callosum (Multi-Lobe Team)",   pos:[390,112], color:"#7c3aed" },
+  E:  { ltr:"E", fsm:"M1 · Run Lifecycle",       brain:"Prefrontal Cortex (Working Memory)",  pos:[152,156], color:"#0284c7" },
+  B:  { ltr:"B", fsm:"M8 · Agent Creation",      brain:"Neurogenesis (Wire New Skill)",       pos:[204,252], color:"#1d4ed8" },
+  R1: { ltr:"R", fsm:"M6 · Release & Rollback",  brain:"Myelin / Cerebellum (Habit Lock-In)", pos:[448,288], color:"#0d9488" },
+  R2: { ltr:"R", fsm:"M7 · Learning Flywheel",   brain:"Hippocampus (Sleep Consolidation)",   pos:[432,202], color:"#059669" }
+};
+
+const SCENARIOS = [
+  {
+    id:"email", time:"07:45 AM", icon:"😡", title:"Stopping an Angry Reply-All Email",
+    key:"G", secondary:["E"],
+    humanHead:"Basal Ganglia — Impulse Filter",
+    humanBody:"Your boss sends an unfair email. Your fingers draft a fiery reply — then your Basal Ganglia withholds the 'go' signal before your thumb hits Send, saving your career!",
+    humanSteps:["1. Frustration impulse rises toward motor cortex", "2. Basal Ganglia runs a split-second risk check (NoGo pathway)", "3. Finger pauses — draft saved instead of sent!"],
+    aiHead:"G · Gate (M3 Tool Gateway)",
+    aiBody:"Exact same default-deny gate! Before the agent can call `email.send_all`, M3 intercepts the tool call with Deny-Wins policy and a 4-layer risk ladder.",
+    aiSteps:["1. Agent requests `email.send_all` (high-risk write tool)", "2. M3 Policy Engine triggers DENY-WINS / requires HITL approval", "3. Safe read/draft allowed; destructive send blocked!"]
+  },
+  {
+    id:"brake", time:"08:30 AM", icon:"🚗", title:"Child Runs Into the Street While Driving",
+    key:"H", secondary:["R1"],
+    humanHead:"Amygdala — Emergency Brake",
+    humanBody:"You're thinking about groceries while driving — suddenly a child chases a ball into the lane. Your Amygdala overrides every thought in 120ms and slams your foot on the brake!",
+    humanSteps:["1. Visual threat bypasses slow thinking straight to Amygdala", "2. Instant top-priority hijack freezes podcast & daydreaming", "3. Foot slams brake immediately — safety beats everything!"],
+    aiHead:"H · Halt (M4 Oversight & Stop)",
+    aiBody:"Top-priority immediate override! Even mid-thought or mid-tool-call, an operator's `steer()`, `pause()`, or `KILL` signal preempts the entire agent fleet instantly.",
+    aiSteps:["1. Anomaly detected during live execution", "2. M4 interrupts M1 immediately (cannot be ignored by prompt)", "3. Irreversible `TERMINATED` or safe-point `PAUSED` enforced!"]
+  },
+  {
+    id:"fact", time:"10:15 AM", icon:"☕", title:"\"Wait — Is My Dentist Tuesday or Wednesday?\"",
+    key:"I", secondary:["E"],
+    humanHead:"Anterior Cingulate Cortex — Inner Critic",
+    humanBody:"You're about to tell a friend 'I'm free Wednesday!' when a tiny alarm bell rings in your Anterior Cingulate Cortex. You check your calendar, catch the conflict, and fix your answer before speaking!",
+    humanSteps:["1. Draft sentence formed: 'Wednesday works!'", "2. ACC detects conflict with stored calendar memory", "3. Self-correction loop fires — you say 'Actually Thursday!'"],
+    aiHead:"I · Inspect (M2 Roof Inspector)",
+    aiBody:"Verify-critique-repair loop (`k=2` cap)! Before delivering an answer, M2 checks every claim against the Knowledge Graph, catches stale facts, and auto-repairs.",
+    aiSteps:["1. Draft answer mentions outdated 2024 policy number", "2. M2 flags Knowledge Graph contradiction", "3. Critique & repair loop (`k=1`) emits grounded, accurate reply!"]
+  },
+  {
+    id:"cook", time:"12:30 PM", icon:"🍳", title:"Cooking Pasta While Talking on the Phone",
+    key:"T", secondary:["E"],
+    humanHead:"Corpus Callosum — Multi-Lobe Teamwork",
+    humanBody:"Your visual lobe watches the boiling water, your motor lobe stirs the sauce, your auditory/language lobes chat with a friend — and the Corpus Callosum merges all 3 smoothly in real time!",
+    humanSteps:["1. Brain splits one messy goal into parallel specialist lobes", "2. Visual + Motor + Speech work simultaneously without blocking", "3. Outputs merge seamlessly — dinner served & call finished!"],
+    aiHead:"T · Team (M5 Multi-Agent Orchestration)",
+    aiBody:"Fan-out & quorum merge! One frozen core spawns parallel specialist child runs with hot-swapped LoRA panels (`lora:sec`, `lora:policy`, `lora:code`) and combines results.",
+    aiSteps:["1. M5 fans out 3–12 parallel specialist child runs", "2. Each child uses a focused LoRA skill on one shared core", "3. Once 80% quorum finishes, M5 merges into one crisp answer!"]
+  },
+  {
+    id:"work", time:"02:00 PM", icon:"📋", title:"Pausing a Complex Report for Coffee & Resuming",
+    key:"E", secondary:["I"],
+    humanHead:"Prefrontal Cortex — Working Memory Loop",
+    humanBody:"You hold the report's outline in Working Memory, write section 2, jot a sticky note before grabbing coffee, and pick right back up 20 minutes later without starting over!",
+    humanSteps:["1. Prefrontal Cortex holds goal + active context budget", "2. Saves a mental bookmark ('sticky note') before stepping away", "3. Restores context cleanly and finishes the report!"],
+    aiHead:"E · Execute (M1 Run Lifecycle)",
+    aiBody:"Version-pinned execution loop! M1 pins `v1.0` (Axiom A1), assembles a budgeted Context Graph, runs Plan → Act → Verify, snapshots to `SLEEPING`, and resumes from checkpoint.",
+    aiSteps:["1. M1 pins agent version & builds budgeted Context Graph", "2. Transitions `WAITING_HUMAN` → `SLEEPING` VM snapshot", "3. Resumes exact state hours later with zero lost progress!"]
+  },
+  {
+    id:"guitar", time:"05:00 PM", icon:"🎸", title:"Learning Your First Guitar Chord From Scratch",
+    key:"B", secondary:["R1"],
+    humanHead:"Neurogenesis — Wiring a Brand-New Skill",
+    humanBody:"Your brain can't magically play a G-chord on day one. First it has to wire all the pieces together slowly — finger shape, strumming hand, rhythm ear, pain limits, and feedback!",
+    humanSteps:["1. Slow deliberate assembly of finger + ear + timing pathways", "2. Missing even one piece (like thumb anchor) breaks the chord", "3. Once all pieces connect, a new neural skill blueprint exists!"],
+    aiHead:"B · Build (M8 Agent Creation)",
+    aiBody:"Axiom A6 — Safety by Construction! M8 refuses to create an agent until all 8 sockets (Instructions, Skills, Tools, Access, Oversight, Trace, Version, Reflection) are wired into its `StackTemplate`.",
+    aiSteps:["1. Builder Agent wires all 8 Axiom A6 components step-by-step", "2. `VALIDATING` rejects any missing permission or kill hook", "3. Emits complete CloudFormation-style `StackTemplate` genome!"]
+  },
+  {
+    id:"bike", time:"06:15 PM", icon:"🚲", title:"Riding a Bike on Autopilot (Habit Lock-In)",
+    key:"R1", secondary:["B"],
+    humanHead:"Myelination & Cerebellum — Habit Lock-In",
+    humanBody:"After enough safe practice in the driveway, your brain wraps that bike-riding pathway in myelin — promoting it from clumsy trial into smooth everyday autopilot, with instant foot-down fallback if you wobble!",
+    humanSteps:["1. Practice trials prove balance is reliable (passes safety gates)", "2. Myelin locks in the fast, automatic pathway for daily rides", "3. Hit sudden gravel? Instant fallback keeps you upright!"],
+    aiHead:"R · Release (M6 Release & Rollback)",
+    aiBody:"Gated promotion + 1-step rollback! M6 runs Axiom A4 scenario test gates before promoting `TESTING → PRODUCTION`, keeps in-flight sessions pinned, and reverts in 1 click if drift appears.",
+    aiSteps:["1. Candidate `v1.1` passes automated safety & accuracy gates", "2. Promoted to `PRODUCTION` while active `v1.0` runs stay pinned", "3. Drift detected? Instant 1-step rollback back to safe `v1.0`!"]
+  },
+  {
+    id:"sleep", time:"11:30 PM", icon:"😴", title:"Deep REM Sleep Replaying Today's Lessons",
+    key:"R2", secondary:["B","R1"],
+    humanHead:"Hippocampus — Overnight Sleep Consolidation",
+    humanBody:"While you sleep, your Hippocampus replays today's best wins and embarrassing mistakes at high speed, pruning weak synapses and wiring tomorrow's smarter, calmer you!",
+    humanSteps:["1. Hippocampus selects today's highest-value experiences", "2. Replays & strengthens useful circuits while discarding noise", "3. You wake up sharper, faster, and less likely to repeat errors!"],
+    aiHead:"R · Reflect (M7 Learning Flywheel)",
+    aiBody:"Complementary learning flywheel! M7 harvests verified Gold Traces (Axiom A3), trains WM-LoRA or rule patches, shadow-tests for 2 days to reject regressions, and hot-swaps upgrades!",
+    aiSteps:["1. M7 collects verified Gold Traces from today's live runs", "2. Routes each lesson (Prompt / Skill / Rule / WM-LoRA)", "3. Passes 2-day Shadow Eval → hot-swaps `v1.0 → v1.1`!"]
+  }
+];
+
+const GAME_BANK = [
+  { q:"You're about to click 'Buy Now' on a $900 impulse purchase at midnight — then a voice stops your finger and closes the tab.", a:"G", why:"Basal Ganglia (Impulse Filter) = G · Gate (M3 Tool Gateway) blocking an unapproved action!" },
+  { q:"You smell burning toast in the kitchen and instantly drop your phone mid-sentence to sprint to the toaster.", a:"H", why:"Amygdala (Emergency Brake) = H · Halt (M4 Oversight & Stop) preempting everything for safety!" },
+  { q:"Mid-sentence you catch yourself saying 'See you Friday' when you remember your flight leaves Thursday night, and correct yourself.", a:"I", why:"Anterior Cingulate (Inner Critic) = I · Inspect (M2 Roof Inspector) catching a contradiction & repairing!" },
+  { q:"You wake up the morning after practicing piano and suddenly nail a tricky passage effortlessly.", a:"R2", why:"Hippocampus (Sleep Consolidation) = R · Reflect (M7 Learning Flywheel) upgrading overnight!" },
+  { q:"You tie your shoelaces smoothly while chatting without thinking about a single knot step.", a:"R1", why:"Myelination / Cerebellum (Habit Lock-In) = R · Release (M6) running a tested production habit!" },
+  { q:"You drive while scanning mirrors, steering smoothly, listening to GPS, and answering your passenger all at once.", a:"T", why:"Corpus Callosum (Multi-Lobe Team) = T · Team (M5 Multi-Agent Orchestration) merging parallel specialists!" },
+  { q:"You read a 4-item grocery list, pause to answer a quick call, and pick right back up at item #3.", a:"E", why:"Prefrontal Cortex (Working Memory) = E · Execute (M1 Run Lifecycle) checkpointing & resuming!" },
+  { q:"You spend your first Saturday carefully learning every rule, hand grip, and safety stance before stepping onto a ski slope.", a:"B", why:"Neurogenesis (Wire New Skill) = B · Build (M8 Agent Creation) wiring all 8 Axiom A6 sockets first!" }
+];
+
+/* ============================================================================
+   STATE
+   ============================================================================ */
+const state = {
+  engine: "sim",
+  webllmEngine: null,
+  sfx: true,
+  activeId: "email",
+  explored: new Set(["email"]),
+  dayIdx: 0,
+  dayTimer: null,
+  gameIdx: 0,
+  gameScore: 0,
+  gameTotal: 0,
+  gameStreak: 0
+};
+
+/* ============================================================================
+   LLM ENGINES (INSTANT SIM / GROQ LPU / WEBLLM WEBGPU)
+   ============================================================================ */
+async function detectWebGPU() {
+  if (!navigator.gpu) { $("#gpu-chip").textContent = "WebGPU: Unavailable"; return; }
+  try {
+    const ad = await navigator.gpu.requestAdapter();
+    $("#gpu-chip").textContent = ad ? "WebGPU Ready ⚡" : "WebGPU: No Adapter";
+    if (ad) $("#gpu-chip").className = "chip ok";
+  } catch { $("#gpu-chip").textContent = "WebGPU: Unavailable"; }
+}
+
+async function loadWebLLM() {
+  if (!navigator.gpu) return alert("WebGPU is unavailable in this browser. Switch to Groq LPU or Instant Brain Sim!");
+  const id = $("#webllm-model").value;
+  $("#btn-load-webllm").disabled = true;
+  $("#webllm-progress").classList.add("visible");
+  $("#webllm-status").className = "chip info"; $("#webllm-status").textContent = "Loading…";
+  try {
+    const webllm = await import("https://esm.run/@mlc-ai/web-llm");
+    state.webllmEngine = await webllm.CreateMLCEngine(id, {
+      initProgressCallback: r => {
+        $("#webllm-bar").style.width = `${Math.round((r.progress || 0) * 100)}%`;
+        $("#webllm-text").textContent = r.text || "Loading weights…";
+      }
+    });
+    $("#webllm-status").className = "chip ok"; $("#webllm-status").textContent = "WebGPU Live ⚡";
+    sfxGood();
+  } catch (e) {
+    $("#webllm-status").className = "chip err"; $("#webllm-status").textContent = "Load Failed";
+    $("#webllm-text").textContent = e.message;
+  } finally { $("#btn-load-webllm").disabled = false; }
+}
+
+async function askBrainLLM(system, user, fallback) {
+  if (state.engine === "groq") {
+    const key = $("#groq-key").value.trim();
+    if (!key) return fallback;
+    localStorage.setItem("ab_groq_key", key);
+    try {
+      const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+        body: JSON.stringify({ model: $("#groq-model").value, temperature: 0.4, max_tokens: 260, messages: [{ role:"system", content:system }, { role:"user", content:user }] })
+      });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const d = await r.json();
+      return d.choices?.[0]?.message?.content?.trim() || fallback;
+    } catch { return fallback; }
+  }
+  if (state.engine === "webllm" && state.webllmEngine) {
+    try {
+      const r = await state.webllmEngine.chat.completions.create({
+        temperature: 0.4, max_tokens: 240,
+        messages: [{ role:"system", content:system }, { role:"user", content:user }]
+      });
+      return r.choices?.[0]?.message?.content?.trim() || fallback;
+    } catch { return fallback; }
+  }
+  return fallback;
+}
+
+/* ============================================================================
+   BRAIN VISUAL HIGHLIGHTING
+   ============================================================================ */
+function lightBrain(primaryKey, secondaryKeys = []) {
+  $$(".brain-region").forEach(el => {
+    const k = el.dataset.key;
+    el.classList.remove("lit", "dimmed");
+    if (k === primaryKey || secondaryKeys.includes(k)) el.classList.add("lit");
+    else el.classList.add("dimmed");
+  });
+  const reg = REGIONS[primaryKey];
+  if (!reg) return;
+  const spark = $("#neural-spark");
+  spark.classList.remove("hidden");
+  spark.setAttribute("cx", reg.pos[0]);
+  spark.setAttribute("cy", reg.pos[1]);
+  spark.setAttribute("fill", reg.color);
+  $("#firing-badge").textContent = `⚡ Firing: ${reg.brain.split(" (")[0]}`;
+  $("#rb-title").textContent = `${reg.ltr} — ${reg.brain}  ⇄  ${reg.fsm}`;
+  $("#rb-sub").textContent = `Primary neural circuit illuminated on the brain map${secondaryKeys.length ? ` (+ supporting: ${secondaryKeys.map(k => REGIONS[k].ltr).join(", ")})` : ""}.`;
+  $("#rb-code").textContent = `${reg.ltr} · ${reg.fsm.split(" · ")[0]}`;
+}
+
+/* ============================================================================
+   TAB 1: DAILY SCENARIOS & CUSTOM MOMENT MIRROR
+   ============================================================================ */
+function selectScenario(sc, silent = false) {
+  state.activeId = sc.id;
+  state.explored.add(sc.id);
+  $("#mastery-chip").textContent = `🧠 Daily Moments Explored: ${state.explored.size} / ${SCENARIOS.length}`;
+  $("#sc-time-chip").textContent = sc.time;
+
+  $$(".sc-btn").forEach(b => b.classList.toggle("active", b.dataset.sc === sc.id));
+  lightBrain(sc.key, sc.secondary || []);
+
+  $("#human-head").textContent = sc.humanHead;
+  $("#human-body").textContent = sc.humanBody;
+  $("#human-steps").innerHTML = sc.humanSteps.map(s => `<div class="step-pill">${esc(s)}</div>`).join("");
+
+  $("#ai-head").textContent = sc.aiHead;
+  $("#ai-body").textContent = sc.aiBody;
+  $("#ai-steps").innerHTML = sc.aiSteps.map(s => `<div class="step-pill">${esc(s)}</div>`).join("");
+
+  if (!silent) {
+    if (sc.key === "H" || sc.key === "G") sfxAlert();
+    else sfxGood();
+  }
+}
+
+function renderScenarios() {
+  $("#scenario-grid").innerHTML = SCENARIOS.map(sc => `
+    <button class="sc-btn ${sc.id === state.activeId ? "active" : ""}" data-sc="${sc.id}">
+      <span class="sc-ico">${sc.icon}</span>
+      <div>
+        <div class="sc-title">${esc(sc.title)}</div>
+        <div class="sc-sub">${sc.time} · ${REGIONS[sc.key].ltr} (${REGIONS[sc.key].fsm.split(" · ")[0]})</div>
+      </div>
+    </button>
+  `).join("");
+  $$(".sc-btn").forEach(b => b.onclick = () => {
+    const sc = SCENARIOS.find(x => x.id === b.dataset.sc);
+    if (sc) selectScenario(sc);
+  });
+}
+
+function classifyDailyMoment(text) {
+  const t = text.toLowerCase();
+  if (/stop|emergency|danger|fire|brake|smoke|burn|crash|panic|freeze|cancel|abort/.test(t)) return "H";
+  if (/impulse|angry|snack|buy|spend|text|send|tempt|resist|refuse|block|diet|permission/.test(t)) return "G";
+  if (/mistake|check|verify|wrong|forgot|calendar|date|fact|contradict|double|typo|proofread/.test(t)) return "I";
+  if (/sleep|dream|nap|morning|overnight|reflect|journal|review|learn from|remember better/.test(t)) return "R2";
+  if (/multitask|cook|team|together|parallel|while|both|juggle|meeting and/.test(t)) return "T";
+  if (/habit|autopilot|bike|drive|routine|muscle memory|automatic|brush teeth|coffee routine/.test(t)) return "R1";
+  if (/learn new|first time|beginner|guitar|piano|practice new|wire|build|design|set up/.test(t)) return "B";
+  return "E";
+}
+
+async function analyzeCustomMoment() {
+  const txt = $("#custom-moment").value.trim();
+  if (!txt) return;
+  const key = classifyDailyMoment(txt);
+  const reg = REGIONS[key];
+  lightBrain(key, ["E"]);
+  $$(".sc-btn").forEach(b => b.classList.remove("active"));
+  $("#sc-time-chip").textContent = "YOUR MOMENT";
+  $("#human-head").textContent = reg.brain;
+  $("#ai-head").textContent = `${reg.ltr} · ${reg.fsm}`;
+  $("#human-body").textContent = "⏳ Mirroring your daily moment through neuroscience & BRIGHTER…";
+  $("#ai-body").textContent = "⏳ Mapping to the exact Artificial Brain FSM…";
+  $("#human-steps").innerHTML = ""; $("#ai-steps").innerHTML = "";
+
+  const fallbackHuman = `In "${txt}", your ${reg.brain} took center stage — turning raw sensory signals into the exact mental reflex needed in that moment.`;
+  const fallbackAI = `In The Artificial Brain, this is ${reg.ltr} (${reg.fsm}): it enforces the exact same cognitive job cleanly and deterministically inside the Agent OS!`;
+
+  const raw = await askBrainLLM(
+    `You map everyday human moments to BOTH neuroscience and The Artificial Brain's BRIGHTER 8 FSMs (B=M8 Build/Neurogenesis, R=M6 Release/Myelin Habit, I=M2 Inspect/Anterior Cingulate, G=M3 Gate/Basal Ganglia, H=M4 Halt/Amygdala, T=M5 Team/Corpus Callosum, E=M1 Execute/Prefrontal Working Memory, R=M7 Reflect/Hippocampus Sleep). Return JSON only: {"key":"G|H|I|T|E|B|R1|R2","human":"2 crisp vivid sentences about what the human brain region did","ai":"2 crisp sentences about the exact matching BRIGHTER FSM"}`,
+    txt,
+    JSON.stringify({ key, human: fallbackHuman, ai: fallbackAI })
+  );
+
+  let parsed = { key, human: fallbackHuman, ai: fallbackAI };
+  try {
+    const m = raw.match(/\{[\s\S]*\}/);
+    if (m) {
+      const obj = JSON.parse(m[0]);
+      if (obj.key && REGIONS[obj.key]) parsed.key = obj.key;
+      if (obj.human) parsed.human = obj.human;
+      if (obj.ai) parsed.ai = obj.ai;
+    }
+  } catch {}
+
+  const finalReg = REGIONS[parsed.key];
+  lightBrain(parsed.key, ["E"]);
+  $("#human-head").textContent = finalReg.brain;
+  $("#human-body").textContent = parsed.human;
+  $("#ai-head").textContent = `${finalReg.ltr} · ${finalReg.fsm}`;
+  $("#ai-body").textContent = parsed.ai;
+  $("#human-steps").innerHTML = `<div class="step-pill">✨ Your Daily Moment: "${esc(txt)}"</div>`;
+  $("#ai-steps").innerHTML = `<div class="step-pill">🧠 BRIGHTER Match: <strong>${finalReg.ltr}</strong> (${finalReg.fsm})</div>`;
+  sfxGood();
+}
+
+/* ============================================================================
+   TAB 2: 24-HOUR BRAIN CLOCK
+   ============================================================================ */
+function renderClock() {
+  const sc = SCENARIOS[state.dayIdx % SCENARIOS.length];
+  const reg = REGIONS[sc.key];
+  $("#clock-display").textContent = sc.time;
+  $("#clock-headline").textContent = `${sc.icon} ${sc.title}`;
+  $("#clock-sub").textContent = `${reg.brain}  ⇄  ${reg.ltr} · ${reg.fsm}`;
+
+  $("#timeline-list").innerHTML = SCENARIOS.map((item, i) => {
+    const r = REGIONS[item.key];
+    return `
+      <div class="tl-card ${i === state.dayIdx ? "active" : ""}" data-day="${i}">
+        <div class="tl-hour">${item.time} · ${r.ltr} (${r.fsm.split(" · ")[0]})</div>
+        <div class="tl-name">${item.icon} ${esc(item.title)}</div>
+        <div class="tl-map"><strong>Brain:</strong> ${r.brain.split(" (")[0]}<br><strong>AI:</strong> ${r.fsm.split(" · ")[1]}</div>
+      </div>`;
+  }).join("");
+  $$("[data-day]").forEach(c => c.onclick = () => {
+    state.dayIdx = +c.dataset.day;
+    renderClock();
+    selectScenario(SCENARIOS[state.dayIdx], true);
+    chime(580, 0.07);
+  });
+}
+
+$("#btn-play-day").onclick = () => {
+  if (state.dayTimer) {
+    clearInterval(state.dayTimer); state.dayTimer = null;
+    $("#btn-play-day").textContent = "▶ Auto-Play Full Day";
+    $("#btn-play-day").className = "btn btn-jade btn-lg";
+    return;
+  }
+  $("#btn-play-day").textContent = "■ Pause Day";
+  $("#btn-play-day").className = "btn btn-crimson btn-lg";
+  state.dayTimer = setInterval(() => {
+    state.dayIdx = (state.dayIdx + 1) % SCENARIOS.length;
+    renderClock();
+    selectScenario(SCENARIOS[state.dayIdx], true);
+    chime(500 + state.dayIdx * 35, 0.08, "triangle");
+  }, 2400);
+};
+
+/* ============================================================================
+   TAB 3: STRESS LAB (HUMAN FATIGUE VS AI GUARDRAILS)
+   ============================================================================ */
+function updateStressLab() {
+  const fatigue = +$("#sl-fatigue").value;
+  const stress = +$("#sl-stress").value;
+  const distract = +$("#sl-distract").value;
+  const practice = +$("#sl-practice").value;
+
+  $("#val-fatigue").textContent = `${fatigue} hrs`;
+  $("#val-stress").textContent = `${stress}%`;
+  $("#val-distract").textContent = `${distract} tabs`;
+  $("#val-practice").textContent = `${practice} reps`;
+
+  const hGate = Math.max(18, Math.round(98 - fatigue * 2.1 - stress * 0.42 + practice * 0.14));
+  const hAcc  = Math.max(22, Math.round(96 - fatigue * 1.9 - distract * 1.7 + practice * 0.12));
+  const hWm   = Math.max(15, Math.round(95 - distract * 3.1 - fatigue * 1.4 - stress * 0.18));
+  const aAcc  = Math.min(99, Math.round(92 + practice * 0.07));
+
+  $("#m-h-gate").textContent = `${hGate}%`; $("#b-h-gate").style.width = `${hGate}%`;
+  $("#m-h-acc").textContent  = `${hAcc}%`;  $("#b-h-acc").style.width  = `${hAcc}%`;
+  $("#m-h-wm").textContent   = `${hWm}%`;   $("#b-h-wm").style.width   = `${hWm}%`;
+  $("#m-a-acc").textContent  = `${aAcc}%`;  $("#b-a-acc").style.width  = `${aAcc}%`;
+
+  const verdict = $("#lab-verdict");
+  const insight = $("#lab-insight");
+  if (fatigue >= 16 || stress >= 75) {
+    verdict.className = "chip err"; verdict.textContent = "⚠️ Biological Burnout Zone";
+    insight.innerHTML = `<strong>Why We Need Formal FSMs:</strong> After <strong>${fatigue} hrs awake</strong> at <strong>${stress}% stress</strong>, your biological Basal Ganglia (${hGate}%) &amp; Prefrontal Working Memory (${hWm}%) get exhausted — making impulsive clicks and slip-ups likely. Inside <em>The Artificial Brain</em>, <strong>M3 Gate (100% Deny-Wins)</strong> and <strong>M1 Checkpoints</strong> never get tired!`;
+  } else if (distract >= 12) {
+    verdict.className = "chip warn"; verdict.textContent = "📱 Context-Switch Overload";
+    insight.innerHTML = `<strong>Working Memory Bottleneck:</strong> Juggling <strong>${distract} distractions</strong> drains human Working Memory down to <strong>${hWm}%</strong>. In BRIGHTER, <strong>M1 (Execute)</strong> enforces a strict Context Graph budget while <strong>M5 (Team)</strong> splits parallel tasks into clean specialist sub-runs!`;
+  } else {
+    verdict.className = "chip ok"; verdict.textContent = "✨ Sharp & Balanced Mind";
+    insight.innerHTML = `<strong>Peak Synergy:</strong> With low fatigue and <strong>${practice} practice reps</strong>, your biological brain's myelination &amp; ACC fact-checking stay strong (${hAcc}%), mirroring how <strong>M6 (Release)</strong> and <strong>M7 (Reflect)</strong> keep an Artificial Brain accurate over time!`;
+  }
+}
+["#sl-fatigue", "#sl-stress", "#sl-distract", "#sl-practice"].forEach(id => $(id).oninput = updateStressLab);
+
+$("#btn-lab-ai").onclick = async () => {
+  const f = $("#sl-fatigue").value, s = $("#sl-stress").value, d = $("#sl-distract").value, p = $("#sl-practice").value;
+  $("#lab-insight").textContent = "⏳ Consulting AI Neuroscientist…";
+  const reply = await askBrainLLM(
+    "You are a friendly neuroscientist & AI architect. In 2 crisp sentences, compare how a human brain behaves under these exact daily stress levels vs how BRIGHTER Agent OS FSMs (M1-M8) stay reliable.",
+    `Hours awake: ${f}, Emotional stress: ${s}%, Distractions: ${d}, Practice reps: ${p}.`,
+    `At ${f} hours awake and ${s}% stress, human prefrontal working memory and basal ganglia impulse filtering degrade noticeably — which is exactly why The Artificial Brain wraps LLMs inside deterministic M3 Deny-Wins gates, M2 Knowledge Graph checks, and M1 pinned checkpoints that never suffer fatigue.`
+  );
+  $("#lab-insight").textContent = reply;
+  sfxGood();
+};
+
+/* ============================================================================
+   TAB 4: DAILY LIFE BRAIN GAME
+   ============================================================================ */
+function renderGame() {
+  const q = GAME_BANK[state.gameIdx % GAME_BANK.length];
+  $("#game-q").textContent = `Daily Moment #${state.gameIdx + 1}: "${q.q}" — Which Brain Region & BRIGHTER FSM fired?`;
+  $("#game-fb").textContent = "";
+  const keys = ["B", "R1", "I", "G", "H", "T", "E", "R2"];
+  $("#game-opts").innerHTML = keys.map(k => {
+    const r = REGIONS[k];
+    return `<button class="g-opt" data-gk="${k}"><div style="font-size:12.5px;font-weight:850;">${r.ltr} · ${r.brain.split(" (")[0]}</div><div style="font-size:10.6px;opacity:0.82;">${r.fsm}</div></button>`;
+  }).join("");
+
+  $$("[data-gk]").forEach(btn => btn.onclick = () => {
+    $$("[data-gk]").forEach(b => b.disabled = true);
+    state.gameTotal++;
+    if (btn.dataset.gk === q.a) {
+      btn.classList.add("correct");
+      state.gameScore++; state.gameStreak++;
+      $("#game-fb").style.color = "var(--jade)";
+      $("#game-fb").textContent = `✅ Nailed it! ${q.why}`;
+      sfxGood();
+    } else {
+      btn.classList.add("wrong");
+      const right = $(`[data-gk="${q.a}"]`);
+      if (right) right.classList.add("correct");
+      state.gameStreak = 0;
+      $("#game-fb").style.color = "var(--crimson)";
+      $("#game-fb").textContent = `Close! ${q.why}`;
+      sfxAlert();
+    }
+    $("#game-score-chip").textContent = `Score: ${state.gameScore} / ${state.gameTotal} · 🔥 Streak: ${state.gameStreak}`;
+    $("#game-pill").textContent = `${state.gameScore} / ${state.gameTotal}`;
+    setTimeout(() => { state.gameIdx++; renderGame(); }, 2200);
+  });
+}
+
+/* ============================================================================
+   WIRING & INIT
+   ============================================================================ */
+$$(".tab-btn").forEach(b => b.onclick = () => {
+  $$(".tab-btn").forEach(x => x.classList.toggle("active", x === b));
+  $$(".tab-panel").forEach(p => p.classList.toggle("active", p.id === `tab-${b.dataset.tab}`));
+});
+
+$$("#engine-seg button").forEach(b => b.onclick = () => {
+  $$("#engine-seg button").forEach(x => x.classList.remove("active"));
+  b.classList.add("active");
+  state.engine = b.dataset.engine;
+  $("#panel-sim").classList.toggle("hidden", state.engine !== "sim");
+  $("#panel-groq").classList.toggle("hidden", state.engine !== "groq");
+  $("#panel-webllm").classList.toggle("hidden", state.engine !== "webllm");
+});
+
+$$(".brain-region").forEach(el => el.onclick = () => {
+  const sc = SCENARIOS.find(s => s.key === el.dataset.key);
+  if (sc) selectScenario(sc);
+});
+
+$("#btn-analyze-custom").onclick = analyzeCustomMoment;
+$("#custom-moment").onkeydown = e => { if (e.key === "Enter") analyzeCustomMoment(); };
+$("#btn-load-webllm").onclick = loadWebLLM;
+$("#btn-verify-groq").onclick = async () => {
+  const key = $("#groq-key").value.trim();
+  if (!key) return alert("Enter your Groq API key (gsk_…).");
+  localStorage.setItem("ab_groq_key", key);
+  $("#groq-status").className = "chip info"; $("#groq-status").textContent = "Checking…";
+  try {
+    const r = await fetch("https://api.groq.com/openai/v1/models", { headers: { Authorization: `Bearer ${key}` } });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    $("#groq-status").className = "chip ok"; $("#groq-status").textContent = "Groq Ready 🚀";
+    sfxGood();
+  } catch { $("#groq-status").className = "chip err"; $("#groq-status").textContent = "Auth Error"; }
+};
+
+$("#btn-sfx").onclick = () => {
+  state.sfx = !state.sfx;
+  $("#btn-sfx").textContent = state.sfx ? "🔔 Sound: On" : "🔕 Sound: Off";
+};
+$("#btn-theme").onclick = () => {
+  document.documentElement.setAttribute("data-theme", document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+};
+
+const sk = localStorage.getItem("ab_groq_key");
+if (sk) $("#groq-key").value = sk;
+detectWebGPU();
+renderScenarios();
+selectScenario(SCENARIOS[0], true);
+renderClock();
+updateStressLab();
+renderGame();
+</script>
+</body>
+</html>

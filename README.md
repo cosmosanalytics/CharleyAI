@@ -4,6 +4,8 @@
 
 ## Live Apps (GitHub Pages)
 - **Portal (All Apps):** https://cosmosanalytics.github.io/CharleyAI/
+- **MindMirror — Daily Human Brain ↔ Artificial Brain (BRIGHTER) Simulator:** https://cosmosanalytics.github.io/CharleyAI/brain_mirror_simulator.html
+  - Interactive anatomical human brain map & daily-life simulator mapping 8 relatable everyday human brain moments (stopping an angry reply-all email, emergency braking, catching a calendar contradiction, cooking while talking, learning guitar, riding a bike on autopilot, working memory checkpoints, and REM sleep replay) 1-to-1 onto all 8 BRIGHTER Agent OS FSMs (`M1–M8`), plus a custom personal moment analyzer, 24-hour Brain Clock, Human Fatigue vs. AI Guardrails Stress Lab, and "Which Part Fired?" game — powered by WebLLM (WebGPU), Groq LPU, or Instant Sim.
 - **BRIGHTER OS — Interactive Artificial Brain Playground (All 8 FSMs):** https://cosmosanalytics.github.io/CharleyAI/brighter_agent_os.html
   - Simple, intuitive, graphical, and fun single-file HTML Agent OS unifying all 8 BRIGHTER FSMs (`Build`, `Release`, `Inspect`, `Gate`, `Halt`, `Team`, `Execute`, `Reflect`) with an animated live circuit canvas, Prompt-Injection / Stale-Fact / 3-Agent Swarm missions, tactile Emergency Halt button, Axiom A6 Agent Factory with live CloudFormation `StackTemplate` JSON, Biological Brain / AWS Bedrock AgentCore / Databricks Mosaic AI lenses + 10-Second Flash Quiz, and M7 Sleep Consolidation flywheel — powered by WebLLM (WebGPU), Groq LPU, or Instant Sim.
 - **ScrollVision AI — Classical Poetry & Video Scroll Explainer:** https://cosmosanalytics.github.io/CharleyAI/poetry_scroll_explainer.html
