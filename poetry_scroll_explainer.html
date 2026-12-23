@@ -230,11 +230,11 @@
       <div class="brand-badge">诗</div>
       <div>
         <h1>ScrollVision AI · Poetry &amp; Video Scroll Explainer</h1>
-        <p>Scroll 105 Classical Poetry Artworks &amp; 5 Animated Videos + Drop Local Media — Powered by WebLLM (WebGPU) &amp; Groq LPU Vision</p>
+        <p>Scroll 105 Classical Poetry Artworks &amp; 10 Animated Videos + Drop Local Media — Powered by WebLLM (WebGPU) &amp; Groq LPU Vision</p>
       </div>
     </div>
     <div class="top-actions">
-      <span id="active-counter" class="pill pill-info mono">1 / 110</span>
+      <span id="active-counter" class="pill pill-info mono">1 / 115</span>
       <span id="gpu-badge" class="pill pill-neutral">Checking WebGPU…</span>
       <label class="btn btn-primary btn-sm" style="cursor:pointer;">
         + Add Images / Videos
@@ -256,7 +256,7 @@
     </div>
 
     <div class="engine-fields" id="panel-curated">
-      <span class="pill pill-ok">105 Classical Poetry Artworks + 5 Animated Videos pre-analyzed (EN + 中文) · Switch to Groq LPU or WebGPU for live vision inference on any image or clip</span>
+      <span class="pill pill-ok">105 Classical Poetry Artworks + 10 Animated Videos pre-analyzed (EN + 中文) · Switch to Groq LPU or WebGPU for live vision inference on any image or clip</span>
     </div>
 
     <div class="engine-fields hidden" id="panel-groq">
@@ -291,9 +291,9 @@
   <section class="controls-bar">
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
       <div class="seg-control" id="media-tabs" role="tablist" aria-label="Filter by media type">
-        <button class="media-tab active" data-media="all" role="tab" aria-selected="true">All <span class="tab-count" id="count-all">110</span></button>
+        <button class="media-tab active" data-media="all" role="tab" aria-selected="true">All <span class="tab-count" id="count-all">115</span></button>
         <button class="media-tab" data-media="image" role="tab" aria-selected="false">🖼 Images <span class="tab-count" id="count-image">105</span></button>
-        <button class="media-tab" data-media="video" role="tab" aria-selected="false">🎬 Videos <span class="tab-count" id="count-video">5</span></button>
+        <button class="media-tab" data-media="video" role="tab" aria-selected="false">🎬 Videos <span class="tab-count" id="count-video">10</span></button>
       </div>
       <input type="text" id="search-input" placeholder="Filter by poem, poet, or scene…" style="width:190px;" />
       <select id="style-select" title="AI Prompt Style">
@@ -987,6 +987,36 @@ const PRELOADED_SCENES = [
     title: "Jiangnan Bamboo River & Black-Awning Boats Beneath Misty Hills",
     verse: "日出江花红胜火，春来江水绿如蓝 — 白居易《忆江南》",
     curated: "Sweeping from an aerial view of whitewashed Jiangnan courtyards and arched stone bridges down to water level, the camera follows traditional black-awning wooden boats (wupengchuan) as boatmen in conical bamboo hats row rhythmically across mirror-calm jade waters framed by lush bamboo groves and cloud-draped mountains."
+  },
+  {
+    id: "video_06", type: "video", src: "poetry_videos/video_06.mp4",
+    title: "Willow Bank, Glowing Lantern Boats & Fog-Shrouded Moonlit Pagodas",
+    verse: "杨柳岸，晓风残月 — 柳永《雨霖铃》意境",
+    curated: "Gliding past trailing willow curtains along a misty dawn shoreline, the camera reveals moored awning skiffs swaying beside a weathered wooden jetty with warm amber lanterns glowing softly against silvery fog, while a luminous moon illuminates tiered ancient pagodas across the quiet river."
+  },
+  {
+    id: "video_07", type: "video", src: "poetry_videos/video_07.mp4",
+    title: "Bright Moon Through Pines & Clear Spring Flowing Over Stones",
+    verse: "明月松间照，清泉石上流 — 王维《山居秋暝》",
+    curated: "Inscribed with Wang Wei's iconic couplet, this animated ink-and-color scroll opens on a luminous full moon glowing between pine boughs, sweeps in close to watch clear mountain water tumble and sparkle over smooth stones, and pulls back over warm lamp-lit cottages nestled in an autumn valley."
+  },
+  {
+    id: "video_08", type: "video", src: "poetry_videos/video_08.mp4",
+    title: "Dawn Prairie Songbirds Soaring in Luminous Golden Trails",
+    verse: "草长莺飞二月天 · 天苍苍，野茫茫 (Sunrise Meadow & Rising Flock)",
+    curated: "As golden sunrise breaks across a wildflower-filled steppe, flocks of songbirds lift into the dawn sky trailing shimmering ribbons of light — zooming closely onto a single sparrow springing from a purple thistle before expanding into sweeping constellations of glowing flight paths over the horizon."
+  },
+  {
+    id: "video_09", type: "video", src: "poetry_videos/video_09.mp4",
+    title: "Evening Spring Tide & Unattended Ferryboat Swinging in the Rain",
+    verse: "春潮带雨晚来急，野渡无人舟自横 — 韦应物《滁州西涧》",
+    curated: "Brooding slate rain clouds drift across a dusk river as gentle raindrops dimple the rising water. An empty weathered wooden skiff swings softly sideways on its rope beside swaying willows and a rustic ferry signboard, bringing Wei Yingwu's tranquil masterpiece to cinematic life."
+  },
+  {
+    id: "video_10", type: "video", src: "poetry_videos/video_10.mp4",
+    title: "Stepping Through the Courtyard Wall Into Full Spring Splendor",
+    verse: "满园春色关不住 · 留连戏蝶时时舞 (Courtyard Doorway & Blooming Garden)",
+    curated: "A celadon-robed lady watches monarch butterflies dance beside a whitewashed courtyard wall before the camera glides smoothly through the stone portal into an abundant spring sanctuary bursting with pink peach blossoms, snow-white magnolias, vibrant azaleas, and gently drifting petals."
   }
 ];
 
