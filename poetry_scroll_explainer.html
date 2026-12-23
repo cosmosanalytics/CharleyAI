@@ -212,11 +212,11 @@
       <div class="brand-badge">诗</div>
       <div>
         <h1>ScrollVision AI · Poetry &amp; Video Scroll Explainer</h1>
-        <p>Scroll 90 Classical Poetry &amp; Literary Artworks + Drop Local Images &amp; 10-Sec Videos — Powered by WebLLM (WebGPU) &amp; Groq LPU Vision</p>
+        <p>Scroll 105 Classical Poetry &amp; Literary Artworks + Drop Local Images &amp; 10-Sec Videos — Powered by WebLLM (WebGPU) &amp; Groq LPU Vision</p>
       </div>
     </div>
     <div class="top-actions">
-      <span id="active-counter" class="pill pill-info mono">1 / 90</span>
+      <span id="active-counter" class="pill pill-info mono">1 / 105</span>
       <span id="gpu-badge" class="pill pill-neutral">Checking WebGPU…</span>
       <label class="btn btn-primary btn-sm" style="cursor:pointer;">
         + Add Images / Videos
@@ -238,7 +238,7 @@
     </div>
 
     <div class="engine-fields" id="panel-curated">
-      <span class="pill pill-ok">90 Classical Poetry &amp; Literary Artworks pre-analyzed (EN + 中文) · Switch to Groq LPU or WebGPU to run live vision inference on any image or 10-sec video</span>
+      <span class="pill pill-ok">105 Classical Poetry &amp; Literary Artworks pre-analyzed (EN + 中文) · Switch to Groq LPU or WebGPU to run live vision inference on any image or 10-sec video</span>
     </div>
 
     <div class="engine-fields hidden" id="panel-groq">
@@ -843,6 +843,96 @@ const PRELOADED_SCENES = [
     title: "April Blossoms Still Awakening at Dalin Mountain Temple",
     verse: "人间四月芳菲尽，山寺桃花始盛开 — 白居易《大林寺桃花》",
     curated: "An elderly Tang poet with walking staff ascends stone steps past an ancient mountain monastery whose gate reads '人间四月天', marveling at fresh pink and white peach blossoms still in full spring splendor high among misty peaks."
+  },
+  {
+    id: "scene_91", type: "image", src: "poetry_media/scene_91.jpg",
+    title: "Evening River Split Between Crimson Sunset and Jade Green",
+    verse: "一道残阳铺水中，半江瑟瑟半江红 — 白居易《暮江吟》",
+    curated: "A low glowing sunset pours molten crimson-orange across the left half of a sweeping mountain river while the shadowed right half stays deep emerald jade, observed by two figures beside a cliffside pavilion as lantern boats drift below."
+  },
+  {
+    id: "scene_92", type: "image", src: "poetry_media/scene_92.jpg",
+    title: "Crystal Forest Brook Carrying Ribbons of Crimson Autumn Leaves",
+    verse: "流红叶 · 山水清音 (Emerald Stream & Floating Autumn Leaves)",
+    curated: "Sunlit emerald waters wind over smooth river stones through a lush mountain forest beneath bright blue skies and billowing white clouds, carrying graceful ribbons of fallen scarlet and gold autumn leaves downstream."
+  },
+  {
+    id: "scene_93", type: "image", src: "poetry_media/scene_93.jpg",
+    title: "Halting the Carriage to Admire Evening Frost-Red Maples",
+    verse: "停车坐爱枫林晚，霜叶红于二月花 — 杜牧《山行》",
+    curated: "An ox-drawn timber carriage rests along a leaf-carpeted mountain trail while a blue-robed scholar sits on a mossy boulder admiring fiery crimson maple canopies backlit by a golden sunset — vividly bringing Du Mu's classic quatrain to life."
+  },
+  {
+    id: "scene_94", type: "image", src: "poetry_media/scene_94.jpg",
+    title: "Idle Night, Falling Osmanthus Blossoms in Empty Spring Hills",
+    verse: "人闲桂花落，夜静春山空 — 王维《鸟鸣涧》",
+    curated: "Inscribed directly along the eaves of a warm lantern-lit pavilion, Wang Wei's Zen couplet frames a meditating scholar surrounded by drifting golden osmanthus petals beneath a slender crescent moon and mist-draped spring peaks."
+  },
+  {
+    id: "scene_95", type: "image", src: "poetry_media/scene_95.jpg",
+    title: "Solitary Smoke Pillar Over the Desert & Round Sunset on the River",
+    verse: "大漠孤烟直，长河落日圆 — 王维《使至塞上》",
+    curated: "Across endless golden desert dunes bisected by a winding frontier river, a single plumb-straight column of beacon smoke rises into the dusk sky beside a huge round crimson-orange sun settling on the horizon as a tiny camel caravan crosses below."
+  },
+  {
+    id: "scene_96", type: "image", src: "poetry_media/scene_96.jpg",
+    title: "Mount Lu Waterfall Plunging Like the Milky Way from Heaven",
+    verse: "飞流直下三千尺，疑是银河落九天 — 李白《望庐山瀑布》",
+    curated: "A colossal silver-white cataract plunges vertically down sheer dark mountain cliffs directly beneath a blazing ribbon of the Milky Way, turning Li Bai's cosmic hyperbole into a breathtaking nocturnal vision."
+  },
+  {
+    id: "scene_97", type: "image", src: "poetry_media/scene_97.jpg",
+    title: "Mirror-Clear Mountain Tarn Reflecting Peaks & Calming the Heart",
+    verse: "山光悦鸟性，潭影空人心 — 常建《题破山寺后禅院》",
+    curated: "A robed scholar with walking staff pauses beside a rustic lakeside pavilion, gazing across crystal emerald water so glassy and transparent that surrounding verdant ridges reflect with tranquil, mind-clearing clarity."
+  },
+  {
+    id: "scene_98", type: "image", src: "poetry_media/scene_98.jpg",
+    title: "Farewell Pavilion Beside the Ancient Road & Endless Green Grass",
+    verse: "长亭外，古道边，芳草碧连天 — 李叔同《送别》",
+    curated: "A classic timber farewell pavilion stands beside an old stone-edged road winding across rolling emerald grasslands that merge seamlessly with the distant horizon, evoking timeless nostalgia and gentle parting."
+  },
+  {
+    id: "scene_99", type: "image", src: "poetry_media/scene_99.jpg",
+    title: "After Spring Rain: Lush Green Leaves & Fewer Crimson Petals",
+    verse: "知否，知否？应是绿肥红瘦 — 李清照《如梦令》",
+    curated: "Dressed in celadon-blue Song Dynasty robes, a lady pauses thoughtfully along a rain-damp garden path scattered with fallen pink petals beside a stone bridge and misty pavilions, embodying Li Qingzhao's bittersweet lament for fleeting spring."
+  },
+  {
+    id: "scene_100", type: "image", src: "poetry_media/scene_100.jpg",
+    title: "Standing Atop the Highest Peak Above a Sea of Clouds",
+    verse: "会当凌绝顶，一览众山小 — 杜甫《望岳》",
+    curated: "A lone poet stands resolute upon a soaring crag high above a boundless sea of swirling white clouds, facing an immense glowing crimson sun on the horizon — capturing the heroic ambition of young Du Fu gazing over Mount Tai."
+  },
+  {
+    id: "scene_101", type: "image", src: "poetry_media/scene_101.jpg",
+    title: "Ink-Wash Riverbank Contemplation Beneath a Bright Full Moon",
+    verse: "举头望明月 · 江畔何人初见月 (Moonlit Pine & Lantern Skiff)",
+    curated: "Rendered in serene monochrome ink wash, a solitary poet stands beneath an arching lakeside pine beside a moored lantern skiff, looking up at a luminous full moon casting a trembling silver reflection over calm waters."
+  },
+  {
+    id: "scene_102", type: "image", src: "poetry_media/scene_102.jpg",
+    title: "Deep in Mist-Veiled Emerald Mountains Searching for the Hermit",
+    verse: "只在此山中，云深不知处 — 贾岛《寻隐者不遇》",
+    curated: "Staff in hand, a solitary robed traveler follows a mossy fern-lined stone trail descending into a towering mist-shrouded evergreen gorge, capturing the quiet mystery of Jia Dao's fruitless quest for the hidden mountain sage."
+  },
+  {
+    id: "scene_103", type: "image", src: "poetry_media/scene_103.jpg",
+    title: "Inscribed Scroll: Waking by the Window to Dawn Mountain Birdsong",
+    verse: "梦觉隔窗残月尽，五更春鸟满山啼 (Dawn Awakening Among Spring Birds)",
+    curated: "A delicate traditional ink-and-color scroll inscribed with the dawn couplet portrays a woman waking beside a carved lattice window, looking out as the waning crescent moon fades over misty green peaks, pink blossoms, and songbirds filling every bough."
+  },
+  {
+    id: "scene_104", type: "image", src: "poetry_media/scene_104.jpg",
+    title: "Swallows Flying from Noble Halls into Humble Folk Homes",
+    verse: "旧时王谢堂前燕，飞入寻常百姓家 — 刘禹锡《乌衣巷》",
+    curated: "Inscribed with Liu Yuxi's famous meditation on the rise and fall of great clans, this narrative painting traces darting swallows crossing from the weathered grand estate labeled '王谢堂前' into a warm lamp-lit courtyard of ordinary villagers."
+  },
+  {
+    id: "scene_105", type: "image", src: "poetry_media/scene_105.jpg",
+    title: "Lone Fisherman in Bamboo Hat Angling Amid Silent River Snow",
+    verse: "孤舟蓑笠翁，独钓寒江雪 — 柳宗元《江雪》",
+    curated: "In a hush of silver-white snowfall blanketing towering winter cliffs and icy water, a solitary elderly fisherman in bamboo hat and straw rain cloak sits unmoved in his tiny wooden skiff — the quintessential visual closing to classical Chinese poetic solitude."
   }
 ];
 
