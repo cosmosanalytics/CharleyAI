@@ -212,11 +212,11 @@
       <div class="brand-badge">诗</div>
       <div>
         <h1>ScrollVision AI · Poetry &amp; Video Scroll Explainer</h1>
-        <p>Scroll 15 Classical Chinese Poetry Artworks + Drop Local Images &amp; 10-Sec Videos — Powered by WebLLM (WebGPU) &amp; Groq LPU Vision</p>
+        <p>Scroll 30 Classical Chinese Poetry Artworks + Drop Local Images &amp; 10-Sec Videos — Powered by WebLLM (WebGPU) &amp; Groq LPU Vision</p>
       </div>
     </div>
     <div class="top-actions">
-      <span id="active-counter" class="pill pill-info mono">1 / 15</span>
+      <span id="active-counter" class="pill pill-info mono">1 / 30</span>
       <span id="gpu-badge" class="pill pill-neutral">Checking WebGPU…</span>
       <label class="btn btn-primary btn-sm" style="cursor:pointer;">
         + Add Images / Videos
@@ -238,7 +238,7 @@
     </div>
 
     <div class="engine-fields" id="panel-curated">
-      <span class="pill pill-ok">15 Classical Poetry Scenes pre-analyzed (EN + 中文) · Switch to Groq LPU or WebGPU to run live vision inference on any image or 10-sec video</span>
+      <span class="pill pill-ok">30 Classical Poetry Scenes pre-analyzed (EN + 中文) · Switch to Groq LPU or WebGPU to run live vision inference on any image or 10-sec video</span>
     </div>
 
     <div class="engine-fields hidden" id="panel-groq">
@@ -393,6 +393,96 @@ const PRELOADED_SCENES = [
     title: "Bright Moon Through Pines, Clear Spring Over Stones",
     verse: "明月松间照，清泉石上流 — 王维《山居秋暝》",
     curated: "Rendered in cool indigo ink-wash with Wang Wei's timeless couplet inscribed at upper left, a radiant full moon shines through gnarled pine branches while a crystal-clear mountain stream cascades over mossy boulders past quiet timber cottages — the pinnacle of Tang poetic tranquility."
+  },
+  {
+    id: "scene_16", type: "image", src: "poetry_media/scene_16.jpg",
+    title: "Bamboo Staff & Straw Cloak in Mountain Rain (Ink Wash)",
+    verse: "竹杖芒鞋轻胜马，谁怕？一蓑烟雨任平生 — 苏轼《定风波》",
+    curated: "Expressive Chinese ink-wash scroll inscribed with Su Shi's triumphant Song lyric: an unhurried scholar wearing a straw rain cloak and sandals leans on a bamboo staff beneath windswept pines beside a rushing mountain torrent, embodying calm resilience through life's storms."
+  },
+  {
+    id: "scene_17", type: "image", src: "poetry_media/scene_17.jpg",
+    title: "Storm Clouds Over Autumn Ridges & Lone Cabin",
+    verse: "溪云初起日沉阁，山雨欲来风满楼 — 许浑《咸阳城东楼》",
+    curated: "Heavy charcoal-gray storm clouds roll across jagged green-and-russet mountain ridges as a last warm band of sunset glows along the horizon. Down in the misty valley, a single warm lamp glimmers inside a timber cottage along a winding stone trail."
+  },
+  {
+    id: "scene_18", type: "image", src: "poetry_media/scene_18.jpg",
+    title: "Ink-Wash Snow: Returning Home Through Blizzard",
+    verse: "柴门闻犬吠，风雪夜归人 — 刘长卿《逢雪宿芙蓉山主人》",
+    curated: "Classical ink-wash winter painting depicting Liu Changqing's beloved Tang quatrain: a traveler in a woven bamboo hat and shoulder pack steps through falling snow past a rustic wicker gate where a loyal dog barks to greet him outside a snow-blanketed thatched hut."
+  },
+  {
+    id: "scene_19", type: "image", src: "poetry_media/scene_19.jpg",
+    title: "Solitary Scholar in the Cliffside Pavilion Before Rain",
+    verse: "山雨欲来风满楼 · 相看两不厌，只有敬亭山",
+    curated: "Beneath brooding, swirling slate storm clouds stretching over deep blue-green mountain peaks, a solitary robed scholar sits composed inside an open timber pavilion perched high above a winding mountain path — contrasting vast natural drama with quiet inner stillness."
+  },
+  {
+    id: "scene_20", type: "image", src: "poetry_media/scene_20.jpg",
+    title: "Su Shi Walking Serenely in Mist & Drizzle",
+    verse: "竹杖芒鞋轻胜马，谁怕？一蓑烟雨任平生 —— 苏轼",
+    curated: "Soft watercolor-ink portrait of Su Shi smiling warmly as he strolls along a rain-misted riverbank in straw cloak and woven sandals, bamboo walking stick in hand, while sunlit breaks pierce misty green hills and quiet waterside cottages behind him."
+  },
+  {
+    id: "scene_21", type: "image", src: "poetry_media/scene_21.jpg",
+    title: "Photorealistic Snow Night: Returning Through the Wicker Gate",
+    verse: "柴门闻犬吠，风雪夜归人 — 刘长卿《逢雪宿芙蓉山主人》",
+    curated: "Cinematic blue-hour snowstorm scene bringing Liu Changqing's verse to life: a blue-robed traveler hurries along a snow-dusted mountain lane toward a humble whitewashed cottage with a single warm window, greeted by a dog barking beside the open twig fence."
+  },
+  {
+    id: "scene_22", type: "image", src: "poetry_media/scene_22.jpg",
+    title: "Crescent Moon & Fallen Pink Blossoms at Dusk",
+    verse: "风不定，人初静，明日落红应满径 — 张先《天仙子》",
+    curated: "At twilight beneath a delicate crescent moon, pink blossoms drift from overhanging branches onto a rain-damp flagstone path bordered by mossy stones and a low footbridge. A lone scholar sits quietly on a garden bench near a softly lit pavilion."
+  },
+  {
+    id: "scene_23", type: "image", src: "poetry_media/scene_23.jpg",
+    title: "Sunset Blossom Garden & Petal-Strewn Path",
+    verse: "风不定，人初静，明日落红应满径 — 张先《天仙子》",
+    curated: "Glowing golden sunset light pours through blooming crimson and pink spring trees as a scholar in pale robes walks away down a petal-scattered stone avenue toward a distant pavilion and arched bridge, with Zhang Xian's lyrical lines inscribed at lower right."
+  },
+  {
+    id: "scene_24", type: "image", src: "poetry_media/scene_24.jpg",
+    title: "Toasting the Mid-Autumn Moon & Jade Palaces",
+    verse: "明月几时有？把酒问青天。不知天上宫阙，今夕是何年 — 苏轼《水调歌头》",
+    curated: "Richly detailed traditional illustration of Su Shi's famous Mid-Autumn masterpiece: a scholar on a moonlit terrace surrounded by blooming osmanthus raises his wine cup toward a luminous full moon cradling celestial cloud-palaces, while a figure watches from an upper window."
+  },
+  {
+    id: "scene_25", type: "image", src: "poetry_media/scene_25.jpg",
+    title: "Crimson Petals Blanketing the Lotus-Pond Garden",
+    verse: "风不定，人初静，明日落红应满径。— 张先《天仙子》",
+    curated: "Photorealistic classical Jiangnan garden at dusk: vivid red petals carpet the stone walkway beside a lotus pond, stone arch bridge, and upturned-eave pavilion as a solitary robed figure strolls peacefully beneath drifting blossoms."
+  },
+  {
+    id: "scene_26", type: "image", src: "poetry_media/scene_26.jpg",
+    title: "Spring Meadow Revival by the Winding River (Illustrated)",
+    verse: "春风又绿江南岸 · 草长莺飞二月天 (Pastoral Spring Riverbank)",
+    curated: "Warm storybook illustration of early spring: tender green shoots sprout from dark foreground soil beside a pair of sneakers and a ball, while families picnic and children run across lush sunlit meadows lining a tranquil river under weeping willows and blooming peach trees."
+  },
+  {
+    id: "scene_27", type: "image", src: "poetry_media/scene_27.jpg",
+    title: "Spring Downpour Over Emerald Rice Paddies",
+    verse: "好雨知时节，当春乃发生 · 青箬笠，绿蓑衣，斜风细雨不须归",
+    curated: "Cinematic rainy countryside scene: slanting silver rain sweeps over vibrant green rice paddies, a mossy stone arch bridge, and misty thatched cottages glowing with amber lamps as a farmer in straw raincoat works the fields and a villager walks under an umbrella."
+  },
+  {
+    id: "scene_28", type: "image", src: "poetry_media/scene_28.jpg",
+    title: "Golden-Hour Spring Valley & Children at Play",
+    verse: "儿童散学归来早，忙趁东风放纸鸢 (Golden-Hour Pastoral Spring)",
+    curated: "Photorealistic sunset glowing above layered purple-blue mountain ridges and a winding river: young green shoots rise from fertile soil in front of a vibrant emerald hillside where families relax and children sprint after a soccer ball beneath swaying willows."
+  },
+  {
+    id: "scene_29", type: "image", src: "poetry_media/scene_29.jpg",
+    title: "Herdboy Playing Flute on Water Buffalo",
+    verse: "牧童归去横牛背，短笛无腔信口吹 — 雷震《村晚》",
+    curated: "Idyllic pastoral scene bringing Lei Zhen's Song poem to life: a barefoot herdboy sits astride a water buffalo along a riverside path playing a bamboo flute, framed by trailing green willows, pink peach blossoms, wildflowers, and nesting songbirds."
+  },
+  {
+    id: "scene_30", type: "image", src: "poetry_media/scene_30.jpg",
+    title: "Ten Thousand Purples & Reds of Full Spring",
+    verse: "等闲识得东风面，万紫千红总是春 — 朱熹《春日》",
+    curated: "Radiant burst of peak spring: dense canopies of crimson, blush-pink, and snowy-white orchard blossoms arch beneath a bright blue sky above a wildflower meadow fluttering with swallowtail butterflies — a dazzling visual celebration of Zhu Xi's famous verse."
   }
 ];
 
