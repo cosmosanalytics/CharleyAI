@@ -230,11 +230,11 @@
       <div class="brand-badge">诗</div>
       <div>
         <h1>ScrollVision AI · Poetry &amp; Video Scroll Explainer</h1>
-        <p>Scroll 105 Classical Poetry &amp; Literary Artworks + Drop Local Images &amp; 10-Sec Videos — Powered by WebLLM (WebGPU) &amp; Groq LPU Vision</p>
+        <p>Scroll 105 Classical Poetry Artworks &amp; 5 Animated Videos + Drop Local Media — Powered by WebLLM (WebGPU) &amp; Groq LPU Vision</p>
       </div>
     </div>
     <div class="top-actions">
-      <span id="active-counter" class="pill pill-info mono">1 / 105</span>
+      <span id="active-counter" class="pill pill-info mono">1 / 110</span>
       <span id="gpu-badge" class="pill pill-neutral">Checking WebGPU…</span>
       <label class="btn btn-primary btn-sm" style="cursor:pointer;">
         + Add Images / Videos
@@ -256,7 +256,7 @@
     </div>
 
     <div class="engine-fields" id="panel-curated">
-      <span class="pill pill-ok">105 Classical Poetry &amp; Literary Artworks pre-analyzed (EN + 中文) · Switch to Groq LPU or WebGPU to run live vision inference on any image or 10-sec video</span>
+      <span class="pill pill-ok">105 Classical Poetry Artworks + 5 Animated Videos pre-analyzed (EN + 中文) · Switch to Groq LPU or WebGPU for live vision inference on any image or clip</span>
     </div>
 
     <div class="engine-fields hidden" id="panel-groq">
@@ -291,9 +291,9 @@
   <section class="controls-bar">
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
       <div class="seg-control" id="media-tabs" role="tablist" aria-label="Filter by media type">
-        <button class="media-tab active" data-media="all" role="tab" aria-selected="true">All <span class="tab-count" id="count-all">105</span></button>
+        <button class="media-tab active" data-media="all" role="tab" aria-selected="true">All <span class="tab-count" id="count-all">110</span></button>
         <button class="media-tab" data-media="image" role="tab" aria-selected="false">🖼 Images <span class="tab-count" id="count-image">105</span></button>
-        <button class="media-tab" data-media="video" role="tab" aria-selected="false">🎬 Videos <span class="tab-count" id="count-video">0</span></button>
+        <button class="media-tab" data-media="video" role="tab" aria-selected="false">🎬 Videos <span class="tab-count" id="count-video">5</span></button>
       </div>
       <input type="text" id="search-input" placeholder="Filter by poem, poet, or scene…" style="width:190px;" />
       <select id="style-select" title="AI Prompt Style">
@@ -957,6 +957,36 @@ const PRELOADED_SCENES = [
     title: "Lone Fisherman in Bamboo Hat Angling Amid Silent River Snow",
     verse: "孤舟蓑笠翁，独钓寒江雪 — 柳宗元《江雪》",
     curated: "In a hush of silver-white snowfall blanketing towering winter cliffs and icy water, a solitary elderly fisherman in bamboo hat and straw rain cloak sits unmoved in his tiny wooden skiff — the quintessential visual closing to classical Chinese poetic solitude."
+  },
+  {
+    id: "video_01", type: "video", src: "poetry_videos/video_01.mp4",
+    title: "Butterflies by the Lattice Window, Magpies & Rainy Bamboo Lotus Pond",
+    verse: "留连戏蝶时时舞 · 竹林荷塘亭台雨 — 杜甫《江畔独步寻花》意境",
+    curated: "A poetic 3-part garden journey: a lady in flowing celadon Hanfu reaches gently toward fluttering butterflies beside a carved courtyard window, glides along a magnolia-and-azalea stone path alive with darting magpies, and arrives at a misty bamboo-ringed lotus pond where raindrops ripple beneath a quiet waterside pavilion."
+  },
+  {
+    id: "video_02", type: "video", src: "poetry_videos/video_02.mp4",
+    title: "Misty Rain Gliding Over a Bamboo-Fringed Lotus Pond",
+    verse: "竹色溪下绿，荷花镜里香 — 李白《别储邕之剡中》",
+    curated: "Dewdrops glisten on overhanging bamboo leaves as the camera glides smoothly across a quiet rain-dappled lotus pond. Concentric ripples widen beside blooming pink lotuses, a curved wooden boardwalk, and a classical pavilion fading toward a mist-veiled stone arch bridge."
+  },
+  {
+    id: "video_03", type: "video", src: "poetry_videos/video_03.mp4",
+    title: "Sunlit Courtyard Garden, Perching Magpies & Arched Stone Bridge",
+    verse: "喜鹊登枝春色暖 · 曲径通幽处 (Golden Sunbeams & Magpies in Flight)",
+    curated: "Warm golden morning rays stream through gnarled pines and weeping willows as black-and-white magpies perch and take wing above a rain-kissed flagstone path, guiding the eye past inscribed garden steles toward a marble arch bridge and octagonal pavilion under crisp blue skies."
+  },
+  {
+    id: "video_04", type: "video", src: "poetry_videos/video_04.mp4",
+    title: "Crystal Emerald Forest Brook & Swirling Scarlet Maple Leaves",
+    verse: "清泉石上流 · 流水红叶寄秋思 (Mountain Stream & Drifting Autumn Leaves)",
+    curated: "Skimming low above crystalline turquoise water winding between mossy boulders and lush evergreens, the clip captures scarlet and amber maple leaves fluttering gently from the canopy and swirling downstream into lively whitewater ripples beneath bright blue skies."
+  },
+  {
+    id: "video_05", type: "video", src: "poetry_videos/video_05.mp4",
+    title: "Jiangnan Bamboo River & Black-Awning Boats Beneath Misty Hills",
+    verse: "日出江花红胜火，春来江水绿如蓝 — 白居易《忆江南》",
+    curated: "Sweeping from an aerial view of whitewashed Jiangnan courtyards and arched stone bridges down to water level, the camera follows traditional black-awning wooden boats (wupengchuan) as boatmen in conical bamboo hats row rhythmically across mirror-calm jade waters framed by lush bamboo groves and cloud-draped mountains."
   }
 ];
 
@@ -1018,10 +1048,10 @@ async function imageToBase64JPEG(url, maxWidth = 640) {
 
 async function extractVideoKeyframes(url, count = 4, maxWidth = 512) {
   const video = document.createElement("video");
-  video.src = url;
+  video.crossOrigin = "anonymous";
   video.muted = true;
   video.playsInline = true;
-  video.crossOrigin = "anonymous";
+  video.src = url;
   await new Promise((res, rej) => { video.onloadedmetadata = res; video.onerror = rej; });
   const dur = Math.max(0.5, video.duration || 10);
   const scale = Math.min(1, maxWidth / (video.videoWidth || 640));
@@ -1386,7 +1416,7 @@ function renderGallery() {
   // Thumbnail rail
   $("#thumb-rail").innerHTML = filtered.map((it, idx) => `
     <button class="thumb-btn ${idx === app.activeIdx ? "active" : ""}" data-jump="${it.id}" title="${esc(it.title)}">
-      ${it.type === "video" ? `<video src="${it.src}" muted playsinline></video>` : `<img src="${it.src}" data-fallback="${esc(it.fallback || "")}" onerror="window.__imgFallback(this)" loading="lazy" alt="${esc(it.title)}" />`}
+      ${it.type === "video" ? `<video src="${it.src}" data-fallback="${esc(it.fallback || "")}" onerror="window.__imgFallback(this)" muted playsinline preload="metadata"></video>` : `<img src="${it.src}" data-fallback="${esc(it.fallback || "")}" onerror="window.__imgFallback(this)" loading="lazy" alt="${esc(it.title)}" />`}
       <span class="thumb-num">${idx + 1}</span>
     </button>
   `).join("");
@@ -1427,7 +1457,7 @@ function renderGallery() {
       <div class="media-stage">
         <span class="media-badge">#${idx + 1} · ${it.type === "video" ? "VIDEO" : "IMAGE"}</span>
         ${it.type === "video"
-          ? `<video src="${it.src}" controls muted loop playsinline preload="metadata"></video>`
+          ? `<video src="${it.src}" data-fallback="${esc(it.fallback || "")}" onerror="window.__imgFallback(this)" controls muted loop playsinline preload="metadata" crossorigin="anonymous"></video>`
           : `<img src="${it.src}" data-fallback="${esc(it.fallback || "")}" onerror="window.__imgFallback(this)" loading="lazy" alt="${esc(it.title)}" />`}
       </div>
       <div class="explain-pane">
