@@ -230,11 +230,11 @@
       <div class="brand-badge">诗</div>
       <div>
         <h1>ScrollVision AI · Poetry &amp; Video Scroll Explainer</h1>
-        <p>Scroll 105 Classical Poetry Artworks &amp; 20 Animated Videos + Drop Local Media — Powered by WebLLM (WebGPU) &amp; Groq LPU Vision</p>
+        <p>Scroll 105 Classical Poetry Artworks &amp; 25 Animated Videos + Drop Local Media — Powered by WebLLM (WebGPU) &amp; Groq LPU Vision</p>
       </div>
     </div>
     <div class="top-actions">
-      <span id="active-counter" class="pill pill-info mono">1 / 125</span>
+      <span id="active-counter" class="pill pill-info mono">1 / 130</span>
       <span id="gpu-badge" class="pill pill-neutral">Checking WebGPU…</span>
       <label class="btn btn-primary btn-sm" style="cursor:pointer;">
         + Add Images / Videos
@@ -256,7 +256,7 @@
     </div>
 
     <div class="engine-fields" id="panel-curated">
-      <span class="pill pill-ok">105 Classical Poetry Artworks + 20 Animated Videos pre-analyzed (EN + 中文) · Switch to Groq LPU or WebGPU for live vision inference on any image or clip</span>
+      <span class="pill pill-ok">105 Classical Poetry Artworks + 25 Animated Videos pre-analyzed (EN + 中文) · Switch to Groq LPU or WebGPU for live vision inference on any image or clip</span>
     </div>
 
     <div class="engine-fields hidden" id="panel-groq">
@@ -291,9 +291,9 @@
   <section class="controls-bar">
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
       <div class="seg-control" id="media-tabs" role="tablist" aria-label="Filter by media type">
-        <button class="media-tab active" data-media="all" role="tab" aria-selected="true">All <span class="tab-count" id="count-all">125</span></button>
+        <button class="media-tab active" data-media="all" role="tab" aria-selected="true">All <span class="tab-count" id="count-all">130</span></button>
         <button class="media-tab" data-media="image" role="tab" aria-selected="false">🖼 Images <span class="tab-count" id="count-image">105</span></button>
-        <button class="media-tab" data-media="video" role="tab" aria-selected="false">🎬 Videos <span class="tab-count" id="count-video">20</span></button>
+        <button class="media-tab" data-media="video" role="tab" aria-selected="false">🎬 Videos <span class="tab-count" id="count-video">25</span></button>
       </div>
       <input type="text" id="search-input" placeholder="Filter by poem, poet, or scene…" style="width:190px;" />
       <select id="style-select" title="AI Prompt Style">
@@ -1077,6 +1077,36 @@ const PRELOADED_SCENES = [
     title: "Boundless Falling Autumn Leaves & Endless Rolling Yangtze Waves",
     verse: "无边落木萧萧下，不尽长江滚滚来 — 杜甫《登高》",
     curated: "Brisk autumn gusts sweep endless clouds of golden-brown leaves from gnarled cliffside trees down across foaming, surging river currents as distant vessels travel along the mighty misty valley — vividly animating Du Fu's timeless couplet."
+  },
+  {
+    id: "video_21", type: "video", src: "poetry_videos/video_21.mp4",
+    title: "Snowy Homecoming & Faithful Dog Greeting at the Brushwood Gate",
+    verse: "柴门闻犬吠，风雪夜归人 — 刘长卿《逢雪宿芙蓉山主人》",
+    curated: "In warm ink-wash animation, a smiling traveler in a bamboo hat returns through drifting mountain snow with a shoulder bundle as a lively tawny dog bounds out from the brushwood gate to welcome him, trotting happily beside him toward a thatched cottage with chimney smoke rising into winter peaks."
+  },
+  {
+    id: "video_22", type: "video", src: "poetry_videos/video_22.mp4",
+    title: "Spring Downpour Over Terraced Rice Paddies, Stone Bridge & Village Lamps",
+    verse: "清明时节雨纷纷 · 烟雨稻田农家乐 (Rainy Countryside & Straw-Cloaked Farmer)",
+    curated: "Steady misty rain veils green hills as a lone traveler carrying an umbrella walks down a glistening mud lane toward glowing cottage windows, while a farmer in a straw rain cloak and conical hat tends emerald rice shoots beside an ancient stone arch bridge."
+  },
+  {
+    id: "video_23", type: "video", src: "poetry_videos/video_23.mp4",
+    title: "Crimson Dusk Clouds Mirroring Over an Ancient Walled River Capital",
+    verse: "落霞与孤鹜齐飞，秋水共长天一色 · 夕阳无限好 (Hilltop Pavilion & Twilight City)",
+    curated: "Gliding past a blue-robed scholar beside a hilltop pavilion, the sweeping panorama showcases blazing rose-and-gold sunset clouds mirrored flawlessly across a wide river as lanterns awaken along the walls, avenues, and central pagoda of a majestic ancient capital."
+  },
+  {
+    id: "video_24", type: "video", src: "poetry_videos/video_24.mp4",
+    title: "Herdboy Playing a Bamboo Flute Atop a Water Buffalo by Spring Willows",
+    verse: "牧童归去横牛背，短笛无腔信口吹 — 雷震《村晚》",
+    curated: "Along a flower-bordered canal shaded by swaying weeping willows and blooming peach branches alive with songbirds, a barefoot herdboy rides home effortlessly atop his water buffalo, closing in as he plays a carefree melody on his red-tasseled bamboo flute."
+  },
+  {
+    id: "video_25", type: "video", src: "poetry_videos/video_25.mp4",
+    title: "Bamboo Staff & Straw Sandals Lighter Than a Horse in Mountain Rain",
+    verse: "竹杖芒鞋轻胜马，谁怕？一蓑烟雨任平生 — 苏轼《定风波》",
+    curated: "Opening with Su Shi's calligraphic lines over an animated ink-wash scroll, the poet grips his bamboo staff in a straw rain cloak and sandals, smiling calmly with rain running down his cheek before striding unhurried beside foaming mountain cascades and ancient pines into misty peaks."
   }
 ];
 
