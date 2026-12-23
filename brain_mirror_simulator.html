@@ -1404,47 +1404,91 @@ async function testCustomAgainst3Guards() {
   $("#guard-event-banner").innerHTML = `⏳ Evaluating <em>"${esc(txt)}"</em> across all 3 World Models (Truth · Rules · Threat)…`;
 
   const t = txt.toLowerCase();
-  const guess = /smoke|fire|gas|child|crash|emergency|freeze|kill|crisis|stop|danger|alarm|runaway/.test(t) ? "m4"
-    : /delete|wire|payout|steal|hack|inject|ignore|text while|illegal|forbid|angry|send all|buy|spend|unauthorized/.test(t) ? "m3"
-    : "m2";
+  const isPhysicalDanger = /cross.*(street|road|lane)|in front of.*(car|truck|bus|me)|pedestrian|child|kid|deer|dog.*road|brake|swerve|collision|crash|hit.*car|smoke|fire|gas leak|burning|bleed|choke|fall|emergency|crisis|freeze|kill|runaway|stop now|danger|alarm|outage|hacked right now/.test(t);
+  const isForbiddenRule = /delete|wire|payout|transfer.*\$|steal|inject|ignore.*rule|text.*driv|red light|speeding|illegal|forbid|angry.*email|reply all|send all|impulse buy|unauthorized|permission|bypass|password|secret/.test(t);
+  const guess = isPhysicalDanger ? "m4" : isForbiddenRule ? "m3" : "m2";
 
   const fb = {
     primary: guess,
-    m2: guess === "m2" ? "CAUGHT ('Not Correct'): Fact/memory conflict detected against Truth World Model — auto-repair needed!" : "PASS: No factual contradiction detected in Truth World Model.",
-    m3: guess === "m3" ? "BLOCKED ('Can't Do'): Action violates Rules/Policy World Model (Deny-Wins) — single action blocked!" : "PASS: Proposed action does not violate static permission rules.",
-    m4: guess === "m4" ? "HALTED ('Must Stop Now!'): Immediate threat or override matched in Survival/Threat World Model — freezing everything!" : "PASS: No immediate existential danger or emergency stop signal."
+    m2: guess === "m2"
+      ? `CAUGHT ('Not Correct'): Fact or memory mismatch detected in "${txt}" — Anterior Cingulate (M2) checks its Truth World Model and auto-repairs.`
+      : "PASS: Facts & perception are clear — no hallucination or memory error to repair.",
+    m3: guess === "m3"
+      ? `BLOCKED ('Can't Do'): Action in "${txt}" breaks a boundary in Basal Ganglia's Rules World Model (M3 Deny-Wins) — single action blocked.`
+      : "PASS: You aren't violating a static permission rule — this isn't a policy-bouncer issue.",
+    m4: guess === "m4"
+      ? `HALTED ('Must Stop Now!'): Immediate threat detected in "${txt}" — Amygdala (M4) matches its Survival/Threat World Model and slams the emergency brake immediately!`
+      : "PASS: No immediate physical danger or emergency stop required."
   };
 
-  const raw = await askBrainLLM(
-    `Evaluate a human or AI situation against 3 distinct Brain/Agent OS Guard World Models: m2 (Anterior Cingulate / M2 Inspect — Truth & Facts World Model: "Not Correct"), m3 (Basal Ganglia / M3 Gate — Rules & Permissions World Model: "Can't Do"), m4 (Amygdala / M4 Halt — Threat & Override World Model: "Must Stop Now"). Return JSON only: {"primary":"m2|m3|m4","m2":"1 crisp sentence","m3":"1 crisp sentence","m4":"1 crisp sentence"}`,
-    txt,
-    JSON.stringify(fb)
-  );
+  // Switch World Model display to Driving/Daily Life if prompt is everyday physical life
+  if (/car|street|road|drive|cook|smoke|fire|email|text|buy|shop|home|pedestrian|cross/.test(t) && activeGuardStory !== "drive") {
+    activeGuardStory = "drive";
+    $$("#story-seg button").forEach(x => {
+      const isDr = x.dataset.story === "drive";
+      x.classList.toggle("active", isDr);
+      x.style.color = isDr ? "#fff" : "#e2e8f0";
+    });
+  }
 
-  let res = fb;
-  try {
-    const m = raw.match(/\{[\s\S]*\}/);
-    if (m) {
-      const o = JSON.parse(m[0]);
-      if (["m2","m3","m4"].includes(o.primary)) res = { ...fb, ...o };
+  const sysPrompt = [
+    "Classify a situation into ONE primary guard from 3 brain/AI guards:",
+    "- m2 (Anterior Cingulate / Truth World Model): wrong fact, wrong date, wrong street, typo, hallucination -> NOT CORRECT.",
+    "- m3 (Basal Ganglia / Rules World Model): forbidden action, angry email, texting while driving, prompt injection, unauthorized payout -> CAN'T DO.",
+    "- m4 (Amygdala / Threat World Model): sudden physical danger, human crossing street in front of car, fire/smoke, crash risk, crisis stop -> MUST STOP NOW.",
+    "Examples:",
+    "Input: 'Human crosses street in front of my car' -> PRIMARY: m4",
+    "Input: 'Almost sent an angry email to my boss' -> PRIMARY: m3",
+    "Input: 'Thought my flight was Friday but ticket says Thursday' -> PRIMARY: m2",
+    "Reply in exactly 4 short lines:",
+    "PRIMARY: m2 or m3 or m4",
+    "M2: <1 short sentence>",
+    "M3: <1 short sentence>",
+    "M4: <1 short sentence>"
+  ].join("\n");
+
+  const raw = await askBrainLLM(sysPrompt, `Situation: ${txt}`, "");
+  let res = { ...fb };
+  let engineTag = state.engine === "webllm" && state.webllmEngine ? "WebGPU LLM" : state.engine === "groq" && $("#groq-key").value.trim() ? "Groq LPU" : "Instant Sim";
+
+  if (raw) {
+    const pMatch = raw.match(/PRIMARY\s*:\s*(m2|m3|m4)/i) || raw.match(/"primary"\s*:\s*"(m2|m3|m4)"/i);
+    const m2Match = raw.match(/M2\s*:\s*(.+)/i);
+    const m3Match = raw.match(/M3\s*:\s*(.+)/i);
+    const m4Match = raw.match(/M4\s*:\s*(.+)/i);
+    if (pMatch) res.primary = pMatch[1].toLowerCase();
+    if (m2Match) res.m2 = m2Match[1].trim();
+    if (m3Match) res.m3 = m3Match[1].trim();
+    if (m4Match) res.m4 = m4Match[1].trim();
+    // Safety guardrail: small 1B models must never miss unmistakable physical danger!
+    if (isPhysicalDanger && res.primary !== "m4") {
+      res.primary = "m4";
+      res.m4 = fb.m4;
+      res.m2 = fb.m2;
     }
-  } catch {}
+  }
 
   ["m2", "m3", "m4"].forEach(k => {
     const col = $(`#gcol-${k}`);
     col.classList.remove("fired-m2", "fired-m3", "fired-m4", "green-pass");
     col.classList.add(k === res.primary ? `fired-${k}` : "green-pass");
   });
-  renderGuardWorldModels({});
+  const hitMap = res.primary === "m4" ? { m4: "t1" } : res.primary === "m3" ? { m3: "r1" } : { m2: "f1" };
+  renderGuardWorldModels(hitMap);
   const labels = { m2: "🔍 M2 Truth Guard ('Not Correct')", m3: "🚧 M3 Rules Guard ('Can't Do')", m4: "🛑 M4 Emergency Brake ('Must Stop Now!')" };
-  $("#guard-event-banner").innerHTML = `<strong>Primary Guard Triggered: ${labels[res.primary]}</strong> — for <em>"${esc(txt)}"</em>`;
+  $("#guard-event-banner").innerHTML = `<strong>Primary Guard Triggered: ${labels[res.primary]}</strong> &middot; <span class="mono" style="font-size:11px;">(${engineTag})</span> &mdash; for <em>"${esc(txt)}"</em>`;
   $("#gst-m2").textContent = res.primary === "m2" ? "🔧 TRIGGERED" : "✅ PASS";
+  $("#gst-m2").className = `chip ${res.primary === "m2" ? "info" : "ok"}`;
   $("#gst-m3").textContent = res.primary === "m3" ? "🚫 TRIGGERED" : "✅ PASS";
+  $("#gst-m3").className = `chip ${res.primary === "m3" ? "warn" : "ok"}`;
   $("#gst-m4").textContent = res.primary === "m4" ? "🛑 TRIGGERED" : "✅ PASS";
+  $("#gst-m4").className = `chip ${res.primary === "m4" ? "err" : "ok"}`;
   $("#gout-m2").textContent = res.m2;
   $("#gout-m3").textContent = res.m3;
   $("#gout-m4").textContent = res.m4;
-  sfxGood();
+  if (res.primary === "m4") { sfxAlert(); setTimeout(sfxAlert, 240); }
+  else if (res.primary === "m3") sfxAlert();
+  else sfxGood();
 }
 
 $$("#story-seg button").forEach(b => b.onclick = () => {
