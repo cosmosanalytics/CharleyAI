@@ -212,11 +212,11 @@
       <div class="brand-badge">诗</div>
       <div>
         <h1>ScrollVision AI · Poetry &amp; Video Scroll Explainer</h1>
-        <p>Scroll 60 Classical Poetry &amp; Literary Artworks + Drop Local Images &amp; 10-Sec Videos — Powered by WebLLM (WebGPU) &amp; Groq LPU Vision</p>
+        <p>Scroll 75 Classical Poetry &amp; Literary Artworks + Drop Local Images &amp; 10-Sec Videos — Powered by WebLLM (WebGPU) &amp; Groq LPU Vision</p>
       </div>
     </div>
     <div class="top-actions">
-      <span id="active-counter" class="pill pill-info mono">1 / 60</span>
+      <span id="active-counter" class="pill pill-info mono">1 / 75</span>
       <span id="gpu-badge" class="pill pill-neutral">Checking WebGPU…</span>
       <label class="btn btn-primary btn-sm" style="cursor:pointer;">
         + Add Images / Videos
@@ -238,7 +238,7 @@
     </div>
 
     <div class="engine-fields" id="panel-curated">
-      <span class="pill pill-ok">60 Classical Poetry &amp; Literary Artworks pre-analyzed (EN + 中文) · Switch to Groq LPU or WebGPU to run live vision inference on any image or 10-sec video</span>
+      <span class="pill pill-ok">75 Classical Poetry &amp; Literary Artworks pre-analyzed (EN + 中文) · Switch to Groq LPU or WebGPU to run live vision inference on any image or 10-sec video</span>
     </div>
 
     <div class="engine-fields hidden" id="panel-groq">
@@ -663,6 +663,96 @@ const PRELOADED_SCENES = [
     title: "Bamboo Dewdrop Rippling the Lotus Pond",
     verse: "荷风送香气，竹露滴清响 — 孟浩然《夏日南亭怀辛大》",
     curated: "Intimate summer garden vignette: fresh dewdrops slip from emerald bamboo leaves into a serene pond framed by pink and white lotus blossoms, creating crisp concentric ripples below a misty timber pavilion and arched stone bridge."
+  },
+  {
+    id: "scene_61", type: "image", src: "poetry_media/scene_61.jpg",
+    title: "Solitary Traveler Walking Toward the Mountain Sunset",
+    verse: "青山依旧在，几度夕阳红 · 夕阳无限好 (Ridge Trail at Dusk)",
+    curated: "A lone traveler in bamboo hat and simple travel robe strides with a walking staff along a sunlit mountain ridge trail directly toward a radiant golden-orange sun sinking behind layered emerald ranges above a stone valley bridge."
+  },
+  {
+    id: "scene_62", type: "image", src: "poetry_media/scene_62.jpg",
+    title: "Climbing Stork Tower: Yellow River Flowing to the Sea",
+    verse: "白日依山尽，黄河入海流。欲穷千里目，更上一层楼 — 王之涣《登鹳雀楼》",
+    curated: "Standing on the sunlit timber balcony of Stork Tower with Wang Zhihuan's entire quatrain carved directly into the wooden rail, a Tang poet watches the gleaming golden Yellow River wind across vast plains toward the sea as the sun descends behind distant peaks."
+  },
+  {
+    id: "scene_63", type: "image", src: "poetry_media/scene_63.jpg",
+    title: "Ascending One More Story to See a Thousand Miles",
+    verse: "欲穷千里目，更上一层楼 — 王之涣《登鹳雀楼》",
+    curated: "Three robed Tang scholars gather on the upper tier of a grand wooden tower, gesturing outward over the sweeping sunset estuary where the Yellow River braids into the open sea beneath glowing amber clouds."
+  },
+  {
+    id: "scene_64", type: "image", src: "poetry_media/scene_64.jpg",
+    title: "Spring Dawn: Sleeping Peacefully Amid Birdsong (Scroll View)",
+    verse: "春眠不觉晓，处处闻啼鸟 — 孟浩然《春晓》",
+    curated: "Warm sunlit bedroom framed by a carved Chinese window and hanging calligraphy scroll of Meng Haoran's verse: a woman sleeps serenely while colorful songbirds sing on blooming peach and cherry boughs right outside over a tranquil duck pond."
+  },
+  {
+    id: "scene_65", type: "image", src: "poetry_media/scene_65.jpg",
+    title: "Moonlit Courtyard Reverie Among Night Blossoms",
+    verse: "人闲桂花落，夜静春山空 · 月移花影上栏杆",
+    curated: "In cool silvery moonlight beneath a crescent moon, a woman in flowing pale robes rests quietly against a classical courtyard railing while delicate blossom shadows trace across the timber woodwork."
+  },
+  {
+    id: "scene_66", type: "image", src: "poetry_media/scene_66.jpg",
+    title: "Photorealistic Spring Dawn by the Blossom Window",
+    verse: "春眠不觉晓，处处闻啼鸟 — 孟浩然《春晓》",
+    curated: "Soft golden morning light streams through an open timber lattice casement into a tranquil bedroom where a sleeper rests deeply as vibrant finches and warblers perch right on the windowsill among pink spring blossoms."
+  },
+  {
+    id: "scene_67", type: "image", src: "poetry_media/scene_67.jpg",
+    title: "One Red Apricot Branch Reaching Over the Garden Wall",
+    verse: "春色满园关不住，一枝红杏出墙来 — 叶绍翁《游园不值》",
+    curated: "Beside a closed grey-brick courtyard gate humorously bearing the plaque '关不住' ('Cannot Be Contained'), a exuberant crimson apricot branch bursts right over the tiled wall into clear spring sky — bringing Ye Shaoweng's iconic Song couplet to life."
+  },
+  {
+    id: "scene_68", type: "image", src: "poetry_media/scene_68.jpg",
+    title: "Fragrant Blossoms & Magpies Celebrating Clear Weather",
+    verse: "花气袭人知骤暖，鹊声穿树喜新晴 — 陆游《村居书喜》",
+    curated: "Morning sunbeams pierce a lush Jiangnan garden overflowing with pink and white magnolias while black-and-white magpies chatter and glide between ancient pines beside a carved stone stele bearing Lu You's joyful couplet."
+  },
+  {
+    id: "scene_69", type: "image", src: "poetry_media/scene_69.jpg",
+    title: "Warm Breeze, Fractured Birdsong & Layered Flower Shadows",
+    verse: "风暖鸟声碎，日高花影重 — 杜荀鹤《春宫怨》",
+    curated: "High midday sunlight casts intricate overlapping flower and willow shadows across a pale stone garden path lined with blooming magnolias, darting songbirds, and a quiet classical pavilion — illustrating Du Xunhe's finely chiselled couplet."
+  },
+  {
+    id: "scene_70", type: "image", src: "poetry_media/scene_70.jpg",
+    title: "Cascading Wisteria & Dappled Courtyard Shadows",
+    verse: "紫藤挂云木，花蔓宜阳春 · 日高花影重",
+    curated: "Lush curtains of purple and white wisteria drape over a sunlit classical courtyard, throwing lacy dappled shadows across the cobblestone walkway, stone bench, and carved lantern while tiny birds dart through the greenery."
+  },
+  {
+    id: "scene_71", type: "image", src: "poetry_media/scene_71.jpg",
+    title: "Lotus Harvester on an Endless Emerald Pond",
+    verse: "接天莲叶无穷碧，映日荷花别样红 — 杨万里《晓出净慈寺送林子方》",
+    curated: "In a shallow wooden skiff gliding along the edge of a boundless sea of green lotus pads dotted with pink blooms, a villager in a bamboo hat and indigo floral blouse gathers fresh lotus blossoms before a misty white-walled Hui village."
+  },
+  {
+    id: "scene_72", type: "image", src: "poetry_media/scene_72.jpg",
+    title: "Moonlight Shifting Flower Shadows Onto the Balcony",
+    verse: "春色恼人眠不得，月移花影上栏杆 — 王安石《春夜》",
+    curated: "Unable to sleep on a fragrant spring night, a blue-robed scholar leans thoughtfully against a carved wooden balcony as a luminous full moon projects crisp floral shadows of wisteria and blossoms across the railing, inscribed with Wang Anshi's couplet."
+  },
+  {
+    id: "scene_73", type: "image", src: "poetry_media/scene_73.jpg",
+    title: "Boats Winding Through a Sea of Summer Lotuses",
+    verse: "江南可采莲，莲叶何田田 · 接天莲叶无穷碧",
+    curated: "Sweeping high-angle panorama of narrow wooden punts navigating a serpentine water channel cut through acres of lush emerald lotus leaves and rosy blossoms, with distant pagodas and misty hills framing the water town."
+  },
+  {
+    id: "scene_74", type: "image", src: "poetry_media/scene_74.jpg",
+    title: "Storybook Joy of Spring & New Growth",
+    verse: "一年之计在于春 · 迟日江山丽，春风花草香 (Spring Renewal)",
+    curated: "Vibrant animated meadow overflowing with cherry blossoms and tulips: a joyful man runs with outstretched arms toward a dancing woman in flowing spring attire while a toddler gently waters a freshly sprouting seedling beside a fluttering butterfly."
+  },
+  {
+    id: "scene_75", type: "image", src: "poetry_media/scene_75.jpg",
+    title: "Warm Spring Breeze Along the Blossoming River Path",
+    verse: "不知细叶谁裁出，二月春风似剪刀 · 春风拂面 (Sunrise Spring Walk)",
+    curated: "Golden sunrise light illuminates a peaceful mountain valley and mirror-calm river as a smiling woman in a sage coat carrying a flower basket pauses along a blossoming footpath with her cream scarf streaming in the warm spring breeze."
   }
 ];
 

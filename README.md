@@ -5,7 +5,7 @@
 ## Live Apps (GitHub Pages)
 - **Portal (All Apps):** https://cosmosanalytics.github.io/CharleyAI/
 - **ScrollVision AI — Classical Poetry & Video Scroll Explainer:** https://cosmosanalytics.github.io/CharleyAI/poetry_scroll_explainer.html
-  - Pure-HTML scrolling multimodal vision gallery pre-loaded with 60 classical poetry & literary artworks plus drag-and-drop support for local images and 10-second videos (4-keyframe extraction + 2×2 WebGPU storyboard), powered by WebLLM (`Phi-3.5-vision`) or Groq LPU (`llama-4-scout` / `llama-4-maverick`).
+  - Pure-HTML scrolling multimodal vision gallery pre-loaded with 75 classical poetry & literary artworks plus drag-and-drop support for local images and 10-second videos (4-keyframe extraction + 2×2 WebGPU storyboard), powered by WebLLM (`Phi-3.5-vision`) or Groq LPU (`llama-4-scout` / `llama-4-maverick`).
 - **M8: Agent Creation FSM Simulator (The Artificial Brain — FSM 8):** https://cosmosanalytics.github.io/CharleyAI/fsm8_agent_creation.html
   - Single-file HTML simulator for the 12-state Agent Creation FSM (Define, Guard, Track, Improve) with Axiom A6 enforcement, Runtime Rule Control Plane (Sec 3.7), CloudFormation-style StackTemplate + 4-layer build ladder (Sec 3.6), all 3 worked paper scenarios, and WebLLM/WebGPU or Groq LPU Builder Agent synthesis.
 - **M6: Release & Rollback FSM Simulator (The Artificial Brain — FSM 6):** https://cosmosanalytics.github.io/CharleyAI/fsm6_release.html
