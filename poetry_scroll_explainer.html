@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ScrollVision AI — Classical Poetry &amp; Video Scroll Explainer (WebLLM/WebGPU &amp; Groq LPU)</title>
+<style>
+  :root {
+    --bg: #0c111d; --bg-elev: #131b2e; --bg-card: #172138; --bg-input: #0e1525;
+    --border: #253352; --border-strong: #374b75; --text: #edf2fb; --text-muted: #98a9c8; --text-dim: #6c7ea1;
+    --accent: #3b82f6; --accent-bg: rgba(59,130,246,0.14);
+    --jade: #10b981; --jade-bg: rgba(16,185,129,0.14);
+    --gold: #f59e0b; --gold-bg: rgba(245,158,11,0.15);
+    --crimson: #ef4444; --crimson-bg: rgba(239,68,68,0.15);
+    --purple: #8b5cf6; --purple-bg: rgba(139,92,246,0.14);
+    --radius: 12px; --radius-sm: 7px; --shadow: 0 8px 28px rgba(0,0,0,0.34);
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    --serif: Georgia, "Noto Serif SC", "Songti SC", "SimSun", serif;
+  }
+  [data-theme="light"] {
+    --bg: #f6f5f0; --bg-elev: #ffffff; --bg-card: #ffffff; --bg-input: #f8f7f3;
+    --border: #dedbd2; --border-strong: #c4bfb2; --text: #161922; --text-muted: #525969; --text-dim: #7b8191;
+    --accent: #2563eb; --accent-bg: rgba(37,99,235,0.10);
+    --jade: #059669; --jade-bg: rgba(5,150,105,0.10);
+    --gold: #b45309; --gold-bg: rgba(180,83,9,0.10);
+    --crimson: #b91c1c; --crimson-bg: rgba(185,28,28,0.10);
+    --purple: #6d28d9; --purple-bg: rgba(109,40,217,0.10);
+    --shadow: 0 6px 22px rgba(22,25,34,0.07);
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; background: var(--bg); color: var(--text);
+    font-family: var(--sans); font-size: 13.5px; line-height: 1.5; min-height: 100vh;
+  }
+
+  /* Sticky Top Header & Engine Bar */
+  .sticky-chrome {
+    position: sticky; top: 0; z-index: 40;
+    background: var(--bg-elev); border-bottom: 1px solid var(--border);
+    box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+  }
+  .topbar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 10px 18px; border-bottom: 1px solid var(--border);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-badge {
+    width: 34px; height: 34px; border-radius: 8px;
+    background: linear-gradient(135deg, #b91c1c, #d97706);
+    display: grid; place-items: center; font-weight: 800; font-size: 15px; color: #fff;
+    font-family: var(--serif);
+  }
+  .brand h1 { margin: 0; font-size: 15.5px; font-weight: 700; letter-spacing: -0.01em; }
+  .brand p { margin: 0; font-size: 11px; color: var(--text-muted); }
+  .top-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+
+  .engine-bar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    padding: 8px 18px; background: var(--bg-card);
+  }
+  .seg-control {
+    display: inline-flex; background: var(--bg-input); border: 1px solid var(--border);
+    border-radius: 7px; padding: 2px; gap: 2px;
+  }
+  .seg-btn {
+    border: none; background: transparent; color: var(--text-muted);
+    padding: 4px 10px; font-size: 11.8px; font-weight: 600; border-radius: 5px; cursor: pointer;
+  }
+  .seg-btn.active { background: var(--accent); color: #fff; }
+  .engine-fields { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; flex: 1; }
+  .field-inline { display: flex; align-items: center; gap: 5px; }
+  .field-inline label { font-size: 11.5px; color: var(--text-muted); font-weight: 600; }
+
+  input[type="text"], input[type="password"], select {
+    background: var(--bg-input); color: var(--text); border: 1px solid var(--border);
+    border-radius: var(--radius-sm); padding: 5px 8px; font-size: 12.2px; outline: none;
+  }
+  input:focus, select:focus { border-color: var(--accent); }
+
+  .btn {
+    border: 1px solid var(--border-strong); background: var(--bg-elev); color: var(--text);
+    padding: 5px 11px; border-radius: var(--radius-sm); font-size: 12px; font-weight: 600;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 5px; white-space: nowrap;
+    transition: all 0.14s;
+  }
+  .btn:hover:not(:disabled) { border-color: var(--accent); transform: translateY(-1px); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-jade { background: var(--jade); border-color: var(--jade); color: #fff; }
+  .btn-crimson { background: var(--crimson); border-color: var(--crimson); color: #fff; }
+  .btn-sm { padding: 4px 8px; font-size: 11.4px; }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px;
+    font-size: 10.8px; font-weight: 700; border: 1px solid transparent;
+  }
+  .pill-ok { background: var(--jade-bg); color: var(--jade); border-color: rgba(5,150,105,0.3); }
+  .pill-info { background: var(--accent-bg); color: var(--accent); border-color: rgba(37,99,235,0.3); }
+  .pill-gold { background: var(--gold-bg); color: var(--gold); border-color: rgba(180,83,9,0.3); }
+  .pill-err { background: var(--crimson-bg); color: var(--crimson); border-color: rgba(185,28,28,0.3); }
+  .pill-neutral { background: var(--bg-input); color: var(--text-muted); border-color: var(--border); }
+
+  .webllm-progress-wrap {
+    width: 100%; display: none; align-items: center; gap: 10px; padding: 5px 10px;
+    background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 11.2px;
+  }
+  .webllm-progress-wrap.visible { display: flex; }
+  .progress-track { flex: 0 0 180px; height: 6px; background: var(--border); border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--jade)); }
+
+  /* Filmstrip & Controls Sub-bar */
+  .controls-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 8px; padding: 7px 18px; border-top: 1px solid var(--border); background: var(--bg-input);
+  }
+  .thumb-rail {
+    display: flex; gap: 6px; overflow-x: auto; padding: 6px 18px;
+    background: var(--bg-elev); border-top: 1px solid var(--border);
+    scrollbar-width: thin;
+  }
+  .thumb-btn {
+    flex: 0 0 auto; width: 64px; height: 38px; border-radius: 6px; overflow: hidden;
+    border: 2px solid transparent; padding: 0; cursor: pointer; position: relative; background: #000;
+    transition: transform 0.14s, border-color 0.14s;
+  }
+  .thumb-btn:hover { transform: scale(1.05); }
+  .thumb-btn.active { border-color: var(--crimson); box-shadow: 0 0 0 2px rgba(185,28,28,0.25); }
+  .thumb-btn img, .thumb-btn video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb-num {
+    position: absolute; bottom: 1px; right: 2px; font-size: 9px; font-weight: 800;
+    background: rgba(0,0,0,0.68); color: #fff; padding: 0 3px; border-radius: 3px; font-family: var(--mono);
+  }
+
+  /* Scroll Feed Container */
+  .feed-wrap {
+    max-width: 1320px; margin: 0 auto; padding: 16px 18px 60px;
+    display: flex; flex-direction: column; gap: 18px;
+  }
+  .feed-wrap.grid-mode {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 16px;
+  }
+
+  /* Media Card */
+  .media-card {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow); overflow: hidden;
+    display: grid; grid-template-columns: 1.45fr 1fr;
+    scroll-margin-top: 195px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .media-card.in-view { border-color: var(--accent); box-shadow: 0 10px 30px rgba(37,99,235,0.12); }
+  .feed-wrap.grid-mode .media-card { grid-template-columns: 1fr; }
+  @media (max-width: 900px) { .media-card { grid-template-columns: 1fr; } }
+
+  .media-stage {
+    position: relative; background: #0d1117; display: flex; align-items: center; justify-content: center;
+    min-height: 280px; overflow: hidden;
+  }
+  .media-stage img, .media-stage video {
+    width: 100%; height: 100%; max-height: 490px; object-fit: contain; display: block;
+  }
+  .media-badge {
+    position: absolute; top: 10px; left: 10px; background: rgba(15,23,42,0.78); color: #fff;
+    padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; backdrop-filter: blur(6px);
+  }
+
+  .explain-pane {
+    padding: 16px 18px; display: flex; flex-direction: column; gap: 10px;
+    border-left: 1px solid var(--border);
+  }
+  .feed-wrap.grid-mode .explain-pane { border-left: none; border-top: 1px solid var(--border); }
+  @media (max-width: 900px) { .explain-pane { border-left: none; border-top: 1px solid var(--border); } }
+
+  .poem-title { font-family: var(--serif); font-size: 17.5px; font-weight: 700; color: var(--text); margin: 0; }
+  .poem-verse {
+    font-family: var(--serif); font-size: 14px; color: var(--crimson);
+    background: var(--crimson-bg); border-left: 3px solid var(--crimson);
+    padding: 6px 10px; border-radius: 0 6px 6px 0;
+  }
+  .explain-text {
+    font-size: 13.2px; color: var(--text); line-height: 1.58; white-space: pre-wrap; flex: 1;
+  }
+  .keyframe-strip {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-top: 4px;
+  }
+  .keyframe-strip img { width: 100%; height: 44px; object-fit: cover; border-radius: 4px; border: 1px solid var(--border); }
+
+  .card-foot {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 6px; padding-top: 8px; border-top: 1px solid var(--border); font-size: 11px; color: var(--text-muted);
+  }
+
+  /* Dropzone Banner */
+  .drop-overlay {
+    position: fixed; inset: 0; z-index: 100; background: rgba(37,99,235,0.18);
+    backdrop-filter: blur(4px); border: 4px dashed var(--accent);
+    display: none; place-items: center; font-size: 24px; font-weight: 800; color: var(--accent);
+  }
+  .drop-overlay.visible { display: grid; }
+  .mono { font-family: var(--mono); }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="drop-overlay" id="drop-overlay">Drop images or 10-sec videos anywhere to add &amp; explain</div>
+
+<div class="sticky-chrome">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">诗</div>
+      <div>
+        <h1>ScrollVision AI · Poetry &amp; Video Scroll Explainer</h1>
+        <p>Scroll 15 Classical Chinese Poetry Artworks + Drop Local Images &amp; 10-Sec Videos — Powered by WebLLM (WebGPU) &amp; Groq LPU Vision</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span id="active-counter" class="pill pill-info mono">1 / 15</span>
+      <span id="gpu-badge" class="pill pill-neutral">Checking WebGPU…</span>
+      <label class="btn btn-primary btn-sm" style="cursor:pointer;">
+        + Add Images / Videos
+        <input type="file" id="file-input" multiple accept="image/*,video/*" class="hidden" />
+      </label>
+      <label class="btn btn-sm" style="cursor:pointer;">
+        📁 Folder
+        <input type="file" id="folder-input" webkitdirectory multiple accept="image/*,video/*" class="hidden" />
+      </label>
+      <button class="btn btn-sm" id="btn-theme" title="Toggle Light/Dark">☀ / ☾</button>
+    </div>
+  </header>
+
+  <section class="engine-bar">
+    <div class="seg-control">
+      <button class="seg-btn active" data-engine="curated">✨ Instant Curated</button>
+      <button class="seg-btn" data-engine="groq">🚀 Groq LPU Vision</button>
+      <button class="seg-btn" data-engine="webllm">⚡ WebLLM (WebGPU)</button>
+    </div>
+
+    <div class="engine-fields" id="panel-curated">
+      <span class="pill pill-ok">15 Classical Poetry Scenes pre-analyzed (EN + 中文) · Switch to Groq LPU or WebGPU to run live vision inference on any image or 10-sec video</span>
+    </div>
+
+    <div class="engine-fields hidden" id="panel-groq">
+      <div class="field-inline"><label for="groq-key">API Key:</label><input type="password" id="groq-key" placeholder="gsk_…" style="width:170px;" /></div>
+      <div class="field-inline"><label for="groq-model">Vision LPU:</label>
+        <select id="groq-model">
+          <option value="meta-llama/llama-4-scout-17b-16e-instruct" selected>llama-4-scout-17b-16e-instruct (Vision)</option>
+          <option value="meta-llama/llama-4-maverick-17b-128e-instruct">llama-4-maverick-17b-128e-instruct (Vision)</option>
+        </select>
+      </div>
+      <button class="btn btn-primary btn-sm" id="btn-verify-groq">Verify Groq Vision</button>
+      <span id="groq-status" class="pill pill-neutral">Enter key</span>
+    </div>
+
+    <div class="engine-fields hidden" id="panel-webllm">
+      <div class="field-inline">
+        <label for="webllm-model">Vision Model:</label>
+        <select id="webllm-model">
+          <option value="Phi-3.5-vision-instruct-q4f16_1-MLC" selected>Phi-3.5-vision-instruct (q4f16 · ~4.4GB VRAM)</option>
+        </select>
+      </div>
+      <button class="btn btn-primary btn-sm" id="btn-load-webllm">Load WebGPU Vision Model</button>
+      <span id="webllm-status" class="pill pill-neutral">Not loaded</span>
+    </div>
+
+    <div class="webllm-progress-wrap" id="webllm-progress-wrap">
+      <div class="progress-track"><div class="progress-fill" id="webllm-progress-fill"></div></div>
+      <span id="webllm-progress-text" class="mono">Initializing WebLLM Vision…</span>
+    </div>
+  </section>
+
+  <section class="controls-bar">
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <input type="text" id="search-input" placeholder="Filter by poem, poet, or scene…" style="width:210px;" />
+      <select id="style-select" title="AI Prompt Style">
+        <option value="bilingual" selected>Style: Poetic + Visual (EN &amp; 中文)</option>
+        <option value="concise">Style: Concise 2-Sentence Summary</option>
+        <option value="cinematic">Style: Cinematography &amp; Mood Analysis</option>
+      </select>
+      <label style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--text-muted);cursor:pointer;">
+        <input type="checkbox" id="chk-auto-explain" checked /> Auto-explain on scroll
+      </label>
+      <label style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;color:var(--text-muted);cursor:pointer;">
+        <input type="checkbox" id="chk-tts" /> 🔊 Read aloud
+      </label>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+      <button class="btn btn-jade btn-sm" id="btn-autoscroll">▶ Auto-Scroll Tour</button>
+      <button class="btn btn-sm" id="btn-explain-all">✦ Explain All (Live AI)</button>
+      <button class="btn btn-sm" id="btn-layout">▦ Grid / Feed</button>
+      <button class="btn btn-sm" id="btn-export">↓ Export Markdown</button>
+    </div>
+  </section>
+
+  <div class="thumb-rail" id="thumb-rail"></div>
+</div>
+
+<main class="feed-wrap" id="feed-wrap"></main>
+
+<script type="module">
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+const PRELOADED_SCENES = [
+  {
+    id: "scene_01", type: "image", src: "poetry_media/scene_01.jpg",
+    title: "Misty Peaks & Lone Boatman",
+    verse: "孤舟蓑笠翁 · 山色空蒙雨亦奇 (Misty Karst Mountains & Solitary Boat)",
+    curated: "Layered blue-green karst peaks dissolve into cool morning mist while weathered cliffside pines frame a tranquil mountain lake. Near a distant hilltop pavilion, a solitary boatman poles a small wooden skiff across mirror-calm water, evoking classic Song-dynasty shan-shui (山水) serenity and detachment from worldly noise."
+  },
+  {
+    id: "scene_02", type: "image", src: "poetry_media/scene_02.jpg",
+    title: "Moonlit Pagodas in Silver Fog",
+    verse: "月落乌啼霜满天，江枫渔火对愁眠 (Moonlit Towers Through River Mist)",
+    curated: "A crescent moon glows softly through silver-gray clouds above a cluster of multi-tiered classical pagodas emerging from thick river fog. Along the quiet shore, wooden piers and moored boats wait in near-monochrome stillness, creating an atmospheric nocturnal scene of solitude and travel."
+  },
+  {
+    id: "scene_03", type: "image", src: "poetry_media/scene_03.jpg",
+    title: "Sunrise Over the Bird-Filled Steppe",
+    verse: "草长莺飞二月天 · 天苍苍，野茫茫 (Dawn Prairie & Rising Flock)",
+    curated: "Warm golden light breaks over an endless meadow of wild grasses and wildflowers as dozens of songbirds perch in the foreground and a sweeping arc of birds lifts toward the pale morning sky. The composition captures renewal, openness, and kinetic energy at daybreak."
+  },
+  {
+    id: "scene_04", type: "image", src: "poetry_media/scene_04.jpg",
+    title: "Night Mooring by the Lantern Tavern",
+    verse: "烟笼寒水月笼沙，夜泊秦淮近酒家 — 杜牧《泊秦淮》",
+    curated: "Under a crisp crescent moon and star-speckled sky, cold white mist drifts across a sandy riverbank toward a warmly illuminated two-story timber tavern hung with red lanterns. A solitary wooden canopy boat moors beside the glowing reflection — a photorealistic visual homage to Du Mu's famous Tang poem 'Mooring on the Qinhuai River.'"
+  },
+  {
+    id: "scene_05", type: "image", src: "poetry_media/scene_05.jpg",
+    title: "Crimson Sunset Over the Ancient River Capital",
+    verse: "落霞与孤鹜齐飞，秋水共长天一色 — 王勃《滕王阁序》",
+    curated: "An expansive fiery mosaic of crimson and gold sunset clouds blazes across the sky and reflects identically in the wide curving river below. From a high cliffside pavilion in the foreground, a lone robed figure gazes out across a grand walled ancient city and distant pagoda, mirroring Wang Bo's celebrated sunset imagery."
+  },
+  {
+    id: "scene_06", type: "image", src: "poetry_media/scene_06.jpg",
+    title: "Endless Falling Leaves & Surging Yangtze",
+    verse: "无边落木萧萧下，不尽长江滚滚来 — 杜甫《登高》",
+    curated: "Thousands of russet and amber autumn leaves sweep through the wind above churning whitewater rapids cutting between forested gorges. Small distant vessels brave the rushing current beneath brooding overcast skies — bringing to life Du Fu's towering autumn couplet on time's relentless flow."
+  },
+  {
+    id: "scene_07", type: "image", src: "poetry_media/scene_07.jpg",
+    title: "Molten Gold Sunset on the Fishing Cove",
+    verse: "一道残阳铺水中，半江瑟瑟半江红 — 白居易《暮江吟》",
+    curated: "A blazing sun sinks directly between dark rocky headlands, turning the sea bay into rippled molten gold. Silhouetted fishing boats drift peacefully across the shimmering sun-path beneath a cliffside pavilion on the left and a coastal hillside village on the right."
+  },
+  {
+    id: "scene_08", type: "image", src: "poetry_media/scene_08.jpg",
+    title: "Spring Sunlight on West Lake",
+    verse: "最爱湖东行不足，绿杨阴里白沙堤 — 白居易《钱塘湖春行》",
+    curated: "Vibrant springtime at Hangzhou's West Lake: lush weeping willows and pink peach blossoms line a stone-balustraded causeway and arched bridge, while wooden sightseeing boats glide across sunlit silver ripples with Leifeng-style pagodas rising on the green hills beyond."
+  },
+  {
+    id: "scene_09", type: "image", src: "poetry_media/scene_09.jpg",
+    title: "Willow Bank, Morning Breeze & Waning Moon",
+    verse: "今宵酒醒何处？杨柳岸，晓风残月 — 柳永《雨霖铃》",
+    curated: "In cool pastel twilight just before sunrise, a scholar in flowing robes walks slowly along a damp riverbank framed by drooping willow branches as a slender waning moon lingers above misty water and distant anchored boats — directly echoing Liu Yong's iconic Song lyric of parting."
+  },
+  {
+    id: "scene_10", type: "image", src: "poetry_media/scene_10.jpg",
+    title: "Crimson Maple Valley at Sunset",
+    verse: "停车坐爱枫林晚，霜叶红于二月花 — 杜牧《山行》",
+    curated: "Last golden-orange rays illuminate jagged mountain peaks above a valley ablaze with deep red and amber autumn maples. A silver river winds through the dense canopy below a lone hilltop pavilion, capturing Du Mu's classic line that frost-touched maple leaves burn redder than spring blossoms."
+  },
+  {
+    id: "scene_11", type: "image", src: "poetry_media/scene_11.jpg",
+    title: "Ink-Wash Painting: Mooring on the Qinhuai River",
+    verse: "烟笼寒水月笼沙，夜泊秦淮近酒家 — 杜牧",
+    curated: "Traditional Chinese ink-and-color illustration inscribed with Du Mu's couplet in the upper right. Mist blankets the chilly river and pale moonlit sandbank while a seated traveler rests inside a moored wooden boat across from lantern-lit riverside wine houses ('秦淮酒家')."
+  },
+  {
+    id: "scene_12", type: "image", src: "poetry_media/scene_12.jpg",
+    title: "Fine Spring Drizzle on Chang'an's Imperial Street",
+    verse: "天街小雨润如酥，草色遥看近却无 — 韩愈《早春呈水部张十八员外》",
+    curated: "An elderly Tang-era scholar walks beneath an oiled-paper umbrella along a broad, rain-slicked flagstone avenue lined with pale misty timber buildings. Vertical calligraphy quotes Han Yu's early-spring masterpiece describing rain as soft as cream and newborn grass faintly green from afar yet invisible up close."
+  },
+  {
+    id: "scene_13", type: "image", src: "poetry_media/scene_13.jpg",
+    title: "Full Moon Over Willow Shore & Misty Pavilions",
+    verse: "杨柳岸边明月夜，轻舟灯火映琼楼 (Moonlit Willows & Lantern Boats)",
+    curated: "A luminous full moon hangs in a violet-blue dusk sky behind silhouettes of trailing willow boughs. Below, small covered boats glow with tiny warm lanterns beside a damp waterside path while terraced classical pavilions emerge softly from drifting evening mist."
+  },
+  {
+    id: "scene_14", type: "image", src: "poetry_media/scene_14.jpg",
+    title: "Two Golden Orioles & Ascending White Egrets",
+    verse: "两个黄鹂鸣翠柳，一行白鹭上青天 — 杜甫《绝句》",
+    curated: "Bright gongbi/ink-wash spring illustration bearing Du Fu's famous quatrain: two vibrant yellow orioles sing from fresh emerald willow twigs in the foreground while a graceful diagonal line of white egrets climbs into a clear azure sky above pink peach blossoms, a winding stream, and peaceful village cottages."
+  },
+  {
+    id: "scene_15", type: "image", src: "poetry_media/scene_15.jpg",
+    title: "Bright Moon Through Pines, Clear Spring Over Stones",
+    verse: "明月松间照，清泉石上流 — 王维《山居秋暝》",
+    curated: "Rendered in cool indigo ink-wash with Wang Wei's timeless couplet inscribed at upper left, a radiant full moon shines through gnarled pine branches while a crystal-clear mountain stream cascades over mossy boulders past quiet timber cottages — the pinnacle of Tang poetic tranquility."
+  }
+];
+
+const app = {
+  engine: "curated", // 'curated' | 'groq' | 'webllm'
+  webllmEngine: null,
+  webllmModel: null,
+  items: [],
+  activeIdx: 0,
+  gridMode: false,
+  autoScrollTimer: null,
+  queue: [],
+  processingQueue: false,
+  observer: null
+};
+
+/* ============================================================================
+   IMAGE DOWNSCALING & 10-SEC VIDEO KEYFRAME EXTRACTOR
+   ============================================================================ */
+async function imageToBase64JPEG(url, maxWidth = 640) {
+  const img = new Image();
+  img.crossOrigin = "anonymous";
+  await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; });
+  const scale = Math.min(1, maxWidth / (img.naturalWidth || 640));
+  const c = document.createElement("canvas");
+  c.width = Math.round((img.naturalWidth || 640) * scale);
+  c.height = Math.round((img.naturalHeight || 360) * scale);
+  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+  return c.toDataURL("image/jpeg", 0.78);
+}
+
+async function extractVideoKeyframes(url, count = 4, maxWidth = 512) {
+  const video = document.createElement("video");
+  video.src = url;
+  video.muted = true;
+  video.playsInline = true;
+  video.crossOrigin = "anonymous";
+  await new Promise((res, rej) => { video.onloadedmetadata = res; video.onerror = rej; });
+  const dur = Math.max(0.5, video.duration || 10);
+  const scale = Math.min(1, maxWidth / (video.videoWidth || 640));
+  const c = document.createElement("canvas");
+  c.width = Math.round((video.videoWidth || 640) * scale);
+  c.height = Math.round((video.videoHeight || 360) * scale);
+  const ctx = c.getContext("2d");
+  const frames = [];
+  for (let i = 0; i < count; i++) {
+    const t = Math.min(dur - 0.1, ((i + 0.5) / count) * dur);
+    video.currentTime = Math.max(0, t);
+    await new Promise(res => { video.onseeked = res; });
+    ctx.drawImage(video, 0, 0, c.width, c.height);
+    frames.push(c.toDataURL("image/jpeg", 0.75));
+  }
+  return frames;
+}
+
+async function stitch2x2Storyboard(frameDataUrls) {
+  const imgs = await Promise.all(frameDataUrls.slice(0, 4).map(u => new Promise(res => { const im = new Image(); im.onload = () => res(im); im.src = u; })));
+  if (!imgs.length) return frameDataUrls[0];
+  const w = 384, h = Math.round(384 * (imgs[0].height / Math.max(1, imgs[0].width)));
+  const c = document.createElement("canvas"); c.width = w * 2; c.height = h * 2;
+  const ctx = c.getContext("2d");
+  imgs.forEach((im, i) => ctx.drawImage(im, (i % 2) * w, Math.floor(i / 2) * h, w, h));
+  return c.toDataURL("image/jpeg", 0.78);
+}
+
+/* ============================================================================
+   VISION ENGINES (WebLLM WebGPU + Groq LPU Llama-4 Vision + Curated)
+   ============================================================================ */
+async function detectWebGPU() {
+  if (!navigator.gpu) { $("#gpu-badge").textContent = "WebGPU: Unavailable"; $("#gpu-badge").className = "pill pill-err"; return; }
+  const ad = await navigator.gpu.requestAdapter().catch(() => null);
+  $("#gpu-badge").className = ad ? "pill pill-ok" : "pill pill-warn";
+  $("#gpu-badge").textContent = ad ? "WebGPU: Ready" : "WebGPU: No Adapter";
+}
+
+async function loadWebLLMVision() {
+  if (!navigator.gpu) return alert("WebGPU is not available in this browser. Switch to Groq LPU Vision or Instant Curated mode.");
+  const id = $("#webllm-model").value;
+  $("#btn-load-webllm").disabled = true;
+  $("#webllm-progress-wrap").classList.add("visible");
+  $("#webllm-status").className = "pill pill-info";
+  $("#webllm-status").textContent = "Downloading (~4.4GB)…";
+  try {
+    const webllm = await import("https://esm.run/@mlc-ai/web-llm");
+    app.webllmEngine = await webllm.CreateMLCEngine(id, {
+      initProgressCallback: r => {
+        $("#webllm-progress-fill").style.width = `${Math.round((r.progress || 0) * 100)}%`;
+        $("#webllm-progress-text").textContent = r.text || "Loading…";
+      }
+    }, { context_window_size: 6144 });
+    app.webllmModel = id;
+    $("#webllm-status").className = "pill pill-ok";
+    $("#webllm-status").textContent = "WebGPU Vision Ready";
+  } catch (e) {
+    $("#webllm-status").className = "pill pill-err";
+    $("#webllm-status").textContent = "Load Failed";
+    $("#webllm-progress-text").textContent = `Error: ${e.message}`;
+  } finally {
+    $("#btn-load-webllm").disabled = false;
+  }
+}
+
+function buildPromptText(item) {
+  const style = $("#style-select").value;
+  const mediaDesc = item.type === "video"
+    ? "These sequential keyframes were extracted from a short ~10-second video clip. Describe what happens across the clip, its mood, and visual details."
+    : "Explain what is depicted in this image, including any visible Chinese calligraphy/poem, artistic style, lighting, and mood.";
+  if (style === "concise") return `${mediaDesc} Keep your answer to 2 crisp sentences.`;
+  if (style === "cinematic") return `${mediaDesc} Analyze composition, color palette, atmosphere, and visual storytelling in 3–4 sentences.`;
+  return `${mediaDesc} Provide an evocative English explanation (3 sentences) and identify the matching classical Chinese poem line if applicable.`;
+}
+
+async function explainItem(item, forceLive = false) {
+  const cacheKey = `${app.engine}:${$("#style-select").value}`;
+  if (!forceLive && item.cachedEngine === cacheKey && item.explanation) return;
+
+  if (app.engine === "curated" && item.curated) {
+    item.explanation = item.curated;
+    item.meta = "Curated Bilingual Guide · Instant";
+    item.cachedEngine = cacheKey;
+    updateCardUI(item);
+    speakIfEnabled(item);
+    return;
+  }
+
+  item.loading = true;
+  updateCardUI(item);
+  const t0 = performance.now();
+  try {
+    let frames = [];
+    if (item.type === "video") {
+      if (!item.keyframes) item.keyframes = await extractVideoKeyframes(item.src, 4, 512);
+      frames = item.keyframes;
+    } else {
+      frames = [await imageToBase64JPEG(item.src, 640)];
+    }
+
+    const promptText = buildPromptText(item);
+
+    if (app.engine === "groq") {
+      const key = $("#groq-key").value.trim();
+      if (!key) throw new Error("Enter your Groq API key (gsk_…) above to run Groq LPU Vision.");
+      localStorage.setItem("ab_groq_key", key);
+      const model = $("#groq-model").value;
+      const content = [{ type: "text", text: promptText }, ...frames.map(f => ({ type: "image_url", image_url: { url: f } }))];
+      const resp = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+        body: JSON.stringify({ model, max_completion_tokens: 320, temperature: 0.35, messages: [{ role: "user", content }] })
+      });
+      if (!resp.ok) throw new Error(`Groq HTTP ${resp.status}: ${(await resp.text()).slice(0, 140)}`);
+      const data = await resp.json();
+      const ms = Math.round(performance.now() - t0);
+      item.explanation = data.choices?.[0]?.message?.content?.trim() || "(Empty response)";
+      item.meta = `Groq LPU (${model.split("/").pop()}) · ${ms}ms · ${frames.length} frame${frames.length > 1 ? "s" : ""}`;
+      item.cachedEngine = cacheKey;
+    } else if (app.engine === "webllm") {
+      if (!app.webllmEngine) throw new Error('Click "Load WebGPU Vision Model" first (or switch to Groq LPU / Instant Curated).');
+      const imgUrl = frames.length > 1 ? await stitch2x2Storyboard(frames) : frames[0];
+      const content = [{ type: "text", text: promptText }, { type: "image_url", image_url: { url: imgUrl } }];
+      const reply = await app.webllmEngine.chat.completions.create({ messages: [{ role: "user", content }], max_tokens: 260, temperature: 0.3 });
+      const ms = Math.round(performance.now() - t0);
+      item.explanation = reply.choices?.[0]?.message?.content?.trim() || "(Empty response)";
+      item.meta = `WebLLM WebGPU (${app.webllmModel}) · ${ms}ms`;
+      item.cachedEngine = cacheKey;
+    } else {
+      // Curated mode on user-dropped local video/image
+      item.explanation = item.type === "video"
+        ? `Extracted ${frames.length} keyframes from your video clip! Switch to "🚀 Groq LPU Vision" or "⚡ WebLLM (WebGPU)" above and click "✦ Explain" for live multimodal AI narration of this clip.`
+        : `Loaded your local image! Switch to "🚀 Groq LPU Vision" or "⚡ WebLLM (WebGPU)" above and click "✦ Explain" for live multimodal AI analysis.`;
+      item.meta = "Ready for Live Vision AI";
+    }
+    speakIfEnabled(item);
+  } catch (err) {
+    item.explanation = `⚠ ${err.message}`;
+    item.meta = "Vision Error";
+  } finally {
+    item.loading = false;
+    updateCardUI(item);
+  }
+}
+
+function enqueueExplain(item, forceLive = false) {
+  if (!app.queue.some(q => q.item.id === item.id)) app.queue.push({ item, forceLive });
+  processQueue();
+}
+
+async function processQueue() {
+  if (app.processingQueue) return;
+  app.processingQueue = true;
+  while (app.queue.length) {
+    const job = app.queue.shift();
+    await explainItem(job.item, job.forceLive);
+  }
+  app.processingQueue = false;
+}
+
+function speakIfEnabled(item) {
+  if (!$("#chk-tts").checked || !window.speechSynthesis || !item.explanation) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(`${item.title}. ${item.explanation}`);
+  u.rate = 1.02;
+  window.speechSynthesis.speak(u);
+}
+
+/* ============================================================================
+   UI RENDERING & INTERSECTION OBSERVER SCROLLING
+   ============================================================================ */
+function updateCardUI(item) {
+  const card = document.getElementById(`card-${item.id}`);
+  if (!card) return;
+  const expEl = card.querySelector(".explain-text");
+  const metaEl = card.querySelector(".explain-meta");
+  const kfEl = card.querySelector(".keyframe-strip");
+  expEl.textContent = item.loading ? "⏳ Analyzing visual frames with AI…" : (item.explanation || "Scroll into view or click ✦ Explain to analyze.");
+  metaEl.textContent = item.meta || "Waiting";
+  if (kfEl && item.keyframes && item.keyframes.length) {
+    kfEl.innerHTML = item.keyframes.map((f, i) => `<img src="${f}" alt="Keyframe ${i+1}" />`).join("");
+    kfEl.classList.remove("hidden");
+  }
+}
+
+function renderGallery() {
+  const q = $("#search-input").value.trim().toLowerCase();
+  const filtered = app.items.filter(it =>
+    !q || it.title.toLowerCase().includes(q) || (it.verse || "").toLowerCase().includes(q) || (it.explanation || it.curated || "").toLowerCase().includes(q)
+  );
+
+  // Thumbnail rail
+  $("#thumb-rail").innerHTML = filtered.map((it, idx) => `
+    <button class="thumb-btn ${idx === app.activeIdx ? "active" : ""}" data-jump="${it.id}" title="${esc(it.title)}">
+      ${it.type === "video" ? `<video src="${it.src}" muted playsinline></video>` : `<img src="${it.src}" loading="lazy" alt="${esc(it.title)}" />`}
+      <span class="thumb-num">${idx + 1}</span>
+    </button>
+  `).join("");
+  $$(".thumb-btn").forEach(b => b.onclick = () => {
+    const target = document.getElementById(`card-${b.dataset.jump}`);
+    if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
+  // Main Scroll Feed
+  const wrap = $("#feed-wrap");
+  wrap.classList.toggle("grid-mode", app.gridMode);
+  wrap.innerHTML = filtered.map((it, idx) => `
+    <article class="media-card" id="card-${it.id}" data-idx="${idx}" data-id="${it.id}">
+      <div class="media-stage">
+        <span class="media-badge">#${idx + 1} · ${it.type === "video" ? "VIDEO" : "IMAGE"}</span>
+        ${it.type === "video"
+          ? `<video src="${it.src}" controls muted loop playsinline preload="metadata"></video>`
+          : `<img src="${it.src}" loading="lazy" alt="${esc(it.title)}" />`}
+      </div>
+      <div class="explain-pane">
+        <h2 class="poem-title">${esc(it.title)}</h2>
+        ${it.verse ? `<div class="poem-verse">${esc(it.verse)}</div>` : ""}
+        <div class="explain-text">${esc(it.explanation || it.curated || "Ready to explain…")}</div>
+        <div class="keyframe-strip hidden"></div>
+        <div class="card-foot">
+          <span class="explain-meta mono">${esc(it.meta || "Curated Bilingual Guide")}</span>
+          <div style="display:flex;gap:5px;">
+            <button class="btn btn-sm btn-primary" data-explain="${it.id}">✦ Explain</button>
+            <button class="btn btn-sm" data-speak="${it.id}" title="Read aloud">🔊</button>
+          </div>
+        </div>
+      </div>
+    </article>
+  `).join("");
+
+  $$("[data-explain]").forEach(b => b.onclick = () => {
+    const it = app.items.find(x => x.id === b.dataset.explain);
+    if (it) enqueueExplain(it, true);
+  });
+  $$("[data-speak]").forEach(b => b.onclick = () => {
+    const it = app.items.find(x => x.id === b.dataset.speak);
+    if (it && window.speechSynthesis) {
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(new SpeechSynthesisUtterance(`${it.title}. ${it.explanation || it.curated || ""}`));
+    }
+  });
+
+  setupObserver(filtered);
+  $("#active-counter").textContent = `${Math.min(app.activeIdx + 1, filtered.length)} / ${filtered.length}`;
+}
+
+function setupObserver(filtered) {
+  if (app.observer) app.observer.disconnect();
+  app.observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      const card = entry.target;
+      const vid = card.querySelector("video");
+      if (entry.isIntersecting) {
+        card.classList.add("in-view");
+        if (vid) vid.play().catch(() => {});
+        const idx = +card.dataset.idx;
+        app.activeIdx = idx;
+        $("#active-counter").textContent = `${idx + 1} / ${filtered.length}`;
+        $$(".thumb-btn").forEach((tb, i) => tb.classList.toggle("active", i === idx));
+        const it = app.items.find(x => x.id === card.dataset.id);
+        if (it && $("#chk-auto-explain").checked && (app.engine !== "curated" || !it.explanation)) {
+          enqueueExplain(it, false);
+        }
+      } else {
+        card.classList.remove("in-view");
+        if (vid) vid.pause();
+      }
+    });
+  }, { threshold: 0.55 });
+  $$(".media-card").forEach(c => app.observer.observe(c));
+}
+
+function addLocalFiles(fileList) {
+  const files = Array.from(fileList).filter(f => f.type.startsWith("image/") || f.type.startsWith("video/"));
+  if (!files.length) return;
+  files.sort((a, b) => a.name.localeCompare(b.name));
+  files.forEach((f, i) => {
+    const isVid = f.type.startsWith("video/");
+    const id = `local_${Date.now().toString(36)}_${i}`;
+    app.items.push({
+      id,
+      type: isVid ? "video" : "image",
+      src: URL.createObjectURL(f),
+      title: f.name.replace(/\.[^.]+$/, ""),
+      verse: isVid ? "Local Video Clip (4 Keyframes Extracted on Explain)" : "Local Image",
+      curated: null,
+      explanation: null,
+      meta: `${(f.size / 1024).toFixed(0)} KB · Ready`
+    });
+  });
+  renderGallery();
+  const last = app.items[app.items.length - 1];
+  const el = document.getElementById(`card-${last.id}`);
+  if (el) el.scrollIntoView({ behavior: "smooth" });
+}
+
+/* ============================================================================
+   EVENT LISTENERS & INIT
+   ============================================================================ */
+$$(".seg-btn").forEach(b => b.onclick = () => {
+  $$(".seg-btn").forEach(x => x.classList.remove("active"));
+  b.classList.add("active");
+  app.engine = b.dataset.engine;
+  $("#panel-curated").classList.toggle("hidden", app.engine !== "curated");
+  $("#panel-groq").classList.toggle("hidden", app.engine !== "groq");
+  $("#panel-webllm").classList.toggle("hidden", app.engine !== "webllm");
+});
+
+$("#btn-load-webllm").onclick = loadWebLLMVision;
+$("#btn-verify-groq").onclick = async () => {
+  const key = $("#groq-key").value.trim();
+  if (!key) return alert("Enter your Groq API key (gsk_…).");
+  localStorage.setItem("ab_groq_key", key);
+  $("#groq-status").className = "pill pill-info"; $("#groq-status").textContent = "Testing…";
+  try {
+    const r = await fetch("https://api.groq.com/openai/v1/models", { headers: { Authorization: `Bearer ${key}` } });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    $("#groq-status").className = "pill pill-ok"; $("#groq-status").textContent = "Vision LPU Ready";
+  } catch (e) { $("#groq-status").className = "pill pill-err"; $("#groq-status").textContent = "Auth Error"; }
+};
+
+$("#file-input").onchange = e => addLocalFiles(e.target.files);
+$("#folder-input").onchange = e => addLocalFiles(e.target.files);
+$("#search-input").oninput = renderGallery;
+
+$("#btn-layout").onclick = () => { app.gridMode = !app.gridMode; renderGallery(); };
+$("#btn-explain-all").onclick = () => { app.items.forEach(it => enqueueExplain(it, true)); };
+
+$("#btn-autoscroll").onclick = () => {
+  if (app.autoScrollTimer) {
+    clearInterval(app.autoScrollTimer); app.autoScrollTimer = null;
+    $("#btn-autoscroll").textContent = "▶ Auto-Scroll Tour";
+    $("#btn-autoscroll").className = "btn btn-jade btn-sm";
+    return;
+  }
+  $("#btn-autoscroll").textContent = "■ Stop Auto-Scroll";
+  $("#btn-autoscroll").className = "btn btn-crimson btn-sm";
+  app.autoScrollTimer = setInterval(() => {
+    const cards = $$(".media-card");
+    if (!cards.length) return;
+    const next = (app.activeIdx + 1) % cards.length;
+    cards[next].scrollIntoView({ behavior: "smooth", block: "start" });
+  }, 5500);
+};
+
+$("#btn-export").onclick = () => {
+  const md = app.items.map((it, i) => `## ${i + 1}. ${it.title}\n${it.verse ? `> ${it.verse}\n\n` : ""}${it.explanation || it.curated || ""}\n`).join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([md], { type: "text/markdown" }));
+  a.download = "scrollvision-explanations.md";
+  a.click();
+};
+
+$("#btn-theme").onclick = () => document.documentElement.setAttribute("data-theme", document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+
+// Full-window drag & drop for local images & 10-sec videos
+window.addEventListener("dragover", e => { e.preventDefault(); $("#drop-overlay").classList.add("visible"); });
+window.addEventListener("dragleave", e => { if (e.target === $("#drop-overlay")) $("#drop-overlay").classList.remove("visible"); });
+window.addEventListener("drop", e => { e.preventDefault(); $("#drop-overlay").classList.remove("visible"); addLocalFiles(e.dataTransfer.files); });
+
+const sk = localStorage.getItem("ab_groq_key"); if (sk) $("#groq-key").value = sk;
+app.items = PRELOADED_SCENES.map(s => ({ ...s, explanation: s.curated, meta: "Curated Bilingual Guide · Instant" }));
+detectWebGPU();
+renderGallery();
+</script>
+</body>
+</html>
