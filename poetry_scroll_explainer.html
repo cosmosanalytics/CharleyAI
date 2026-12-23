@@ -212,11 +212,11 @@
       <div class="brand-badge">诗</div>
       <div>
         <h1>ScrollVision AI · Poetry &amp; Video Scroll Explainer</h1>
-        <p>Scroll 30 Classical Chinese Poetry Artworks + Drop Local Images &amp; 10-Sec Videos — Powered by WebLLM (WebGPU) &amp; Groq LPU Vision</p>
+        <p>Scroll 45 Classical Poetry &amp; Scenic Artworks + Drop Local Images &amp; 10-Sec Videos — Powered by WebLLM (WebGPU) &amp; Groq LPU Vision</p>
       </div>
     </div>
     <div class="top-actions">
-      <span id="active-counter" class="pill pill-info mono">1 / 30</span>
+      <span id="active-counter" class="pill pill-info mono">1 / 45</span>
       <span id="gpu-badge" class="pill pill-neutral">Checking WebGPU…</span>
       <label class="btn btn-primary btn-sm" style="cursor:pointer;">
         + Add Images / Videos
@@ -238,7 +238,7 @@
     </div>
 
     <div class="engine-fields" id="panel-curated">
-      <span class="pill pill-ok">30 Classical Poetry Scenes pre-analyzed (EN + 中文) · Switch to Groq LPU or WebGPU to run live vision inference on any image or 10-sec video</span>
+      <span class="pill pill-ok">45 Classical Poetry &amp; Scenic Artworks pre-analyzed (EN + 中文) · Switch to Groq LPU or WebGPU to run live vision inference on any image or 10-sec video</span>
     </div>
 
     <div class="engine-fields hidden" id="panel-groq">
@@ -483,6 +483,96 @@ const PRELOADED_SCENES = [
     title: "Ten Thousand Purples & Reds of Full Spring",
     verse: "等闲识得东风面，万紫千红总是春 — 朱熹《春日》",
     curated: "Radiant burst of peak spring: dense canopies of crimson, blush-pink, and snowy-white orchard blossoms arch beneath a bright blue sky above a wildflower meadow fluttering with swallowtail butterflies — a dazzling visual celebration of Zhu Xi's famous verse."
+  },
+  {
+    id: "scene_31", type: "image", src: "poetry_media/scene_31.jpg",
+    title: "Gazing at the Bright Moon Over the Sea (Ink Wash)",
+    verse: "海上生明月，天涯共此时 — 张九龄《望月怀远》",
+    curated: "Serene indigo ink-wash nocturne showing a solitary scholar standing on a quiet curving shore beneath a brilliant full moon reflecting across open water toward distant pagodas and silhouettes of mountains — evoking Zhang Jiuling's timeless longing across distance."
+  },
+  {
+    id: "scene_32", type: "image", src: "poetry_media/scene_32.jpg",
+    title: "Spring River in the Flower Moon Night",
+    verse: "春江潮水连海平，海上明月共潮生 — 张若虚《春江花月夜》",
+    curated: "A glowing golden full moon rises directly off the sea horizon as a blossom-lined spring river widens into the tide, scattering silver sparkles across the water around a tiny solitary boat — capturing the ethereal opening lines of Zhang Ruoxu's Tang masterpiece."
+  },
+  {
+    id: "scene_33", type: "image", src: "poetry_media/scene_33.jpg",
+    title: "Crashing Waves & Towering Cliffs (Red Cliff Mood)",
+    verse: "乱石穿空，惊涛拍岸，卷起千堆雪 — 苏轼《念奴娇·赤壁怀古》",
+    curated: "Raw elemental power: jagged dark sea cliffs pierce stormy clouds as massive emerald-and-white ocean breakers slam violently against the rocks, exploding into 'a thousand heaps of snow' just as Su Shi envisioned in his heroic ode to Red Cliff."
+  },
+  {
+    id: "scene_34", type: "image", src: "poetry_media/scene_34.jpg",
+    title: "Ink Scroll: Winding Stone Path Into White Clouds",
+    verse: "远上寒山石径斜，白云深处有人家 — 杜牧《山行》",
+    curated: "Classical Chinese landscape scroll bearing Du Mu's opening lines at upper right: a traveler in a woven bamboo hat climbs a steep, slanting flagstone trail lined with pines toward quiet thatched cottages tucked deep within drifting white mountain clouds."
+  },
+  {
+    id: "scene_35", type: "image", src: "poetry_media/scene_35.jpg",
+    title: "Photorealistic Cloud-Top Mountain Path & Courtyard",
+    verse: "远上寒山石径斜，白云深处有人家 — 杜牧《山行》",
+    curated: "Breathtaking high-altitude vista where a narrow stone stairway snakes along pine-crested ridges above a billowing ocean of white clouds. A solitary robed traveler ascends toward a secluded cliffside courtyard with a wisp of hearth smoke curling skyward."
+  },
+  {
+    id: "scene_36", type: "image", src: "poetry_media/scene_36.jpg",
+    title: "Jagged Sea Spires & Roaring Surf",
+    verse: "乱石穿空，惊涛拍岸，卷起千堆雪 — 苏轼《念奴娇·赤壁怀古》",
+    curated: "Towering spire-like sea stacks stab into a dramatic sun-pierced storm sky while tumultuous waves surge through the rocky channel in cascading white foam — a sweeping coastal counterpart to Su Shi's turbulent river imagery."
+  },
+  {
+    id: "scene_37", type: "image", src: "poetry_media/scene_37.jpg",
+    title: "Mounted Scroll: Spring in Jiangnan",
+    verse: "千里莺啼绿映红，水村山郭酒旗风。南朝四百八十寺，多少楼台烟雨中 — 杜牧《江南春》",
+    curated: "Exquisite traditional mounted scroll ('江南春图') depicting Du Mu's entire quatrain: singing orioles flit among red blossoms and green willows, wine flags flutter beside whitewashed riverside towns, and dozens of temple pagodas fade into misty hills."
+  },
+  {
+    id: "scene_38", type: "image", src: "poetry_media/scene_38.jpg",
+    title: "Ode to the Geese (Watercolor Scroll)",
+    verse: "鹅，鹅，鹅，曲项向天歌。白毛浮绿水，红掌拨清波 — 骆宾王《咏鹅》",
+    curated: "Luminous ink-and-color illustration of Luo Binwang's beloved childhood poem: five snow-white geese arch their slender necks skyward in chorus while bright orange-red webbed feet paddle visibly beneath translucent emerald lotus-pond ripples."
+  },
+  {
+    id: "scene_39", type: "image", src: "poetry_media/scene_39.jpg",
+    title: "Spring Woodland Overlook & Mossy Stone Wall",
+    verse: "山光悦鸟性，潭影空人心 (Sunlit Ridge, Songbirds & Squirrels)",
+    curated: "A mossy dry-stone wall along a sunny spring ridge serves as a lively perch for small songbirds and curious gray squirrels overlooking a vast expanse of budding green forest hills and a gleaming distant lake under soft sky."
+  },
+  {
+    id: "scene_40", type: "image", src: "poetry_media/scene_40.jpg",
+    title: "West Lake in Both Sunshine and Misty Rain",
+    verse: "水光潋滟晴方好，山色空蒙雨亦奇 — 苏轼《饮湖上初晴后雨》",
+    curated: "Cleverly composed Chinese ink painting uniting both halves of Su Shi's West Lake couplet in one frame: shimmering golden sunlight warms the sparkling lake on the left while cool silver rain veils the misty mountain pavilions and arched bridge on the right."
+  },
+  {
+    id: "scene_41", type: "image", src: "poetry_media/scene_41.jpg",
+    title: "Blue-Green Landscape: Silk River & Clustered Jade Peaks",
+    verse: "千里澄江似练，翠峰如簇 — 王安石《桂枝香·金陵怀古》",
+    curated: "Classic qinglü shanshui (青绿山水) scroll inscribed with Wang Anshi's celebrated phrase: steep, clustered emerald peaks rise on either bank of a serene white river unrolling like a bolt of silk, dotted with tiny sailing vessels and a tumbling waterfall."
+  },
+  {
+    id: "scene_42", type: "image", src: "poetry_media/scene_42.jpg",
+    title: "Cloud-High Sails Crossing the Vast Sea",
+    verse: "长风破浪会有时，直挂云帆济沧海 — 李白《行路难》",
+    curated: "A grand multi-masted wooden sailing ship drives forward with every white sail billowing against deep blue ocean swells toward a blazing golden horizon, inscribed with Li Bai's defiant lines of courage and unstoppable ambition."
+  },
+  {
+    id: "scene_43", type: "image", src: "poetry_media/scene_43.jpg",
+    title: "Giant Full Moon Rising Above the Pagoda Coast",
+    verse: "海上生明月，天涯共此时 — 张九龄《望月怀远》",
+    curated: "A colossal luminous full moon emerges directly from the midnight sea horizon, pouring a shimmering silver highway across calm waters past twin ancient pagodas, pine silhouettes, and a single warm-lit wooden boat."
+  },
+  {
+    id: "scene_44", type: "image", src: "poetry_media/scene_44.jpg",
+    title: "Blossoming Cottage Garden & Nesting Songbirds",
+    verse: "春色满园关不住 · 几处早莺争暖树 (Pastoral Cottage & Lilacs)",
+    curated: "Sun-drenched storybook countryside garden beside a half-timbered thatched cottage: towering purple lilacs and snowy hydrangeas frame a wildflower lane where robins and blue tits gather twigs around a birdhouse and ivy-wrapped tree trunk."
+  },
+  {
+    id: "scene_45", type: "image", src: "poetry_media/scene_45.jpg",
+    title: "Crescent Moon & Lantern Boats on a Winding Night River",
+    verse: "野旷天低树，江清月近人 · 舟行碧波上 (Nocturnal River Drift)",
+    curated: "Beneath a starry indigo sky and crisp crescent moon, a wide tranquil river bends between dense mist-kissed tree banks and distant mountain silhouettes while wooden canopy boats drift quietly with glowing amber lanterns reflected on the surface."
   }
 ];
 
