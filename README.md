@@ -4,6 +4,8 @@
 
 ## Live Apps (GitHub Pages)
 - **Portal (All Apps):** https://cosmosanalytics.github.io/CharleyAI/
+- **BRIGHTER OS — Interactive Artificial Brain Playground (All 8 FSMs):** https://cosmosanalytics.github.io/CharleyAI/brighter_agent_os.html
+  - Simple, intuitive, graphical, and fun single-file HTML Agent OS unifying all 8 BRIGHTER FSMs (`Build`, `Release`, `Inspect`, `Gate`, `Halt`, `Team`, `Execute`, `Reflect`) with an animated live circuit canvas, Prompt-Injection / Stale-Fact / 3-Agent Swarm missions, tactile Emergency Halt button, Axiom A6 Agent Factory with live CloudFormation `StackTemplate` JSON, Biological Brain / AWS Bedrock AgentCore / Databricks Mosaic AI lenses + 10-Second Flash Quiz, and M7 Sleep Consolidation flywheel — powered by WebLLM (WebGPU), Groq LPU, or Instant Sim.
 - **ScrollVision AI — Classical Poetry & Video Scroll Explainer:** https://cosmosanalytics.github.io/CharleyAI/poetry_scroll_explainer.html
   - Pure-HTML scrolling multimodal vision gallery pre-loaded with 105 classical poetry artworks + 25 animated short videos (separated via All / Images / Videos tabs) plus drag-and-drop support for local images and videos (4-keyframe extraction + 2×2 WebGPU storyboard + Read Aloud TTS), powered by WebLLM (`Phi-3.5-vision`) or Groq LPU (`llama-4-scout` / `llama-4-maverick`).
 - **M8: Agent Creation FSM Simulator (The Artificial Brain — FSM 8):** https://cosmosanalytics.github.io/CharleyAI/fsm8_agent_creation.html
