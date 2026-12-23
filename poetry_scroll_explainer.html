@@ -936,6 +936,25 @@ const PRELOADED_SCENES = [
   }
 ];
 
+const GITHUB_PAGES_BASE = "https://cosmosanalytics.github.io/CharleyAI/";
+const GITHUB_RAW_BASE = "https://raw.githubusercontent.com/cosmosanalytics/CharleyAI/main/";
+const IS_GITHUB_PAGES = typeof location !== "undefined" && location.hostname.endsWith("github.io");
+
+function resolveMediaSrc(src) {
+  if (!src || /^(https?:|blob:|data:)/i.test(src)) return src;
+  return IS_GITHUB_PAGES ? src : (GITHUB_PAGES_BASE + src);
+}
+
+function fallbackMediaSrc(relSrc) {
+  if (!relSrc || /^(https?:|blob:|data:)/i.test(relSrc)) return "";
+  return GITHUB_RAW_BASE + relSrc;
+}
+
+window.__imgFallback = (el) => {
+  const fb = el.dataset.fallback;
+  if (fb && el.src !== fb) { el.dataset.fallback = ""; el.src = fb; }
+};
+
 const app = {
   engine: "curated", // 'curated' | 'groq' | 'webllm'
   webllmEngine: null,
@@ -1164,7 +1183,7 @@ function renderGallery() {
   // Thumbnail rail
   $("#thumb-rail").innerHTML = filtered.map((it, idx) => `
     <button class="thumb-btn ${idx === app.activeIdx ? "active" : ""}" data-jump="${it.id}" title="${esc(it.title)}">
-      ${it.type === "video" ? `<video src="${it.src}" muted playsinline></video>` : `<img src="${it.src}" loading="lazy" alt="${esc(it.title)}" />`}
+      ${it.type === "video" ? `<video src="${it.src}" muted playsinline></video>` : `<img src="${it.src}" data-fallback="${esc(it.fallback || "")}" onerror="window.__imgFallback(this)" loading="lazy" alt="${esc(it.title)}" />`}
       <span class="thumb-num">${idx + 1}</span>
     </button>
   `).join("");
@@ -1182,7 +1201,7 @@ function renderGallery() {
         <span class="media-badge">#${idx + 1} · ${it.type === "video" ? "VIDEO" : "IMAGE"}</span>
         ${it.type === "video"
           ? `<video src="${it.src}" controls muted loop playsinline preload="metadata"></video>`
-          : `<img src="${it.src}" loading="lazy" alt="${esc(it.title)}" />`}
+          : `<img src="${it.src}" data-fallback="${esc(it.fallback || "")}" onerror="window.__imgFallback(this)" loading="lazy" alt="${esc(it.title)}" />`}
       </div>
       <div class="explain-pane">
         <h2 class="poem-title">${esc(it.title)}</h2>
@@ -1331,7 +1350,13 @@ window.addEventListener("dragleave", e => { if (e.target === $("#drop-overlay"))
 window.addEventListener("drop", e => { e.preventDefault(); $("#drop-overlay").classList.remove("visible"); addLocalFiles(e.dataTransfer.files); });
 
 const sk = localStorage.getItem("ab_groq_key"); if (sk) $("#groq-key").value = sk;
-app.items = PRELOADED_SCENES.map(s => ({ ...s, explanation: s.curated, meta: "Curated Bilingual Guide · Instant" }));
+app.items = PRELOADED_SCENES.map(s => ({
+  ...s,
+  src: resolveMediaSrc(s.src),
+  fallback: fallbackMediaSrc(s.src),
+  explanation: s.curated,
+  meta: "Curated Bilingual Guide · Instant"
+}));
 detectWebGPU();
 renderGallery();
 </script>
