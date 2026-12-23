@@ -230,11 +230,11 @@
       <div class="brand-badge">诗</div>
       <div>
         <h1>ScrollVision AI · Poetry &amp; Video Scroll Explainer</h1>
-        <p>Scroll 105 Classical Poetry Artworks &amp; 10 Animated Videos + Drop Local Media — Powered by WebLLM (WebGPU) &amp; Groq LPU Vision</p>
+        <p>Scroll 105 Classical Poetry Artworks &amp; 15 Animated Videos + Drop Local Media — Powered by WebLLM (WebGPU) &amp; Groq LPU Vision</p>
       </div>
     </div>
     <div class="top-actions">
-      <span id="active-counter" class="pill pill-info mono">1 / 115</span>
+      <span id="active-counter" class="pill pill-info mono">1 / 120</span>
       <span id="gpu-badge" class="pill pill-neutral">Checking WebGPU…</span>
       <label class="btn btn-primary btn-sm" style="cursor:pointer;">
         + Add Images / Videos
@@ -256,7 +256,7 @@
     </div>
 
     <div class="engine-fields" id="panel-curated">
-      <span class="pill pill-ok">105 Classical Poetry Artworks + 10 Animated Videos pre-analyzed (EN + 中文) · Switch to Groq LPU or WebGPU for live vision inference on any image or clip</span>
+      <span class="pill pill-ok">105 Classical Poetry Artworks + 15 Animated Videos pre-analyzed (EN + 中文) · Switch to Groq LPU or WebGPU for live vision inference on any image or clip</span>
     </div>
 
     <div class="engine-fields hidden" id="panel-groq">
@@ -291,9 +291,9 @@
   <section class="controls-bar">
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
       <div class="seg-control" id="media-tabs" role="tablist" aria-label="Filter by media type">
-        <button class="media-tab active" data-media="all" role="tab" aria-selected="true">All <span class="tab-count" id="count-all">115</span></button>
+        <button class="media-tab active" data-media="all" role="tab" aria-selected="true">All <span class="tab-count" id="count-all">120</span></button>
         <button class="media-tab" data-media="image" role="tab" aria-selected="false">🖼 Images <span class="tab-count" id="count-image">105</span></button>
-        <button class="media-tab" data-media="video" role="tab" aria-selected="false">🎬 Videos <span class="tab-count" id="count-video">10</span></button>
+        <button class="media-tab" data-media="video" role="tab" aria-selected="false">🎬 Videos <span class="tab-count" id="count-video">15</span></button>
       </div>
       <input type="text" id="search-input" placeholder="Filter by poem, poet, or scene…" style="width:190px;" />
       <select id="style-select" title="AI Prompt Style">
@@ -1017,6 +1017,36 @@ const PRELOADED_SCENES = [
     title: "Stepping Through the Courtyard Wall Into Full Spring Splendor",
     verse: "满园春色关不住 · 留连戏蝶时时舞 (Courtyard Doorway & Blooming Garden)",
     curated: "A celadon-robed lady watches monarch butterflies dance beside a whitewashed courtyard wall before the camera glides smoothly through the stone portal into an abundant spring sanctuary bursting with pink peach blossoms, snow-white magnolias, vibrant azaleas, and gently drifting petals."
+  },
+  {
+    id: "video_11", type: "video", src: "poetry_videos/video_11.mp4",
+    title: "Koi Carp Gliding Beneath Rain-Dappled Bamboo & Lotus Blossoms",
+    verse: "鱼戏莲叶间 · 雨打青竹荷塘 — 汉乐府《江南》意境",
+    curated: "Gentle rain rings across an emerald lotus pond framed by dewy bamboo leaves, curved wooden walkways, and a classical lakeside pavilion as bright orange-and-white koi carp weave gracefully between pink lotus pads toward a mist-shrouded stone arch bridge."
+  },
+  {
+    id: "video_12", type: "video", src: "poetry_videos/video_12.mp4",
+    title: "Poet's Dawn Walk Along the Willow Bank Beneath a Waning Moon",
+    verse: "今宵酒醒何处？杨柳岸，晓风残月 — 柳永《雨霖铃》",
+    curated: "Dressed in blue Song Dynasty robes with a traveler's satchel, a bearded poet recites softly beneath trailing riverbank willows and a slender crescent moon, his cloth-shod footsteps tracing the damp dawn trail beside fog-blanketed river skiffs."
+  },
+  {
+    id: "video_13", type: "video", src: "poetry_videos/video_13.mp4",
+    title: "Spring River in the Flower Moon Night & Sea-Rising Full Moon",
+    verse: "春江潮水连海平，海上明月共潮生 — 张若虚《春江花月夜》",
+    curated: "A radiant golden full moon rises straight above the shimmering sea while lantern-lit wooden boats glide down a winding blossom-lined river; the camera sweeps past frost-bright white spring boughs shedding luminous petals across moonlit water."
+  },
+  {
+    id: "video_14", type: "video", src: "poetry_videos/video_14.mp4",
+    title: "Song Scholar Gazing at the Waning Moon Over Misty Willow Waters",
+    verse: "杨柳岸，晓风残月 — 柳永《雨霖铃》（远眺版）",
+    curated: "An evocative alternate cut of the blue-robed Song scholar pausing beneath swaying willow curtains along the misty riverbank, gazing pensively up at the fading crescent moon as soft rose-gold dawn light warms the quiet horizon."
+  },
+  {
+    id: "video_15", type: "video", src: "poetry_videos/video_15.mp4",
+    title: "Golden Songbird Launching from Peach Blossoms Over the Pavilion River",
+    verse: "自在娇莺恰恰啼 · 两个黄鹂鸣翠柳 (Painted Spring River & Songbird)",
+    curated: "Opening on a warm lantern-lit riverside pavilion, weeping willows, and stone arch bridge in traditional ink-and-color animation, the shot closes in on a vivid yellow-and-black songbird perched on a blooming peach branch before it takes flight in a shower of drifting pink petals."
   }
 ];
 
