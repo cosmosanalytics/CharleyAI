@@ -230,11 +230,11 @@
       <div class="brand-badge">诗</div>
       <div>
         <h1>ScrollVision AI · Poetry &amp; Video Scroll Explainer</h1>
-        <p>Scroll 105 Classical Poetry Artworks &amp; 15 Animated Videos + Drop Local Media — Powered by WebLLM (WebGPU) &amp; Groq LPU Vision</p>
+        <p>Scroll 105 Classical Poetry Artworks &amp; 20 Animated Videos + Drop Local Media — Powered by WebLLM (WebGPU) &amp; Groq LPU Vision</p>
       </div>
     </div>
     <div class="top-actions">
-      <span id="active-counter" class="pill pill-info mono">1 / 120</span>
+      <span id="active-counter" class="pill pill-info mono">1 / 125</span>
       <span id="gpu-badge" class="pill pill-neutral">Checking WebGPU…</span>
       <label class="btn btn-primary btn-sm" style="cursor:pointer;">
         + Add Images / Videos
@@ -256,7 +256,7 @@
     </div>
 
     <div class="engine-fields" id="panel-curated">
-      <span class="pill pill-ok">105 Classical Poetry Artworks + 15 Animated Videos pre-analyzed (EN + 中文) · Switch to Groq LPU or WebGPU for live vision inference on any image or clip</span>
+      <span class="pill pill-ok">105 Classical Poetry Artworks + 20 Animated Videos pre-analyzed (EN + 中文) · Switch to Groq LPU or WebGPU for live vision inference on any image or clip</span>
     </div>
 
     <div class="engine-fields hidden" id="panel-groq">
@@ -291,9 +291,9 @@
   <section class="controls-bar">
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
       <div class="seg-control" id="media-tabs" role="tablist" aria-label="Filter by media type">
-        <button class="media-tab active" data-media="all" role="tab" aria-selected="true">All <span class="tab-count" id="count-all">120</span></button>
+        <button class="media-tab active" data-media="all" role="tab" aria-selected="true">All <span class="tab-count" id="count-all">125</span></button>
         <button class="media-tab" data-media="image" role="tab" aria-selected="false">🖼 Images <span class="tab-count" id="count-image">105</span></button>
-        <button class="media-tab" data-media="video" role="tab" aria-selected="false">🎬 Videos <span class="tab-count" id="count-video">15</span></button>
+        <button class="media-tab" data-media="video" role="tab" aria-selected="false">🎬 Videos <span class="tab-count" id="count-video">20</span></button>
       </div>
       <input type="text" id="search-input" placeholder="Filter by poem, poet, or scene…" style="width:190px;" />
       <select id="style-select" title="AI Prompt Style">
@@ -1047,6 +1047,36 @@ const PRELOADED_SCENES = [
     title: "Golden Songbird Launching from Peach Blossoms Over the Pavilion River",
     verse: "自在娇莺恰恰啼 · 两个黄鹂鸣翠柳 (Painted Spring River & Songbird)",
     curated: "Opening on a warm lantern-lit riverside pavilion, weeping willows, and stone arch bridge in traditional ink-and-color animation, the shot closes in on a vivid yellow-and-black songbird perched on a blooming peach branch before it takes flight in a shower of drifting pink petals."
+  },
+  {
+    id: "video_16", type: "video", src: "poetry_videos/video_16.mp4",
+    title: "Lone Boatman Sculling Across a Misty Karst Mountain Lake",
+    verse: "孤舟蓑笠翁 · 山色空蒙雨亦奇 (Misty Karst Peaks & Woven-Canopy Skiff)",
+    curated: "A solitary figure in a conical bamboo hat and dark robes gently sculls a woven-canopy wooden skiff across glassy blue-green waters, gliding past gnarled shoreline pines toward mist-wrapped karst spires and a distant hilltop pavilion in tranquil shan-shui motion."
+  },
+  {
+    id: "video_17", type: "video", src: "poetry_videos/video_17.mp4",
+    title: "Falling Pear Blossoms & Liquid Moonlight in a Quiet Courtyard",
+    verse: "梨花院落溶溶月，柳絮池塘淡淡风 — 晏殊《寓意》",
+    curated: "Snow-white pear petals drift silently through silver moonlight into a stone courtyard pond, sending gentle ripples across the moon's reflection while swaying willows and an empty timber pavilion embody Yan Shu's crystalline stillness."
+  },
+  {
+    id: "video_18", type: "video", src: "poetry_videos/video_18.mp4",
+    title: "Golden Sea Sunset & Silhouetted Fishing Boats in a Rocky Cove",
+    verse: "渔舟唱晚，响穷彭蠡之滨 · 夕阳无限好 (Amber Sunset Cove)",
+    curated: "A blazing sunset pours molten gold across a tranquil rocky bay framed by cliffside pavilions as silhouetted fishing boats row calmly through shimmering ripples, cutting to frothy golden swells washing smoothly over dark coastal stones."
+  },
+  {
+    id: "video_19", type: "video", src: "poetry_videos/video_19.mp4",
+    title: "Jagged Crags Piercing Storm Skies & Crashing Thousand-Snow Waves",
+    verse: "乱石穿空，惊涛拍岸，卷起千堆雪 — 苏轼《念奴娇·赤壁怀古》",
+    curated: "Towering sea stacks spear brooding storm clouds while thunderous emerald breakers slam violently against dark cliffs, hurling dramatic plumes of white spray into the air as seabirds wheel through shafts of silver light — capturing Su Shi's epic grandeur."
+  },
+  {
+    id: "video_20", type: "video", src: "poetry_videos/video_20.mp4",
+    title: "Boundless Falling Autumn Leaves & Endless Rolling Yangtze Waves",
+    verse: "无边落木萧萧下，不尽长江滚滚来 — 杜甫《登高》",
+    curated: "Brisk autumn gusts sweep endless clouds of golden-brown leaves from gnarled cliffside trees down across foaming, surging river currents as distant vessels travel along the mighty misty valley — vividly animating Du Fu's timeless couplet."
   }
 ];
 
