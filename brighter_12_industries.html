@@ -20,8 +20,8 @@
     --jade-bg: #ecfdf5;
     --crimson: #dc2626;
     --crimson-bg: #fef2f2;
-    --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
-    --radius: 14px;
+    --shadow: 0 6px 24px rgba(15, 23, 42, 0.08);
+    --radius: 16px;
     --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   }
   [data-theme="dark"] {
@@ -39,7 +39,7 @@
     --jade-bg: rgba(16,185,129,0.16);
     --crimson: #f87171;
     --crimson-bg: rgba(239,68,68,0.16);
-    --shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+    --shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -59,18 +59,28 @@
   .brand-orb {
     width: 38px; height: 38px; border-radius: 11px;
     background: linear-gradient(135deg, #1d4ed8, #0d9488 60%, #dc2626);
-    color: #fff; font-size: 19px; font-weight: 900; display: grid; place-items: center;
+    color: #fff; font-size: 18px; font-weight: 900; display: grid; place-items: center;
   }
   .brand h1 { font-size: 16.5px; font-weight: 850; letter-spacing: -0.2px; }
   .brand p { font-size: 11.4px; color: var(--text-muted); }
 
-  .controls {
+  .selector-bar {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-    gap: 8px; padding: 8px 18px; border-top: 1px solid var(--border); background: var(--bg-soft);
+    gap: 10px; padding: 10px 18px; border-top: 1px solid var(--border); background: var(--bg-soft);
   }
+  .select-group {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex: 1;
+  }
+  .select-group label { font-size: 12px; font-weight: 800; color: var(--text-muted); }
+  select {
+    background: var(--bg-elev); color: var(--text); border: 1.5px solid var(--accent);
+    border-radius: 10px; padding: 7px 12px; font-size: 13.5px; font-weight: 700;
+    outline: none; min-width: 270px; max-width: 100%; cursor: pointer;
+  }
+
   .btn {
     border: 1px solid var(--border-strong); background: var(--bg-elev); color: var(--text);
-    padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700;
+    padding: 7px 13px; border-radius: 9px; font-size: 12.2px; font-weight: 700;
     cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
     transition: all 0.14s; white-space: nowrap; text-decoration: none;
   }
@@ -78,51 +88,62 @@
   .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
   .btn-jade { background: var(--jade); border-color: var(--jade); color: #fff; }
   .btn-crimson { background: var(--crimson); border-color: var(--crimson); color: #fff; }
-  .btn-sm { padding: 4px 9px; font-size: 11.4px; }
+  .btn-sm { padding: 5px 10px; font-size: 11.6px; }
 
   .pill {
-    display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px;
-    font-size: 11px; font-weight: 700; background: var(--accent-bg); color: var(--accent);
+    display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px;
+    font-size: 11.2px; font-weight: 700; background: var(--accent-bg); color: var(--accent);
     border: 1px solid rgba(37,99,235,0.28);
   }
   .pill-ok { background: var(--jade-bg); color: var(--jade); border-color: rgba(5,150,105,0.3); }
 
-  .rail {
-    display: flex; gap: 6px; overflow-x: auto; padding: 8px 18px;
-    background: var(--bg-elev); border-top: 1px solid var(--border);
-  }
-  .rail-btn {
-    flex: 0 0 auto; border: 1.5px solid var(--border); background: var(--bg-soft); color: var(--text);
-    padding: 5px 11px; border-radius: 999px; font-size: 11.6px; font-weight: 700; cursor: pointer;
-    white-space: nowrap; transition: all 0.14s;
-  }
-  .rail-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 20px 18px 42px; }
 
-  .wrap { max-width: 1180px; margin: 0 auto; padding: 18px; }
-  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
-  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
-
-  .vid-card {
-    background: var(--bg-elev); border: 1.5px solid var(--border); border-radius: var(--radius);
-    overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column;
-    transition: border-color 0.2s, transform 0.2s;
+  /* Single Spotlight Video Card */
+  .spotlight {
+    background: var(--bg-elev); border: 1.5px solid var(--border);
+    border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow);
   }
-  .vid-card.playing { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37,99,235,0.18); }
   .stage { position: relative; background: #0f172a; aspect-ratio: 16 / 9; }
-  .stage video { width: 100%; height: 100%; display: block; object-fit: cover; }
+  .stage video { width: 100%; height: 100%; display: block; object-fit: contain; background: #0f172a; }
   .num-badge {
-    position: absolute; top: 9px; left: 9px; z-index: 2;
-    background: rgba(15,23,42,0.78); color: #fff; font-family: var(--mono);
-    font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 99px;
+    position: absolute; top: 12px; left: 12px; z-index: 2;
+    background: rgba(15,23,42,0.82); color: #fff; font-family: var(--mono);
+    font-size: 12px; font-weight: 800; padding: 4px 11px; border-radius: 99px;
   }
-  .body { padding: 13px 15px; display: flex; flex-direction: column; gap: 7px; flex: 1; }
-  .body h2 { font-size: 15.5px; font-weight: 850; }
-  .paths { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-muted); }
-  .paths strong { color: var(--text); }
+
+  .body { padding: 16px 20px 18px; display: flex; flex-direction: column; gap: 11px; }
+  .title-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .title-row h2 { font-size: 20px; font-weight: 850; }
+
+  .paths-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 680px) { .paths-grid { grid-template-columns: 1fr; } }
+  .path-box {
+    border-radius: 11px; padding: 11px 13px; border: 1.4px solid var(--border);
+    font-size: 12.6px; line-height: 1.45;
+  }
+  .pb-1 { background: var(--crimson-bg); border-color: rgba(220,38,38,0.28); }
+  .pb-2 { background: var(--accent-bg); border-color: rgba(37,99,235,0.28); }
+  .pb-k { font-size: 10.4px; font-weight: 850; text-transform: uppercase; letter-spacing: 0.7px; margin-bottom: 3px; }
+  .pb-1 .pb-k { color: var(--crimson); }
+  .pb-2 .pb-k { color: var(--accent); }
+
   .foot {
-    margin-top: auto; padding-top: 8px; border-top: 1px solid var(--border);
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding-top: 10px; border-top: 1px solid var(--border);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
   }
+
+  /* Quick Industry Chips Underneath */
+  .quick-chips {
+    display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; justify-content: center;
+  }
+  .qchip {
+    border: 1.4px solid var(--border); background: var(--bg-elev); color: var(--text);
+    padding: 5px 11px; border-radius: 999px; font-size: 11.8px; font-weight: 700;
+    cursor: pointer; transition: all 0.14s;
+  }
+  .qchip:hover { border-color: var(--accent); }
+  .qchip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
   .mono { font-family: var(--mono); }
 </style>
 </head>
@@ -133,32 +154,66 @@
     <div class="brand">
       <div class="brand-orb">12</div>
       <div>
-        <h1>BRIGHTER Across 12 Industries &middot; 10-Second Agent OS Explainers</h1>
-        <p>One Two-Path Artificial Brain paradigm (Path 1: Safety M2&middot;M3&middot;M4 + Path 2: Growth M8&rarr;M6&rarr;M1&rarr;M5&rarr;M7) &mdash; tailored to 12 industries</p>
+        <h1>BRIGHTER Across 12 Industries &middot; 10-Second Video Showcase</h1>
+        <p>Select any industry to watch its 10-second Two-Path Agent OS explainer (Path 1: Safety M2&middot;M3&middot;M4 + Path 2: Growth M8&rarr;M6&rarr;M1&rarr;M5&rarr;M7)</p>
       </div>
     </div>
     <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;">
-      <span class="pill pill-ok">12 HD Clips &middot; 10s Each</span>
       <a class="btn btn-sm" href="index.html">&larr; All Apps</a>
       <button class="btn btn-sm" id="btn-theme">☀ / ☾</button>
     </div>
   </div>
-  <div class="controls">
-    <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;">
-      <button class="btn btn-jade" id="btn-play-all">▶ Auto-Play All 12 (2-Min Reel)</button>
-      <button class="btn" id="btn-mute-all">🔊 Sound: On</button>
-      <span id="now-playing" class="pill mono">Ready · 12 Videos</span>
+
+  <div class="selector-bar">
+    <div class="select-group">
+      <label for="industry-select">Choose Industry:</label>
+      <select id="industry-select"></select>
+      <button class="btn btn-sm" id="btn-prev">&larr; Prev</button>
+      <button class="btn btn-sm" id="btn-next">Next &rarr;</button>
     </div>
-    <div style="display:flex;gap:7px;flex-wrap:wrap;">
-      <a class="btn btn-primary btn-sm" href="brighter_agent_os.html">🧠 Open BRIGHTER OS</a>
-      <a class="btn btn-sm" href="brain_mirror_simulator.html">🧬 Open MindMirror</a>
+    <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;">
+      <button class="btn btn-jade btn-sm" id="btn-play-all">▶ Auto-Play All 12</button>
+      <button class="btn btn-sm" id="btn-mute">🔊 Sound: On</button>
+      <span id="counter-pill" class="pill mono">1 / 12</span>
     </div>
   </div>
-  <div class="rail" id="rail"></div>
 </div>
 
 <main class="wrap">
-  <div class="grid" id="grid"></div>
+  <article class="spotlight">
+    <div class="stage">
+      <span class="num-badge" id="vid-badge">#01 / 12 · 10s HD</span>
+      <video id="main-video" controls playsinline preload="metadata"></video>
+    </div>
+    <div class="body">
+      <div class="title-row">
+        <h2 id="vid-title">🎓 1. Education &amp; Lifelong Learning</h2>
+        <span class="pill pill-ok">Two-Path BRIGHTER</span>
+      </div>
+      <div class="paths-grid">
+        <div class="path-box pb-1">
+          <div class="pb-k">Path 1 &bull; Safety Shields (M2 &middot; M3 &middot; M4)</div>
+          <div id="vid-p1"></div>
+        </div>
+        <div class="path-box pb-2">
+          <div class="pb-k">Path 2 &bull; Growth &amp; Scaling (M8 &rarr; M6 &rarr; M1 &rarr; M5 &rarr; M7)</div>
+          <div id="vid-p2"></div>
+        </div>
+      </div>
+      <div class="foot">
+        <div style="display:flex;gap:7px;flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" id="btn-replay">↻ Replay Clip</button>
+          <a class="btn btn-sm" id="btn-download" download>↓ Download MP4</a>
+        </div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;">
+          <a class="btn btn-sm" href="brighter_agent_os.html">🧠 BRIGHTER OS</a>
+          <a class="btn btn-sm" href="brain_mirror_simulator.html">🧬 MindMirror</a>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <div class="quick-chips" id="quick-chips"></div>
 </main>
 
 <script type="module">
@@ -170,11 +225,6 @@ const GH_PAGES = "https://cosmosanalytics.github.io/CharleyAI/";
 const GH_RAW   = "https://raw.githubusercontent.com/cosmosanalytics/CharleyAI/main/";
 const ON_GHP   = typeof location !== "undefined" && location.hostname.endsWith("github.io");
 const resolveSrc = rel => ON_GHP ? rel : (GH_PAGES + rel);
-
-window.__vidFallback = (el) => {
-  const fb = el.dataset.fallback;
-  if (fb && el.src !== fb) { el.dataset.fallback = ""; el.src = fb; }
-};
 
 const VIDEOS = [
   { id:1,  icon:"🎓", name:"Education & Lifelong Learning", file:"industry_videos/01_Education_BRIGHTER_10s.mp4",
@@ -215,97 +265,86 @@ const VIDEOS = [
     p2:"M8 Eco Farm Stack → M6 Test Plot Rollback → M1 Season Checkpoints → M5 Drone+Soil+H2O → M7 Yield Upgrade" }
 ];
 
-let autoPlaylist = false;
-let mutedAll = false;
-let currentIdx = -1;
+let idx = 0;
+let autoPlayAll = false;
+let muted = false;
 
-$("#rail").innerHTML = VIDEOS.map((v, i) =>
-  `<button class="rail-btn" data-jump="${i}">${v.icon} ${v.id}. ${esc(v.name.split(" &")[0])}</button>`
+const sel = $("#industry-select");
+sel.innerHTML = VIDEOS.map((v, i) => `<option value="${i}">${v.icon} ${v.id}. ${esc(v.name)}</option>`).join("");
+
+$("#quick-chips").innerHTML = VIDEOS.map((v, i) =>
+  `<button class="qchip ${i === 0 ? "active" : ""}" data-idx="${i}">${v.icon} ${v.id}. ${esc(v.name.split(" &")[0])}</button>`
 ).join("");
 
-$("#grid").innerHTML = VIDEOS.map((v, i) => `
-  <article class="vid-card" id="vc-${i}">
-    <div class="stage">
-      <span class="num-badge">#${String(v.id).padStart(2,"0")} · 10s</span>
-      <video id="vid-${i}" src="${resolveSrc(v.file)}" data-fallback="${GH_RAW + v.file}" onerror="window.__vidFallback(this)" controls playsinline preload="metadata"></video>
-    </div>
-    <div class="body">
-      <h2>${v.icon} ${v.id}. ${esc(v.name)}</h2>
-      <div class="paths">
-        <div><strong>Path 1 (Safety):</strong> ${esc(v.p1)}</div>
-        <div><strong>Path 2 (Growth):</strong> ${esc(v.p2)}</div>
-      </div>
-      <div class="foot">
-        <button class="btn btn-primary btn-sm" data-play="${i}">▶ Play Clip</button>
-        <a class="btn btn-sm" href="${resolveSrc(v.file)}" download>↓ Download MP4</a>
-      </div>
-    </div>
-  </article>
-`).join("");
-
-function playAt(idx) {
-  $$("video").forEach((el, i) => {
-    if (i !== idx) el.pause();
-    $(`#vc-${i}`).classList.toggle("playing", i === idx);
-  });
-  $$(".rail-btn").forEach((b, i) => b.classList.toggle("active", i === idx));
-  currentIdx = idx;
-  const v = $(`#vid-${idx}`);
-  if (!v) return;
-  v.muted = mutedAll;
-  v.currentTime = 0;
-  $(`#vc-${idx}`).scrollIntoView({ behavior: "smooth", block: "center" });
-  v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
-  $("#now-playing").textContent = `Playing #${idx + 1}/12 · ${VIDEOS[idx].name}`;
-}
-
-VIDEOS.forEach((_, i) => {
-  const v = $(`#vid-${i}`);
-  v.addEventListener("play", () => {
-    $$("video").forEach((o, j) => { if (j !== i) o.pause(); $(`#vc-${j}`).classList.toggle("playing", j === i); });
-    $$(".rail-btn").forEach((b, j) => b.classList.toggle("active", j === i));
-    $("#now-playing").textContent = `Playing #${i + 1}/12 · ${VIDEOS[i].name}`;
-  });
-  v.addEventListener("ended", () => {
-    if (autoPlaylist) {
-      if (i + 1 < VIDEOS.length) playAt(i + 1);
-      else {
-        autoPlaylist = false;
-        $("#btn-play-all").textContent = "▶ Auto-Play All 12 (2-Min Reel)";
-        $("#btn-play-all").className = "btn btn-jade";
-        $("#now-playing").textContent = "Finished all 12 clips ✅";
-      }
-    }
-  });
-});
-
-$$("[data-play]").forEach(b => b.onclick = () => playAt(+b.dataset.play));
-$$("[data-jump]").forEach(b => b.onclick = () => playAt(+b.dataset.jump));
-
-$("#btn-play-all").onclick = () => {
-  if (autoPlaylist) {
-    autoPlaylist = false;
-    $$("video").forEach(v => v.pause());
-    $("#btn-play-all").textContent = "▶ Auto-Play All 12 (2-Min Reel)";
-    $("#btn-play-all").className = "btn btn-jade";
-    $("#now-playing").textContent = "Paused";
-    return;
-  }
-  autoPlaylist = true;
-  $("#btn-play-all").textContent = "■ Stop 12-Video Reel";
-  $("#btn-play-all").className = "btn btn-crimson";
-  playAt(0);
+const vidEl = $("#main-video");
+vidEl.onerror = () => {
+  const fb = vidEl.dataset.fallback;
+  if (fb && vidEl.src !== fb) { vidEl.dataset.fallback = ""; vidEl.src = fb; }
 };
 
-$("#btn-mute-all").onclick = () => {
-  mutedAll = !mutedAll;
-  $$("video").forEach(v => v.muted = mutedAll);
-  $("#btn-mute-all").textContent = mutedAll ? "🔇 Sound: Muted" : "🔊 Sound: On";
+function showVideo(newIdx, shouldPlay = false) {
+  idx = (newIdx + VIDEOS.length) % VIDEOS.length;
+  const v = VIDEOS[idx];
+  sel.value = String(idx);
+  $("#counter-pill").textContent = `${v.id} / ${VIDEOS.length}`;
+  $("#vid-badge").textContent = `#${String(v.id).padStart(2,"0")} / 12 · 10s HD`;
+  $("#vid-title").textContent = `${v.icon} ${v.id}. ${v.name}`;
+  $("#vid-p1").textContent = v.p1;
+  $("#vid-p2").textContent = v.p2;
+  $("#btn-download").href = resolveSrc(v.file);
+  $$(".qchip").forEach((c, i) => c.classList.toggle("active", i === idx));
+
+  vidEl.dataset.fallback = GH_RAW + v.file;
+  vidEl.src = resolveSrc(v.file);
+  vidEl.muted = muted;
+  vidEl.load();
+  if (shouldPlay) {
+    vidEl.play().catch(() => { vidEl.muted = true; vidEl.play().catch(() => {}); });
+  }
+}
+
+sel.onchange = () => showVideo(+sel.value, true);
+$$(".qchip").forEach(c => c.onclick = () => showVideo(+c.dataset.idx, true));
+$("#btn-prev").onclick = () => showVideo(idx - 1, true);
+$("#btn-next").onclick = () => showVideo(idx + 1, true);
+$("#btn-replay").onclick = () => { vidEl.currentTime = 0; vidEl.play().catch(() => {}); };
+
+vidEl.addEventListener("ended", () => {
+  if (autoPlayAll) {
+    if (idx + 1 < VIDEOS.length) showVideo(idx + 1, true);
+    else {
+      autoPlayAll = false;
+      $("#btn-play-all").textContent = "▶ Auto-Play All 12";
+      $("#btn-play-all").className = "btn btn-jade btn-sm";
+    }
+  }
+});
+
+$("#btn-play-all").onclick = () => {
+  if (autoPlayAll) {
+    autoPlayAll = false;
+    vidEl.pause();
+    $("#btn-play-all").textContent = "▶ Auto-Play All 12";
+    $("#btn-play-all").className = "btn btn-jade btn-sm";
+    return;
+  }
+  autoPlayAll = true;
+  $("#btn-play-all").textContent = "■ Stop Auto-Play";
+  $("#btn-play-all").className = "btn btn-crimson btn-sm";
+  showVideo(0, true);
+};
+
+$("#btn-mute").onclick = () => {
+  muted = !muted;
+  vidEl.muted = muted;
+  $("#btn-mute").textContent = muted ? "🔇 Sound: Muted" : "🔊 Sound: On";
 };
 
 $("#btn-theme").onclick = () => {
   document.documentElement.setAttribute("data-theme", document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
 };
+
+showVideo(0, false);
 </script>
 </body>
 </html>
