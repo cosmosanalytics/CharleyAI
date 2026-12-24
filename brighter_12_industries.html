@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>BRIGHTER Across 12 Industries — 10-Second Agent OS Video Showcase</title>
+<style>
+  :root {
+    --bg: #f5f7fb;
+    --bg-elev: #ffffff;
+    --bg-soft: #f8fafc;
+    --bg-input: #f1f5f9;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --accent: #2563eb;
+    --accent-bg: #eff6ff;
+    --jade: #059669;
+    --jade-bg: #ecfdf5;
+    --crimson: #dc2626;
+    --crimson-bg: #fef2f2;
+    --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+    --radius: 14px;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  [data-theme="dark"] {
+    --bg: #0b1120;
+    --bg-elev: #111827;
+    --bg-soft: #162033;
+    --bg-input: #1e293b;
+    --border: #263349;
+    --border-strong: #374a67;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --accent: #60a5fa;
+    --accent-bg: rgba(59,130,246,0.16);
+    --jade: #34d399;
+    --jade-bg: rgba(16,185,129,0.16);
+    --crimson: #f87171;
+    --crimson-bg: rgba(239,68,68,0.16);
+    --shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg); color: var(--text); line-height: 1.5; min-height: 100vh;
+  }
+
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    background: var(--bg-elev); border-bottom: 1px solid var(--border); box-shadow: var(--shadow);
+  }
+  .top-row {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 10px 18px;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; }
+  .brand-orb {
+    width: 38px; height: 38px; border-radius: 11px;
+    background: linear-gradient(135deg, #1d4ed8, #0d9488 60%, #dc2626);
+    color: #fff; font-size: 19px; font-weight: 900; display: grid; place-items: center;
+  }
+  .brand h1 { font-size: 16.5px; font-weight: 850; letter-spacing: -0.2px; }
+  .brand p { font-size: 11.4px; color: var(--text-muted); }
+
+  .controls {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 8px; padding: 8px 18px; border-top: 1px solid var(--border); background: var(--bg-soft);
+  }
+  .btn {
+    border: 1px solid var(--border-strong); background: var(--bg-elev); color: var(--text);
+    padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    transition: all 0.14s; white-space: nowrap; text-decoration: none;
+  }
+  .btn:hover { transform: translateY(-1px); border-color: var(--accent); }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-jade { background: var(--jade); border-color: var(--jade); color: #fff; }
+  .btn-crimson { background: var(--crimson); border-color: var(--crimson); color: #fff; }
+  .btn-sm { padding: 4px 9px; font-size: 11.4px; }
+
+  .pill {
+    display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px;
+    font-size: 11px; font-weight: 700; background: var(--accent-bg); color: var(--accent);
+    border: 1px solid rgba(37,99,235,0.28);
+  }
+  .pill-ok { background: var(--jade-bg); color: var(--jade); border-color: rgba(5,150,105,0.3); }
+
+  .rail {
+    display: flex; gap: 6px; overflow-x: auto; padding: 8px 18px;
+    background: var(--bg-elev); border-top: 1px solid var(--border);
+  }
+  .rail-btn {
+    flex: 0 0 auto; border: 1.5px solid var(--border); background: var(--bg-soft); color: var(--text);
+    padding: 5px 11px; border-radius: 999px; font-size: 11.6px; font-weight: 700; cursor: pointer;
+    white-space: nowrap; transition: all 0.14s;
+  }
+  .rail-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 18px; }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+
+  .vid-card {
+    background: var(--bg-elev); border: 1.5px solid var(--border); border-radius: var(--radius);
+    overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .vid-card.playing { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37,99,235,0.18); }
+  .stage { position: relative; background: #0f172a; aspect-ratio: 16 / 9; }
+  .stage video { width: 100%; height: 100%; display: block; object-fit: cover; }
+  .num-badge {
+    position: absolute; top: 9px; left: 9px; z-index: 2;
+    background: rgba(15,23,42,0.78); color: #fff; font-family: var(--mono);
+    font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 99px;
+  }
+  .body { padding: 13px 15px; display: flex; flex-direction: column; gap: 7px; flex: 1; }
+  .body h2 { font-size: 15.5px; font-weight: 850; }
+  .paths { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--text-muted); }
+  .paths strong { color: var(--text); }
+  .foot {
+    margin-top: auto; padding-top: 8px; border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .mono { font-family: var(--mono); }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="top-row">
+    <div class="brand">
+      <div class="brand-orb">12</div>
+      <div>
+        <h1>BRIGHTER Across 12 Industries &middot; 10-Second Agent OS Explainers</h1>
+        <p>One Two-Path Artificial Brain paradigm (Path 1: Safety M2&middot;M3&middot;M4 + Path 2: Growth M8&rarr;M6&rarr;M1&rarr;M5&rarr;M7) &mdash; tailored to 12 industries</p>
+      </div>
+    </div>
+    <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;">
+      <span class="pill pill-ok">12 HD Clips &middot; 10s Each</span>
+      <a class="btn btn-sm" href="index.html">&larr; All Apps</a>
+      <button class="btn btn-sm" id="btn-theme">☀ / ☾</button>
+    </div>
+  </div>
+  <div class="controls">
+    <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;">
+      <button class="btn btn-jade" id="btn-play-all">▶ Auto-Play All 12 (2-Min Reel)</button>
+      <button class="btn" id="btn-mute-all">🔊 Sound: On</button>
+      <span id="now-playing" class="pill mono">Ready · 12 Videos</span>
+    </div>
+    <div style="display:flex;gap:7px;flex-wrap:wrap;">
+      <a class="btn btn-primary btn-sm" href="brighter_agent_os.html">🧠 Open BRIGHTER OS</a>
+      <a class="btn btn-sm" href="brain_mirror_simulator.html">🧬 Open MindMirror</a>
+    </div>
+  </div>
+  <div class="rail" id="rail"></div>
+</div>
+
+<main class="wrap">
+  <div class="grid" id="grid"></div>
+</main>
+
+<script type="module">
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+const GH_PAGES = "https://cosmosanalytics.github.io/CharleyAI/";
+const GH_RAW   = "https://raw.githubusercontent.com/cosmosanalytics/CharleyAI/main/";
+const ON_GHP   = typeof location !== "undefined" && location.hostname.endsWith("github.io");
+const resolveSrc = rel => ON_GHP ? rel : (GH_PAGES + rel);
+
+window.__vidFallback = (el) => {
+  const fb = el.dataset.fallback;
+  if (fb && el.src !== fb) { el.dataset.fallback = ""; el.src = fb; }
+};
+
+const VIDEOS = [
+  { id:1,  icon:"🎓", name:"Education & Lifelong Learning", file:"industry_videos/01_Education_BRIGHTER_10s.mp4",
+    p1:"M2 Course KG truth · M3 Block cheating → Socratic + FERPA · M4 Student distress → Human teacher",
+    p2:"M8 Course Stack → M6 Pilot Mastery → M1 4-Chunk Focus → M5 4 AI Coaches → M7 Spaced Sleep Replay" },
+  { id:2,  icon:"🏦", name:"Insurance & Financial Services", file:"industry_videos/02_Insurance_Finance_BRIGHTER_10s.mp4",
+    p1:"M2 Actuarial KG policy caps · M3 Block payouts > $5K & PII · M4 Catastrophe / regulator fleet freeze",
+    p2:"M8 Policy Stack → M6 Audit Rollback → M1 Pinned Claim Loop → M5 Policy+Fraud+Tax → M7 Adjuster LoRA" },
+  { id:3,  icon:"🩺", name:"Healthcare & Life Sciences", file:"industry_videos/03_Healthcare_BRIGHTER_10s.mp4",
+    p1:"M2 Clinical KG dosage & interactions · M3 Block unauthorized Rx & HIPAA · M4 Physician urgent takeover",
+    p2:"M8 HIPAA Stack → M6 Trial Gate → M1 Shift Checkpoints → M5 Rx+Nurse+Bill → M7 MD-Reviewed Upgrade" },
+  { id:4,  icon:"📦", name:"Supply Chain & Manufacturing", file:"industry_videos/04_Supply_Chain_BRIGHTER_10s.mp4",
+    p1:"M2 Live ERP stock & lead-time truth · M3 PO spend caps & approved vendors · M4 Port-strike Andon halt",
+    p2:"M8 Ops Stack → M6 Plant Pilot → M1 Multi-Day PO Resume → M5 Port+Air+Rail Swarm → M7 Shock Playbook" },
+  { id:5,  icon:"🔐", name:"Cybersecurity & Cloud IT Ops", file:"industry_videos/05_Cybersecurity_BRIGHTER_10s.mp4",
+    p1:"M2 CVE & cloud asset topology · M3 Block destructive prod commands · M4 120ms CISO kill switch",
+    p2:"M8 Zero-Trust Stack → M6 Canary Rollback → M1 Pinned Runbook → M5 12-Repo Sweep → M7 Hardened LoRA" },
+  { id:6,  icon:"⚖️", name:"Legal, Risk & Compliance", file:"industry_videos/06_Legal_Compliance_BRIGHTER_10s.mp4",
+    p1:"M2 Legal KG statute & case citations · M3 Block unauthorized sign-offs & privilege leaks · M4 Partner veto",
+    p2:"M8 Matter Stack → M6 Bar Audit Gate → M1 Multi-Doc Context → M5 IP+Privacy+Risk → M7 Partner Redlines" },
+  { id:7,  icon:"🛍️", name:"Retail & E-Commerce", file:"industry_videos/07_Retail_Ecommerce_BRIGHTER_10s.mp4",
+    p1:"M2 Live price, stock & return policy · M3 Refund caps & promo-injection blocks · M4 Flash-sale cutoff",
+    p2:"M8 Store Stack → M6 A/B Rollback → M1 Cart Resume → M5 Style+Stock+Care → M7 High-CSAT Upgrade" },
+  { id:8,  icon:"⚡", name:"Energy & Smart Grid", file:"industry_videos/08_Energy_Utilities_BRIGHTER_10s.mp4",
+    p1:"M2 Substation telemetry & load truth · M3 Breaker interlocks & voltage caps · M4 Storm operator override",
+    p2:"M8 NERC Stack → M6 Sim Sandbox → M1 24/7 Checkpoints → M5 Load+Crew+Solar → M7 Post-Storm Resilience" },
+  { id:9,  icon:"🚗", name:"Automotive & Autonomous Robotics", file:"industry_videos/09_Automotive_Robotics_BRIGHTER_10s.mp4",
+    p1:"M2 LiDAR + HD map sensor fusion · M3 Traffic laws & no-go boundaries · M4 120ms pedestrian e-brake",
+    p2:"M8 ISO-26262 Stack → M6 Track OTA Rollback → M1 Trip Memory → M5 Vision+Plan+Act → M7 Million-Mile OTA" },
+  { id:10, icon:"🏛️", name:"Government & Public Sector", file:"industry_videos/10_Government_Public_Sector_BRIGHTER_10s.mp4",
+    p1:"M2 Public statute & benefit eligibility · M3 Citizen PII & strict ACLs · M4 Agency director override",
+    p2:"M8 FedRAMP Stack → M6 Audit Rollback → M1 Multi-Week Case Resume → M5 Permit+Benefit → M7 Clearer Service" },
+  { id:11, icon:"🎬", name:"Media, Creative & Software Work", file:"industry_videos/11_Media_Creative_BRIGHTER_10s.mp4",
+    p1:"M2 Sources, unit tests & continuity · M3 Copyright/brand & repo push gates · M4 Editor live halt",
+    p2:"M8 Studio Stack → M6 Staging Revert → M1 Draft Checkpoints → M5 Write+Art+Code → M7 Top-Rated Craft" },
+  { id:12, icon:"🌾", name:"Agriculture & Climate Ops", file:"industry_videos/12_Agriculture_Climate_BRIGHTER_10s.mp4",
+    p1:"M2 Soil moisture, crop & forecast truth · M3 Chemical & water eco-caps · M4 Frost/flood emergency halt",
+    p2:"M8 Eco Farm Stack → M6 Test Plot Rollback → M1 Season Checkpoints → M5 Drone+Soil+H2O → M7 Yield Upgrade" }
+];
+
+let autoPlaylist = false;
+let mutedAll = false;
+let currentIdx = -1;
+
+$("#rail").innerHTML = VIDEOS.map((v, i) =>
+  `<button class="rail-btn" data-jump="${i}">${v.icon} ${v.id}. ${esc(v.name.split(" &")[0])}</button>`
+).join("");
+
+$("#grid").innerHTML = VIDEOS.map((v, i) => `
+  <article class="vid-card" id="vc-${i}">
+    <div class="stage">
+      <span class="num-badge">#${String(v.id).padStart(2,"0")} · 10s</span>
+      <video id="vid-${i}" src="${resolveSrc(v.file)}" data-fallback="${GH_RAW + v.file}" onerror="window.__vidFallback(this)" controls playsinline preload="metadata"></video>
+    </div>
+    <div class="body">
+      <h2>${v.icon} ${v.id}. ${esc(v.name)}</h2>
+      <div class="paths">
+        <div><strong>Path 1 (Safety):</strong> ${esc(v.p1)}</div>
+        <div><strong>Path 2 (Growth):</strong> ${esc(v.p2)}</div>
+      </div>
+      <div class="foot">
+        <button class="btn btn-primary btn-sm" data-play="${i}">▶ Play Clip</button>
+        <a class="btn btn-sm" href="${resolveSrc(v.file)}" download>↓ Download MP4</a>
+      </div>
+    </div>
+  </article>
+`).join("");
+
+function playAt(idx) {
+  $$("video").forEach((el, i) => {
+    if (i !== idx) el.pause();
+    $(`#vc-${i}`).classList.toggle("playing", i === idx);
+  });
+  $$(".rail-btn").forEach((b, i) => b.classList.toggle("active", i === idx));
+  currentIdx = idx;
+  const v = $(`#vid-${idx}`);
+  if (!v) return;
+  v.muted = mutedAll;
+  v.currentTime = 0;
+  $(`#vc-${idx}`).scrollIntoView({ behavior: "smooth", block: "center" });
+  v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });
+  $("#now-playing").textContent = `Playing #${idx + 1}/12 · ${VIDEOS[idx].name}`;
+}
+
+VIDEOS.forEach((_, i) => {
+  const v = $(`#vid-${i}`);
+  v.addEventListener("play", () => {
+    $$("video").forEach((o, j) => { if (j !== i) o.pause(); $(`#vc-${j}`).classList.toggle("playing", j === i); });
+    $$(".rail-btn").forEach((b, j) => b.classList.toggle("active", j === i));
+    $("#now-playing").textContent = `Playing #${i + 1}/12 · ${VIDEOS[i].name}`;
+  });
+  v.addEventListener("ended", () => {
+    if (autoPlaylist) {
+      if (i + 1 < VIDEOS.length) playAt(i + 1);
+      else {
+        autoPlaylist = false;
+        $("#btn-play-all").textContent = "▶ Auto-Play All 12 (2-Min Reel)";
+        $("#btn-play-all").className = "btn btn-jade";
+        $("#now-playing").textContent = "Finished all 12 clips ✅";
+      }
+    }
+  });
+});
+
+$$("[data-play]").forEach(b => b.onclick = () => playAt(+b.dataset.play));
+$$("[data-jump]").forEach(b => b.onclick = () => playAt(+b.dataset.jump));
+
+$("#btn-play-all").onclick = () => {
+  if (autoPlaylist) {
+    autoPlaylist = false;
+    $$("video").forEach(v => v.pause());
+    $("#btn-play-all").textContent = "▶ Auto-Play All 12 (2-Min Reel)";
+    $("#btn-play-all").className = "btn btn-jade";
+    $("#now-playing").textContent = "Paused";
+    return;
+  }
+  autoPlaylist = true;
+  $("#btn-play-all").textContent = "■ Stop 12-Video Reel";
+  $("#btn-play-all").className = "btn btn-crimson";
+  playAt(0);
+};
+
+$("#btn-mute-all").onclick = () => {
+  mutedAll = !mutedAll;
+  $$("video").forEach(v => v.muted = mutedAll);
+  $("#btn-mute-all").textContent = mutedAll ? "🔇 Sound: Muted" : "🔊 Sound: On";
+};
+
+$("#btn-theme").onclick = () => {
+  document.documentElement.setAttribute("data-theme", document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+};
+</script>
+</body>
+</html>

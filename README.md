@@ -4,6 +4,8 @@
 
 ## Live Apps (GitHub Pages)
 - **Portal (All Apps):** https://cosmosanalytics.github.io/CharleyAI/
+- **BRIGHTER Across 12 Industries — 10-Second Video Showcase:** https://cosmosanalytics.github.io/CharleyAI/brighter_12_industries.html
+  - Interactive showcase hosting all 12 custom 10-second HD (`1280×720`) explainer videos showing how Two-Path BRIGHTER (`M2·M3·M4` Safety Shields + `M8→M6→M1→M5→M7` Growth Loop) applies to Education, Insurance/Finance, Healthcare, Supply Chain, Cybersecurity, Legal, Retail, Energy, Automotive/Robotics, Government, Media/Creative, and Agriculture.
 - **MindMirror — Daily Human Brain ↔ Artificial Brain (BRIGHTER) Simulator:** https://cosmosanalytics.github.io/CharleyAI/brain_mirror_simulator.html
   - Interactive anatomical human brain map & daily-life simulator mapping 8 relatable everyday human brain moments (stopping an angry reply-all email, emergency braking, catching a calendar contradiction, cooking while talking, learning guitar, riding a bike on autopilot, working memory checkpoints, and REM sleep replay) 1-to-1 onto all 8 BRIGHTER Agent OS FSMs (`M1–M8`), plus a custom personal moment analyzer, 24-hour Brain Clock, Human Fatigue vs. AI Guardrails Stress Lab, and "Which Part Fired?" game — powered by WebLLM (WebGPU), Groq LPU, or Instant Sim.
 - **BRIGHTER OS — Interactive Artificial Brain Playground (All 8 FSMs):** https://cosmosanalytics.github.io/CharleyAI/brighter_agent_os.html
