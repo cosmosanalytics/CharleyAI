@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>AWS AI Agent Dev Tools — 10-Second Interactive UI Walkthroughs</title>
+<style>
+  :root {
+    --bg: #f5f7fb; --bg-elev: #ffffff; --bg-soft: #f8fafc; --border: #e2e8f0; --border-strong: #cbd5e1;
+    --text: #0f172a; --text-muted: #475569; --accent: #2563eb; --accent-bg: #eff6ff;
+    --jade: #059669; --jade-bg: #ecfdf5; --crimson: #dc2626; --gold: #d97706; --gold-bg: #fffbeb;
+    --shadow: 0 6px 24px rgba(15, 23, 42, 0.08); --radius: 16px;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  [data-theme="dark"] {
+    --bg: #0b1120; --bg-elev: #111827; --bg-soft: #162033; --border: #263349; --border-strong: #374a67;
+    --text: #f1f5f9; --text-muted: #94a3b8; --accent: #60a5fa; --accent-bg: rgba(59,130,246,0.16);
+    --jade: #34d399; --jade-bg: rgba(16,185,129,0.16); --crimson: #f87171; --gold: #fbbf24; --gold-bg: rgba(245,158,11,0.16);
+    --shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; min-height: 100vh; }
+
+  .topbar { position: sticky; top: 0; z-index: 30; background: var(--bg-elev); border-bottom: 1px solid var(--border); box-shadow: var(--shadow); }
+  .top-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 18px; }
+  .brand { display: flex; align-items: center; gap: 11px; }
+  .brand-orb { width: 38px; height: 38px; border-radius: 11px; background: linear-gradient(135deg, #f59e0b, #1d4ed8); color: #fff; font-size: 16px; font-weight: 900; display: grid; place-items: center; }
+  .brand h1 { font-size: 16.5px; font-weight: 850; }
+  .brand p { font-size: 11.4px; color: var(--text-muted); }
+
+  .selector-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 18px; border-top: 1px solid var(--border); background: var(--bg-soft); }
+  .select-group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex: 1; }
+  .select-group label { font-size: 12px; font-weight: 800; color: var(--text-muted); }
+  select { background: var(--bg-elev); color: var(--text); border: 1.5px solid var(--accent); border-radius: 10px; padding: 7px 12px; font-size: 13.5px; font-weight: 700; outline: none; min-width: 280px; max-width: 100%; cursor: pointer; }
+
+  .btn { border: 1px solid var(--border-strong); background: var(--bg-elev); color: var(--text); padding: 7px 13px; border-radius: 9px; font-size: 12.2px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.14s; white-space: nowrap; text-decoration: none; }
+  .btn:hover { transform: translateY(-1px); border-color: var(--accent); }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-jade { background: var(--jade); border-color: var(--jade); color: #fff; }
+  .btn-crimson { background: var(--crimson); border-color: var(--crimson); color: #fff; }
+  .btn-sm { padding: 5px 10px; font-size: 11.6px; }
+  .pill { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; font-size: 11.2px; font-weight: 700; background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(37,99,235,0.28); }
+  .pill-gold { background: var(--gold-bg); color: var(--gold); border-color: rgba(217,119,6,0.3); }
+
+  .wrap { max-width: 920px; margin: 0 auto; padding: 20px 18px 42px; }
+  .spotlight { background: var(--bg-elev); border: 1.5px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+  .stage { position: relative; background: #0f172a; aspect-ratio: 16 / 9; }
+  .stage video { width: 100%; height: 100%; display: block; object-fit: contain; background: #0f172a; }
+  .num-badge { position: absolute; top: 12px; left: 12px; z-index: 2; background: rgba(15,23,42,0.82); color: #fff; font-family: var(--mono); font-size: 12px; font-weight: 800; padding: 4px 11px; border-radius: 99px; }
+  .body { padding: 16px 20px 18px; display: flex; flex-direction: column; gap: 10px; }
+  .title-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .title-row h2 { font-size: 19.5px; font-weight: 850; }
+  .desc { font-size: 13px; color: var(--text-muted); }
+  .foot { padding-top: 10px; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+
+  .quick-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; justify-content: center; }
+  .qchip { border: 1.4px solid var(--border); background: var(--bg-elev); color: var(--text); padding: 5px 11px; border-radius: 999px; font-size: 11.6px; font-weight: 700; cursor: pointer; transition: all 0.14s; }
+  .qchip:hover { border-color: var(--accent); }
+  .qchip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .mono { font-family: var(--mono); }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="top-row">
+    <div class="brand">
+      <div class="brand-orb">AWS</div>
+      <div>
+        <h1>AWS AI Agent Tools &middot; 10-Second UI Interaction Demos</h1>
+        <p>Watch live cursor-driven UI walkthroughs of all 10 AWS tools powering Two-Path BRIGHTER (Bedrock AgentCore, Guardrails, Step Functions, CDK, CodePipeline &amp; CloudWatch)</p>
+      </div>
+    </div>
+    <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;">
+      <a class="btn btn-sm" href="index.html">&larr; All Apps</a>
+      <button class="btn btn-sm" id="btn-theme">☀ / ☾</button>
+    </div>
+  </div>
+
+  <div class="selector-bar">
+    <div class="select-group">
+      <label for="tool-select">Select AWS Tool:</label>
+      <select id="tool-select"></select>
+      <button class="btn btn-sm" id="btn-prev">&larr; Prev</button>
+      <button class="btn btn-sm" id="btn-next">Next &rarr;</button>
+    </div>
+    <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;">
+      <button class="btn btn-jade btn-sm" id="btn-play-all">▶ Auto-Play All 10</button>
+      <button class="btn btn-sm" id="btn-mute">🔊 Sound: On</button>
+      <span id="counter-pill" class="pill mono">1 / 10</span>
+    </div>
+  </div>
+</div>
+
+<main class="wrap">
+  <article class="spotlight">
+    <div class="stage">
+      <span class="num-badge" id="vid-badge">#01 / 10 · 10s UI Demo</span>
+      <video id="main-video" controls playsinline preload="metadata"></video>
+    </div>
+    <div class="body">
+      <div class="title-row">
+        <h2 id="vid-title">1. AWS CLI v2 &amp; IAM Identity</h2>
+        <span class="pill pill-gold" id="vid-fsm">BOOTSTRAP</span>
+      </div>
+      <p class="desc" id="vid-desc"></p>
+      <div class="foot">
+        <div style="display:flex;gap:7px;flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" id="btn-replay">↻ Replay Demo</button>
+          <a class="btn btn-sm" id="btn-download" download>↓ Download MP4</a>
+        </div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;">
+          <a class="btn btn-sm" href="brighter_12_industries.html">🎬 12 Industries</a>
+          <a class="btn btn-sm" href="brighter_agent_os.html">🧠 BRIGHTER OS</a>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <div class="quick-chips" id="quick-chips"></div>
+</main>
+
+<script type="module">
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+const GH_PAGES = "https://cosmosanalytics.github.io/CharleyAI/";
+const GH_RAW   = "https://raw.githubusercontent.com/cosmosanalytics/CharleyAI/main/";
+const ON_GHP   = typeof location !== "undefined" && location.hostname.endsWith("github.io");
+const resolveSrc = rel => ON_GHP ? rel : (GH_PAGES + rel);
+
+const TOOLS = [
+  { id:1,  fsm:"BOOTSTRAP · ZERO KEYS", name:"AWS CLI v2 & IAM Identity (aws login)", file:"aws_tool_videos/01_AWS_CLI_IAM_Login_10s.mp4",
+    desc:"Authenticate locally with short-lived STS tokens via `aws login` and scoped IAM roles — zero hardcoded root keys." },
+  { id:2,  fsm:"THE LLM BRAIN", name:"Amazon Bedrock — Converse API Playground", file:"aws_tool_videos/02_Amazon_Bedrock_Converse_10s.mp4",
+    desc:"Select a cross-region inference profile, set explicit maxTokens to protect quota, and stream unified Converse responses." },
+  { id:3,  fsm:"E · M1 EXECUTE", name:"Bedrock AgentCore Harness, Runtime & Memory", file:"aws_tool_videos/03_AgentCore_Harness_Runtime_10s.mp4",
+    desc:"Run a version-pinned (v1.0) agent loop with budgeted short-term Working Memory, long-term Memory, and sleep checkpoints." },
+  { id:4,  fsm:"G · M3 GATE (DENY-WINS)", name:"AgentCore Gateway & Policy (Cedar)", file:"aws_tool_videos/04_AgentCore_Gateway_Policy_10s.mp4",
+    desc:"Attach default-deny Cedar rules to intercept every MCP/Lambda tool call — blocking a $50,000 prompt-injection payout in 14ms." },
+  { id:5,  fsm:"I · M2 INSPECT (TRUTH)", name:"Bedrock Guardrails & Knowledge Base", file:"aws_tool_videos/05_Bedrock_Guardrails_KB_10s.mp4",
+    desc:"Enable Contextual Grounding + Automated Reasoning to catch stale 2024 facts against the 2026 Knowledge Base and auto-repair (k=1)." },
+  { id:6,  fsm:"H · M4 HALT (BRAKE)", name:"AWS Step Functions & AppConfig Kill Switch", file:"aws_tool_videos/06_Step_Functions_AppConfig_Halt_10s.mp4",
+    desc:"Flip AppConfig GLOBAL_KILL=true during a sudden crisis to trigger Step Functions StopExecution across the entire fleet in 118ms." },
+  { id:7,  fsm:"T · M5 TEAM (SWARM)", name:"Step Functions Distributed Map & Multi-LoRA", file:"aws_tool_videos/07_Step_Functions_DistMap_Swarm_10s.mp4",
+    desc:"Fan out 3 parallel specialist LoRA agents (Policy, Fraud, Compliance) on one frozen core and merge once quorum completes." },
+  { id:8,  fsm:"B · M8 BUILD (AXIOM A6)", name:"AWS CDK + cfn-lint & cfn-guard", file:"aws_tool_videos/08_AWS_CDK_StackTemplate_10s.mp4",
+    desc:"Author a declarative agent StackTemplate wiring all 8 Axiom A6 sockets, validate with cfn-lint + cfn-guard, and run cdk deploy." },
+  { id:9,  fsm:"R · M6 RELEASE & ROLLBACK", name:"AWS CodePipeline & 1-Step Rollback", file:"aws_tool_videos/09_CodePipeline_Rollback_10s.mp4",
+    desc:"Gate every new version with automated scenario evaluations (Axiom A4), detect post-release drift, and roll back v1.1 → v1.0 in 1 click." },
+  { id:10, fsm:"R · M7 REFLECT (FLYWHEEL)", name:"AgentCore Observability, CloudWatch & Evals", file:"aws_tool_videos/10_CloudWatch_Observability_Reflect_10s.mp4",
+    desc:"Inspect unified OTEL trace waterfalls across M1–M3, export verified Gold Traces (Axiom A3), run 2-day Shadow Eval, and hot-swap v1.1." }
+];
+
+let idx = 0, autoPlayAll = false, muted = false;
+const sel = $("#tool-select");
+sel.innerHTML = TOOLS.map((t, i) => `<option value="${i}">${t.id}. ${esc(t.name)}</option>`).join("");
+$("#quick-chips").innerHTML = TOOLS.map((t, i) =>
+  `<button class="qchip ${i === 0 ? "active" : ""}" data-idx="${i}">${t.id}. ${esc(t.name.split(" —")[0].split(" (")[0])}</button>`
+).join("");
+
+const vidEl = $("#main-video");
+vidEl.onerror = () => {
+  const fb = vidEl.dataset.fallback;
+  if (fb && vidEl.src !== fb) { vidEl.dataset.fallback = ""; vidEl.src = fb; }
+};
+
+function showTool(newIdx, shouldPlay = false) {
+  idx = (newIdx + TOOLS.length) % TOOLS.length;
+  const t = TOOLS[idx];
+  sel.value = String(idx);
+  $("#counter-pill").textContent = `${t.id} / ${TOOLS.length}`;
+  $("#vid-badge").textContent = `#${String(t.id).padStart(2,"0")} / 10 · 10s UI Demo`;
+  $("#vid-title").textContent = `${t.id}. ${t.name}`;
+  $("#vid-fsm").textContent = t.fsm;
+  $("#vid-desc").textContent = t.desc;
+  $("#btn-download").href = resolveSrc(t.file);
+  $$(".qchip").forEach((c, i) => c.classList.toggle("active", i === idx));
+
+  vidEl.dataset.fallback = GH_RAW + t.file;
+  vidEl.src = resolveSrc(t.file);
+  vidEl.muted = muted;
+  vidEl.load();
+  if (shouldPlay) vidEl.play().catch(() => { vidEl.muted = true; vidEl.play().catch(() => {}); });
+}
+
+sel.onchange = () => showTool(+sel.value, true);
+$$(".qchip").forEach(c => c.onclick = () => showTool(+c.dataset.idx, true));
+$("#btn-prev").onclick = () => showTool(idx - 1, true);
+$("#btn-next").onclick = () => showTool(idx + 1, true);
+$("#btn-replay").onclick = () => { vidEl.currentTime = 0; vidEl.play().catch(() => {}); };
+
+vidEl.addEventListener("ended", () => {
+  if (autoPlayAll) {
+    if (idx + 1 < TOOLS.length) showTool(idx + 1, true);
+    else {
+      autoPlayAll = false;
+      $("#btn-play-all").textContent = "▶ Auto-Play All 10";
+      $("#btn-play-all").className = "btn btn-jade btn-sm";
+    }
+  }
+});
+
+$("#btn-play-all").onclick = () => {
+  if (autoPlayAll) {
+    autoPlayAll = false; vidEl.pause();
+    $("#btn-play-all").textContent = "▶ Auto-Play All 10";
+    $("#btn-play-all").className = "btn btn-jade btn-sm";
+    return;
+  }
+  autoPlayAll = true;
+  $("#btn-play-all").textContent = "■ Stop Auto-Play";
+  $("#btn-play-all").className = "btn btn-crimson btn-sm";
+  showTool(0, true);
+};
+$("#btn-mute").onclick = () => { muted = !muted; vidEl.muted = muted; $("#btn-mute").textContent = muted ? "🔇 Sound: Muted" : "🔊 Sound: On"; };
+$("#btn-theme").onclick = () => document.documentElement.setAttribute("data-theme", document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+
+showTool(0, false);
+</script>
+</body>
+</html>

@@ -4,6 +4,8 @@
 
 ## Live Apps (GitHub Pages)
 - **Portal (All Apps):** https://cosmosanalytics.github.io/CharleyAI/
+- **AWS AI Agent Dev Tools — 10-Second UI Interaction Demos:** https://cosmosanalytics.github.io/CharleyAI/aws_agent_tools_videos.html
+  - Single-video selector showcase hosting 10 cursor-driven 10-second HD UI walkthrough videos covering AWS CLI/IAM, Bedrock Converse, AgentCore Harness/Memory, AgentCore Gateway/Cedar Policy, Bedrock Guardrails/KB, Step Functions + AppConfig Kill Switch, Distributed Map Swarm, AWS CDK + `cfn-lint`/`cfn-guard`, CodePipeline Rollback, and AgentCore Observability/Evals.
 - **BRIGHTER Across 12 Industries — 10-Second Video Showcase:** https://cosmosanalytics.github.io/CharleyAI/brighter_12_industries.html
   - Interactive showcase hosting all 12 custom 10-second HD (`1280×720`) explainer videos showing how Two-Path BRIGHTER (`M2·M3·M4` Safety Shields + `M8→M6→M1→M5→M7` Growth Loop) applies to Education, Insurance/Finance, Healthcare, Supply Chain, Cybersecurity, Legal, Retail, Energy, Automotive/Robotics, Government, Media/Creative, and Agriculture.
 - **MindMirror — Daily Human Brain ↔ Artificial Brain (BRIGHTER) Simulator:** https://cosmosanalytics.github.io/CharleyAI/brain_mirror_simulator.html
