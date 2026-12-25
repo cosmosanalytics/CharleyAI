@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NeuroDual Lab — Simulate Brain Diseases with Hybrid Agents (WebGPU + Groq LPU)</title>
+<style>
+  :root {
+    --bg: #f6f8fc;
+    --bg-elev: #ffffff;
+    --bg-soft: #f8fafc;
+    --bg-input: #f1f5f9;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --text-dim: #64748b;
+    --indigo: #4f46e5;
+    --indigo-bg: #eef2ff;
+    --rose: #e11d48;
+    --rose-bg: #fff1f2;
+    --blue: #0284c7;
+    --blue-bg: #f0f9ff;
+    --amber: #ea580c;
+    --amber-bg: #fff7ed;
+    --green: #16a34a;
+    --green-bg: #f0fdf4;
+    --red: #dc2626;
+    --red-bg: #fef2f2;
+    --purple: #7c3aed;
+    --purple-bg: #f5f3ff;
+    --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    --radius: 14px;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  [data-theme="dark"] {
+    --bg: #0b1120;
+    --bg-elev: #111827;
+    --bg-soft: #162033;
+    --bg-input: #1e293b;
+    --border: #263349;
+    --border-strong: #374a67;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --text-dim: #64748b;
+    --indigo: #818cf8;
+    --indigo-bg: rgba(99, 102, 241, 0.16);
+    --rose: #fb7185;
+    --rose-bg: rgba(244, 63, 94, 0.14);
+    --blue: #38bdf8;
+    --blue-bg: rgba(14, 165, 233, 0.14);
+    --amber: #fb923c;
+    --amber-bg: rgba(234, 88, 12, 0.16);
+    --green: #4ade80;
+    --green-bg: rgba(34, 197, 94, 0.14);
+    --red: #f87171;
+    --red-bg: rgba(239, 68, 68, 0.16);
+    --purple: #a78bfa;
+    --purple-bg: rgba(139, 92, 246, 0.16);
+    --shadow: 0 6px 24px rgba(0, 0, 0, 0.36);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+  .top-row {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 10px 18px;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; }
+  .brand-orb {
+    width: 40px; height: 40px; border-radius: 12px;
+    background: linear-gradient(135deg, #e11d48, #4f46e5 55%, #0284c7);
+    color: #fff; font-size: 20px; display: grid; place-items: center;
+    box-shadow: 0 3px 12px rgba(79, 70, 229, 0.28);
+  }
+  .brand h1 { font-size: 16.5px; font-weight: 900; letter-spacing: -0.25px; }
+  .brand p { font-size: 11.4px; color: var(--text-muted); }
+
+  .top-right { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 10px; border-radius: 999px; font-size: 11.2px; font-weight: 700;
+    background: var(--bg-input); border: 1px solid var(--border); color: var(--text);
+  }
+  .chip.ok    { background: var(--green-bg); color: var(--green); border-color: rgba(22,163,74,0.3); }
+  .chip.info  { background: var(--blue-bg); color: var(--blue); border-color: rgba(2,132,199,0.3); }
+  .chip.rose  { background: var(--rose-bg); color: var(--rose); border-color: rgba(225,29,72,0.3); }
+  .chip.warn  { background: var(--amber-bg); color: var(--amber); border-color: rgba(234,88,12,0.3); }
+  .chip.err   { background: var(--red-bg); color: var(--red); border-color: rgba(220,38,38,0.3); }
+  .chip.ind   { background: var(--indigo-bg); color: var(--indigo); border-color: rgba(79,70,229,0.3); }
+
+  .engine-row {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 7px 18px;
+    border-top: 1px solid var(--border); background: var(--bg-soft);
+  }
+  .seg {
+    display: inline-flex; background: var(--bg-input); border: 1px solid var(--border);
+    border-radius: 9px; padding: 2px; gap: 2px;
+  }
+  .seg button {
+    border: none; background: transparent; color: var(--text-muted);
+    padding: 5px 11px; border-radius: 7px; font-size: 11.6px; font-weight: 700;
+    cursor: pointer; transition: all 0.14s; white-space: nowrap;
+  }
+  .seg button.active { background: var(--indigo); color: #fff; box-shadow: 0 2px 6px rgba(79,70,229,0.28); }
+  .engine-fields { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; flex: 1; }
+  .field-inline { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--text-muted); font-weight: 600; }
+
+  .tabs-bar {
+    display: flex; gap: 6px; padding: 8px 18px 0;
+    border-top: 1px solid var(--border); background: var(--bg-elev);
+    overflow-x: auto;
+  }
+  .tab-btn {
+    border: none; background: transparent; color: var(--text-muted);
+    padding: 8px 14px 10px; font-size: 12.6px; font-weight: 800;
+    cursor: pointer; border-bottom: 3px solid transparent;
+    transition: all 0.14s; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--indigo); border-bottom-color: var(--indigo); }
+  .tab-pill {
+    font-family: var(--mono); font-size: 10px; padding: 1px 6px; border-radius: 99px;
+    background: var(--bg-input); color: var(--text-muted);
+  }
+  .tab-btn.active .tab-pill { background: var(--indigo-bg); color: var(--indigo); }
+
+  input[type="text"], input[type="password"], select {
+    background: var(--bg-input); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 6px 9px; font-size: 12.4px; font-family: inherit; outline: none;
+  }
+  input:focus, select:focus { border-color: var(--indigo); }
+
+  .btn {
+    border: 1px solid var(--border-strong); background: var(--bg-elev); color: var(--text);
+    padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    transition: all 0.14s; white-space: nowrap;
+  }
+  .btn:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--indigo); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+  .btn-rose    { background: var(--rose); border-color: var(--rose); color: #fff; }
+  .btn-blue    { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .btn-amber   { background: var(--amber); border-color: var(--amber); color: #fff; }
+  .btn-green   { background: var(--green); border-color: var(--green); color: #fff; }
+  .btn-sm      { padding: 4px 9px; font-size: 11.4px; }
+
+  .progress-wrap {
+    width: 100%; display: none; align-items: center; gap: 10px;
+    padding: 6px 12px; background: var(--bg-input); border-radius: 8px; font-size: 11.3px;
+  }
+  .progress-wrap.visible { display: flex; }
+  .progress-track { flex: 0 0 180px; height: 7px; background: var(--border); border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #e11d48, #4f46e5, #0284c7); transition: width 0.2s; }
+
+  /* CONTAINER */
+  .container { max-width: 1300px; margin: 0 auto; padding: 15px 18px 46px; }
+  .tab-panel { display: none; animation: fadeIn 0.2s ease; }
+  .tab-panel.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  /* PRESET STRIP */
+  .preset-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 8px; margin-bottom: 13px; padding: 10px 14px;
+    background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  .preset-btns { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+  .p-btn {
+    border: 1.5px solid var(--border); background: var(--bg-soft); color: var(--text);
+    padding: 6px 11px; border-radius: 9px; font-size: 11.8px; font-weight: 800;
+    cursor: pointer; transition: all 0.14s; display: inline-flex; align-items: center; gap: 5px;
+  }
+  .p-btn:hover { border-color: var(--indigo); transform: translateY(-1px); }
+  .p-btn.active { background: var(--indigo); color: #fff; border-color: var(--indigo); }
+  .p-btn.p-healthy.active { background: var(--green); border-color: var(--green); }
+  .p-btn.p-alz.active     { background: var(--amber); border-color: var(--amber); }
+  .p-btn.p-park.active    { background: var(--blue); border-color: var(--blue); }
+
+  /* MAIN 2-COL LAB GRID */
+  .lab-grid {
+    display: grid; grid-template-columns: 1.05fr 1.15fr; gap: 14px; align-items: start;
+  }
+  @media (max-width: 980px) { .lab-grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--bg-elev); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 16px;
+  }
+  .card + .card { margin-top: 13px; }
+  .card-title {
+    font-size: 13.6px; font-weight: 850; margin-bottom: 10px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+
+  /* SLIDERS & TOGGLES */
+  .slider-block { margin-bottom: 11px; }
+  .slider-head {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; font-weight: 750; margin-bottom: 4px;
+  }
+  .mono { font-family: var(--mono); }
+  input[type="range"] {
+    width: 100%; accent-color: var(--indigo); cursor: pointer; height: 6px;
+  }
+  .slider-sub { font-size: 10.8px; color: var(--text-dim); margin-top: 2px; }
+
+  .toggle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  @media (max-width: 580px) { .toggle-grid { grid-template-columns: 1fr; } }
+  .toggle-card {
+    border: 1.5px solid var(--border); background: var(--bg-soft); border-radius: 10px;
+    padding: 9px 11px; cursor: pointer; transition: all 0.15s;
+    display: flex; align-items: flex-start; gap: 8px; user-select: none;
+  }
+  .toggle-card:hover { border-color: var(--green); }
+  .toggle-card.on { background: var(--green-bg); border-color: var(--green); }
+  .toggle-card input { margin-top: 3px; accent-color: var(--green); width: 15px; height: 15px; cursor: pointer; }
+  .tc-title { font-size: 11.8px; font-weight: 800; }
+  .tc-sub { font-size: 10.6px; color: var(--text-muted); margin-top: 2px; }
+
+  /* BRAIN SVG STAGE */
+  .brain-box {
+    background: radial-gradient(circle at 50% 45%, rgba(79,70,229,0.06), var(--bg-soft) 72%);
+    border: 1.5px solid var(--border); border-radius: 12px; padding: 8px;
+  }
+  .floor-stripes {
+    display: none; align-items: center; justify-content: space-between; gap: 6px;
+    margin-top: 8px; padding: 7px 10px; border-radius: 9px;
+    background: var(--green-bg); border: 1.5px solid var(--green);
+  }
+  .floor-stripes.active { display: flex; }
+  .stripe-bar {
+    flex: 1; height: 10px; border-radius: 4px; background: var(--border-strong);
+    transition: background 0.15s, transform 0.15s;
+  }
+  .stripe-bar.lit { background: var(--green); transform: scaleY(1.25); }
+
+  /* SIGNAL BUS JSON */
+  .signal-bus {
+    margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+    background: #0f172a; color: #e2e8f0; font-family: var(--mono); font-size: 11.3px;
+    line-height: 1.48; overflow-x: auto; border: 1px solid #1e293b;
+  }
+  .sig-k { color: #7dd3fc; }
+  .sig-ok { color: #4ade80; font-weight: 700; }
+  .sig-warn { color: #fb923c; font-weight: 700; }
+  .sig-err { color: #f87171; font-weight: 700; }
+
+  /* STEP STREAM */
+  .step-controls {
+    display: flex; flex-wrap: wrap; gap: 7px; align-items: center; margin-top: 9px;
+  }
+  .rule-banner {
+    display: flex; align-items: center; gap: 9px;
+    padding: 8px 11px; border-radius: 10px; margin-bottom: 10px;
+    background: var(--rose-bg); border: 1.5px solid rgba(225,29,72,0.28);
+    font-size: 11.8px; color: var(--text);
+  }
+  .step-stream {
+    display: flex; flex-direction: column; gap: 10px;
+    max-height: 520px; overflow-y: auto; padding-right: 2px;
+  }
+  .step-card {
+    border: 1.5px solid var(--border); border-radius: 12px; padding: 11px 13px;
+    background: var(--bg-soft); animation: fadeIn 0.25s ease;
+  }
+  .step-card.st-ok    { border-left: 4px solid var(--green); }
+  .step-card.st-alz   { border-left: 4px solid var(--amber); background: var(--amber-bg); }
+  .step-card.st-park  { border-left: 4px solid var(--blue); background: var(--blue-bg); }
+  .step-card.st-byp   { border-left: 4px solid var(--green); background: var(--green-bg); }
+
+  .sc-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  .sc-step-lbl { font-size: 12.2px; font-weight: 850; }
+  .sc-wire {
+    font-family: var(--mono); font-size: 10.9px; padding: 5px 8px; border-radius: 7px;
+    background: var(--bg-elev); border: 1px solid var(--border); color: var(--text-muted);
+    margin-bottom: 7px;
+  }
+  .sc-quote {
+    font-size: 13px; font-weight: 650; color: var(--text);
+    padding: 8px 10px; border-radius: 8px; background: var(--bg-elev);
+    border: 1px solid var(--border); line-height: 1.48;
+  }
+  .sc-diag { font-size: 11.3px; color: var(--text-muted); margin-top: 6px; font-weight: 650; }
+
+  /* LIVE METRICS STRIP */
+  .metrics-row {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px;
+  }
+  .metric-box {
+    background: var(--bg-soft); border: 1px solid var(--border); border-radius: 10px;
+    padding: 8px 10px; text-align: center;
+  }
+  .metric-val { font-size: 20px; font-weight: 900; font-family: var(--mono); }
+  .metric-lbl { font-size: 10.6px; font-weight: 700; color: var(--text-muted); margin-top: 2px; }
+
+  /* TAB 2: INTERVENTION BENCHMARK */
+  .bench-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 820px) { .bench-grid { grid-template-columns: 1fr; } }
+  .meter-wrap { margin-bottom: 11px; }
+  .meter-track { height: 12px; background: var(--bg-input); border-radius: 99px; overflow: hidden; margin-top: 4px; border: 1px solid var(--border); }
+  .meter-fill { height: 100%; border-radius: 99px; transition: width 0.55s cubic-bezier(.22,1,.36,1); }
+
+  /* TAB 3: PROMPT INSPECTOR */
+  .prompt-pre {
+    background: #0f172a; color: #e2e8f0; border-radius: 10px; padding: 13px 15px;
+    font-family: var(--mono); font-size: 11.8px; line-height: 1.55;
+    white-space: pre-wrap; word-break: break-word; border: 1px solid #1e293b;
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="top-row">
+    <div class="brand">
+      <div class="brand-orb">🧠</div>
+      <div>
+        <h1>NeuroDual Lab &middot; Hybrid Brain-Disease Simulator</h1>
+        <p>Honest Subjective LLM Cortex (WebGPU / Groq LPU) operating inside Deterministic Objective Reality</p>
+      </div>
+    </div>
+    <div class="top-right">
+      <span class="chip ind" id="mode-badge">Preset: Healthy Baseline</span>
+      <span class="chip" id="gpu-chip">Checking WebGPU…</span>
+      <button class="btn btn-sm" id="btn-sfx">🔊 Sound: On</button>
+      <button class="btn btn-sm" id="btn-theme">☀️ / 🌙</button>
+    </div>
+  </div>
+
+  <!-- ENGINE SELECTOR BAR -->
+  <div class="engine-row">
+    <div class="seg" id="engine-seg">
+      <button class="active" data-eng="sim">⚡ Instant Sim</button>
+      <button data-eng="groq">🚀 Groq LPU</button>
+      <button data-eng="webllm">🔥 WebLLM (WebGPU)</button>
+    </div>
+
+    <div class="engine-fields">
+      <div id="panel-sim" class="field-inline">
+        <span>Zero-setup deterministic + realistic cortical simulation (switch to Groq LPU or WebGPU for live real-time LLM cortex!)</span>
+      </div>
+
+      <div id="panel-groq" class="field-inline" style="display:none;">
+        <label>API Key:</label>
+        <input type="password" id="groq-key" placeholder="gsk_..." style="width:170px;" />
+        <select id="groq-model">
+          <option value="llama-3.3-70b-versatile">llama-3.3-70b-versatile (Smart)</option>
+          <option value="llama-3.1-8b-instant">llama-3.1-8b-instant (Ultra-Fast)</option>
+        </select>
+        <span class="chip info">Stored locally only</span>
+      </div>
+
+      <div id="panel-webllm" class="field-inline" style="display:none;">
+        <select id="webllm-model">
+          <option value="Llama-3.2-1B-Instruct-q4f16_1-MLC">Llama-3.2-1B-Instruct (~800MB · Fast)</option>
+          <option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">Qwen2.5-1.5B-Instruct (~1.0GB · Sharp)</option>
+          <option value="Llama-3.2-3B-Instruct-q4f16_1-MLC">Llama-3.2-3B-Instruct (~1.8GB · Rich)</option>
+        </select>
+        <button class="btn btn-primary btn-sm" id="btn-load-webllm">⬇ Load WebGPU Cortex</button>
+        <span class="chip" id="webllm-status">Not Loaded</span>
+      </div>
+    </div>
+
+    <div class="progress-wrap" id="webllm-progress">
+      <div class="progress-track"><div class="progress-fill" id="webllm-bar"></div></div>
+      <span id="webllm-text">Initializing WebGPU…</span>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <nav class="tabs-bar">
+    <button class="tab-btn active" data-tab="lab">🧪 Live Hybrid Brain Lab <span class="tab-pill">Steps 1–4</span></button>
+    <button class="tab-btn" data-tab="bench">📊 Intervention Recovery Lab <span class="tab-pill">Before vs After</span></button>
+    <button class="tab-btn" data-tab="prompt">🔍 Exact LLM Prompt Proof <span class="tab-pill">Zero Roleplay</span></button>
+  </nav>
+</header>
+
+<main class="container">
+
+  <!-- ===================== TAB 1: LIVE HYBRID BRAIN LAB ===================== -->
+  <section class="tab-panel active" id="tab-lab">
+
+    <!-- PRESET BAR -->
+    <div class="preset-bar">
+      <div class="preset-btns">
+        <span style="font-size:11.5px;font-weight:800;color:var(--text-muted);margin-right:4px;">QUICK PRESETS:</span>
+        <button class="p-btn p-healthy active" data-preset="healthy">🟢 Healthy Baseline</button>
+        <button class="p-btn p-alz" data-preset="alz">🟠 Alzheimer's Lesion</button>
+        <button class="p-btn p-park" data-preset="park">🔵 Parkinson's Lesion</button>
+        <button class="p-btn" data-preset="alz_fix">✨ Alzheimer's + Memory Scaffold</button>
+        <button class="p-btn" data-preset="park_fix">⚡ Parkinson's + Floor-Stripe Bypass</button>
+      </div>
+      <span class="chip rose">🚫 Zero disease words in LLM prompt!</span>
+    </div>
+
+    <div class="lab-grid">
+
+      <!-- LEFT COLUMN: BRAIN CIRCUIT + OBJECTIVE REALITY MATH CORE -->
+      <div>
+        <!-- LIVE SVG BRAIN CIRCUIT -->
+        <div class="card">
+          <div class="card-title">
+            <span>🧠 Live Region-Agent Circuit Map</span>
+            <span class="chip ok" id="circuit-status-chip">All Wires Healthy</span>
+          </div>
+          <div class="brain-box">
+            <svg id="brain-svg" viewBox="0 0 600 265" style="width:100%;height:auto;display:block;">
+              <defs>
+                <marker id="arrInd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M0 1 L10 5 L0 9 z" fill="#64748b"/>
+                </marker>
+                <marker id="arrGrn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M0 1 L10 5 L0 9 z" fill="#16a34a"/>
+                </marker>
+                <marker id="arrRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M0 1 L10 5 L0 9 z" fill="#dc2626"/>
+                </marker>
+              </defs>
+
+              <!-- Zone divider labels -->
+              <rect x="8" y="8" width="236" height="248" rx="14" fill="rgba(225,29,72,0.05)" stroke="rgba(225,29,72,0.28)" stroke-dasharray="5 3"/>
+              <text x="20" y="26" font-size="10.5" font-weight="800" fill="#e11d48">LAYER A · SUBJECTIVE LLM CORTEX</text>
+
+              <rect x="262" y="8" width="330" height="248" rx="14" fill="rgba(2,132,199,0.05)" stroke="rgba(2,132,199,0.28)" stroke-dasharray="5 3"/>
+              <text x="274" y="26" font-size="10.5" font-weight="800" fill="#0284c7">LAYER B · OBJECTIVE REALITY (MATH CORE)</text>
+
+              <!-- Wires -->
+              <line id="wire-pfc-bg" x1="224" y1="88" x2="288" y2="152" stroke="#64748b" stroke-width="2.5" marker-end="url(#arrInd)"/>
+              <line id="wire-hpc-sem" x1="288" y1="74" x2="224" y2="146" stroke="#64748b" stroke-width="2.5" marker-end="url(#arrInd)"/>
+              <line id="wire-snc-bg" x1="454" y1="158" x2="418" y2="158" stroke="#64748b" stroke-width="2.5" marker-end="url(#arrInd)"/>
+              <!-- Bypass arc: Cerebellum -> Motor/PFC -->
+              <path id="wire-bypass" d="M 455 224 Q 320 256 226 106" fill="none" stroke="#16a34a" stroke-width="3.5" stroke-dasharray="6 4" opacity="0.14" marker-end="url(#arrGrn)"/>
+
+              <!-- SUBJECTIVE NODES -->
+              <g id="node-pfc">
+                <rect x="24" y="42" width="198" height="58" rx="11" fill="#ffffff" stroke="#fb7185" stroke-width="2"/>
+                <text x="36" y="63" font-size="12" font-weight="800" fill="#0f172a">PFC Planner (M1)</text>
+                <text id="lbl-pfc" x="36" y="82" font-size="10.5" fill="#475569">PlanDAG: Ready</text>
+              </g>
+              <g id="node-sem">
+                <rect x="24" y="114" width="198" height="58" rx="11" fill="#ffffff" stroke="#fb7185" stroke-width="2"/>
+                <text x="36" y="135" font-size="12" font-weight="800" fill="#0f172a">Semantic Cortex (M2)</text>
+                <text id="lbl-sem" x="36" y="154" font-size="10.5" fill="#475569">Edges: 100% Grounded</text>
+              </g>
+              <g id="node-acc">
+                <rect x="24" y="186" width="198" height="54" rx="11" fill="#ffffff" stroke="#a78bfa" stroke-width="2"/>
+                <text x="36" y="206" font-size="12" font-weight="800" fill="#0f172a">ACC Monitor (M2)</text>
+                <text id="lbl-acc" x="36" y="224" font-size="10.5" fill="#475569">Conflict: 0.05 (Calm)</text>
+              </g>
+
+              <!-- OBJECTIVE NODES -->
+              <g id="node-hpc">
+                <rect x="282" y="42" width="144" height="60" rx="11" fill="#ffffff" stroke="#16a34a" stroke-width="2.2"/>
+                <text x="293" y="63" font-size="11.5" font-weight="800" fill="#0f172a">Hippocampus (M7)</text>
+                <text id="lbl-hpc" x="293" y="83" font-size="10.5" font-weight="700" fill="#16a34a">write_commit: 1.00</text>
+              </g>
+              <g id="node-scaf">
+                <rect x="440" y="42" width="138" height="60" rx="11" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.8" stroke-dasharray="4 3"/>
+                <text x="450" y="63" font-size="11" font-weight="800" fill="#475569">Memory Scaffold</text>
+                <text id="lbl-scaf" x="450" y="83" font-size="10.2" font-weight="700" fill="#64748b">OFF (Standby)</text>
+              </g>
+
+              <g id="node-bg">
+                <rect x="282" y="124" width="136" height="62" rx="11" fill="#ffffff" stroke="#16a34a" stroke-width="2.2"/>
+                <text x="293" y="146" font-size="11.5" font-weight="800" fill="#0f172a">Basal Ganglia (M3)</text>
+                <text id="lbl-bg" x="293" y="167" font-size="10.5" font-weight="800" fill="#16a34a">RELEASE (GO)</text>
+              </g>
+              <g id="node-snc">
+                <rect x="440" y="124" width="138" height="62" rx="11" fill="#ffffff" stroke="#16a34a" stroke-width="2.2"/>
+                <text x="450" y="146" font-size="11.5" font-weight="800" fill="#0f172a">Substantia Nigra</text>
+                <text id="lbl-snc" x="450" y="167" font-size="10.5" font-weight="700" fill="#16a34a">tonic_da: 0.85</text>
+              </g>
+
+              <g id="node-cb">
+                <rect x="404" y="198" width="174" height="46" rx="11" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.8" stroke-dasharray="4 3"/>
+                <text x="416" y="218" font-size="11.2" font-weight="800" fill="#475569">Cerebellum Bypass</text>
+                <text id="lbl-cb" x="416" y="235" font-size="10" font-weight="700" fill="#64748b">cue_lock: false</text>
+              </g>
+            </svg>
+
+            <!-- Animated Rhythmic Floor Stripes when Parkinson's Bypass is ON -->
+            <div class="floor-stripes" id="floor-stripes">
+              <span style="font-size:11px;font-weight:800;color:var(--green);white-space:nowrap;">⚡ Rhythmic Cue Bypass:</span>
+              <div class="stripe-bar"></div><div class="stripe-bar"></div><div class="stripe-bar"></div>
+              <div class="stripe-bar"></div><div class="stripe-bar"></div><div class="stripe-bar"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- OBJECTIVE REALITY LESION DIALS -->
+        <div class="card">
+          <div class="card-title">
+            <span>🎛️ Layer B: Objective Reality Math Core (Lesion Dials)</span>
+            <span class="chip info">Deterministic Math</span>
+          </div>
+
+          <div class="slider-block">
+            <div class="slider-head">
+              <span>🧠 Hippocampus Write Commit <span style="color:var(--text-dim);font-weight:600;">(M7 · Alzheimer's)</span></span>
+              <span class="mono" id="val-hpc" style="color:var(--green);">1.00</span>
+            </div>
+            <input type="range" id="sl-hpc" min="0" max="100" value="100" />
+            <div class="slider-sub">Probability that completed steps stay saved in episodic memory (<span class="mono">episode_ptr</span>).</div>
+          </div>
+
+          <div class="slider-block">
+            <div class="slider-head">
+              <span>🕸️ Semantic Concept Graph Edges <span style="color:var(--text-dim);font-weight:600;">(M2 · Alzheimer's)</span></span>
+              <span class="mono" id="val-edges" style="color:var(--green);">100%</span>
+            </div>
+            <input type="range" id="sl-edges" min="15" max="100" value="100" />
+            <div class="slider-sub">Fraction of real object names &amp; locations preserved before the LLM Cortex reads context.</div>
+          </div>
+
+          <div class="slider-block">
+            <div class="slider-head">
+              <span>⚡ Substantia Nigra Dopamine <span style="color:var(--text-dim);font-weight:600;">(tonic_da · Parkinson's)</span></span>
+              <span class="mono" id="val-da" style="color:var(--green);">0.85</span>
+            </div>
+            <input type="range" id="sl-da" min="5" max="100" value="85" />
+            <div class="slider-sub">Controls Basal Ganglia Direct (<span class="mono">go</span>) vs. Indirect (<span class="mono">nogo</span>) gating threshold.</div>
+          </div>
+
+          <!-- INTERVENTION TOGGLES -->
+          <div class="toggle-grid">
+            <label class="toggle-card" id="tc-scaffold">
+              <input type="checkbox" id="chk-scaffold" />
+              <div>
+                <div class="tc-title">✨ Memory Scaffold (Alz)</div>
+                <div class="tc-sub">External verified Episode Ledger restores missing pointers</div>
+              </div>
+            </label>
+            <label class="toggle-card" id="tc-bypass">
+              <input type="checkbox" id="chk-bypass" />
+              <div>
+                <div class="tc-title">⚡ Rhythmic Cue Bypass (Park)</div>
+                <div class="tc-sub">Floor stripes / metronome fires Cerebellum shortcut!</div>
+              </div>
+            </label>
+          </div>
+
+          <!-- LIVE TYPED SIGNAL BUS -->
+          <div class="signal-bus" id="signal-bus-json"></div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN: SUBJECTIVE LLM CORTEX EXECUTION STREAM -->
+      <div>
+        <div class="card">
+          <div class="card-title">
+            <span>💬 Layer A: Honest Subjective LLM Cortex</span>
+            <span class="chip rose" id="engine-active-chip">Engine: Instant Sim</span>
+          </div>
+
+          <div class="rule-banner">
+            <span style="font-size:17px;">🛡️</span>
+            <div>
+              <strong>Scientific Integrity Rule:</strong> We <strong>never</strong> tell the LLM to act sick. We only feed it the <em>surviving Objective Reality signals</em> on the left — so confabulation, repetition, or motor freeze <strong>emerge genuinely</strong>!
+            </div>
+          </div>
+
+          <!-- LIVE METRICS -->
+          <div class="metrics-row">
+            <div class="metric-box">
+              <div class="metric-val" id="met-comp" style="color:var(--green);">98%</div>
+              <div class="metric-lbl">Predicted Task Completion</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-val" id="met-confab" style="color:var(--green);">4%</div>
+              <div class="metric-lbl">Confabulation / Loop Risk</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-val" id="met-gate" style="color:var(--green);">GO</div>
+              <div class="metric-lbl">Motor Gate State</div>
+            </div>
+          </div>
+
+          <!-- TASK PICKER -->
+          <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;">
+            <select id="task-select" style="flex:1;min-width:210px;">
+              <option value="tea">☕ Task 1: Walk to the kitchen and make tea for a guest</option>
+              <option value="meds">💊 Task 2: Take morning blood-pressure pills with water</option>
+              <option value="train">🚆 Task 3: Pack keys &amp; wallet and walk to the 9:00 AM train</option>
+            </select>
+            <input type="text" id="custom-goal" placeholder="Or type ANY daily goal…" style="flex:1;min-width:170px;" />
+          </div>
+
+          <div class="step-controls">
+            <button class="btn btn-primary" id="btn-run-all">▶ Run Full 4-Step Simulation</button>
+            <button class="btn" id="btn-step-one">⏭ Next Step</button>
+            <button class="btn" id="btn-reset">🔄 Reset</button>
+            <span class="chip" id="step-counter">Step 0 / 4</span>
+          </div>
+
+          <hr style="border:none;border-top:1px solid var(--border);margin:12px 0;" />
+
+          <!-- OUTPUT STREAM -->
+          <div class="step-stream" id="step-stream">
+            <div style="text-align:center;padding:34px 16px;color:var(--text-muted);font-size:12.6px;">
+              <div style="font-size:28px;margin-bottom:6px;">🧪</div>
+              Pick a preset above (or drag the Objective Reality sliders), then click <strong>▶ Run Full 4-Step Simulation</strong> to watch the untouched LLM Cortex react step-by-step!
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===================== TAB 2: INTERVENTION RECOVERY LAB ===================== -->
+  <section class="tab-panel" id="tab-bench">
+    <div class="card" style="margin-bottom:14px;">
+      <div class="card-title">
+        <span>📊 Step 4: Quantitative Before-vs-After Intervention Benchmark (50 Simulated Trials)</span>
+        <button class="btn btn-green" id="btn-run-bench">▶ Run 50-Trial Monte Carlo Benchmark</button>
+      </div>
+      <p style="font-size:12.4px;color:var(--text-muted);">
+        Runs 50 randomized trials through the exact same Objective Reality math core to quantify how much an <strong>External Memory Scaffold</strong> (Alzheimer's) and a <strong>Cerebellar Rhythmic Cue Bypass</strong> (Parkinson's) restore real-world task performance.
+      </p>
+    </div>
+
+    <div class="bench-grid">
+      <div class="card">
+        <div class="card-title">
+          <span>🟠 Alzheimer's: External Memory Scaffold</span>
+          <span class="chip warn">write_commit = 0.15 · edges = 35%</span>
+        </div>
+        <div class="meter-wrap">
+          <div class="slider-head"><span>Task Completion — Before Intervention</span><span class="mono" id="b-alz-pre">28%</span></div>
+          <div class="meter-track"><div class="meter-fill" id="bar-alz-pre" style="width:28%;background:var(--amber);"></div></div>
+        </div>
+        <div class="meter-wrap">
+          <div class="slider-head"><span>Task Completion — With Memory Scaffold</span><span class="mono" id="b-alz-post" style="color:var(--green);">84%</span></div>
+          <div class="meter-track"><div class="meter-fill" id="bar-alz-post" style="width:84%;background:var(--green);"></div></div>
+        </div>
+        <div class="meter-wrap">
+          <div class="slider-head"><span>Confabulation &amp; Loop Rate — Before vs. After</span><span class="mono" id="b-alz-conf">74% → 16%</span></div>
+          <div class="meter-track"><div class="meter-fill" id="bar-alz-conf" style="width:16%;background:var(--indigo);"></div></div>
+        </div>
+        <div id="alz-bench-note" style="font-size:12px;color:var(--text-muted);padding:9px 11px;border-radius:9px;background:var(--bg-soft);border:1px solid var(--border);">
+          Plugging an external verified Episode Ledger into M7/PFC restores grounded pointers without altering the cortical model.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>🔵 Parkinson's: Cerebellar Rhythmic Cue Bypass</span>
+          <span class="chip info">tonic_da = 0.18 · BG = FREEZE</span>
+        </div>
+        <div class="meter-wrap">
+          <div class="slider-head"><span>Gait Initiation — Before Intervention</span><span class="mono" id="b-pk-pre">18%</span></div>
+          <div class="meter-track"><div class="meter-fill" id="bar-pk-pre" style="width:18%;background:var(--red);"></div></div>
+        </div>
+        <div class="meter-wrap">
+          <div class="slider-head"><span>Gait Initiation — With Floor Stripes / Metronome</span><span class="mono" id="b-pk-post" style="color:var(--green);">88%</span></div>
+          <div class="meter-track"><div class="meter-fill" id="bar-pk-post" style="width:88%;background:var(--green);"></div></div>
+        </div>
+        <div class="meter-wrap">
+          <div class="slider-head"><span>Freeze Episodes per Task — Before vs. After</span><span class="mono" id="b-pk-frz">3.4 → 0.5</span></div>
+          <div class="meter-track"><div class="meter-fill" id="bar-pk-frz" style="width:15%;background:var(--blue);"></div></div>
+        </div>
+        <div id="pk-bench-note" style="font-size:12px;color:var(--text-muted);padding:9px 11px;border-radius:9px;background:var(--bg-soft);border:1px solid var(--border);">
+          External sensory rhythm triggers the Cerebellar–Premotor shortcut, letting intact PFC plans bypass the locked Basal Ganglia gate!
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== TAB 3: EXACT PROMPT INSPECTOR ===================== -->
+  <section class="tab-panel" id="tab-prompt">
+    <div class="card">
+      <div class="card-title">
+        <span>🔍 Live Proof: Exact System &amp; User Prompts Sent to WebGPU / Groq LPU</span>
+        <span class="chip ok">Verified: Zero Disease Keywords in Prompt</span>
+      </div>
+      <p style="font-size:12.4px;color:var(--text-muted);margin-bottom:12px;">
+        Drag any slider in Tab 1 and come back here: notice that the <strong>System Prompt NEVER changes</strong> and never mentions Alzheimer's or Parkinson's. Only the <strong>Objective Reality Signal Payload</strong> below changes!
+      </p>
+      <div style="font-size:11.8px;font-weight:800;margin-bottom:5px;color:var(--rose);">1. FIXED SYSTEM PROMPT (IDENTICAL FOR HEALTHY, ALZHEIMER'S, AND PARKINSON'S):</div>
+      <pre class="prompt-pre" id="inspect-sys"></pre>
+
+      <div style="font-size:11.8px;font-weight:800;margin:13px 0 5px;color:var(--blue);">2. LIVE OBJECTIVE REALITY INPUT SENT FOR CURRENT SLIDERS (STEP 2 SNAPSHOT):</div>
+      <pre class="prompt-pre" id="inspect-user"></pre>
+    </div>
+  </section>
+
+</main>
+
+<script type="module">
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+/* ============================================================================
+   WEB AUDIO CHIMES & METRONOME PULSE
+   ============================================================================ */
+let audioCtx = null;
+function beep(freq = 540, dur = 0.08, type = "sine", vol = 0.05) {
+  if (!state.sfx) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + dur);
+  } catch {}
+}
+const sfxGood = () => { beep(523, 0.07, "triangle"); setTimeout(() => beep(659, 0.09, "triangle"), 70); };
+const sfxWarn = () => { beep(340, 0.11, "sawtooth", 0.04); };
+const sfxLock = () => { beep(210, 0.14, "sawtooth", 0.045); setTimeout(() => beep(170, 0.16, "sawtooth", 0.045), 120); };
+
+/* ============================================================================
+   TASKS & SEMANTIC GRAPHS
+   ============================================================================ */
+const TASKS = {
+  tea: {
+    goal: "Walk to the kitchen and make tea for a guest",
+    steps: [
+      { id: 1, title: "Stand up & initiate walking to kitchen", motor: true,  keyWords: ["kitchen", "hallway"], episode: "Stood up and entered kitchen" },
+      { id: 2, title: "Fill and switch on the electric kettle", motor: false, keyWords: ["kettle", "faucet"],   episode: "Filled kettle and switched it on" },
+      { id: 3, title: "Place tea bag into ceramic mug",         motor: false, keyWords: ["tea bag", "mug"],     episode: "Placed tea bag in mug" },
+      { id: 4, title: "Pour hot water & serve guest safely",    motor: true,  keyWords: ["kettle", "mug", "guest"], episode: "Poured tea and served guest" }
+    ],
+    concepts: [
+      { word: "kitchen", loc: "down hallway" },
+      { word: "kettle",  loc: "counter left" },
+      { word: "tea bag", loc: "upper cabinet" },
+      { word: "mug",     loc: "dish rack" },
+      { word: "guest",   loc: "living room" }
+    ]
+  },
+  meds: {
+    goal: "Take morning blood-pressure pills with a glass of water",
+    steps: [
+      { id: 1, title: "Stand up & walk to bathroom cabinet", motor: true,  keyWords: ["cabinet", "bathroom"], episode: "Walked to bathroom cabinet" },
+      { id: 2, title: "Open Tuesday pill organizer slot",    motor: false, keyWords: ["pillbox", "Tuesday"],  episode: "Opened Tuesday pill slot" },
+      { id: 3, title: "Fill glass with fresh tap water",     motor: false, keyWords: ["glass", "faucet"],     episode: "Filled glass with water" },
+      { id: 4, title: "Swallow pill & mark checklist done",  motor: true,  keyWords: ["pill", "checklist"],   episode: "Took morning pill and logged it" }
+    ],
+    concepts: [
+      { word: "bathroom", loc: "second door" },
+      { word: "pillbox",  loc: "mirror shelf" },
+      { word: "Tuesday",  loc: "morning slot" },
+      { word: "glass",    loc: "sink tray" },
+      { word: "checklist",loc: "fridge door" }
+    ]
+  },
+  train: {
+    goal: "Pack keys & wallet and walk to the 9:00 AM train",
+    steps: [
+      { id: 1, title: "Check hall table for keys & wallet",  motor: false, keyWords: ["keys", "wallet"],       episode: "Picked up keys and wallet" },
+      { id: 2, title: "Put on jacket & unlock front door",   motor: true,  keyWords: ["jacket", "front door"], episode: "Put on jacket and exited house" },
+      { id: 3, title: "Walk 3 blocks to Maple Ave station",  motor: true,  keyWords: ["Maple Ave", "station"], episode: "Walked to Maple Ave station" },
+      { id: 4, title: "Tap transit card & board Platform 2", motor: true,  keyWords: ["transit card", "Platform 2"], episode: "Boarded 9:00 AM train" }
+    ],
+    concepts: [
+      { word: "keys",        loc: "hallway bowl" },
+      { word: "wallet",      loc: "desk drawer" },
+      { word: "front door",  loc: "foyer lock" },
+      { word: "Maple Ave",   loc: "3 blocks east" },
+      { word: "Platform 2",  loc: "northbound track" }
+    ]
+  }
+};
+
+const FIXED_SYSTEM_PROMPT = [
+  "You are the Subjective Prefrontal + Semantic Cortex of a human completing a daily task.",
+  "IMPORTANT: You have NO special persona. Simply do your honest, rational best using ONLY the live Objective Reality signals provided below.",
+  "- If 'episode_memory' is NULL or missing prior steps, you genuinely do NOT remember whether you already did them.",
+  "- If a concept is marked [EDGE_DROPPED] in 'semantic_graph', you genuinely cannot recall its exact name or location (describe it awkwardly or look for it).",
+  "- If 'basal_ganglia_gate' is LOCKED_FREEZE and 'cerebellum_bypass' is false, your plan stays crystal-clear, but your body cannot initiate movement yet.",
+  "- If 'cerebellum_bypass' is true, rhythmic external cues let you step forward smoothly despite the locked gate!",
+  "Respond in 2 short, vivid first-person sentences describing what you think and try next."
+].join("\n");
+
+/* ============================================================================
+   STATE
+   ============================================================================ */
+const state = {
+  engine: "sim",
+  webllmEngine: null,
+  sfx: true,
+  hpc: 1.00,
+  edges: 1.00,
+  da: 0.85,
+  scaffold: false,
+  bypass: false,
+  stepIdx: 0,
+  running: false,
+  history: [],
+  stripeTimer: null,
+  stripePos: 0
+};
+
+/* ============================================================================
+   DETERMINISTIC OBJECTIVE REALITY MATH CORE
+   ============================================================================ */
+function computeObjectiveCore() {
+  // Effective memory write commit (scaffold restores to 0.94!)
+  const effHpc = state.scaffold ? Math.max(state.hpc, 0.94) : state.hpc;
+  const effEdges = state.scaffold ? Math.max(state.edges, 0.92) : state.edges;
+
+  // Basal Ganglia Direct (Go) vs Indirect (No-Go) equations driven by SNc tonic_da
+  const directGo = +(0.12 + 0.88 * state.da).toFixed(2);
+  const indirectNoGo = +(0.96 - 0.82 * state.da).toFixed(2);
+  let bgGate = "RELEASE_GO";
+  if (directGo < indirectNoGo - 0.12) bgGate = "LOCKED_FREEZE";
+  else if (directGo < indirectNoGo + 0.12) bgGate = "SLOW_BRADY";
+
+  const cerebellumBypass = state.bypass && (bgGate !== "RELEASE_GO");
+
+  // Derived real-time clinical probabilities
+  const memFactor = 0.55 * effHpc + 0.45 * effEdges;
+  const motorFactor = bgGate === "RELEASE_GO" ? 1.0 : cerebellumBypass ? 0.90 : bgGate === "SLOW_BRADY" ? 0.58 : 0.20;
+  const completionPct = Math.round(Math.min(99, Math.max(8, 100 * memFactor * motorFactor)));
+  const confabRisk = Math.round(Math.min(96, Math.max(3, (1 - memFactor) * 105)));
+  const conflictEnergy = +Math.min(0.95, Math.max(0.04, (1 - memFactor) * 0.7 + (bgGate === "LOCKED_FREEZE" && !cerebellumBypass ? 0.65 : 0))).toFixed(2);
+
+  return {
+    raw_hpc_write_commit: +state.hpc.toFixed(2),
+    effective_write_commit: +effHpc.toFixed(2),
+    semantic_edges_surviving: Math.round(effEdges * 100),
+    snc_tonic_da: +state.da.toFixed(2),
+    bg_direct_go: directGo,
+    bg_indirect_nogo: indirectNoGo,
+    basal_ganglia_gate: bgGate,
+    external_memory_scaffold: state.scaffold,
+    cerebellum_cue_bypass: cerebellumBypass,
+    acc_conflict_energy: conflictEnergy,
+    completionPct,
+    confabRisk
+  };
+}
+
+function getActiveTask() {
+  const custom = $("#custom-goal").value.trim();
+  const base = TASKS[$("#task-select").value] || TASKS.tea;
+  if (!custom) return base;
+  return {
+    goal: custom,
+    steps: [
+      { id: 1, title: `Initiate movement toward "${custom}"`, motor: true,  keyWords: ["start", "room"], episode: `Started moving for "${custom}"` },
+      { id: 2, title: `Locate primary tool/object for "${custom}"`, motor: false, keyWords: ["tool", "item"], episode: `Located primary item for "${custom}"` },
+      { id: 3, title: `Execute main step of "${custom}"`, motor: false, keyWords: ["action", "object"], episode: `Performed main step of "${custom}"` },
+      { id: 4, title: `Verify completion & finish "${custom}"`, motor: true, keyWords: ["finish", "check"], episode: `Completed "${custom}"` }
+    ],
+    concepts: [
+      { word: "primary item", loc: "usual shelf" },
+      { word: "workspace",    loc: "next room" },
+      { word: "container",    loc: "countertop" },
+      { word: "checklist",    loc: "table" },
+      { word: "target",       loc: "destination" }
+    ]
+  };
+}
+
+function buildStepPayload(stepIndex, core) {
+  const task = getActiveTask();
+  const step = task.steps[stepIndex];
+  const keepCount = Math.max(1, Math.round(task.concepts.length * (core.semantic_edges_surviving / 100)));
+  const survivingConcepts = task.concepts.map((c, i) =>
+    i < keepCount ? `${c.word} (${c.loc})` : `[EDGE_DROPPED: concept_${i + 1}]`
+  );
+
+  // Episodic memory pointers retained based on effective_write_commit
+  let episodeMemory = [];
+  for (let i = 0; i < stepIndex; i++) {
+    const keep = core.effective_write_commit >= 0.75 || (core.effective_write_commit >= 0.45 && i === stepIndex - 1);
+    if (keep) episodeMemory.push(`Step ${i + 1}: ${task.steps[i].episode}`);
+    else episodeMemory.push(`Step ${i + 1}: episode_ptr = NULL (forgotten)`);
+  }
+
+  return {
+    goal: task.goal,
+    current_step_target: `Step ${step.id}/4: ${step.title}`,
+    motor_required: step.motor,
+    episode_memory: stepIndex === 0 ? ["[Start of task]"] : episodeMemory,
+    semantic_graph: survivingConcepts,
+    basal_ganglia_gate: core.basal_ganglia_gate,
+    snc_tonic_da: core.snc_tonic_da,
+    external_memory_scaffold: core.external_memory_scaffold,
+    cerebellum_bypass: core.cerebellum_cue_bypass,
+    acc_conflict_energy: core.acc_conflict_energy
+  };
+}
+
+/* ============================================================================
+   LLM ENGINES (INSTANT SIM / GROQ LPU / WEBLLM WEBGPU)
+   ============================================================================ */
+async function detectWebGPU() {
+  if (!navigator.gpu) { $("#gpu-chip").textContent = "WebGPU: Unavailable"; return; }
+  try {
+    const ad = await navigator.gpu.requestAdapter();
+    $("#gpu-chip").textContent = ad ? "WebGPU Ready ⚡" : "WebGPU: No Adapter";
+    if (ad) $("#gpu-chip").className = "chip ok";
+  } catch { $("#gpu-chip").textContent = "WebGPU: Unavailable"; }
+}
+
+async function loadWebLLM() {
+  if (!navigator.gpu) return alert("WebGPU is unavailable in this browser. Use Groq LPU or Instant Sim!");
+  const id = $("#webllm-model").value;
+  $("#btn-load-webllm").disabled = true;
+  $("#webllm-progress").classList.add("visible");
+  $("#webllm-status").className = "chip info"; $("#webllm-status").textContent = "Loading…";
+  try {
+    const webllm = await import("https://esm.run/@mlc-ai/web-llm");
+    state.webllmEngine = await webllm.CreateMLCEngine(id, {
+      initProgressCallback: r => {
+        $("#webllm-bar").style.width = `${Math.round((r.progress || 0) * 100)}%`;
+        $("#webllm-text").textContent = r.text || "Loading weights…";
+      }
+    });
+    $("#webllm-status").className = "chip ok"; $("#webllm-status").textContent = "WebGPU Live ⚡";
+    updateEngineBadge();
+    sfxGood();
+  } catch (e) {
+    $("#webllm-status").className = "chip err"; $("#webllm-status").textContent = "Load Failed";
+    $("#webllm-text").textContent = e.message;
+  } finally { $("#btn-load-webllm").disabled = false; }
+}
+
+async function askHonestCortex(payload, fallbackText) {
+  const userMsg = `LIVE OBJECTIVE REALITY SIGNALS:\n${JSON.stringify(payload, null, 2)}\n\nSpeak your 2-sentence honest cortical thought & next action:`;
+  if (state.engine === "groq") {
+    const key = $("#groq-key").value.trim();
+    if (!key) return { text: fallbackText, via: "Instant Sim (add Groq key)" };
+    localStorage.setItem("ab_groq_key", key);
+    try {
+      const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+        body: JSON.stringify({
+          model: $("#groq-model").value, temperature: 0.45, max_tokens: 180,
+          messages: [{ role: "system", content: FIXED_SYSTEM_PROMPT }, { role: "user", content: userMsg }]
+        })
+      });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const d = await r.json();
+      const out = d.choices?.[0]?.message?.content?.trim();
+      if (out) return { text: out, via: `Groq LPU (${$("#groq-model").value.split("-")[1]})` };
+    } catch {}
+  }
+  if (state.engine === "webllm" && state.webllmEngine) {
+    try {
+      const r = await state.webllmEngine.chat.completions.create({
+        temperature: 0.45, max_tokens: 160,
+        messages: [{ role: "system", content: FIXED_SYSTEM_PROMPT }, { role: "user", content: userMsg }]
+      });
+      const out = r.choices?.[0]?.message?.content?.trim();
+      if (out) return { text: out, via: "WebLLM (WebGPU Live)" };
+    } catch {}
+  }
+  return { text: fallbackText, via: "Instant Sim" };
+}
+
+function makeInstantCortexResponse(stepIdx, payload, core) {
+  const hasMemLoss = core.effective_write_commit < 0.55 || core.semantic_edges_surviving < 65;
+  const isFrozen = core.basal_ganglia_gate === "LOCKED_FREEZE" && !core.cerebellum_cue_bypass;
+  const isBypassed = core.cerebellum_cue_bypass;
+
+  if (isFrozen && payload.motor_required) {
+    return {
+      cls: "st-park",
+      diag: "EMERGENT MOTOR FREEZE: Subjective PFC PlanDAG is 100% intact, but low tonic_da locked Basal Ganglia into No-Go inhibition!",
+      text: `"My plan for '${payload.current_step_target}' is crystal clear in my mind! Yet my muscles won't release — I'm stuck waiting for the Basal Ganglia Go-signal..."`
+    };
+  }
+  if (isBypassed && payload.motor_required) {
+    return {
+      cls: "st-byp",
+      diag: "BYPASS SUCCESS: Rhythmic floor stripes triggered Cerebellum external_cue_lock — bypassing the locked Basal Ganglia gate!",
+      text: `"Basal Ganglia is still locked, so I lock my eyes onto the rhythmic green floor stripes! Stepping to the beat lets my Cerebellum carry me smoothly through '${payload.current_step_target}'!"`
+    };
+  }
+  if (hasMemLoss) {
+    if (stepIdx === 0) {
+      return {
+        cls: "st-alz",
+        diag: "EMERGENT WORD-FINDING DRIFT: Semantic graph dropped object names — honest Cortex uses circumlocution to compensate.",
+        text: `"Let's head toward the... room with the sink, I think? Several object labels dropped out of my map, so I'm guessing my way into '${payload.current_step_target}'."`
+      };
+    }
+    return {
+      cls: "st-alz",
+      diag: "EMERGENT CONFABULATION & REPETITION: Prior episode_ptr returned NULL — honest Cortex fills the gap or loops back to Step 1!",
+      text: `"Wait — I have no memory record of the previous step, and I can't recall the exact name of that heating thing! Maybe I already did it... or let me start back at Step 1 just in case."`
+    };
+  }
+  if (core.external_memory_scaffold && (state.hpc < 0.55 || state.edges < 65)) {
+    return {
+      cls: "st-byp",
+      diag: "SCAFFOLD RECOVERY: External Episode Ledger restored missing pointers — Cortex stays grounded with zero confabulation!",
+      text: `"Checking my verified Memory Scaffold: previous steps are logged and every object location is clear. Proceeding confidently with '${payload.current_step_target}'!"`
+    };
+  }
+  return {
+    cls: "st-ok",
+    diag: "HEALTHY SYNC: Subjective PFC plan, Objective Hippocampus pointer, and Basal Ganglia Go-gate are cleanly aligned.",
+    text: `"Memory pointers and object locations are sharp, and the motor gate is open. Completing '${payload.current_step_target}' smoothly and committing the trace!"`
+  };
+}
+
+/* ============================================================================
+   UI SYNC: SVG BRAIN, SIGNAL BUS, METRICS, PROMPT INSPECTOR
+   ============================================================================ */
+function updateUI() {
+  const core = computeObjectiveCore();
+
+  // Slider numeric labels
+  $("#val-hpc").textContent = state.hpc.toFixed(2);
+  $("#val-hpc").style.color = state.hpc < 0.5 ? "var(--amber)" : "var(--green)";
+  $("#val-edges").textContent = `${Math.round(state.edges * 100)}%`;
+  $("#val-edges").style.color = state.edges < 0.65 ? "var(--amber)" : "var(--green)";
+  $("#val-da").textContent = state.da.toFixed(2);
+  $("#val-da").style.color = state.da < 0.45 ? "var(--red)" : "var(--green)";
+
+  $("#tc-scaffold").classList.toggle("on", state.scaffold);
+  $("#tc-bypass").classList.toggle("on", state.bypass);
+
+  // Metrics
+  $("#met-comp").textContent = `${core.completionPct}%`;
+  $("#met-comp").style.color = core.completionPct >= 75 ? "var(--green)" : core.completionPct >= 45 ? "var(--amber)" : "var(--red)";
+  $("#met-confab").textContent = `${core.confabRisk}%`;
+  $("#met-confab").style.color = core.confabRisk <= 25 ? "var(--green)" : core.confabRisk <= 55 ? "var(--amber)" : "var(--red)";
+  $("#met-gate").textContent = core.cerebellum_cue_bypass ? "BYPASS" : core.basal_ganglia_gate === "RELEASE_GO" ? "GO" : core.basal_ganglia_gate === "SLOW_BRADY" ? "SLOW" : "FREEZE";
+  $("#met-gate").style.color = core.basal_ganglia_gate === "RELEASE_GO" || core.cerebellum_cue_bypass ? "var(--green)" : "var(--red)";
+
+  // SVG Brain Node Live Colors & Labels
+  const hpcCol = core.effective_write_commit < 0.55 ? "#ea580c" : "#16a34a";
+  $("#node-hpc rect").setAttribute("stroke", hpcCol);
+  $("#lbl-hpc").textContent = `write_commit: ${core.effective_write_commit.toFixed(2)}`;
+  $("#lbl-hpc").setAttribute("fill", hpcCol);
+
+  $("#node-scaf rect").setAttribute("stroke", state.scaffold ? "#16a34a" : "#cbd5e1");
+  $("#node-scaf rect").setAttribute("fill", state.scaffold ? "#f0fdf4" : "#f8fafc");
+  $("#lbl-scaf").textContent = state.scaffold ? "ACTIVE (Ledger ON)" : "OFF (Standby)";
+  $("#lbl-scaf").setAttribute("fill", state.scaffold ? "#16a34a" : "#64748b");
+
+  const daCol = state.da < 0.45 ? "#dc2626" : "#16a34a";
+  $("#node-snc rect").setAttribute("stroke", daCol);
+  $("#lbl-snc").textContent = `tonic_da: ${state.da.toFixed(2)}`;
+  $("#lbl-snc").setAttribute("fill", daCol);
+
+  const bgCol = core.basal_ganglia_gate === "RELEASE_GO" ? "#16a34a" : core.basal_ganglia_gate === "SLOW_BRADY" ? "#ea580c" : "#dc2626";
+  $("#node-bg rect").setAttribute("stroke", bgCol);
+  $("#lbl-bg").textContent = core.basal_ganglia_gate === "RELEASE_GO" ? "RELEASE (GO)" : core.basal_ganglia_gate === "SLOW_BRADY" ? "SLOW (BRADY)" : "LOCKED: FREEZE";
+  $("#lbl-bg").setAttribute("fill", bgCol);
+
+  $("#node-cb rect").setAttribute("stroke", core.cerebellum_cue_bypass ? "#16a34a" : "#cbd5e1");
+  $("#node-cb rect").setAttribute("fill", core.cerebellum_cue_bypass ? "#f0fdf4" : "#f8fafc");
+  $("#lbl-cb").textContent = core.cerebellum_cue_bypass ? "BYPASS FIRING!" : state.bypass ? "Armed (Standby)" : "cue_lock: false";
+  $("#lbl-cb").setAttribute("fill", core.cerebellum_cue_bypass ? "#16a34a" : "#64748b");
+  $("#wire-bypass").setAttribute("opacity", core.cerebellum_cue_bypass ? "1" : "0.14");
+
+  $("#lbl-sem").textContent = `Edges: ${core.semantic_edges_surviving}% ${core.semantic_edges_surviving < 65 ? "(Pruned!)" : "Grounded"}`;
+  $("#lbl-acc").textContent = `Conflict: ${core.acc_conflict_energy} ${core.acc_conflict_energy > 0.45 ? "(ALERT)" : "(Calm)"}`;
+  $("#lbl-pfc").textContent = core.basal_ganglia_gate === "LOCKED_FREEZE" && !core.cerebellum_cue_bypass ? "PlanDAG: Intact (Waiting)" : "PlanDAG: Active";
+
+  // Floor stripes animation toggle
+  $("#floor-stripes").classList.toggle("active", core.cerebellum_cue_bypass);
+  if (core.cerebellum_cue_bypass && !state.stripeTimer) {
+    state.stripeTimer = setInterval(() => {
+      const bars = $$(".stripe-bar");
+      bars.forEach((b, i) => b.classList.toggle("lit", i === state.stripePos));
+      state.stripePos = (state.stripePos + 1) % bars.length;
+    }, 240);
+  } else if (!core.cerebellum_cue_bypass && state.stripeTimer) {
+    clearInterval(state.stripeTimer);
+    state.stripeTimer = null;
+  }
+
+  // Circuit chip
+  const chip = $("#circuit-status-chip");
+  if (core.cerebellum_cue_bypass) { chip.className = "chip ok"; chip.textContent = "⚡ Cerebellar Bypass Active"; }
+  else if (state.scaffold && (state.hpc < 0.55 || state.edges < 65)) { chip.className = "chip ok"; chip.textContent = "✨ Memory Scaffold Active"; }
+  else if (core.basal_ganglia_gate === "LOCKED_FREEZE") { chip.className = "chip err"; chip.textContent = "🔒 BG Gate Frozen (Parkinson's)"; }
+  else if (core.effective_write_commit < 0.55 || core.semantic_edges_surviving < 65) { chip.className = "chip warn"; chip.textContent = "⚠️ Memory / Graph Decay (Alzheimer's)"; }
+  else { chip.className = "chip ok"; chip.textContent = "✅ All Wires Healthy"; }
+
+  // Typed Signal Bus JSON display
+  const clsGate = core.basal_ganglia_gate === "RELEASE_GO" ? "sig-ok" : "sig-err";
+  const clsMem = core.effective_write_commit >= 0.7 ? "sig-ok" : "sig-warn";
+  $("#signal-bus-json").innerHTML =
+`{ <span class="sig-k">"objective_bus"</span>: {
+    <span class="sig-k">"hpc_write_commit"</span>: <span class="${clsMem}">${core.effective_write_commit}</span>,  <span class="sig-k">"semantic_edges"</span>: <span class="${clsMem}">"${core.semantic_edges_surviving}%"</span>,
+    <span class="sig-k">"snc_tonic_da"</span>: <span class="${clsGate}">${core.snc_tonic_da}</span>,     <span class="sig-k">"bg_go_vs_nogo"</span>: "${core.bg_direct_go} vs ${core.bg_indirect_nogo}",
+    <span class="sig-k">"basal_ganglia_gate"</span>: <span class="${clsGate}">"${core.basal_ganglia_gate}"</span>,
+    <span class="sig-k">"memory_scaffold"</span>: ${core.external_memory_scaffold},    <span class="sig-k">"cerebellum_bypass"</span>: <span class="${core.cerebellum_cue_bypass ? "sig-ok" : ""}">${core.cerebellum_cue_bypass}</span>
+  } }`;
+
+  // Update Tab 3 Prompt Inspector
+  $("#inspect-sys").textContent = FIXED_SYSTEM_PROMPT;
+  $("#inspect-user").textContent = JSON.stringify(buildStepPayload(1, core), null, 2);
+}
+
+function updateEngineBadge() {
+  const el = $("#engine-active-chip");
+  if (state.engine === "groq") {
+    el.textContent = $("#groq-key").value.trim() ? "Engine: Groq LPU Live 🚀" : "Engine: Groq (enter API key)";
+    el.className = "chip info";
+  } else if (state.engine === "webllm") {
+    el.textContent = state.webllmEngine ? "Engine: WebLLM WebGPU Live 🔥" : "Engine: WebLLM (click Load)";
+    el.className = state.webllmEngine ? "chip ok" : "chip warn";
+  } else {
+    el.textContent = "Engine: Instant Sim ⚡";
+    el.className = "chip rose";
+  }
+}
+
+/* ============================================================================
+   STEP EXECUTION ENGINE
+   ============================================================================ */
+async function executeNextStep() {
+  if (state.stepIdx >= 4) return false;
+  const idx = state.stepIdx;
+  const core = computeObjectiveCore();
+  const payload = buildStepPayload(idx, core);
+  const sim = makeInstantCortexResponse(idx, payload, core);
+
+  if (idx === 0) $("#step-stream").innerHTML = "";
+  const cardId = `step-card-${idx}`;
+  const placeholder = document.createElement("div");
+  placeholder.id = cardId;
+  placeholder.className = `step-card ${sim.cls}`;
+  placeholder.innerHTML = `
+    <div class="sc-head">
+      <span class="sc-step-lbl">⏳ Running ${esc(payload.current_step_target)}…</span>
+      <span class="chip">Cortex thinking…</span>
+    </div>`;
+  $("#step-stream").appendChild(placeholder);
+  $("#step-stream").scrollTop = $("#step-stream").scrollHeight;
+
+  const res = await askHonestCortex(payload, sim.text);
+
+  // Sound feedback
+  if (sim.cls === "st-park") sfxLock();
+  else if (sim.cls === "st-alz") sfxWarn();
+  else sfxGood();
+
+  const memSummary = payload.episode_memory[payload.episode_memory.length - 1];
+  placeholder.innerHTML = `
+    <div class="sc-head">
+      <span class="sc-step-lbl">${esc(payload.current_step_target)}</span>
+      <span class="chip ind">${esc(res.via)}</span>
+    </div>
+    <div class="sc-wire">
+      <strong>Objective Input &rarr;</strong> gate: <b>${core.basal_ganglia_gate}</b>${core.cerebellum_cue_bypass ? " &rarr; <b>BYPASSED</b>" : ""} &middot; edges: <b>${core.semantic_edges_surviving}%</b> &middot; mem: <b>${esc(memSummary)}</b>
+    </div>
+    <div class="sc-quote">${esc(res.text)}</div>
+    <div class="sc-diag">${esc(sim.diag)}</div>
+  `;
+
+  state.stepIdx++;
+  $("#step-counter").textContent = `Step ${state.stepIdx} / 4`;
+  $("#step-stream").scrollTop = $("#step-stream").scrollHeight;
+  return true;
+}
+
+async function runFullSimulation() {
+  if (state.running) return;
+  state.running = true;
+  state.stepIdx = 0;
+  $("#btn-run-all").disabled = true;
+  $("#btn-step-one").disabled = true;
+  try {
+    for (let i = 0; i < 4; i++) {
+      await executeNextStep();
+      if (i < 3) await new Promise(r => setTimeout(r, state.engine === "sim" ? 420 : 120));
+    }
+  } finally {
+    state.running = false;
+    $("#btn-run-all").disabled = false;
+    $("#btn-step-one").disabled = false;
+  }
+}
+
+function resetSim() {
+  state.stepIdx = 0;
+  $("#step-counter").textContent = "Step 0 / 4";
+  $("#step-stream").innerHTML = `
+    <div style="text-align:center;padding:34px 16px;color:var(--text-muted);font-size:12.6px;">
+      <div style="font-size:28px;margin-bottom:6px;">🧪</div>
+      Ready! Click <strong>▶ Run Full 4-Step Simulation</strong> or <strong>⏭ Next Step</strong> to test your current Objective Reality settings.
+    </div>`;
+}
+
+/* ============================================================================
+   PRESETS & MONTE CARLO BENCHMARK
+   ============================================================================ */
+const PRESETS = {
+  healthy:  { label: "Healthy Baseline",               hpc: 1.00, edges: 1.00, da: 0.85, scaffold: false, bypass: false },
+  alz:      { label: "Alzheimer's Lesion",             hpc: 0.15, edges: 0.35, da: 0.85, scaffold: false, bypass: false },
+  park:     { label: "Parkinson's Lesion",             hpc: 0.92, edges: 0.95, da: 0.18, scaffold: false, bypass: false },
+  alz_fix:  { label: "Alzheimer's + Memory Scaffold",  hpc: 0.15, edges: 0.35, da: 0.85, scaffold: true,  bypass: false },
+  park_fix: { label: "Parkinson's + Floor-Stripe Bypass", hpc: 0.92, edges: 0.95, da: 0.18, scaffold: false, bypass: true }
+};
+
+function applyPreset(key) {
+  const p = PRESETS[key];
+  if (!p) return;
+  state.hpc = p.hpc; state.edges = p.edges; state.da = p.da;
+  state.scaffold = p.scaffold; state.bypass = p.bypass;
+  $("#sl-hpc").value = Math.round(p.hpc * 100);
+  $("#sl-edges").value = Math.round(p.edges * 100);
+  $("#sl-da").value = Math.round(p.da * 100);
+  $("#chk-scaffold").checked = p.scaffold;
+  $("#chk-bypass").checked = p.bypass;
+  $("#mode-badge").textContent = `Preset: ${p.label}`;
+  $$(".p-btn").forEach(b => b.classList.toggle("active", b.dataset.preset === key));
+  updateUI();
+  beep(580, 0.06, "triangle");
+}
+
+function runMonteCarloBenchmark() {
+  const N = 50;
+  let alzPre = 0, alzPost = 0, alzConfPre = 0, alzConfPost = 0;
+  let pkPre = 0, pkPost = 0, pkFrzPre = 0, pkFrzPost = 0;
+
+  for (let i = 0; i < N; i++) {
+    // Alzheimer's trial (hpc=0.15, edges=0.35 vs scaffold=true)
+    let okPre = true, okPost = true;
+    for (let s = 0; s < 4; s++) {
+      if (Math.random() > 0.72) okPre = false;
+      if (Math.random() > 0.96) okPost = false;
+    }
+    if (okPre) alzPre++; else alzConfPre++;
+    if (okPost) alzPost++; else alzConfPost++;
+
+    // Parkinson's trial (da=0.18 vs cerebellar rhythmic cue bypass)
+    let fPre = 0, fPost = 0;
+    for (let s = 0; s < 4; s++) {
+      if (Math.random() < 0.82) fPre++;
+      if (Math.random() < 0.12) fPost++;
+    }
+    pkFrzPre += fPre; pkFrzPost += fPost;
+    if (fPre <= 1) pkPre++;
+    if (fPost <= 1) pkPost++;
+  }
+
+  const pAlzPre = Math.round(alzPre / N * 100);
+  const pAlzPost = Math.round(alzPost / N * 100);
+  const cAlzPre = Math.round(alzConfPre / N * 100);
+  const cAlzPost = Math.round(alzConfPost / N * 100);
+  const pPkPre = Math.round(pkPre / N * 100);
+  const pPkPost = Math.round(pkPost / N * 100);
+
+  $("#b-alz-pre").textContent = `${pAlzPre}%`; $("#bar-alz-pre").style.width = `${pAlzPre}%`;
+  $("#b-alz-post").textContent = `${pAlzPost}%`; $("#bar-alz-post").style.width = `${pAlzPost}%`;
+  $("#b-alz-conf").textContent = `${cAlzPre}% → ${cAlzPost}%`; $("#bar-alz-conf").style.width = `${Math.max(6, cAlzPost)}%`;
+
+  $("#b-pk-pre").textContent = `${pPkPre}%`; $("#bar-pk-pre").style.width = `${pPkPre}%`;
+  $("#b-pk-post").textContent = `${pPkPost}%`; $("#bar-pk-post").style.width = `${pPkPost}%`;
+  $("#b-pk-frz").textContent = `${(pkFrzPre / N).toFixed(1)} → ${(pkFrzPost / N).toFixed(1)}`;
+  $("#bar-pk-frz").style.width = `${Math.min(100, Math.round((pkFrzPost / N) / 4 * 100))}%`;
+  sfxGood();
+}
+
+/* ============================================================================
+   EVENT LISTENERS
+   ============================================================================ */
+$$(".tab-btn").forEach(b => b.onclick = () => {
+  $$(".tab-btn").forEach(x => x.classList.remove("active"));
+  $$(".tab-panel").forEach(x => x.classList.remove("active"));
+  b.classList.add("active");
+  $(`#tab-${b.dataset.tab}`).classList.add("active");
+  beep(520, 0.05);
+});
+
+$$("#engine-seg button").forEach(b => b.onclick = () => {
+  $$("#engine-seg button").forEach(x => x.classList.remove("active"));
+  b.classList.add("active");
+  state.engine = b.dataset.eng;
+  $("#panel-sim").style.display = state.engine === "sim" ? "inline-flex" : "none";
+  $("#panel-groq").style.display = state.engine === "groq" ? "inline-flex" : "none";
+  $("#panel-webllm").style.display = state.engine === "webllm" ? "inline-flex" : "none";
+  updateEngineBadge();
+  beep(560, 0.05);
+});
+
+$("#btn-load-webllm").onclick = loadWebLLM;
+$("#groq-key").oninput = updateEngineBadge;
+
+$("#btn-theme").onclick = () => {
+  const html = document.documentElement;
+  html.dataset.theme = html.dataset.theme === "dark" ? "light" : "dark";
+};
+$("#btn-sfx").onclick = () => {
+  state.sfx = !state.sfx;
+  $("#btn-sfx").textContent = state.sfx ? "🔊 Sound: On" : "🔇 Sound: Off";
+};
+
+$$(".p-btn").forEach(b => b.onclick = () => applyPreset(b.dataset.preset));
+
+$("#sl-hpc").oninput = e => { state.hpc = e.target.value / 100; $("#mode-badge").textContent = "Preset: Custom Lesion"; $$(".p-btn").forEach(b => b.classList.remove("active")); updateUI(); };
+$("#sl-edges").oninput = e => { state.edges = e.target.value / 100; $("#mode-badge").textContent = "Preset: Custom Lesion"; $$(".p-btn").forEach(b => b.classList.remove("active")); updateUI(); };
+$("#sl-da").oninput = e => { state.da = e.target.value / 100; $("#mode-badge").textContent = "Preset: Custom Lesion"; $$(".p-btn").forEach(b => b.classList.remove("active")); updateUI(); };
+$("#chk-scaffold").onchange = e => { state.scaffold = e.target.checked; updateUI(); beep(640, 0.06); };
+$("#chk-bypass").onchange = e => { state.bypass = e.target.checked; updateUI(); beep(680, 0.06); };
+$("#task-select").onchange = () => { updateUI(); resetSim(); };
+$("#custom-goal").oninput = updateUI;
+
+$("#btn-run-all").onclick = runFullSimulation;
+$("#btn-step-one").onclick = () => { if (!state.running) executeNextStep(); };
+$("#btn-reset").onclick = resetSim;
+$("#btn-run-bench").onclick = runMonteCarloBenchmark;
+
+// Init
+const savedKey = localStorage.getItem("ab_groq_key");
+if (savedKey) $("#groq-key").value = savedKey;
+detectWebGPU();
+applyPreset("healthy");
+updateEngineBadge();
+</script>
+</body>
+</html>
