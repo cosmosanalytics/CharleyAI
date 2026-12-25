@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MotifForge — Classical Music Motif Variation Studio (WebGPU + Groq LPU)</title>
+<style>
+  :root {
+    --bg: #f8f7f4;
+    --bg-elev: #ffffff;
+    --bg-soft: #faf9f6;
+    --bg-input: #f1efe9;
+    --border: #e5e1d8;
+    --border-strong: #cfc9bc;
+    --text: #141824;
+    --text-muted: #525866;
+    --text-dim: #7c8291;
+    --gold: #b45309;
+    --gold-bg: #fef3c7;
+    --indigo: #4338ca;
+    --indigo-bg: #eef2ff;
+    --rose: #be123c;
+    --rose-bg: #fff1f2;
+    --blue: #0369a1;
+    --blue-bg: #f0f9ff;
+    --green: #15803d;
+    --green-bg: #f0fdf4;
+    --purple: #6d28d9;
+    --purple-bg: #f5f3ff;
+    --shadow: 0 5px 22px rgba(20, 24, 36, 0.06);
+    --radius: 14px;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  [data-theme="dark"] {
+    --bg: #0c101b;
+    --bg-elev: #131929;
+    --bg-soft: #182135;
+    --bg-input: #1f2a42;
+    --border: #2a3752;
+    --border-strong: #3b4c70;
+    --text: #f3f4f6;
+    --text-muted: #9ca3af;
+    --text-dim: #6b7280;
+    --gold: #fbbf24;
+    --gold-bg: rgba(245, 158, 11, 0.16);
+    --indigo: #818cf8;
+    --indigo-bg: rgba(99, 102, 241, 0.16);
+    --rose: #fb7185;
+    --rose-bg: rgba(244, 63, 94, 0.15);
+    --blue: #38bdf8;
+    --blue-bg: rgba(14, 165, 233, 0.15);
+    --green: #4ade80;
+    --green-bg: rgba(34, 197, 94, 0.15);
+    --purple: #a78bfa;
+    --purple-bg: rgba(139, 92, 246, 0.16);
+    --shadow: 0 6px 26px rgba(0, 0, 0, 0.4);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+  .top-row {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 10px 18px;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; }
+  .brand-orb {
+    width: 40px; height: 40px; border-radius: 12px;
+    background: linear-gradient(135deg, #b45309, #be123c 55%, #4338ca);
+    color: #fff; font-size: 20px; display: grid; place-items: center;
+    box-shadow: 0 3px 12px rgba(180, 83, 9, 0.28);
+  }
+  .brand h1 { font-family: Georgia, serif; font-size: 17.5px; font-weight: 800; letter-spacing: -0.2px; }
+  .brand p { font-size: 11.4px; color: var(--text-muted); }
+
+  .top-right { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 10px; border-radius: 999px; font-size: 11.2px; font-weight: 700;
+    background: var(--bg-input); border: 1px solid var(--border); color: var(--text);
+  }
+  .chip.ok     { background: var(--green-bg); color: var(--green); border-color: rgba(21,128,61,0.3); }
+  .chip.info   { background: var(--blue-bg); color: var(--blue); border-color: rgba(3,105,161,0.3); }
+  .chip.gold   { background: var(--gold-bg); color: var(--gold); border-color: rgba(180,83,9,0.3); }
+  .chip.rose   { background: var(--rose-bg); color: var(--rose); border-color: rgba(190,18,60,0.3); }
+  .chip.ind    { background: var(--indigo-bg); color: var(--indigo); border-color: rgba(67,56,202,0.3); }
+  .chip.purple { background: var(--purple-bg); color: var(--purple); border-color: rgba(109,40,217,0.3); }
+
+  .engine-row {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 7px 18px;
+    border-top: 1px solid var(--border); background: var(--bg-soft);
+  }
+  .seg {
+    display: inline-flex; background: var(--bg-input); border: 1px solid var(--border);
+    border-radius: 9px; padding: 2px; gap: 2px;
+  }
+  .seg button {
+    border: none; background: transparent; color: var(--text-muted);
+    padding: 5px 11px; border-radius: 7px; font-size: 11.6px; font-weight: 700;
+    cursor: pointer; transition: all 0.14s; white-space: nowrap;
+  }
+  .seg button.active { background: var(--gold); color: #fff; box-shadow: 0 2px 6px rgba(180,83,9,0.28); }
+  .engine-fields { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; flex: 1; }
+  .field-inline { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--text-muted); font-weight: 600; }
+
+  .tabs-bar {
+    display: flex; gap: 6px; padding: 8px 18px 0;
+    border-top: 1px solid var(--border); background: var(--bg-elev);
+    overflow-x: auto;
+  }
+  .tab-btn {
+    border: none; background: transparent; color: var(--text-muted);
+    padding: 8px 14px 10px; font-size: 12.6px; font-weight: 800;
+    cursor: pointer; border-bottom: 3px solid transparent;
+    transition: all 0.14s; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--gold); border-bottom-color: var(--gold); }
+  .tab-pill {
+    font-family: var(--mono); font-size: 10px; padding: 1px 6px; border-radius: 99px;
+    background: var(--bg-input); color: var(--text-muted);
+  }
+  .tab-btn.active .tab-pill { background: var(--gold-bg); color: var(--gold); }
+
+  input[type="text"], input[type="password"], select {
+    background: var(--bg-input); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 6px 9px; font-size: 12.3px; font-family: inherit; outline: none;
+  }
+  input:focus, select:focus { border-color: var(--gold); }
+
+  .btn {
+    border: 1px solid var(--border-strong); background: var(--bg-elev); color: var(--text);
+    padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    transition: all 0.14s; white-space: nowrap;
+  }
+  .btn:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--gold); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-gold   { background: var(--gold); border-color: var(--gold); color: #fff; }
+  .btn-rose   { background: var(--rose); border-color: var(--rose); color: #fff; }
+  .btn-blue   { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .btn-indigo { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+  .btn-green  { background: var(--green); border-color: var(--green); color: #fff; }
+  .btn-sm     { padding: 4px 9px; font-size: 11.4px; }
+
+  .progress-wrap {
+    width: 100%; display: none; align-items: center; gap: 10px;
+    padding: 6px 12px; background: var(--bg-input); border-radius: 8px; font-size: 11.3px;
+  }
+  .progress-wrap.visible { display: flex; }
+  .progress-track { flex: 0 0 180px; height: 7px; background: var(--border); border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #b45309, #be123c, #4338ca); transition: width 0.2s; }
+
+  /* LAYOUT */
+  .container { max-width: 1320px; margin: 0 auto; padding: 15px 18px 46px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .studio-grid { display: grid; grid-template-columns: 365px 1fr; gap: 15px; align-items: start; }
+  @media (max-width: 980px) { .studio-grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--bg-elev); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 16px;
+  }
+  .card + .card { margin-top: 12px; }
+  .card-title {
+    font-size: 13.5px; font-weight: 850; margin-bottom: 10px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+  .mono { font-family: var(--mono); }
+
+  /* MOTIF LIST */
+  .motif-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .m-btn {
+    text-align: left; border: 1.5px solid var(--border); background: var(--bg-soft); color: var(--text);
+    padding: 8px 9px; border-radius: 10px; cursor: pointer; transition: all 0.14s;
+  }
+  .m-btn:hover { border-color: var(--gold); background: var(--gold-bg); }
+  .m-btn.active { background: var(--gold); color: #fff; border-color: var(--gold); }
+  .m-btn.active .m-sub { color: rgba(255,255,255,0.88); }
+  .m-name { font-size: 11.7px; font-weight: 850; line-height: 1.22; }
+  .m-sub  { font-size: 10.2px; color: var(--text-muted); margin-top: 2px; }
+
+  /* SLIDERS & TOGGLES */
+  .slider-block { margin-bottom: 10px; }
+  .slider-head { display: flex; justify-content: space-between; font-size: 11.8px; font-weight: 750; margin-bottom: 3px; }
+  input[type="range"] { width: 100%; accent-color: var(--gold); cursor: pointer; }
+
+  .toggle-lock {
+    margin-top: 8px; padding: 8px 10px; border-radius: 10px;
+    border: 1.5px solid var(--border); background: var(--bg-soft);
+    display: flex; align-items: flex-start; gap: 8px; cursor: pointer; user-select: none;
+  }
+  .toggle-lock.on { background: var(--blue-bg); border-color: var(--blue); }
+  .toggle-lock input { margin-top: 3px; accent-color: var(--blue); width: 15px; height: 15px; }
+
+  /* PIANO ROLL STAGE */
+  .roll-wrap {
+    border: 1.5px solid var(--border); border-radius: 12px; overflow: hidden;
+    background: var(--bg-soft); margin-bottom: 11px;
+  }
+  .roll-head {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    padding: 7px 12px; border-bottom: 1px solid var(--border); background: var(--bg-elev);
+    font-size: 11.8px; font-weight: 800;
+  }
+  canvas.roll-canvas { width: 100%; height: 168px; display: block; }
+
+  .transport-bar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 11px;
+  }
+
+  .notes-strip {
+    display: flex; flex-wrap: wrap; gap: 5px; padding: 9px 11px; border-radius: 10px;
+    background: var(--bg-soft); border: 1px solid var(--border); margin-top: 8px;
+  }
+  .note-pill {
+    font-family: var(--mono); font-size: 11px; font-weight: 800; padding: 2.5px 7px;
+    border-radius: 6px; border: 1px solid var(--border); background: var(--bg-elev);
+    transition: all 0.12s;
+  }
+  .note-pill.playing { background: var(--rose); color: #fff; border-color: var(--rose); transform: scale(1.12); }
+  .note-pill.orig-playing { background: var(--blue); color: #fff; border-color: var(--blue); transform: scale(1.12); }
+
+  .rationale-box {
+    margin-top: 10px; padding: 10px 13px; border-radius: 10px;
+    background: var(--gold-bg); border: 1px solid rgba(180,83,9,0.28);
+    font-size: 12.4px; color: var(--text); line-height: 1.5;
+  }
+
+  /* GALLERY */
+  .gal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 12px; }
+  .gal-card {
+    border: 1.5px solid var(--border); border-radius: 12px; padding: 12px 14px;
+    background: var(--bg-soft); display: flex; flex-direction: column; gap: 8px;
+  }
+
+  /* THEORY DIFF */
+  .diff-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; margin-bottom: 12px; }
+  @media (max-width: 720px) { .diff-grid { grid-template-columns: repeat(2, 1fr); } }
+  .diff-box {
+    background: var(--bg-soft); border: 1px solid var(--border); border-radius: 10px;
+    padding: 10px; text-align: center;
+  }
+  .diff-val { font-size: 20px; font-weight: 900; font-family: var(--mono); color: var(--indigo); }
+  .diff-lbl { font-size: 10.6px; font-weight: 700; color: var(--text-muted); margin-top: 2px; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="top-row">
+    <div class="brand">
+      <div class="brand-orb">🎼</div>
+      <div>
+        <h1>MotifForge &middot; Classical Music Motif Variation Studio</h1>
+        <p>Compose &amp; hear live variations of iconic classical motifs with Web Audio Synth + WebLLM (WebGPU) / Groq LPU</p>
+      </div>
+    </div>
+    <div class="top-right">
+      <span class="chip gold" id="active-motif-chip">Beethoven — Symphony No. 5</span>
+      <span class="chip" id="gpu-chip">Checking WebGPU…</span>
+      <button class="btn btn-sm" id="btn-theme">☀️ / 🌙</button>
+    </div>
+  </div>
+
+  <!-- ENGINE BAR -->
+  <div class="engine-row">
+    <div class="seg" id="engine-seg">
+      <button class="active" data-eng="sim">🎹 Instant Theory Composer</button>
+      <button data-eng="groq">🚀 Groq LPU</button>
+      <button data-eng="webllm">🔥 WebLLM (WebGPU)</button>
+    </div>
+
+    <div class="engine-fields">
+      <div id="panel-sim" class="field-inline">
+        <span>Instant algorithmic counterpoint, jazz, romantic &amp; impressionist engine (switch to Groq LPU or WebGPU for live LLM composition!)</span>
+      </div>
+      <div id="panel-groq" class="field-inline" style="display:none;">
+        <label>Groq Key:</label>
+        <input type="password" id="groq-key" placeholder="gsk_..." style="width:165px;" />
+        <select id="groq-model">
+          <option value="llama-3.3-70b-versatile">llama-3.3-70b-versatile (Master Composer)</option>
+          <option value="llama-3.1-8b-instant">llama-3.1-8b-instant (Instant Variations)</option>
+        </select>
+        <span class="chip info">Stored locally</span>
+      </div>
+      <div id="panel-webllm" class="field-inline" style="display:none;">
+        <select id="webllm-model">
+          <option value="Llama-3.2-1B-Instruct-q4f16_1-MLC">Llama-3.2-1B-Instruct (~800MB · Fast)</option>
+          <option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">Qwen2.5-1.5B-Instruct (~1.0GB · Musical)</option>
+          <option value="Llama-3.2-3B-Instruct-q4f16_1-MLC">Llama-3.2-3B-Instruct (~1.8GB · Rich)</option>
+        </select>
+        <button class="btn btn-gold btn-sm" id="btn-load-webllm">⬇ Load WebGPU Composer</button>
+        <span class="chip" id="webllm-status">Not Loaded</span>
+      </div>
+    </div>
+
+    <div class="progress-wrap" id="webllm-progress">
+      <div class="progress-track"><div class="progress-fill" id="webllm-bar"></div></div>
+      <span id="webllm-text">Initializing WebGPU…</span>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <nav class="tabs-bar">
+    <button class="tab-btn active" data-tab="studio">🎹 Variation Studio <span class="tab-pill">Play &amp; Compose</span></button>
+    <button class="tab-btn" data-tab="gallery">📚 Saved Variations <span class="tab-pill" id="gal-count-pill">1 variation</span></button>
+    <button class="tab-btn" data-tab="theory">🎼 Music Theory &amp; ANCHORS <span class="tab-pill">Interval Diff</span></button>
+  </nav>
+</header>
+
+<main class="container">
+
+  <!-- ===================== TAB 1: VARIATION STUDIO ===================== -->
+  <section class="tab-panel active" id="tab-studio">
+    <div class="studio-grid">
+
+      <!-- LEFT CONTROLS -->
+      <div>
+        <div class="card">
+          <div class="card-title">
+            <span>🏛️ 1. Choose Classical Motif</span>
+            <span class="chip info">8 Masterworks</span>
+          </div>
+          <div class="motif-grid" id="motif-grid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>✨ 2. Variation Style &amp; Synth</span>
+            <span class="chip rose" id="engine-badge">Instant Theory</span>
+          </div>
+
+          <label style="font-size:11.5px;font-weight:750;display:block;margin-bottom:4px;">Variation Transformation Style:</label>
+          <select id="style-select" style="width:100%;margin-bottom:8px;">
+            <option value="baroque">🎼 Baroque Inversion &amp; Counterpoint (Bach-style)</option>
+            <option value="romantic">🌙 Romantic Expressive Rubato &amp; Ornaments (Chopin-style)</option>
+            <option value="jazz">🎷 Jazz Swing &amp; Blue-Note Reharmonization</option>
+            <option value="impressionist">🌊 Impressionist Floating Dream (Debussy-style)</option>
+            <option value="allegro">⚡ Virtuoso Allegro Diminution (Double-Time Flourish)</option>
+            <option value="minimalist">🌌 Minimalist Pulse &amp; Phase Shift (Philip Glass-style)</option>
+            <option value="wild">🎲 Wild Free-Will Mutation (High Entropy)</option>
+          </select>
+
+          <input type="text" id="custom-prompt" placeholder="Optional custom twist (e.g. 'turn into a joyful waltz' or 'invert backwards')…" style="width:100%;margin-bottom:10px;" />
+
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+            <div>
+              <label style="font-size:11px;font-weight:750;display:block;margin-bottom:3px;">Instrument Timbre:</label>
+              <select id="inst-select" style="width:100%;">
+                <option value="piano">🎹 Concert Piano</option>
+                <option value="strings">🎻 Warm Strings</option>
+                <option value="harpsichord">🪈 Baroque Harpsichord</option>
+                <option value="woodwind">🎷 Soft Woodwind</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:11px;font-weight:750;display:block;margin-bottom:3px;">Accompaniment:</label>
+              <select id="accomp-select" style="width:100%;">
+                <option value="on">🎶 Bass Chords ON</option>
+                <option value="off">🎵 Solo Melody Only</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="slider-block">
+            <div class="slider-head"><span>⏱️ Tempo (BPM)</span><span class="mono" id="v-bpm">108 BPM</span></div>
+            <input type="range" id="sl-bpm" min="58" max="176" value="108" />
+          </div>
+          <div class="slider-block">
+            <div class="slider-head"><span>🔥 Composer Free-Will Temperature</span><span class="mono" id="v-temp">0.85</span></div>
+            <input type="range" id="sl-temp" min="20" max="135" value="85" />
+          </div>
+
+          <label class="toggle-lock on" id="lock-box">
+            <input type="checkbox" id="chk-scale-lock" checked />
+            <div>
+              <div style="font-size:11.6px;font-weight:800;">⚓ ANCHORS Scale &amp; Harmony Lock</div>
+              <div style="font-size:10.4px;color:var(--text-muted);">Snaps LLM notes into harmonic key &amp; playable range (turn OFF for wild chromatic free will!).</div>
+            </div>
+          </label>
+
+          <button class="btn btn-gold" id="btn-generate" style="width:100%;justify-content:center;padding:10px;margin-top:11px;font-size:13px;">
+            ✨ Compose New Variation
+          </button>
+        </div>
+      </div>
+
+      <!-- RIGHT STUDIO STAGE -->
+      <div>
+        <div class="card">
+          <div class="card-title">
+            <span>🎵 Live Audio Transport &amp; Dual Piano-Roll Visualizer</span>
+            <span class="chip ok" id="play-state-chip">Ready to Play</span>
+          </div>
+
+          <!-- TRANSPORT BUTTONS -->
+          <div class="transport-bar">
+            <button class="btn btn-blue" id="btn-play-orig">▶ Play Original Motif</button>
+            <button class="btn btn-rose" id="btn-play-var">▶ Play AI Variation</button>
+            <button class="btn btn-indigo" id="btn-play-ab">🔁 A → B Compare</button>
+            <button class="btn" id="btn-stop">⏹ Stop</button>
+            <button class="btn btn-green" id="btn-export-midi" style="margin-left:auto;">💾 Export .MID</button>
+          </div>
+
+          <!-- PIANO ROLL 1: ORIGINAL MOTIF -->
+          <div class="roll-wrap">
+            <div class="roll-head">
+              <span style="color:var(--blue);" id="orig-roll-title">ORIGINAL MOTIF · Beethoven — Symphony No. 5 (C Minor)</span>
+              <span class="mono" style="font-size:11px;color:var(--text-muted);" id="orig-note-cnt">8 notes</span>
+            </div>
+            <canvas class="roll-canvas" id="canvas-orig" width="840" height="168"></canvas>
+          </div>
+
+          <!-- PIANO ROLL 2: AI VARIATION -->
+          <div class="roll-wrap">
+            <div class="roll-head">
+              <span style="color:var(--rose);" id="var-roll-title">AI VARIATION · Baroque Inversion &amp; Counterpoint</span>
+              <span class="mono" style="font-size:11px;color:var(--text-muted);" id="var-note-cnt">10 notes</span>
+            </div>
+            <canvas class="roll-canvas" id="canvas-var" width="840" height="168"></canvas>
+          </div>
+
+          <!-- LIVE NOTE STREAM PILLS -->
+          <div style="font-size:11.2px;font-weight:800;color:var(--text-muted);margin-top:4px;">LIVE VARIATION SCORE (Click any note to audition):</div>
+          <div class="notes-strip" id="var-notes-strip"></div>
+
+          <!-- COMPOSER NOTES -->
+          <div class="rationale-box" id="composer-rationale">
+            <strong>🎼 Composer Note:</strong> Click <strong>▶ Play Original Motif</strong> to hear the classic theme, then <strong>▶ Play AI Variation</strong> or <strong>✨ Compose New Variation</strong>!
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===================== TAB 2: SAVED VARIATIONS GALLERY ===================== -->
+  <section class="tab-panel" id="tab-gallery">
+    <div class="card">
+      <div class="card-title">
+        <span>📚 Variation History &amp; Recursive Evolution</span>
+        <span class="chip purple">Click "Mutate Further" to evolve variations of variations!</span>
+      </div>
+      <div class="gal-grid" id="gallery-grid"></div>
+    </div>
+  </section>
+
+  <!-- ===================== TAB 3: MUSIC THEORY & ANCHORS INSPECTOR ===================== -->
+  <section class="tab-panel" id="tab-theory">
+    <div class="card">
+      <div class="card-title">
+        <span>🎼 Music Theory &amp; ANCHORS Harmonic Analysis</span>
+        <span class="chip ind" id="theory-scale-chip">Key: C Minor</span>
+      </div>
+      <div class="diff-grid">
+        <div class="diff-box"><div class="diff-val" id="th-adherence">100%</div><div class="diff-lbl">Scale Adherence (ANCHORS)</div></div>
+        <div class="diff-box"><div class="diff-val" id="th-contour">Inverted</div><div class="diff-lbl">Melodic Contour Shift</div></div>
+        <div class="diff-box"><div class="diff-val" id="th-range">14 st</div><div class="diff-lbl">Pitch Span (Semitones)</div></div>
+        <div class="diff-box"><div class="diff-val" id="th-density">1.25×</div><div class="diff-lbl">Rhythmic Density vs. Orig</div></div>
+      </div>
+      <div style="font-size:12.4px;color:var(--text-muted);line-height:1.6;" id="theory-details"></div>
+    </div>
+  </section>
+
+</main>
+
+<script type="module">
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+/* ============================================================================
+   PITCH & SCALE ENGINE (OBJECTIVE MUSIC THEORY CORE)
+   ============================================================================ */
+const NOTE_INDEX = { C:0, "C#":1, Db:1, D:2, "D#":3, Eb:3, E:4, F:5, "F#":6, Gb:6, G:7, "G#":8, Ab:8, A:9, "A#":10, Bb:10, B:11 };
+const MIDI_NAMES = ["C","C#","D","Eb","E","F","F#","G","Ab","A","Bb","B"];
+
+function noteToMidi(name) {
+  if (!name || name === "R" || name === "REST") return -1;
+  const m = String(name).trim().match(/^([A-Ga-g][#b]?)(-?\d)$/);
+  if (!m) return 60;
+  const pc = NOTE_INDEX[m[1][0].toUpperCase() + (m[1][1] || "")];
+  const oct = parseInt(m[2], 10);
+  if (pc === undefined) return 60;
+  return (oct + 1) * 12 + pc;
+}
+
+function midiToNote(midi) {
+  if (midi < 0) return "R";
+  const m = Math.max(48, Math.min(88, Math.round(midi)));
+  return MIDI_NAMES[m % 12] + (Math.floor(m / 12) - 1);
+}
+
+function midiToFreq(midi) {
+  return 440 * Math.pow(2, (midi - 69) / 12);
+}
+
+function snapToScale(midi, scalePCs) {
+  if (midi < 0) return -1;
+  let best = midi, bestDist = 99;
+  for (let d = -2; d <= 2; d++) {
+    const cand = midi + d;
+    if (scalePCs.includes(((cand % 12) + 12) % 12) && Math.abs(d) < bestDist) {
+      bestDist = Math.abs(d);
+      best = cand;
+    }
+  }
+  return Math.max(50, Math.min(86, best));
+}
+
+/* ============================================================================
+   8 ICONIC CLASSICAL MOTIFS
+   ============================================================================ */
+const MOTIFS = [
+  {
+    id:"beethoven5", name:"Beethoven — Symphony No. 5", key:"C Minor", bpm:108,
+    rootPC:0, scale:[0,2,3,5,7,8,10,11], bass:[48,43,41,43],
+    notes:[
+      {n:"G4",d:0.5},{n:"G4",d:0.5},{n:"G4",d:0.5},{n:"Eb4",d:2.0},
+      {n:"R",d:0.5},{n:"F4",d:0.5},{n:"F4",d:0.5},{n:"F4",d:0.5},{n:"D4",d:2.0}
+    ]
+  },
+  {
+    id:"mozart", name:"Mozart — Eine kleine Nachtmusik", key:"G Major", bpm:132,
+    rootPC:7, scale:[7,9,11,0,2,4,6], bass:[55,55,50,55],
+    notes:[
+      {n:"G4",d:0.75},{n:"D4",d:0.25},{n:"G4",d:0.75},{n:"D4",d:0.25},
+      {n:"G4",d:0.5},{n:"D4",d:0.5},{n:"G4",d:0.5},{n:"B4",d:0.5},{n:"D5",d:1.5},
+      {n:"C5",d:0.75},{n:"A4",d:0.25},{n:"C5",d:0.75},{n:"A4",d:0.25},
+      {n:"C5",d:0.5},{n:"A4",d:0.5},{n:"F#4",d:0.5},{n:"A4",d:0.5},{n:"D4",d:1.5}
+    ]
+  },
+  {
+    id:"bach", name:"Bach — Toccata in D Minor", key:"D Minor", bpm:96,
+    rootPC:2, scale:[2,4,5,7,9,10,1], bass:[50,45,46,50],
+    notes:[
+      {n:"A5",d:0.25},{n:"G5",d:0.25},{n:"A5",d:1.25},
+      {n:"G5",d:0.35},{n:"F5",d:0.35},{n:"E5",d:0.35},{n:"D5",d:0.35},
+      {n:"C#5",d:0.75},{n:"D5",d:1.75},
+      {n:"A4",d:0.25},{n:"G4",d:0.25},{n:"A4",d:1.0},{n:"E4",d:0.5},{n:"F4",d:0.5},{n:"C#4",d:0.5},{n:"D4",d:1.5}
+    ]
+  },
+  {
+    id:"pachelbel", name:"Pachelbel — Canon in D", key:"D Major", bpm:84,
+    rootPC:2, scale:[2,4,6,7,9,11,1], bass:[50,45,47,42,43,38,43,45],
+    notes:[
+      {n:"F#5",d:1.0},{n:"E5",d:1.0},{n:"D5",d:1.0},{n:"C#5",d:1.0},
+      {n:"B4",d:1.0},{n:"A4",d:1.0},{n:"B4",d:1.0},{n:"C#5",d:1.0},
+      {n:"D5",d:0.5},{n:"F#5",d:0.5},{n:"A5",d:0.5},{n:"G5",d:0.5},{n:"F#5",d:0.5},{n:"D5",d:0.5},{n:"F#5",d:0.5},{n:"E5",d:0.5}
+    ]
+  },
+  {
+    id:"elise", name:"Beethoven — Für Elise", key:"A Minor", bpm:118,
+    rootPC:9, scale:[9,11,0,2,4,5,8], bass:[45,40,45,40],
+    notes:[
+      {n:"E5",d:0.5},{n:"D#5",d:0.5},{n:"E5",d:0.5},{n:"D#5",d:0.5},
+      {n:"E5",d:0.5},{n:"B4",d:0.5},{n:"D5",d:0.5},{n:"C5",d:0.5},{n:"A4",d:1.5},
+      {n:"C4",d:0.5},{n:"E4",d:0.5},{n:"A4",d:0.5},{n:"B4",d:1.5},
+      {n:"E4",d:0.5},{n:"G#4",d:0.5},{n:"B4",d:0.5},{n:"C5",d:1.5}
+    ]
+  },
+  {
+    id:"vivaldi", name:"Vivaldi — Spring (Four Seasons)", key:"E Major", bpm:126,
+    rootPC:4, scale:[4,6,8,9,11,1,3], bass:[52,47,52,47],
+    notes:[
+      {n:"E5",d:0.5},{n:"G#5",d:0.5},{n:"G#5",d:0.5},{n:"G#5",d:0.5},
+      {n:"F#5",d:0.25},{n:"E5",d:0.25},{n:"B5",d:1.5},
+      {n:"B5",d:0.25},{n:"A5",d:0.25},{n:"G#5",d:0.5},{n:"G#5",d:0.5},{n:"G#5",d:0.5},
+      {n:"F#5",d:0.25},{n:"E5",d:0.25},{n:"B5",d:1.5}
+    ]
+  },
+  {
+    id:"chopin", name:"Chopin — Nocturne Op. 9 No. 2", key:"Eb Major", bpm:74,
+    rootPC:3, scale:[3,5,7,8,10,0,2], bass:[51,46,48,46],
+    notes:[
+      {n:"Bb4",d:0.5},{n:"G5",d:1.5},{n:"F5",d:0.5},{n:"G5",d:0.5},
+      {n:"F5",d:0.5},{n:"Eb5",d:1.5},{n:"Bb4",d:0.5},{n:"G5",d:1.0},
+      {n:"C6",d:0.5},{n:"Bb5",d:0.5},{n:"Ab5",d:0.5},{n:"G5",d:1.0},{n:"F5",d:0.5},{n:"G5",d:1.5}
+    ]
+  },
+  {
+    id:"debussy", name:"Debussy — Clair de Lune", key:"Db Major", bpm:68,
+    rootPC:1, scale:[1,3,5,6,8,10,0], bass:[49,44,46,42],
+    notes:[
+      {n:"F5",d:1.25},{n:"Db5",d:1.25},{n:"Eb5",d:0.5},{n:"Db5",d:0.5},
+      {n:"Eb5",d:0.5},{n:"Db5",d:1.0},{n:"C5",d:0.5},{n:"Db5",d:0.5},
+      {n:"C5",d:0.5},{n:"Bb4",d:1.25},{n:"C5",d:0.5},{n:"Bb4",d:0.5},{n:"Ab4",d:1.5}
+    ]
+  }
+];
+
+const STYLE_DESC = {
+  baroque:       "Baroque Inversion & Counterpoint (invert intervals, add passing 16th-note ornamentations, crisp terraced rhythm)",
+  romantic:      "Romantic Chopin-Style Nocturne (lyrical soaring leaps, expressive rubato holds, singing upper neighbor tones)",
+  jazz:          "Jazz Swing & Blue-Note Reharmonization (syncopated swing durations, b3/b5/b7 blue-note color, playful offbeat phrasing)",
+  impressionist: "Impressionist Debussy-Style Dream (floating whole-tone/pentatonic shimmer, open fourths/fifths, gentle elongated chords)",
+  allegro:       "Virtuoso Allegro Diminution (double-time sparkling arpeggio runs weaving around the original motif skeleton)",
+  minimalist:    "Minimalist Philip Glass Pulse (hypnotic steady eighth-note repeating cells that gradually shift pitch accents)",
+  wild:          "Wild Free-Will Mutation (bold octave leaps, unexpected rhythmic twists, adventurous chromatic surprises)"
+};
+
+/* ============================================================================
+   STATE
+   ============================================================================ */
+const state = {
+  engine: "sim",
+  webllmEngine: null,
+  motif: MOTIFS[0],
+  currentVar: null,
+  gallery: [],
+  bpm: 108,
+  temp: 0.85,
+  scaleLock: true,
+  inst: "piano",
+  accomp: "on",
+  playing: false,
+  playTimers: [],
+  activeTrack: null,
+  activeNoteIdx: -1,
+  playheadBeat: 0,
+  animRaf: null
+};
+
+/* ============================================================================
+   POLYPHONIC WEB AUDIO SYNTHESIZER
+   ============================================================================ */
+let audioCtx = null;
+function ensureAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  return audioCtx;
+}
+
+function playNote(midi, durSec, startTime, gainScale = 1.0, isBass = false) {
+  if (midi < 0) return;
+  const ctx = ensureAudio();
+  const freq = midiToFreq(midi);
+  const now = startTime || ctx.currentTime;
+  const master = ctx.createGain();
+  const filter = ctx.createBiquadFilter();
+  filter.type = "lowpass";
+
+  const inst = state.inst;
+  const peak = (isBass ? 0.14 : 0.24) * gainScale;
+
+  if (inst === "piano") {
+    const o1 = ctx.createOscillator(), o2 = ctx.createOscillator();
+    o1.type = "triangle"; o2.type = "sine";
+    o1.frequency.setValueAtTime(freq, now);
+    o2.frequency.setValueAtTime(freq * 2, now);
+    const g2 = ctx.createGain(); g2.gain.value = 0.28;
+    filter.frequency.setValueAtTime(Math.min(5200, freq * 6), now);
+    filter.frequency.exponentialRampToValueAtTime(Math.max(480, freq * 1.6), now + durSec + 0.25);
+
+    master.gain.setValueAtTime(0.001, now);
+    master.gain.linearRampToValueAtTime(peak, now + 0.012);
+    master.gain.exponentialRampToValueAtTime(peak * 0.35, now + Math.min(0.25, durSec * 0.6));
+    master.gain.exponentialRampToValueAtTime(0.0008, now + durSec + 0.28);
+
+    o1.connect(filter); o2.connect(g2); g2.connect(filter);
+    filter.connect(master); master.connect(ctx.destination);
+    o1.start(now); o2.start(now);
+    o1.stop(now + durSec + 0.32); o2.stop(now + durSec + 0.32);
+  } else if (inst === "strings") {
+    const o1 = ctx.createOscillator(), o2 = ctx.createOscillator();
+    o1.type = "sawtooth"; o2.type = "sawtooth";
+    o1.frequency.setValueAtTime(freq, now);
+    o2.frequency.setValueAtTime(freq * 1.004, now);
+    filter.frequency.setValueAtTime(Math.min(2600, freq * 3.4), now);
+
+    master.gain.setValueAtTime(0.001, now);
+    master.gain.linearRampToValueAtTime(peak * 0.72, now + Math.min(0.14, durSec * 0.4));
+    master.gain.setValueAtTime(peak * 0.65, now + Math.max(0.05, durSec * 0.8));
+    master.gain.exponentialRampToValueAtTime(0.0008, now + durSec + 0.24);
+
+    o1.connect(filter); o2.connect(filter);
+    filter.connect(master); master.connect(ctx.destination);
+    o1.start(now); o2.start(now);
+    o1.stop(now + durSec + 0.28); o2.stop(now + durSec + 0.28);
+  } else if (inst === "harpsichord") {
+    const o1 = ctx.createOscillator();
+    o1.type = "sawtooth";
+    o1.frequency.setValueAtTime(freq, now);
+    filter.frequency.setValueAtTime(Math.min(6800, freq * 8), now);
+    filter.frequency.exponentialRampToValueAtTime(freq * 2.2, now + durSec + 0.1);
+
+    master.gain.setValueAtTime(0.001, now);
+    master.gain.linearRampToValueAtTime(peak * 0.75, now + 0.005);
+    master.gain.exponentialRampToValueAtTime(0.0008, now + durSec + 0.14);
+
+    o1.connect(filter); filter.connect(master); master.connect(ctx.destination);
+    o1.start(now); o1.stop(now + durSec + 0.18);
+  } else {
+    // Woodwind
+    const o1 = ctx.createOscillator();
+    o1.type = "square";
+    o1.frequency.setValueAtTime(freq, now);
+    filter.frequency.setValueAtTime(Math.min(1800, freq * 2.8), now);
+
+    master.gain.setValueAtTime(0.001, now);
+    master.gain.linearRampToValueAtTime(peak * 0.55, now + 0.045);
+    master.gain.exponentialRampToValueAtTime(0.0008, now + durSec + 0.16);
+
+    o1.connect(filter); filter.connect(master); master.connect(ctx.destination);
+    o1.start(now); o1.stop(now + durSec + 0.2);
+  }
+}
+
+function stopPlayback() {
+  state.playTimers.forEach(t => clearTimeout(t));
+  state.playTimers = [];
+  if (state.animRaf) cancelAnimationFrame(state.animRaf);
+  state.playing = false;
+  state.activeTrack = null;
+  state.activeNoteIdx = -1;
+  $("#play-state-chip").textContent = "Ready to Play";
+  $("#play-state-chip").className = "chip ok";
+  drawPianoRoll($("#canvas-orig"), state.motif.notes, "#0369a1", -1, 0);
+  if (state.currentVar) drawPianoRoll($("#canvas-var"), state.currentVar.notes, "#be123c", -1, 0);
+  highlightNotePill(-1);
+}
+
+function playSequence(notes, trackName, onDone) {
+  stopPlayback();
+  const ctx = ensureAudio();
+  const secPerBeat = 60 / state.bpm;
+  state.playing = true;
+  state.activeTrack = trackName;
+  $("#play-state-chip").textContent = trackName === "orig" ? "▶ Playing Original…" : "▶ Playing AI Variation…";
+  $("#play-state-chip").className = trackName === "orig" ? "chip info" : "chip rose";
+
+  let beatCursor = 0;
+  const startWall = performance.now();
+  const baseAudio = ctx.currentTime + 0.05;
+
+  // Schedule melody notes
+  notes.forEach((item, idx) => {
+    const midi = noteToMidi(item.n);
+    const durSec = Math.max(0.09, item.d * secPerBeat);
+    const tAudio = baseAudio + beatCursor * secPerBeat;
+    playNote(midi, durSec * 0.92, tAudio, 1.0, false);
+
+    const ms = Math.round(beatCursor * secPerBeat * 1000);
+    state.playTimers.push(setTimeout(() => {
+      state.activeNoteIdx = idx;
+      if (trackName === "var") highlightNotePill(idx);
+    }, ms));
+
+    beatCursor += item.d;
+  });
+
+  // Schedule subtle harmonic bass accompaniment every 2 beats
+  if (state.accomp === "on") {
+    const bassList = state.motif.bass;
+    for (let b = 0; b < beatCursor; b += 2) {
+      const bm = bassList[Math.floor(b / 2) % bassList.length];
+      playNote(bm, secPerBeat * 1.9, baseAudio + b * secPerBeat, 0.9, true);
+      playNote(bm + 7, secPerBeat * 1.85, baseAudio + b * secPerBeat, 0.55, true);
+    }
+  }
+
+  // Smooth playhead animation
+  const totalSec = beatCursor * secPerBeat;
+  const animate = () => {
+    if (!state.playing) return;
+    const elapsed = (performance.now() - startWall) / 1000;
+    const curBeat = elapsed / secPerBeat;
+    if (trackName === "orig") {
+      drawPianoRoll($("#canvas-orig"), state.motif.notes, "#0369a1", state.activeNoteIdx, curBeat);
+    } else if (state.currentVar) {
+      drawPianoRoll($("#canvas-var"), state.currentVar.notes, "#be123c", state.activeNoteIdx, curBeat);
+    }
+    if (elapsed < totalSec + 0.15) state.animRaf = requestAnimationFrame(animate);
+  };
+  state.animRaf = requestAnimationFrame(animate);
+
+  state.playTimers.push(setTimeout(() => {
+    stopPlayback();
+    if (onDone) onDone();
+  }, Math.round((totalSec + 0.25) * 1000)));
+}
+
+/* ============================================================================
+   LLM ENGINES (INSTANT THEORY / GROQ LPU / WEBLLM WEBGPU)
+   ============================================================================ */
+async function detectWebGPU() {
+  if (!navigator.gpu) { $("#gpu-chip").textContent = "WebGPU: Unavailable"; return; }
+  try {
+    const ad = await navigator.gpu.requestAdapter();
+    $("#gpu-chip").textContent = ad ? "WebGPU Ready ⚡" : "WebGPU: No Adapter";
+    if (ad) $("#gpu-chip").className = "chip ok";
+  } catch { $("#gpu-chip").textContent = "WebGPU: Unavailable"; }
+}
+
+async function loadWebLLM() {
+  if (!navigator.gpu) return alert("WebGPU is unavailable in this browser. Switch to Groq LPU or Instant Theory Composer!");
+  const id = $("#webllm-model").value;
+  $("#btn-load-webllm").disabled = true;
+  $("#webllm-progress").classList.add("visible");
+  $("#webllm-status").className = "chip info"; $("#webllm-status").textContent = "Loading…";
+  try {
+    const webllm = await import("https://esm.run/@mlc-ai/web-llm");
+    state.webllmEngine = await webllm.CreateMLCEngine(id, {
+      initProgressCallback: r => {
+        $("#webllm-bar").style.width = `${Math.round((r.progress || 0) * 100)}%`;
+        $("#webllm-text").textContent = r.text || "Loading weights…";
+      }
+    });
+    $("#webllm-status").className = "chip ok"; $("#webllm-status").textContent = "WebGPU Live ⚡";
+    updateEngineBadge();
+  } catch (e) {
+    $("#webllm-status").className = "chip rose"; $("#webllm-status").textContent = "Load Failed";
+    $("#webllm-text").textContent = e.message;
+  } finally { $("#btn-load-webllm").disabled = false; }
+}
+
+async function callComposerLLM(sysPrompt, userPrompt) {
+  if (state.engine === "groq") {
+    const key = $("#groq-key").value.trim();
+    if (!key) return null;
+    localStorage.setItem("ab_groq_key", key);
+    try {
+      const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+        body: JSON.stringify({
+          model: $("#groq-model").value,
+          temperature: state.temp,
+          max_tokens: 240,
+          messages: [{ role: "system", content: sysPrompt }, { role: "user", content: userPrompt }]
+        })
+      });
+      if (!r.ok) return null;
+      const d = await r.json();
+      return d.choices?.[0]?.message?.content?.trim() || null;
+    } catch { return null; }
+  }
+  if (state.engine === "webllm" && state.webllmEngine) {
+    try {
+      const r = await state.webllmEngine.chat.completions.create({
+        temperature: state.temp,
+        max_tokens: 220,
+        messages: [{ role: "system", content: sysPrompt }, { role: "user", content: userPrompt }]
+      });
+      return r.choices?.[0]?.message?.content?.trim() || null;
+    } catch { return null; }
+  }
+  return null;
+}
+
+/* ============================================================================
+   ALGORITHMIC MUSIC-THEORY VARIATION ENGINE (ZERO-SETUP + FALLBACK)
+   ============================================================================ */
+function generateAlgorithmicVariation(baseNotes, motif, styleKey) {
+  const scale = motif.scale;
+  const out = [];
+  const validMidis = baseNotes.map(x => noteToMidi(x.n)).filter(m => m >= 0);
+  const pivot = validMidis.length ? Math.round(validMidis.reduce((a, b) => a + b, 0) / validMidis.length) : 67;
+  const rnd = () => (Math.random() - 0.5) * 2 * state.temp;
+
+  if (styleKey === "baroque") {
+    // Melodic inversion + passing Baroque ornament notes
+    baseNotes.forEach((it, idx) => {
+      const m = noteToMidi(it.n);
+      if (m < 0) { out.push({ n: "R", d: it.d }); return; }
+      const inv = snapToScale(pivot - (m - pivot) + Math.round(rnd() * 2), scale);
+      if (it.d >= 1.0) {
+        const pass = snapToScale(inv + (idx % 2 === 0 ? 2 : -2), scale);
+        out.push({ n: midiToNote(inv), d: +(it.d * 0.5).toFixed(2) });
+        out.push({ n: midiToNote(pass), d: +(it.d * 0.25).toFixed(2) });
+        out.push({ n: midiToNote(inv), d: +(it.d * 0.25).toFixed(2) });
+      } else {
+        out.push({ n: midiToNote(inv), d: it.d });
+      }
+    });
+  } else if (styleKey === "romantic") {
+    // Soaring octave lift + lyrical neighbor turns + rubato holds
+    baseNotes.forEach((it, idx) => {
+      const m = noteToMidi(it.n);
+      if (m < 0) return;
+      const lifted = snapToScale(m + (idx % 4 === 1 ? 5 : idx % 3 === 0 ? 0 : 2) + Math.round(rnd() * 2), scale);
+      if (idx % 3 === 1 && it.d >= 0.5) {
+        out.push({ n: midiToNote(snapToScale(lifted + 2, scale)), d: 0.25 });
+        out.push({ n: midiToNote(lifted), d: +(it.d * 1.15).toFixed(2) });
+      } else {
+        out.push({ n: midiToNote(lifted), d: +(it.d * 1.15).toFixed(2) });
+      }
+    });
+  } else if (styleKey === "jazz") {
+    // Swing durations (0.67 / 0.33) + blue notes (b3, b5, b7 relative to root)
+    const blueScale = [...scale, (motif.rootPC + 3) % 12, (motif.rootPC + 6) % 12, (motif.rootPC + 10) % 12];
+    baseNotes.forEach((it, idx) => {
+      const m = noteToMidi(it.n);
+      if (m < 0) { out.push({ n: "R", d: 0.33 }); return; }
+      const shift = idx % 3 === 2 ? 3 : (idx % 2 === 0 ? 0 : -1);
+      const jazzy = state.scaleLock ? snapToScale(m + shift + Math.round(rnd() * 2), blueScale) : Math.max(52, Math.min(84, m + shift));
+      const swingDur = it.d <= 0.5 ? (idx % 2 === 0 ? 0.66 : 0.34) : +(it.d * 0.85).toFixed(2);
+      out.push({ n: midiToNote(jazzy), d: swingDur });
+    });
+  } else if (styleKey === "impressionist") {
+    // Whole-tone / pentatonic floating shimmer
+    const pent = [0, 2, 4, 7, 9].map(x => (motif.rootPC + x) % 12);
+    baseNotes.slice(0, 12).forEach((it, idx) => {
+      const m = noteToMidi(it.n);
+      if (m < 0) return;
+      const p1 = snapToScale(m + (idx % 2 === 0 ? 7 : 4) + Math.round(rnd() * 2), pent);
+      out.push({ n: midiToNote(p1), d: +(Math.max(0.5, it.d * 1.1)).toFixed(2) });
+    });
+  } else if (styleKey === "allegro") {
+    // Sparkling double-time arpeggio diminution
+    baseNotes.slice(0, 10).forEach(it => {
+      const m = noteToMidi(it.n);
+      if (m < 0) return;
+      const half = Math.max(0.25, +(it.d / 2).toFixed(2));
+      out.push({ n: midiToNote(snapToScale(m, scale)), d: half });
+      out.push({ n: midiToNote(snapToScale(m + (Math.random() < 0.5 ? 4 : 3), scale)), d: half });
+    });
+  } else if (styleKey === "minimalist") {
+    // Repeating 4-note cell from the motif with gradual phase drift
+    const cell = baseNotes.filter(x => x.n !== "R").slice(0, 4).map(x => noteToMidi(x.n));
+    for (let rep = 0; rep < 4; rep++) {
+      cell.forEach((m, j) => {
+        const drifted = snapToScale(m + (rep >= 2 && j === 3 ? 2 : 0) + (rep === 3 ? 4 : 0), scale);
+        out.push({ n: midiToNote(drifted), d: 0.35 });
+      });
+    }
+  } else {
+    // Wild Free-Will Mutation
+    baseNotes.forEach((it, idx) => {
+      const m = noteToMidi(it.n);
+      if (m < 0) return;
+      const jump = Math.round((Math.random() - 0.5) * 14 * state.temp);
+      const raw = Math.max(52, Math.min(84, m + jump));
+      const finalM = state.scaleLock ? snapToScale(raw, scale) : raw;
+      const dur = [0.25, 0.35, 0.5, 0.75, 1.0][Math.floor(Math.random() * 5)];
+      out.push({ n: midiToNote(finalM), d: dur });
+    });
+  }
+  return out.slice(0, 22);
+}
+
+function parseLLMNotes(raw, motif) {
+  if (!raw) return null;
+  // Look for NOTE:DUR tokens like G4:0.5 Eb4:1.5 or C#5:0.25
+  const matches = [...raw.matchAll(/\b([A-Ga-g][#b]?[3-6]|R)\s*:\s*(\d+(?:\.\d+)?)\b/g)];
+  if (matches.length < 5) return null;
+  const parsed = matches.slice(0, 22).map(m => {
+    const rawName = m[1].toUpperCase() === "R" ? "R" : m[1][0].toUpperCase() + m[1].slice(1);
+    let midi = noteToMidi(rawName);
+    if (midi >= 0 && state.scaleLock) midi = snapToScale(midi, motif.scale);
+    const dur = Math.min(2.5, Math.max(0.2, parseFloat(m[2]) || 0.5));
+    return { n: midi < 0 ? "R" : midiToNote(midi), d: +dur.toFixed(2) };
+  });
+  const noteLine = raw.match(/RATIONALE\s*:\s*(.+)/i);
+  return { notes: parsed, rationale: noteLine ? noteLine[1].trim() : null };
+}
+
+async function composeVariation(sourceNotes = null, customLabel = null) {
+  const btn = $("#btn-generate");
+  btn.disabled = true;
+  btn.textContent = "⏳ Composing variation…";
+
+  const motif = state.motif;
+  const base = sourceNotes || motif.notes;
+  const styleKey = $("#style-select").value;
+  const styleName = $("#style-select").selectedOptions[0].textContent;
+  const customTwist = $("#custom-prompt").value.trim();
+
+  const baseNotation = base.map(x => `${x.n}:${x.d}`).join(" ");
+  const sysPrompt = [
+    "You are a master classical composer & arranger creating a musical variation of a famous motif.",
+    "Output EXACTLY two lines:",
+    "NOTES: 10 to 16 space-separated NOTE:BEATS pairs using scientific pitch (C4..C6, # or b, or R for rest), e.g.: NOTES: G4:0.5 Bb4:0.5 C5:0.5 Eb5:1.5 D5:0.5 C5:0.5 G4:1.5",
+    "RATIONALE: 1 concise sentence explaining the musical transformation you used."
+  ].join("\n");
+
+  const userPrompt = [
+    `Original Motif: ${motif.name} (Key: ${motif.key})`,
+    `Base Notes: ${baseNotation}`,
+    `Requested Style: ${STYLE_DESC[styleKey]}`,
+    customTwist ? `Extra Direction: ${customTwist}` : "",
+    state.scaleLock ? `Stay closely harmonized with ${motif.key}.` : "Feel free to use bold chromatic departures!"
+  ].filter(Boolean).join("\n");
+
+  let notes = null;
+  let rationale = "";
+  let via = "Instant Theory";
+
+  const raw = await callComposerLLM(sysPrompt, userPrompt);
+  const parsed = parseLLMNotes(raw, motif);
+  if (parsed) {
+    notes = parsed.notes;
+    rationale = parsed.rationale || `Composed live by ${state.engine === "groq" ? "Groq LPU" : "WebLLM WebGPU"} in ${styleName} style${state.scaleLock ? " (ANCHORS scale-locked)" : " (unconstrained chromatic free will)"}.`;
+    via = state.engine === "groq" ? `Groq LPU (${$("#groq-model").value.split("-")[1]})` : "WebLLM (WebGPU)";
+  } else {
+    notes = generateAlgorithmicVariation(base, motif, styleKey);
+    rationale = `Transformed "${motif.name}" (${motif.key}) via ${STYLE_DESC[styleKey]}${customTwist ? ` + twist "${customTwist}"` : ""}.`;
+    via = state.engine === "sim" ? "Instant Theory" : "Instant Theory (Fallback)";
+  }
+
+  const variation = {
+    id: Date.now(),
+    motifId: motif.id,
+    motifName: motif.name,
+    key: motif.key,
+    styleName: customLabel || (customTwist ? `${styleName.split(" ")[1]} · "${customTwist}"` : styleName),
+    notes,
+    rationale,
+    via,
+    scaleLocked: state.scaleLock
+  };
+
+  state.currentVar = variation;
+  state.gallery.unshift(variation);
+  if (state.gallery.length > 24) state.gallery.pop();
+
+  renderVariationUI();
+  renderGallery();
+  renderTheoryAnalysis();
+
+  btn.disabled = false;
+  btn.textContent = "✨ Compose New Variation";
+}
+
+/* ============================================================================
+   PIANO-ROLL CANVAS RENDERER
+   ============================================================================ */
+function drawPianoRoll(canvas, notes, accentColor, activeIdx = -1, playheadBeat = 0) {
+  if (!canvas || !notes) return;
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const midis = notes.map(x => noteToMidi(x.n)).filter(m => m >= 0);
+  const minM = Math.min(58, ...(midis.length ? midis : [60])) - 2;
+  const maxM = Math.max(76, ...(midis.length ? midis : [72])) + 2;
+  const totalBeats = Math.max(4, notes.reduce((s, x) => s + x.d, 0));
+
+  const padL = 36, padR = 14, padT = 12, padB = 14;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+
+  // Horizontal staff / pitch grid
+  ctx.strokeStyle = "rgba(120,128,145,0.16)";
+  ctx.lineWidth = 1;
+  for (let m = minM; m <= maxM; m++) {
+    const y = padT + plotH * (1 - (m - minM) / (maxM - minM));
+    if (m % 12 === 0 || m % 12 === 7) {
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+      ctx.font = "bold 9.5px Consolas, monospace";
+      ctx.fillStyle = "#7c8291";
+      ctx.fillText(midiToNote(m), 5, y + 3);
+    }
+  }
+
+  // Beat grid lines
+  for (let b = 0; b <= Math.ceil(totalBeats); b++) {
+    const x = padL + (b / totalBeats) * plotW;
+    ctx.strokeStyle = b % 4 === 0 ? "rgba(120,128,145,0.28)" : "rgba(120,128,145,0.1)";
+    ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, H - padB); ctx.stroke();
+  }
+
+  // Draw notes
+  let beat = 0;
+  notes.forEach((it, i) => {
+    const m = noteToMidi(it.n);
+    const x = padL + (beat / totalBeats) * plotW;
+    const nw = Math.max(10, (it.d / totalBeats) * plotW - 3);
+    if (m >= 0) {
+      const y = padT + plotH * (1 - (m - minM) / (maxM - minM)) - 7;
+      const isLit = i === activeIdx;
+      ctx.fillStyle = isLit ? "#16a34a" : accentColor;
+      ctx.beginPath();
+      ctx.roundRect(x, y, nw, 14, 5);
+      ctx.fill();
+
+      ctx.font = "bold 9.5px Consolas, monospace";
+      ctx.fillStyle = "#ffffff";
+      if (nw > 26) ctx.fillText(it.n, x + 5, y + 10.5);
+    }
+    beat += it.d;
+  });
+
+  // Playhead
+  if (playheadBeat > 0 && playheadBeat <= totalBeats + 0.1) {
+    const px = padL + (Math.min(totalBeats, playheadBeat) / totalBeats) * plotW;
+    ctx.strokeStyle = "#16a34a";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(px, padT - 4); ctx.lineTo(px, H - padB + 4); ctx.stroke();
+  }
+}
+
+/* ============================================================================
+   STANDARD MIDI FILE (.MID) EXPORTER (PURE FRONTEND JS)
+   ============================================================================ */
+function exportMidiFile(notes, filename) {
+  const tpq = 480;
+  const vlq = n => {
+    let buf = [n & 0x7f];
+    while ((n >>= 7) > 0) buf.unshift((n & 0x7f) | 0x80);
+    return buf;
+  };
+  const ev = [];
+  // Tempo meta event
+  const usPerBeat = Math.round(60000000 / state.bpm);
+  ev.push(0x00, 0xFF, 0x51, 0x03, (usPerBeat >> 16) & 255, (usPerBeat >> 8) & 255, usPerBeat & 255);
+
+  let pendingDelta = 0;
+  for (const it of notes) {
+    const ticks = Math.max(60, Math.round(it.d * tpq));
+    const midi = noteToMidi(it.n);
+    if (midi < 0) {
+      pendingDelta += ticks;
+    } else {
+      ev.push(...vlq(pendingDelta), 0x90, midi, 96);
+      ev.push(...vlq(ticks), 0x80, midi, 0);
+      pendingDelta = 0;
+    }
+  }
+  ev.push(0x00, 0xFF, 0x2F, 0x00);
+
+  const trackLen = ev.length;
+  const bytes = new Uint8Array([
+    0x4D,0x54,0x68,0x64, 0,0,0,6, 0,0, 0,1, (tpq>>8)&255, tpq&255,
+    0x4D,0x54,0x72,0x6B, (trackLen>>24)&255, (trackLen>>16)&255, (trackLen>>8)&255, trackLen&255,
+    ...ev
+  ]);
+  const blob = new Blob([bytes], { type: "audio/midi" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+}
+
+/* ============================================================================
+   RENDERERS
+   ============================================================================ */
+function renderMotifGrid() {
+  $("#motif-grid").innerHTML = MOTIFS.map(m => `
+    <button class="m-btn ${m.id === state.motif.id ? "active" : ""}" data-mid="${m.id}">
+      <div class="m-name">${esc(m.name.split(" — ")[1])}</div>
+      <div class="m-sub">${esc(m.name.split(" — ")[0])} · ${esc(m.key)}</div>
+    </button>
+  `).join("");
+  $$("[data-mid]").forEach(b => b.onclick = () => {
+    stopPlayback();
+    state.motif = MOTIFS.find(x => x.id === b.dataset.mid) || MOTIFS[0];
+    state.bpm = state.motif.bpm;
+    $("#sl-bpm").value = state.bpm;
+    $("#v-bpm").textContent = `${state.bpm} BPM`;
+    renderMotifGrid();
+    composeVariation();
+  });
+}
+
+function highlightNotePill(idx) {
+  $$("#var-notes-strip .note-pill").forEach((el, i) => el.classList.toggle("playing", i === idx));
+}
+
+function renderVariationUI() {
+  const m = state.motif;
+  const v = state.currentVar;
+  $("#active-motif-chip").textContent = `${m.name} (${m.key})`;
+  $("#orig-roll-title").textContent = `ORIGINAL MOTIF · ${m.name} (${m.key})`;
+  $("#orig-note-cnt").textContent = `${m.notes.length} events`;
+  drawPianoRoll($("#canvas-orig"), m.notes, "#0369a1", -1, 0);
+
+  if (!v) return;
+  $("#var-roll-title").textContent = `AI VARIATION · ${v.styleName} (${v.via})`;
+  $("#var-note-cnt").textContent = `${v.notes.length} events`;
+  drawPianoRoll($("#canvas-var"), v.notes, "#be123c", -1, 0);
+
+  $("#var-notes-strip").innerHTML = v.notes.map((it, i) =>
+    `<button class="note-pill" data-aud="${i}" style="cursor:pointer;">${esc(it.n)}<span style="opacity:.6;">:${it.d}</span></button>`
+  ).join("");
+  $$("[data-aud]").forEach(b => b.onclick = () => {
+    const it = v.notes[Number(b.dataset.aud)];
+    playNote(noteToMidi(it.n), Math.max(0.2, it.d * (60 / state.bpm)), null, 1.0, false);
+    b.classList.add("playing");
+    setTimeout(() => b.classList.remove("playing"), 260);
+  });
+
+  $("#composer-rationale").innerHTML = `<strong>🎼 Composer Note (${esc(v.via)}):</strong> ${esc(v.rationale)}`;
+}
+
+function renderGallery() {
+  $("#gal-count-pill").textContent = `${state.gallery.length} saved`;
+  $("#gallery-grid").innerHTML = state.gallery.map((v, i) => `
+    <div class="gal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+        <strong style="font-size:12.6px;">#${state.gallery.length - i} · ${esc(v.motifName.split(" — ")[1])}</strong>
+        <span class="chip ind" style="font-size:10px;">${esc(v.via)}</span>
+      </div>
+      <div style="font-size:11.6px;color:var(--rose);font-weight:750;">${esc(v.styleName)}</div>
+      <div class="mono" style="font-size:10.5px;color:var(--text-muted);background:var(--bg-elev);padding:6px 8px;border-radius:7px;border:1px solid var(--border);">
+        ${esc(v.notes.map(x => `${x.n}:${x.d}`).join(" "))}
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;">
+        <button class="btn btn-rose btn-sm" data-gplay="${i}">▶ Play</button>
+        <button class="btn btn-indigo btn-sm" data-gmut="${i}">🧬 Mutate Further</button>
+        <button class="btn btn-sm" data-gmid="${i}">💾 .MID</button>
+      </div>
+    </div>
+  `).join("");
+
+  $$("[data-gplay]").forEach(b => b.onclick = () => {
+    const v = state.gallery[Number(b.dataset.gplay)];
+    state.currentVar = v;
+    renderVariationUI();
+    playSequence(v.notes, "var");
+  });
+  $$("[data-gmut]").forEach(b => b.onclick = () => {
+    const v = state.gallery[Number(b.dataset.gmut)];
+    $$(".tab-btn")[0].click();
+    composeVariation(v.notes, `Gen+1 Mutation of ${v.styleName.slice(0, 26)}`);
+  });
+  $$("[data-gmid]").forEach(b => b.onclick = () => {
+    const v = state.gallery[Number(b.dataset.gmid)];
+    exportMidiFile(v.notes, `${v.motifId}_variation.mid`);
+  });
+}
+
+function renderTheoryAnalysis() {
+  const m = state.motif;
+  const v = state.currentVar;
+  if (!v) return;
+  $("#theory-scale-chip").textContent = `Key: ${m.key} · ANCHORS ${v.scaleLocked ? "ON" : "OFF"}`;
+
+  const vm = v.notes.map(x => noteToMidi(x.n)).filter(x => x >= 0);
+  const om = m.notes.map(x => noteToMidi(x.n)).filter(x => x >= 0);
+  const inScale = vm.filter(x => m.scale.includes(((x % 12) + 12) % 12)).length;
+  const adherence = vm.length ? Math.round(inScale / vm.length * 100) : 100;
+  const span = vm.length ? Math.max(...vm) - Math.min(...vm) : 0;
+  const origDur = m.notes.reduce((s, x) => s + x.d, 0);
+  const varDur = v.notes.reduce((s, x) => s + x.d, 0);
+  const density = origDur ? ((v.notes.length / varDur) / (m.notes.length / origDur)).toFixed(2) : "1.00";
+
+  const origDir = om.length >= 2 ? om[om.length - 1] - om[0] : 0;
+  const varDir = vm.length >= 2 ? vm[vm.length - 1] - vm[0] : 0;
+  const contour = (origDir * varDir < 0) ? "Inverted" : Math.abs(varDir) > Math.abs(origDir) ? "Expanded" : "Echoed";
+
+  $("#th-adherence").textContent = `${adherence}%`;
+  $("#th-contour").textContent = contour;
+  $("#th-range").textContent = `${span} st`;
+  $("#th-density").textContent = `${density}×`;
+
+  $("#theory-details").innerHTML = `
+    <strong>How Objective Reality (ANCHORS) + Subjective Free Will work in music:</strong><br/>
+    • <strong>Original Motif (${esc(m.key)}):</strong> ${esc(m.notes.map(x => x.n).join(" – "))}<br/>
+    • <strong>AI Variation (${esc(v.via)}):</strong> ${esc(v.notes.map(x => x.n).join(" – "))}<br/>
+    • <strong>Harmonic Insight:</strong> ${adherence}% of variation pitches belong strictly to the ${esc(m.key)} scale (${v.scaleLocked ? "ANCHORS Scale Lock prevented off-key clashes while leaving rhythm, contour, and phrasing open to creative free will" : "Scale Lock was OFF, allowing chromatic tension and outside jazz/modernist departures!"}).
+  `;
+}
+
+function updateEngineBadge() {
+  const el = $("#engine-badge");
+  if (state.engine === "groq") {
+    el.textContent = $("#groq-key").value.trim() ? "Groq LPU Live 🚀" : "Groq (enter key)";
+    el.className = "chip info";
+  } else if (state.engine === "webllm") {
+    el.textContent = state.webllmEngine ? "WebGPU Live 🔥" : "WebLLM (click Load)";
+    el.className = state.webllmEngine ? "chip ok" : "chip gold";
+  } else {
+    el.textContent = "Instant Theory 🎹";
+    el.className = "chip rose";
+  }
+}
+
+/* ============================================================================
+   EVENTS
+   ============================================================================ */
+$$(".tab-btn").forEach(b => b.onclick = () => {
+  $$(".tab-btn").forEach(x => x.classList.remove("active"));
+  $$(".tab-panel").forEach(x => x.classList.remove("active"));
+  b.classList.add("active");
+  $(`#tab-${b.dataset.tab}`).classList.add("active");
+});
+
+$$("#engine-seg button").forEach(b => b.onclick = () => {
+  $$("#engine-seg button").forEach(x => x.classList.remove("active"));
+  b.classList.add("active");
+  state.engine = b.dataset.eng;
+  $("#panel-sim").style.display = state.engine === "sim" ? "inline-flex" : "none";
+  $("#panel-groq").style.display = state.engine === "groq" ? "inline-flex" : "none";
+  $("#panel-webllm").style.display = state.engine === "webllm" ? "inline-flex" : "none";
+  updateEngineBadge();
+});
+
+$("#btn-load-webllm").onclick = loadWebLLM;
+$("#groq-key").oninput = updateEngineBadge;
+$("#btn-theme").onclick = () => { document.documentElement.dataset.theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; };
+
+$("#sl-bpm").oninput = e => { state.bpm = Number(e.target.value); $("#v-bpm").textContent = `${state.bpm} BPM`; };
+$("#sl-temp").oninput = e => { state.temp = e.target.value / 100; $("#v-temp").textContent = state.temp.toFixed(2); };
+$("#inst-select").onchange = e => { state.inst = e.target.value; };
+$("#accomp-select").onchange = e => { state.accomp = e.target.value; };
+$("#chk-scale-lock").onchange = e => { state.scaleLock = e.target.checked; $("#lock-box").classList.toggle("on", state.scaleLock); };
+
+$("#btn-generate").onclick = () => composeVariation();
+$("#btn-play-orig").onclick = () => playSequence(state.motif.notes, "orig");
+$("#btn-play-var").onclick = () => { if (state.currentVar) playSequence(state.currentVar.notes, "var"); };
+$("#btn-play-ab").onclick = () => {
+  if (!state.currentVar) return;
+  playSequence(state.motif.notes, "orig", () => {
+    setTimeout(() => playSequence(state.currentVar.notes, "var"), 320);
+  });
+};
+$("#btn-stop").onclick = stopPlayback;
+$("#btn-export-midi").onclick = () => {
+  if (state.currentVar) exportMidiFile(state.currentVar.notes, `${state.motif.id}_variation.mid`);
+};
+
+const savedKey = localStorage.getItem("ab_groq_key");
+if (savedKey) $("#groq-key").value = savedKey;
+detectWebGPU();
+renderMotifGrid();
+updateEngineBadge();
+composeVariation();
+</script>
+</body>
+</html>

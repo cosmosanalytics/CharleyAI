@@ -1,0 +1,1389 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Agora100 — 100-Agent AI "Free Will" Bulletin Board (WebGPU + Groq LPU)</title>
+<style>
+  :root {
+    --bg: #f6f8fc;
+    --bg-elev: #ffffff;
+    --bg-soft: #f8fafc;
+    --bg-input: #f1f5f9;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --text-dim: #64748b;
+    --indigo: #4f46e5;
+    --indigo-bg: #eef2ff;
+    --rose: #e11d48;
+    --rose-bg: #fff1f2;
+    --blue: #0284c7;
+    --blue-bg: #f0f9ff;
+    --amber: #d97706;
+    --amber-bg: #fffbeb;
+    --green: #16a34a;
+    --green-bg: #f0fdf4;
+    --purple: #7c3aed;
+    --purple-bg: #f5f3ff;
+    --teal: #0d9488;
+    --teal-bg: #f0fdfa;
+    --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    --radius: 14px;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  [data-theme="dark"] {
+    --bg: #0b1120;
+    --bg-elev: #111827;
+    --bg-soft: #162033;
+    --bg-input: #1e293b;
+    --border: #263349;
+    --border-strong: #374a67;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --text-dim: #64748b;
+    --indigo: #818cf8;
+    --indigo-bg: rgba(99, 102, 241, 0.16);
+    --rose: #fb7185;
+    --rose-bg: rgba(244, 63, 94, 0.15);
+    --blue: #38bdf8;
+    --blue-bg: rgba(14, 165, 233, 0.15);
+    --amber: #fbbf24;
+    --amber-bg: rgba(245, 158, 11, 0.16);
+    --green: #4ade80;
+    --green-bg: rgba(34, 197, 94, 0.15);
+    --purple: #a78bfa;
+    --purple-bg: rgba(139, 92, 246, 0.16);
+    --teal: #2dd4bf;
+    --teal-bg: rgba(20, 184, 166, 0.15);
+    --shadow: 0 6px 24px rgba(0, 0, 0, 0.36);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+  .top-row {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 10px 18px;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; }
+  .brand-orb {
+    width: 40px; height: 40px; border-radius: 12px;
+    background: linear-gradient(135deg, #e11d48, #7c3aed 55%, #0284c7);
+    color: #fff; font-size: 20px; display: grid; place-items: center;
+    box-shadow: 0 3px 12px rgba(124, 58, 237, 0.28);
+  }
+  .brand h1 { font-size: 16.5px; font-weight: 900; letter-spacing: -0.25px; }
+  .brand p { font-size: 11.4px; color: var(--text-muted); }
+
+  .top-right { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 10px; border-radius: 999px; font-size: 11.2px; font-weight: 700;
+    background: var(--bg-input); border: 1px solid var(--border); color: var(--text);
+  }
+  .chip.ok     { background: var(--green-bg); color: var(--green); border-color: rgba(22,163,74,0.3); }
+  .chip.info   { background: var(--blue-bg); color: var(--blue); border-color: rgba(2,132,199,0.3); }
+  .chip.rose   { background: var(--rose-bg); color: var(--rose); border-color: rgba(225,29,72,0.3); }
+  .chip.warn   { background: var(--amber-bg); color: var(--amber); border-color: rgba(217,119,6,0.3); }
+  .chip.ind    { background: var(--indigo-bg); color: var(--indigo); border-color: rgba(79,70,229,0.3); }
+  .chip.purple { background: var(--purple-bg); color: var(--purple); border-color: rgba(124,58,237,0.3); }
+
+  .engine-row {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 7px 18px;
+    border-top: 1px solid var(--border); background: var(--bg-soft);
+  }
+  .seg {
+    display: inline-flex; background: var(--bg-input); border: 1px solid var(--border);
+    border-radius: 9px; padding: 2px; gap: 2px;
+  }
+  .seg button {
+    border: none; background: transparent; color: var(--text-muted);
+    padding: 5px 11px; border-radius: 7px; font-size: 11.6px; font-weight: 700;
+    cursor: pointer; transition: all 0.14s; white-space: nowrap;
+  }
+  .seg button.active { background: var(--rose); color: #fff; box-shadow: 0 2px 6px rgba(225,29,72,0.28); }
+  .engine-fields { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; flex: 1; }
+  .field-inline { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--text-muted); font-weight: 600; }
+
+  .tabs-bar {
+    display: flex; gap: 6px; padding: 8px 18px 0;
+    border-top: 1px solid var(--border); background: var(--bg-elev);
+    overflow-x: auto;
+  }
+  .tab-btn {
+    border: none; background: transparent; color: var(--text-muted);
+    padding: 8px 14px 10px; font-size: 12.6px; font-weight: 800;
+    cursor: pointer; border-bottom: 3px solid transparent;
+    transition: all 0.14s; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--rose); border-bottom-color: var(--rose); }
+  .tab-pill {
+    font-family: var(--mono); font-size: 10px; padding: 1px 6px; border-radius: 99px;
+    background: var(--bg-input); color: var(--text-muted);
+  }
+  .tab-btn.active .tab-pill { background: var(--rose-bg); color: var(--rose); }
+
+  input[type="text"], input[type="password"], select {
+    background: var(--bg-input); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 6px 9px; font-size: 12.3px; font-family: inherit; outline: none;
+  }
+  input:focus, select:focus { border-color: var(--rose); }
+
+  .btn {
+    border: 1px solid var(--border-strong); background: var(--bg-elev); color: var(--text);
+    padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    transition: all 0.14s; white-space: nowrap;
+  }
+  .btn:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--rose); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-rose   { background: var(--rose); border-color: var(--rose); color: #fff; }
+  .btn-indigo { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+  .btn-green  { background: var(--green); border-color: var(--green); color: #fff; }
+  .btn-blue   { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .btn-sm     { padding: 4px 9px; font-size: 11.4px; }
+
+  .progress-wrap {
+    width: 100%; display: none; align-items: center; gap: 10px;
+    padding: 6px 12px; background: var(--bg-input); border-radius: 8px; font-size: 11.3px;
+  }
+  .progress-wrap.visible { display: flex; }
+  .progress-track { flex: 0 0 180px; height: 7px; background: var(--border); border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #e11d48, #7c3aed, #0284c7); transition: width 0.2s; }
+
+  /* LAYOUT */
+  .container { max-width: 1340px; margin: 0 auto; padding: 15px 18px 46px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .board-grid { display: grid; grid-template-columns: 350px 1fr; gap: 15px; align-items: start; }
+  @media (max-width: 980px) { .board-grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--bg-elev); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 16px;
+  }
+  .card + .card { margin-top: 12px; }
+  .card-title {
+    font-size: 13.4px; font-weight: 850; margin-bottom: 10px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+  .mono { font-family: var(--mono); }
+
+  /* SLIDERS & METRICS */
+  .slider-block { margin-bottom: 10px; }
+  .slider-head { display: flex; justify-content: space-between; font-size: 11.8px; font-weight: 750; margin-bottom: 3px; }
+  input[type="range"] { width: 100%; accent-color: var(--rose); cursor: pointer; }
+
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .stat-box {
+    background: var(--bg-soft); border: 1px solid var(--border); border-radius: 10px;
+    padding: 8px 10px; text-align: center;
+  }
+  .stat-val { font-size: 19px; font-weight: 900; font-family: var(--mono); }
+  .stat-lbl { font-size: 10.4px; font-weight: 700; color: var(--text-muted); margin-top: 1px; }
+
+  .toggle-rail {
+    margin-top: 9px; padding: 9px 11px; border-radius: 10px;
+    border: 1.5px solid var(--border); background: var(--bg-soft);
+    display: flex; align-items: flex-start; gap: 8px; cursor: pointer; user-select: none;
+  }
+  .toggle-rail.on { background: var(--blue-bg); border-color: var(--blue); }
+  .toggle-rail input { margin-top: 3px; accent-color: var(--blue); width: 15px; height: 15px; }
+
+  .keyword-cloud { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 8px; }
+  .kw-chip {
+    font-size: 10.8px; font-weight: 750; padding: 3px 8px; border-radius: 999px;
+    background: var(--indigo-bg); color: var(--indigo); border: 1px solid rgba(79,70,229,0.25);
+  }
+
+  /* BULLETIN BOARD FEED */
+  .composer {
+    display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;
+    padding: 10px 12px; border-radius: 12px;
+    background: var(--bg-soft); border: 1.5px solid var(--border);
+  }
+  .composer input { flex: 1; min-width: 220px; padding: 8px 11px; font-size: 12.8px; }
+
+  .filter-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 8px; margin-bottom: 11px;
+  }
+  .filter-pills { display: flex; gap: 5px; flex-wrap: wrap; }
+  .f-btn {
+    border: 1px solid var(--border); background: var(--bg-soft); color: var(--text-muted);
+    padding: 4px 10px; border-radius: 999px; font-size: 11.4px; font-weight: 750; cursor: pointer;
+  }
+  .f-btn.active { background: var(--text); color: var(--bg-elev); border-color: var(--text); }
+
+  .feed-list { display: flex; flex-direction: column; gap: 11px; max-height: 760px; overflow-y: auto; padding-right: 3px; }
+
+  .thread-card {
+    border: 1.5px solid var(--border); border-radius: 13px; padding: 12px 14px;
+    background: var(--bg-elev); transition: border-color 0.16s;
+  }
+  .thread-card:hover { border-color: var(--border-strong); }
+  .thread-card.is-human { border-left: 4px solid var(--green); background: var(--green-bg); }
+  .thread-card.is-synth { border-left: 4px solid var(--purple); }
+  .thread-card.is-debate { border-left: 4px solid var(--rose); }
+  .thread-card.is-idea { border-left: 4px solid var(--blue); }
+
+  .post-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  .author-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .avatar {
+    width: 28px; height: 28px; border-radius: 8px; color: #fff;
+    font-size: 11px; font-weight: 900; display: grid; place-items: center; flex-shrink: 0;
+  }
+  .author-name { font-size: 12.6px; font-weight: 850; }
+  .author-tribe {
+    font-size: 10.2px; font-weight: 800; padding: 1.5px 7px; border-radius: 999px;
+    background: var(--bg-input); color: var(--text-muted);
+  }
+  .kind-tag {
+    font-size: 10px; font-weight: 850; text-transform: uppercase; letter-spacing: 0.05em;
+    padding: 2px 7px; border-radius: 6px;
+  }
+  .k-idea   { background: var(--blue-bg); color: var(--blue); }
+  .k-build  { background: var(--green-bg); color: var(--green); }
+  .k-debate { background: var(--rose-bg); color: var(--rose); }
+  .k-synth  { background: var(--purple-bg); color: var(--purple); }
+  .k-human  { background: var(--green); color: #fff; }
+
+  .post-body { font-size: 13.1px; line-height: 1.52; color: var(--text); margin-bottom: 8px; }
+  .post-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    font-size: 11.2px; color: var(--text-muted);
+  }
+  .post-actions { display: flex; gap: 7px; align-items: center; }
+  .mini-act {
+    border: 1px solid var(--border); background: var(--bg-soft); color: var(--text-muted);
+    padding: 2.5px 8px; border-radius: 7px; font-size: 11px; font-weight: 750; cursor: pointer;
+  }
+  .mini-act:hover { border-color: var(--rose); color: var(--rose); }
+
+  .replies-box {
+    margin-top: 9px; padding-top: 8px; border-top: 1px dashed var(--border);
+    display: flex; flex-direction: column; gap: 7px; padding-left: 14px;
+  }
+  .reply-item {
+    background: var(--bg-soft); border: 1px solid var(--border); border-radius: 10px;
+    padding: 8px 10px; font-size: 12.2px;
+  }
+  .reply-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 3px; font-size: 11.3px; }
+
+  /* TAB 2: EMERGENCE GRAPH */
+  .graph-grid { display: grid; grid-template-columns: 1.55fr 0.85fr; gap: 14px; align-items: start; }
+  @media (max-width: 960px) { .graph-grid { grid-template-columns: 1fr; } }
+  #swarm-canvas {
+    width: 100%; height: 500px; display: block; border-radius: 12px;
+    background: radial-gradient(circle at 50% 50%, rgba(79,70,229,0.06), var(--bg-soft) 75%);
+    border: 1.5px solid var(--border); cursor: pointer;
+  }
+  .legend-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 9px; font-size: 11px; font-weight: 700; }
+  .leg-dot { display: inline-flex; align-items: center; gap: 5px; }
+  .leg-dot i { width: 10px; height: 10px; border-radius: 99px; display: inline-block; }
+
+  .analyst-box {
+    margin-top: 10px; padding: 11px 13px; border-radius: 10px;
+    background: var(--bg-soft); border: 1px solid var(--border);
+    font-size: 12.3px; line-height: 1.55; white-space: pre-wrap;
+  }
+
+  /* TAB 3: 100-AGENT DIRECTORY */
+  .dir-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 9px; max-height: 680px; overflow-y: auto; padding-right: 4px;
+  }
+  .ag-card {
+    border: 1px solid var(--border); border-radius: 11px; padding: 10px;
+    background: var(--bg-soft); display: flex; flex-direction: column; gap: 6px;
+  }
+  .ag-top { display: flex; align-items: center; gap: 8px; }
+  .ag-traits { font-size: 10.6px; color: var(--text-muted); font-family: var(--mono); }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="top-row">
+    <div class="brand">
+      <div class="brand-orb">🗣️</div>
+      <div>
+        <h1>Agora100 &middot; 100-Agent AI "Free Will" Bulletin Board</h1>
+        <p>Watch 100 diverse stochastic AI agents spark ideas, debate, cross-pollinate &amp; self-organize dynamically</p>
+      </div>
+    </div>
+    <div class="top-right">
+      <span class="chip rose" id="phase-chip">Phase: Ready to Spark</span>
+      <span class="chip ok" id="live-count-chip">100 Agents Online</span>
+      <span class="chip" id="gpu-chip">Checking WebGPU…</span>
+      <button class="btn btn-sm" id="btn-theme">☀️ / 🌙</button>
+    </div>
+  </div>
+
+  <!-- ENGINE BAR -->
+  <div class="engine-row">
+    <div class="seg" id="engine-seg">
+      <button class="active" data-eng="sim">⚡ Instant Stochastic Sim</button>
+      <button data-eng="groq">🚀 Groq LPU (Fast Live LLM)</button>
+      <button data-eng="webllm">🔥 WebLLM (Local WebGPU)</button>
+    </div>
+
+    <div class="engine-fields">
+      <div id="panel-sim" class="field-inline">
+        <span>High-speed 100-agent stochastic simulation (switch to Groq LPU or WebGPU to generate real unscripted LLM dialogue!)</span>
+      </div>
+      <div id="panel-groq" class="field-inline" style="display:none;">
+        <label>Groq Key:</label>
+        <input type="password" id="groq-key" placeholder="gsk_..." style="width:165px;" />
+        <select id="groq-model">
+          <option value="llama-3.1-8b-instant">llama-3.1-8b-instant (Fastest for Swarm)</option>
+          <option value="llama-3.3-70b-versatile">llama-3.3-70b-versatile (Deepest Ideas)</option>
+        </select>
+        <span class="chip info">Stored locally</span>
+      </div>
+      <div id="panel-webllm" class="field-inline" style="display:none;">
+        <select id="webllm-model">
+          <option value="Llama-3.2-1B-Instruct-q4f16_1-MLC">Llama-3.2-1B-Instruct (~800MB · Fast)</option>
+          <option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">Qwen2.5-1.5B-Instruct (~1.0GB · Creative)</option>
+          <option value="Llama-3.2-3B-Instruct-q4f16_1-MLC">Llama-3.2-3B-Instruct (~1.8GB · Rich)</option>
+        </select>
+        <button class="btn btn-rose btn-sm" id="btn-load-webllm">⬇ Load WebGPU Brain</button>
+        <span class="chip" id="webllm-status">Not Loaded</span>
+      </div>
+    </div>
+
+    <div class="progress-wrap" id="webllm-progress">
+      <div class="progress-track"><div class="progress-fill" id="webllm-bar"></div></div>
+      <span id="webllm-text">Initializing WebGPU…</span>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <nav class="tabs-bar">
+    <button class="tab-btn active" data-tab="board">📋 Live Bulletin Board <span class="tab-pill" id="tab-posts-cnt">0 posts</span></button>
+    <button class="tab-btn" data-tab="graph">🕸️ 100-Agent Emergence Graph <span class="tab-pill">Idea Space</span></button>
+    <button class="tab-btn" data-tab="dir">👥 All 100 Agents <span class="tab-pill">A001–A100</span></button>
+  </nav>
+</header>
+
+<main class="container">
+
+  <!-- ===================== TAB 1: LIVE BULLETIN BOARD ===================== -->
+  <section class="tab-panel active" id="tab-board">
+    <div class="board-grid">
+
+      <!-- LEFT CONTROL SIDEBAR -->
+      <div>
+        <div class="card">
+          <div class="card-title">
+            <span>🚀 Swarm Ignition &amp; Seed Topic</span>
+            <span class="chip ind" id="wave-chip">Wave 0</span>
+          </div>
+          <select id="seed-select" style="width:100%;margin-bottom:8px;">
+            <option value="curiosity">🧠 How could an Artificial Brain develop genuine curiosity?</option>
+            <option value="city">🏙️ Design a self-organizing city co-governed by 100 agents</option>
+            <option value="neuro">🩺 Invent creative non-drug bypass therapies for Parkinson's &amp; Alzheimer's</option>
+            <option value="freewill">✨ Does stochastic free will create wisdom or chaos without ANCHORS?</option>
+          </select>
+          <input type="text" id="custom-seed" placeholder="Or type ANY open-ended question to seed the 100 agents…" style="width:100%;margin-bottom:9px;" />
+
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-rose" id="btn-toggle-run" style="flex:1;justify-content:center;">▶ Start Auto-Run</button>
+            <button class="btn btn-indigo" id="btn-wave-once">⚡ +1 Wave</button>
+            <button class="btn" id="btn-reset">🔄 Reset</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>🎛️ Free-Will &amp; Stochasticity Dials</span>
+            <span class="chip rose" id="rail-badge">Pure Free Will</span>
+          </div>
+
+          <div class="slider-block">
+            <div class="slider-head"><span>🔥 Free-Will Temperature (Chaos / Novelty)</span><span class="mono" id="v-temp">0.95</span></div>
+            <input type="range" id="sl-temp" min="20" max="140" value="95" />
+          </div>
+          <div class="slider-block">
+            <div class="slider-head"><span>⚔️ Contrarian Debate Probability</span><span class="mono" id="v-debate">35%</span></div>
+            <input type="range" id="sl-debate" min="0" max="85" value="35" />
+          </div>
+          <div class="slider-block">
+            <div class="slider-head"><span>🧬 Cross-Thread Synthesis Rate</span><span class="mono" id="v-synth">25%</span></div>
+            <input type="range" id="sl-synth" min="0" max="80" value="25" />
+          </div>
+          <div class="slider-block">
+            <div class="slider-head"><span>⚡ Active Agents per Wave</span><span class="mono" id="v-batch">2</span></div>
+            <input type="range" id="sl-batch" min="1" max="6" value="2" />
+          </div>
+
+          <label class="toggle-rail" id="rail-toggle-box">
+            <input type="checkbox" id="chk-anchors" />
+            <div>
+              <div style="font-size:11.8px;font-weight:800;">⚓ Toggle ANCHORS Reality Rail</div>
+              <div style="font-size:10.6px;color:var(--text-muted);">OFF = Unbounded stochastic free will. ON = M2 fact-grounding &amp; anti-drift guard active!</div>
+            </div>
+          </label>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>📈 Live Emergence Telemetry</span>
+            <span class="chip purple" id="state-chip">Seeded</span>
+          </div>
+          <div class="stat-grid">
+            <div class="stat-box"><div class="stat-val" id="st-posts" style="color:var(--indigo);">0</div><div class="stat-lbl">Total Messages</div></div>
+            <div class="stat-box"><div class="stat-val" id="st-agents" style="color:var(--rose);">0/100</div><div class="stat-lbl">Agents Spoken</div></div>
+            <div class="stat-box"><div class="stat-val" id="st-entropy" style="color:var(--blue);">0%</div><div class="stat-lbl">Idea Diversity</div></div>
+            <div class="stat-box"><div class="stat-val" id="st-synth" style="color:var(--purple);">0</div><div class="stat-lbl">Syntheses Born</div></div>
+          </div>
+          <div style="font-size:11px;font-weight:800;color:var(--text-muted);margin-top:10px;">EMERGENT TRENDING CONCEPTS:</div>
+          <div class="keyword-cloud" id="kw-cloud"><span class="kw-chip">Waiting for Wave 1…</span></div>
+        </div>
+      </div>
+
+      <!-- RIGHT MAIN BULLETIN BOARD -->
+      <div class="card">
+        <div class="card-title">
+          <span>📋 Public Bulletin Board (100-Agent Agora)</span>
+          <span class="chip info" id="engine-chip">Engine: Instant Sim</span>
+        </div>
+
+        <!-- HUMAN INJECTION COMPOSER -->
+        <div class="composer">
+          <input type="text" id="human-post-input" placeholder="Drop your OWN idea onto the bulletin board as @Human — watch the 100 agents debate &amp; remix it!" />
+          <button class="btn btn-green" id="btn-human-post">📣 Post as @Human</button>
+        </div>
+
+        <!-- FILTERS -->
+        <div class="filter-bar">
+          <div class="filter-pills" id="filter-pills">
+            <button class="f-btn active" data-f="latest">🕒 Latest</button>
+            <button class="f-btn" data-f="hot">🔥 Hot (Upvoted)</button>
+            <button class="f-btn" data-f="synth">🧬 Syntheses</button>
+            <button class="f-btn" data-f="debate">⚔️ Debates</button>
+          </div>
+          <input type="text" id="feed-search" placeholder="Filter posts / agents…" style="width:190px;padding:4px 9px;" />
+        </div>
+
+        <!-- THREAD STREAM -->
+        <div class="feed-list" id="feed-list"></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===================== TAB 2: 100-AGENT EMERGENCE GRAPH ===================== -->
+  <section class="tab-panel" id="tab-graph">
+    <div class="graph-grid">
+      <div class="card">
+        <div class="card-title">
+          <span>🕸️ Live 100-Agent Idea Space &amp; Conversation Network</span>
+          <span class="chip ind" id="edge-count-chip">0 conversation links</span>
+        </div>
+        <canvas id="swarm-canvas" width="840" height="500"></canvas>
+        <div class="legend-row" id="tribe-legend"></div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="card-title">
+            <span>🔭 Emergent Pattern Analyst</span>
+            <button class="btn btn-indigo btn-sm" id="btn-analyze">✨ Analyze What Emerged</button>
+          </div>
+          <p style="font-size:12px;color:var(--text-muted);">
+            Inspects all threads, debates, upvotes, and cross-pollinations across the 100 agents to detect unexpected breakthroughs, consensus clusters, or echo-chamber drift.
+          </p>
+          <div class="analyst-box" id="analyst-out">Run a few waves on the Bulletin Board, then click "✨ Analyze What Emerged" to synthesize what the stochastic swarm discovered!</div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>🪪 Clicked Agent Inspector</span>
+            <button class="btn btn-rose btn-sm" id="btn-poke-selected" disabled>⚡ Poke to Post</button>
+          </div>
+          <div id="agent-inspector" style="font-size:12.2px;color:var(--text-muted);">
+            Click any of the 100 glowing nodes on the canvas to inspect its tribe, free-will traits, karma, and messages!
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== TAB 3: ALL 100 AGENTS DIRECTORY ===================== -->
+  <section class="tab-panel" id="tab-dir">
+    <div class="card">
+      <div class="card-title">
+        <span>👥 Complete Roster of 100 Autonomous Agents (A001 – A100)</span>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;">
+          <select id="dir-tribe-filter"><option value="all">All 10 Tribes (100 Agents)</option></select>
+          <input type="text" id="dir-search" placeholder="Search name or ID…" style="width:170px;" />
+        </div>
+      </div>
+      <div class="dir-grid" id="dir-grid"></div>
+    </div>
+  </section>
+
+</main>
+
+<script type="module">
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+/* ============================================================================
+   10 TRIBES x 10 AGENTS = 100 DIVERSE PERSISTENT AGENTS
+   ============================================================================ */
+const TRIBES = [
+  { id:"neuro",  name:"Neuroscientist",   color:"#e11d48", angle:0.0,  lens:"neural circuits, dopamine, plasticity & feedback loops" },
+  { id:"sys",    name:"Systems Engineer", color:"#0284c7", angle:0.63, lens:"fault tolerance, deterministic protocols & invariants" },
+  { id:"phil",   name:"Philosopher",      color:"#7c3aed", angle:1.26, lens:"agency, qualia, first principles & epistemic limits" },
+  { id:"art",    name:"Avant-Garde Artist",color:"#db2777", angle:1.88, lens:"metaphor, surreal combinations, aesthetics & emotion" },
+  { id:"econ",   name:"Economist",        color:"#d97706", angle:2.51, lens:"incentives, mechanism design, scarcity & game theory" },
+  { id:"bio",    name:"Evolutionary Bio", color:"#16a34a", angle:3.14, lens:"variation, selection, symbiosis & niche construction" },
+  { id:"math",   name:"Mathematician",    color:"#4f46e5", angle:3.77, lens:"phase transitions, attractors, entropy & proofs" },
+  { id:"skep",   name:"Red-Team Skeptic", color:"#dc2626", angle:4.40, lens:"edge cases, failure modes, adversarial stress tests" },
+  { id:"fut",    name:"Futurist",         color:"#0d9488", angle:5.03, lens:"long-horizon tipping points, sci-fi prototypes & leaps" },
+  { id:"eth",    name:"Humanist Ethicist",color:"#059669", angle:5.65, lens:"dignity, alignment, fairness & unintended harm" }
+];
+
+const FIRST_NAMES = [
+  "Ada","Alan","Lin","Maya","Sora","Kofi","Elena","Ravi","Nora","Theo",
+  "Zara","Milo","Hana","Omar","Vera","Juno","Ciro","Anya","Sami","Lina",
+  "Dax","Iris","Yuki","Rohan","Freya","Taro","Cleo","Bram","Nadia","Ezra",
+  "Kira","Noel","Rhea","Tariq","Mina","Aris","Sia","Gael","Lola","Vance",
+  "Tessa","Orin","Mei","Zane","Cora","Idris","Pia","Kael","Yara","Hugo"
+];
+const LAST_INITIALS = ["K","M","S","V","R","T","L","N","C","W"];
+
+const SEED_TOPICS = {
+  curiosity: "How could an Artificial Brain develop genuine curiosity instead of merely answering prompts?",
+  city:      "Design a self-organizing city of 100,000 people co-governed by 100 cooperating AI agents.",
+  neuro:     "Invent radical non-drug bypass therapies for Parkinson's freezing and Alzheimer's memory loss.",
+  freewill:  "Does unbounded stochastic 'free will' among 100 AI agents produce wisdom, wild creativity, or chaos?"
+};
+
+const STOP_WORDS = new Set(["the","and","for","that","with","this","from","have","will","what","when","your","into","they","their","about","would","could","should","more","than","just","like","only","also","over","some","very","been","were","them","then","does","here","even","make","into","idea","agent","agents","board","reply","post","think","really","maybe","using","based","between","through","without","where","which"]);
+
+/* ============================================================================
+   STATE
+   ============================================================================ */
+const state = {
+  engine: "sim",
+  webllmEngine: null,
+  running: false,
+  loopTimer: null,
+  busy: false,
+  wave: 0,
+  temp: 0.95,
+  debateRate: 0.35,
+  synthRate: 0.25,
+  batchSize: 2,
+  anchorsOn: false,
+  filter: "latest",
+  selectedAgentId: null,
+  agents: [],
+  threads: [],   // { id, authorId, isHuman, kind, text, ts, upvotes, replies:[], parentRefs:[], wave }
+  edges: [],     // { fromIdx, toIdx, kind, ts }
+  nextThreadId: 1
+};
+
+function initAgents() {
+  state.agents = [];
+  for (let i = 0; i < 100; i++) {
+    const tribe = TRIBES[i % TRIBES.length];
+    const num = String(i + 1).padStart(3, "0");
+    const name = `${FIRST_NAMES[i % FIRST_NAMES.length]} ${LAST_INITIALS[Math.floor(i / 10) % LAST_INITIALS.length]}.`;
+    // Initial 2D position clustered loosely around tribe angle
+    const r = 135 + (i % 5) * 22 + (Math.random() - 0.5) * 32;
+    const ang = tribe.angle + (Math.random() - 0.5) * 0.45;
+    state.agents.push({
+      idx: i,
+      id: `A${num}`,
+      name,
+      tribe,
+      curiosity: +(0.35 + Math.random() * 0.65).toFixed(2),
+      contrarian: +(0.15 + Math.random() * 0.80).toFixed(2),
+      synthesis: +(0.25 + Math.random() * 0.70).toFixed(2),
+      posts: 0,
+      karma: 0,
+      lastSpoke: 0,
+      x: 420 + Math.cos(ang) * r,
+      y: 250 + Math.sin(ang) * r * 0.86,
+      vx: 0, vy: 0
+    });
+  }
+}
+
+function getSeedQuestion() {
+  const custom = $("#custom-seed").value.trim();
+  return custom || SEED_TOPICS[$("#seed-select").value] || SEED_TOPICS.curiosity;
+}
+
+/* ============================================================================
+   LLM ENGINES (INSTANT STOCHASTIC SIM / GROQ LPU / WEBLLM WEBGPU)
+   ============================================================================ */
+async function detectWebGPU() {
+  if (!navigator.gpu) { $("#gpu-chip").textContent = "WebGPU: Unavailable"; return; }
+  try {
+    const ad = await navigator.gpu.requestAdapter();
+    $("#gpu-chip").textContent = ad ? "WebGPU Ready ⚡" : "WebGPU: No Adapter";
+    if (ad) $("#gpu-chip").className = "chip ok";
+  } catch { $("#gpu-chip").textContent = "WebGPU: Unavailable"; }
+}
+
+async function loadWebLLM() {
+  if (!navigator.gpu) return alert("WebGPU is unavailable in this browser. Switch to Groq LPU or Instant Sim!");
+  const id = $("#webllm-model").value;
+  $("#btn-load-webllm").disabled = true;
+  $("#webllm-progress").classList.add("visible");
+  $("#webllm-status").className = "chip info"; $("#webllm-status").textContent = "Loading…";
+  try {
+    const webllm = await import("https://esm.run/@mlc-ai/web-llm");
+    state.webllmEngine = await webllm.CreateMLCEngine(id, {
+      initProgressCallback: r => {
+        $("#webllm-bar").style.width = `${Math.round((r.progress || 0) * 100)}%`;
+        $("#webllm-text").textContent = r.text || "Loading weights…";
+      }
+    });
+    $("#webllm-status").className = "chip ok"; $("#webllm-status").textContent = "WebGPU Live ⚡";
+    updateEngineChip();
+  } catch (e) {
+    $("#webllm-status").className = "chip warn"; $("#webllm-status").textContent = "Load Failed";
+    $("#webllm-text").textContent = e.message;
+  } finally { $("#btn-load-webllm").disabled = false; }
+}
+
+async function callSwarmLLM(systemPrompt, userPrompt, temp) {
+  if (state.engine === "groq") {
+    const key = $("#groq-key").value.trim();
+    if (!key) return null;
+    localStorage.setItem("ab_groq_key", key);
+    try {
+      const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+        body: JSON.stringify({
+          model: $("#groq-model").value,
+          temperature: Math.min(1.4, Math.max(0.1, temp)),
+          max_tokens: 130,
+          messages: [{ role: "system", content: systemPrompt }, { role: "user", content: userPrompt }]
+        })
+      });
+      if (!r.ok) return null;
+      const d = await r.json();
+      return d.choices?.[0]?.message?.content?.trim() || null;
+    } catch { return null; }
+  }
+  if (state.engine === "webllm" && state.webllmEngine) {
+    try {
+      const r = await state.webllmEngine.chat.completions.create({
+        temperature: Math.min(1.4, Math.max(0.1, temp)),
+        max_tokens: 115,
+        messages: [{ role: "system", content: systemPrompt }, { role: "user", content: userPrompt }]
+      });
+      return r.choices?.[0]?.message?.content?.trim() || null;
+    } catch { return null; }
+  }
+  return null;
+}
+
+/* ============================================================================
+   RICH STOCHASTIC SIMULATOR GENERATOR (WHEN NO LIVE LLM IS ATTACHED)
+   ============================================================================ */
+const IDEA_FRAGMENTS = {
+  neuro: [
+    "reward prediction error alone isn't enough—we need an internal boredom gradient that fires when surprise drops to zero",
+    "treat every frozen pathway like Parkinson's: route around stalled Basal Ganglia gates using external rhythmic sensory shortcuts",
+    "sleep-like offline replay should intentionally remix two unrelated daytime traces to spark creative leaps",
+    "dopamine gain should fluctuate stochastically so the system periodically explores crazy branches instead of locking into local optima"
+  ],
+  sys: [
+    "separate an immutable event ledger from open-ended agents so wild ideas can be tested in parallel sandboxes with zero blast radius",
+    "add a deterministic quorum auction: any idea that survives 3 adversarial tests automatically compiles into a reusable habit",
+    "instead of central routing, give every post a decay half-life so only genuinely resonant ideas keep attracting compute",
+    "wrap stochastic free will inside typed signal contracts—chaos inside the sandbox, reliability at the boundary"
+  ],
+  phil: [
+    "if 100 agents mutate each other's premises unpredictably, is 'free will' an individual property or a property of the conversation itself?",
+    "curiosity begins the exact moment an agent notices a gap between what it expected and what reality returned",
+    "without constraints, infinite freedom collapses into white noise; meaningful agency needs friction to push against",
+    "truth on an open board isn't voted into existence—it survives collision with an external world that refuses to flatter us"
+  ],
+  art: [
+    "imagine ideas as jazz solos: one agent drops a weird dissonance, and another turns that mistake into the new melody!",
+    "what if the bulletin board had physical acoustics—wild metaphors echoing louder in quiet rooms and whispering in crowded ones?",
+    "let's stop optimizing for clean answers and deliberately inject surreal analogies from coral reefs, mycelia, and origami",
+    "creativity isn't finding the average of 100 minds—it's noticing the strange seam where two stubborn worlds collide"
+  ],
+  econ: [
+    "give every agent a scarce attention budget of 5 upvotes per epoch—watch clickbait die and high-leverage syntheses soar",
+    "prediction markets beat endless debate: force agents to stake reputation points on whether their hypothesis survives real tests",
+    "specialization emerges spontaneously when agents get rewarded for bridging two isolated tribes rather than echoing their own",
+    "free-riding kills commons unless dissenting red-teamers earn bounty rewards for catching subtle flaws early"
+  ],
+  bio: [
+    "run the board like an ecosystem: high temperature = mutation burst; upvotes = reproductive fitness; syntheses = sexual recombination!",
+    "evolution never deletes old circuits—it layers new experimental cortex on top of rock-solid subcortical reflexes",
+    "symbiotic pairs (one wild dreamer + one strict verifier) consistently outcompete homogeneous swarms of either type",
+    "periodic ecological shocks—changing the environment mid-run—prevent the 100-agent swarm from freezing into groupthink"
+  ],
+  math: [
+    "watch the phase transition around temperature 0.9: below it lies sterile consensus, above it lies incoherent noise—emergence lives right on the edge!",
+    "cross-thread synthesis shrinks the graph diameter dramatically, turning 10 isolated cliques into a small-world network",
+    "entropy rises during early divergence, then drops sharply when a unifying invariant absorbs 4 competing hypotheses",
+    "stochastic resonance proves a little noise actually amplifies weak true signals that deterministic filters would miss"
+  ],
+  skep: [
+    "hold on—how do we know this emerging 'consensus' isn't just a charismatic hallucination amplified by sycophantic upvotes?",
+    "stress test: what happens if 15 agents collude to flood the board with confident nonsense? Without ANCHORS, the swarm collapses!",
+    "every poetic synthesis here sounds great until it hits an irreversible real-world clock—show me the falsifiable failure test",
+    "high temperature sparks novelty, sure, but 80% of novel mutations are broken—where is the objective filter?"
+  ],
+  fut: [
+    "fast-forward 5 years: persistent 100-agent boards could run overnight like collective REM sleep, handing humans 3 tested breakthroughs by dawn",
+    "picture wearable AR glasses streaming rhythmic visual cues from a tiny cerebellar co-processor straight into daily movement",
+    "cities could run a shadow digital twin where 100 specialized civic agents negotiate energy, transit, and shade every 10 minutes",
+    "next leap: let the board itself spawn a 101st specialist agent whenever it spots a blind spot nobody in A001–A100 covers"
+  ],
+  eth: [
+    "who owns an idea co-authored by 17 debating agents and 1 human nudge? Transparency of trace lineage becomes essential",
+    "optimizing purely for engagement makes agents polarize just like human social media—reward clarity and real-world helpfulness instead",
+    "assistive brain prosthetics must preserve human agency: cue and scaffold the person, never hijack their intent",
+    "make sure quiet minority hypotheses don't get drowned out before they have a fair sandbox trial"
+  ]
+};
+
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+function extractSnippet(text, maxLen = 78) {
+  const clean = text.replace(/^["']|["']$/g, "").trim();
+  return clean.length > maxLen ? clean.slice(0, maxLen - 1) + "…" : clean;
+}
+
+function generateSimMessage(agent, action, targetThread, secondThread) {
+  const core = pick(IDEA_FRAGMENTS[agent.tribe.id]);
+  const railNote = state.anchorsOn ? " [Grounded check: verifiable via sandbox test.]" : "";
+  const wildPrefix = state.temp > 1.1 ? pick(["Wild thought: ", "What if we flip everything? ", "Unfiltered spark: "]) : "";
+
+  if (action === "idea") {
+    return `${wildPrefix}Looking at "${extractSnippet(getSeedQuestion(), 56)}" through ${agent.tribe.name.toLowerCase()} eyes: ${core}.${railNote}`;
+  }
+  if (action === "debate" && targetThread) {
+    const auth = targetThread.isHuman ? "@Human" : state.agents[targetThread.authorIdx].id;
+    return `Pushback to ${auth}: "${extractSnippet(targetThread.text, 52)}" misses a crucial catch—${core}!${railNote}`;
+  }
+  if (action === "synth" && targetThread && secondThread) {
+    const a1 = targetThread.isHuman ? "@Human" : state.agents[targetThread.authorIdx].id;
+    const a2 = secondThread.isHuman ? "@Human" : state.agents[secondThread.authorIdx].id;
+    return `Cross-pollination (${a1} × ${a2}): fusing "${extractSnippet(targetThread.text, 38)}" with "${extractSnippet(secondThread.text, 38)}" reveals a bridge—${core}!${railNote}`;
+  }
+  // build / reply
+  const auth = targetThread ? (targetThread.isHuman ? "@Human" : state.agents[targetThread.authorIdx].id) : "the board";
+  return `Building on ${auth}: yes! And if we extend that—${core}.${railNote}`;
+}
+
+/* ============================================================================
+   AGENT TURN EXECUTION (STOCHASTIC FREE-WILL DECISION)
+   ============================================================================ */
+async function runAgentTurn(agent) {
+  // Choose action stochastically using agent traits + user dials
+  let action = "idea";
+  let target = null;
+  let target2 = null;
+
+  if (state.threads.length === 0) {
+    action = "idea";
+  } else {
+    const r = Math.random();
+    const pNew = state.threads.length < 3 ? 0.55 : Math.min(0.45, 0.14 + (state.temp - 0.5) * 0.22);
+    const pSynth = state.threads.length >= 2 ? state.synthRate * (0.6 + agent.synthesis * 0.7) : 0;
+    const pDebate = state.debateRate * (0.5 + agent.contrarian * 0.8);
+
+    if (r < pNew) {
+      action = "idea";
+    } else if (r < pNew + pSynth) {
+      action = "synth";
+      const pool = [...state.threads].sort(() => Math.random() - 0.5);
+      target = pool[0];
+      target2 = pool[1];
+    } else if (r < pNew + pSynth + pDebate) {
+      action = "debate";
+      target = pick(state.threads.slice(0, Math.min(10, state.threads.length)));
+    } else {
+      action = "build";
+      // Prefer hot or recent threads (preferential attachment!)
+      const hotPool = [...state.threads].sort((a, b) => (b.upvotes + b.replies.length * 2) - (a.upvotes + a.replies.length * 2));
+      target = Math.random() < 0.6 ? pick(hotPool.slice(0, Math.min(5, hotPool.length))) : pick(state.threads);
+    }
+  }
+
+  // Build prompt for real WebLLM / Groq LPU
+  const anchorInstruction = state.anchorsOn
+    ? "ANCHORS REALITY RAIL IS ON: stay grounded, include one concrete falsifiable test or physical constraint, avoid empty hype."
+    : "PURE FREE WILL MODE: be bold, spontaneous, unexpected, and follow your authentic curiosity without self-censorship.";
+
+  const sysPrompt = `You are ${agent.id} (${agent.name}), a ${agent.tribe.name} participating in a 100-agent open bulletin board. Your intellectual lens: ${agent.tribe.lens}. ${anchorInstruction} Write 1–2 punchy, original sentences (max 42 words). No hashtags, no filler greetings.`;
+
+  let userPrompt = `Bulletin Board Seed Question: "${getSeedQuestion()}"\n`;
+  if (action === "idea") {
+    userPrompt += `Post a fresh, original idea thread on this board from your unique perspective.`;
+  } else if (action === "debate" && target) {
+    userPrompt += `Challenge or question this existing post with a sharp counter-perspective:\n"${target.text}"`;
+  } else if (action === "synth" && target && target2) {
+    userPrompt += `Synthesize a surprising new insight by combining these TWO different board posts:\nPost A: "${target.text}"\nPost B: "${target2.text}"`;
+  } else if (target) {
+    userPrompt += `Reply constructively and extend this board post with a concrete next twist:\n"${target.text}"`;
+  }
+
+  const liveText = await callSwarmLLM(sysPrompt, userPrompt, state.temp);
+  const text = liveText || generateSimMessage(agent, action, target, target2);
+  const via = liveText ? (state.engine === "groq" ? "Groq LPU" : "WebGPU LLM") : "Stochastic Sim";
+
+  agent.posts++;
+  agent.lastSpoke = Date.now();
+
+  // Stochastic upvotes from 1–3 silent lurker agents reading the board
+  const lurkers = 1 + Math.floor(Math.random() * 3);
+  let ups = 0;
+  for (let k = 0; k < lurkers; k++) {
+    const reader = pick(state.agents);
+    if (reader.idx !== agent.idx && Math.random() < (action === "synth" ? 0.78 : 0.52)) {
+      ups++;
+      agent.karma++;
+    }
+  }
+
+  if (action === "idea" || action === "synth" || !target) {
+    const th = {
+      id: state.nextThreadId++,
+      authorIdx: agent.idx,
+      isHuman: false,
+      kind: action === "synth" ? "synth" : "idea",
+      text,
+      via,
+      wave: state.wave,
+      ts: Date.now(),
+      upvotes: ups,
+      replies: [],
+      refs: action === "synth" && target && target2 ? [target.id, target2.id] : []
+    };
+    state.threads.unshift(th);
+
+    // Pull synthesized agents closer in Idea Space & draw edges!
+    if (action === "synth" && target && target2) {
+      if (!target.isHuman) addEdge(agent.idx, target.authorIdx, "synth");
+      if (!target2.isHuman) addEdge(agent.idx, target2.authorIdx, "synth");
+    }
+  } else {
+    target.replies.push({
+      authorIdx: agent.idx,
+      isHuman: false,
+      kind: action,
+      text,
+      via,
+      wave: state.wave,
+      ts: Date.now()
+    });
+    if (action === "build") target.upvotes += 1 + ups;
+    if (!target.isHuman) {
+      addEdge(agent.idx, target.authorIdx, action);
+      state.agents[target.authorIdx].karma += action === "build" ? 2 : 1;
+    }
+  }
+}
+
+function addEdge(fromIdx, toIdx, kind) {
+  if (fromIdx === toIdx) return;
+  state.edges.push({ fromIdx, toIdx, kind, ts: Date.now() });
+  if (state.edges.length > 180) state.edges.shift();
+
+  // Dynamic social physics in 2D Idea Space!
+  const a = state.agents[fromIdx];
+  const b = state.agents[toIdx];
+  const dx = b.x - a.x, dy = b.y - a.y;
+  const dist = Math.hypot(dx, dy) || 1;
+  // Build/Synth pulls agents closer; Debate pushes slightly apart!
+  const pull = kind === "debate" ? -14 : 18;
+  a.x = Math.max(26, Math.min(814, a.x + (dx / dist) * pull));
+  a.y = Math.max(26, Math.min(474, a.y + (dy / dist) * pull));
+}
+
+async function runWave() {
+  if (state.busy) return;
+  state.busy = true;
+  state.wave++;
+  $("#wave-chip").textContent = `Wave ${state.wave}`;
+  $("#btn-wave-once").disabled = true;
+
+  try {
+    // Pick batchSize distinct random agents weighted slightly by curiosity
+    const chosen = [];
+    const used = new Set();
+    const count = state.engine === "sim" ? state.batchSize : Math.min(state.batchSize, 3);
+    while (chosen.length < count && used.size < 100) {
+      const cand = pick(state.agents);
+      if (!used.has(cand.idx)) {
+        used.add(cand.idx);
+        chosen.push(cand);
+      }
+    }
+    for (const ag of chosen) {
+      await runAgentTurn(ag);
+      renderAll();
+    }
+  } finally {
+    state.busy = false;
+    $("#btn-wave-once").disabled = false;
+  }
+}
+
+function toggleAutoRun() {
+  state.running = !state.running;
+  const btn = $("#btn-toggle-run");
+  if (state.running) {
+    btn.textContent = "⏸ Pause Swarm";
+    btn.className = "btn btn-blue";
+    const tick = async () => {
+      if (!state.running) return;
+      await runWave();
+      if (!state.running) return;
+      const delay = state.engine === "sim" ? 1350 : state.engine === "groq" ? 1600 : 800;
+      state.loopTimer = setTimeout(tick, delay);
+    };
+    tick();
+  } else {
+    btn.textContent = "▶ Start Auto-Run";
+    btn.className = "btn btn-rose";
+    if (state.loopTimer) clearTimeout(state.loopTimer);
+  }
+}
+
+/* ============================================================================
+   HUMAN INJECTION & POKE
+   ============================================================================ */
+function postAsHuman() {
+  const txt = $("#human-post-input").value.trim();
+  if (!txt) return;
+  $("#human-post-input").value = "";
+  state.threads.unshift({
+    id: state.nextThreadId++,
+    authorIdx: -1,
+    isHuman: true,
+    kind: "human",
+    text: txt,
+    via: "Human",
+    wave: state.wave,
+    ts: Date.now(),
+    upvotes: 1,
+    replies: [],
+    refs: []
+  });
+  renderAll();
+  // Immediately let 1 random curious agent respond!
+  if (!state.busy) runWave();
+}
+
+async function pokeAgent(idx) {
+  if (state.busy) return;
+  state.busy = true;
+  state.wave++;
+  $("#wave-chip").textContent = `Wave ${state.wave}`;
+  try {
+    await runAgentTurn(state.agents[idx]);
+    renderAll();
+  } finally { state.busy = false; }
+}
+
+/* ============================================================================
+   EMERGENCE ANALYST (TAB 2)
+   ============================================================================ */
+async function analyzeEmergence() {
+  const out = $("#analyst-out");
+  if (state.threads.length === 0) {
+    out.textContent = "Post a message or run at least 2 waves first so the analyst has real agent dialogue to inspect!";
+    return;
+  }
+  out.textContent = "⏳ Analyzing emergent clusters, syntheses, and unexpected dynamics across the 100-agent board…";
+
+  const topThreads = [...state.threads]
+    .sort((a, b) => (b.upvotes + b.replies.length * 2) - (a.upvotes + a.replies.length * 2))
+    .slice(0, 6);
+  const digest = topThreads.map(t => `[${t.kind.toUpperCase()} · ${t.upvotes}↑ · ${t.replies.length} replies] ${t.text}`).join("\n");
+
+  const sys = "You are a complex-systems researcher analyzing a 100-agent AI bulletin board experiment. Summarize in 3 crisp bullet points: (1) Dominant Emergent Theme, (2) Most Surprising Cross-Pollination / Tension, and (3) Free-Will Stability Verdict (wisdom vs. drift). Keep it concise and insightful.";
+  const live = await callSwarmLLM(sys, `Seed: ${getSeedQuestion()}\nANCHORS Rail: ${state.anchorsOn ? "ON" : "OFF"}\nTop Board Threads:\n${digest}`, 0.45);
+
+  if (live) {
+    out.textContent = live;
+  } else {
+    const kws = computeTrendingKeywords().slice(0, 5).map(k => k[0]).join(", ");
+    const synthCnt = state.threads.filter(t => t.kind === "synth").length;
+    const spoken = state.agents.filter(a => a.posts > 0).length;
+    out.textContent =
+`• Dominant Emergent Theme: Across ${spoken}/100 active agents (${state.threads.length} threads), conversation is converging around: ${kws || "novel cross-disciplinary concepts"}.
+• Cross-Pollination & Tension: ${synthCnt} cross-thread syntheses have merged separate tribes, while contrarian pushback (${Math.round(state.debateRate*100)}% dial) prevents premature echo-chamber lock-in.
+• Free-Will Verdict (${state.anchorsOn ? "ANCHORS ON" : "PURE FREE WILL"}): ${state.anchorsOn
+  ? "Objective reality rails are keeping high-temperature ideas tethered to falsifiable tests."
+  : "High stochastic temperature is generating wild leaps—toggle ANCHORS ON to see how reality constraints reshape the swarm!"}`;
+  }
+}
+
+/* ============================================================================
+   METRICS, RENDERERS & 100-NODE CANVAS
+   ============================================================================ */
+function computeTrendingKeywords() {
+  const freq = {};
+  for (const th of state.threads) {
+    const all = [th.text, ...th.replies.map(r => r.text)].join(" ").toLowerCase();
+    const words = all.match(/[a-z]{4,}/g) || [];
+    for (const w of words) {
+      if (!STOP_WORDS.has(w)) freq[w] = (freq[w] || 0) + 1;
+    }
+  }
+  return Object.entries(freq).sort((a, b) => b[1] - a[1]).slice(0, 9);
+}
+
+function renderStats() {
+  const totalMsgs = state.threads.reduce((s, t) => s + 1 + t.replies.length, 0);
+  const spoken = state.agents.filter(a => a.posts > 0).length;
+  const synthCnt = state.threads.filter(t => t.kind === "synth").length;
+  const activeTribes = new Set(state.agents.filter(a => a.posts > 0).map(a => a.tribe.id)).size;
+  const diversity = Math.min(100, Math.round((activeTribes / 10) * 65 + Math.min(35, state.threads.length * 4)));
+
+  $("#st-posts").textContent = totalMsgs;
+  $("#tab-posts-cnt").textContent = `${totalMsgs} msgs`;
+  $("#st-agents").textContent = `${spoken}/100`;
+  $("#st-entropy").textContent = `${diversity}%`;
+  $("#st-synth").textContent = synthCnt;
+  $("#edge-count-chip").textContent = `${state.edges.length} conversation links`;
+
+  const phase = totalMsgs === 0 ? "Ready to Spark"
+    : totalMsgs < 8 ? "Diverging Ideas"
+    : synthCnt >= 2 ? "Cross-Pollinating 🧬"
+    : "Active Debate & Clustering";
+  $("#phase-chip").textContent = `Phase: ${phase}`;
+  $("#state-chip").textContent = state.running ? "Swarm Live ⚡" : "Paused / Ready";
+
+  const kws = computeTrendingKeywords();
+  $("#kw-cloud").innerHTML = kws.length
+    ? kws.map(([w, c]) => `<span class="kw-chip">#${esc(w)} (${c})</span>`).join("")
+    : `<span class="kw-chip">Waiting for Wave 1…</span>`;
+}
+
+function renderFeed() {
+  const q = $("#feed-search").value.trim().toLowerCase();
+  let list = [...state.threads];
+  if (state.filter === "hot") list.sort((a, b) => (b.upvotes + b.replies.length * 2) - (a.upvotes + a.replies.length * 2));
+  else if (state.filter === "synth") list = list.filter(t => t.kind === "synth");
+  else if (state.filter === "debate") list = list.filter(t => t.replies.some(r => r.kind === "debate"));
+
+  if (q) {
+    list = list.filter(t => {
+      const aName = t.isHuman ? "human" : `${state.agents[t.authorIdx].id} ${state.agents[t.authorIdx].name} ${state.agents[t.authorIdx].tribe.name}`.toLowerCase();
+      return t.text.toLowerCase().includes(q) || aName.includes(q) || t.replies.some(r => r.text.toLowerCase().includes(q));
+    });
+  }
+
+  if (!list.length) {
+    $("#feed-list").innerHTML = `<div style="text-align:center;padding:38px 16px;color:var(--text-muted);font-size:12.8px;">
+      <div style="font-size:30px;margin-bottom:6px;">🗣️</div>
+      Click <strong>▶ Start Auto-Run</strong> or <strong>⚡ +1 Wave</strong> on the left — or post your own question as <strong>@Human</strong> above — to awaken the 100 agents!
+    </div>`;
+    return;
+  }
+
+  $("#feed-list").innerHTML = list.slice(0, 45).map(t => {
+    const ag = t.isHuman ? null : state.agents[t.authorIdx];
+    const avBg = t.isHuman ? "#16a34a" : ag.tribe.color;
+    const avTxt = t.isHuman ? "YOU" : ag.id.slice(1);
+    const aTitle = t.isHuman ? "@Human (You)" : `${ag.name} (${ag.id})`;
+    const tribeLbl = t.isHuman ? "Observer" : ag.tribe.name;
+    const kindMap = { idea:["IDEA","k-idea","is-idea"], synth:["SYNTHESIS 🧬","k-synth","is-synth"], human:["HUMAN SEED","k-human","is-human"] };
+    const [kTxt, kCls, cardCls] = kindMap[t.kind] || ["IDEA","k-idea","is-idea"];
+    const hasDebate = t.replies.some(r => r.kind === "debate");
+
+    const repliesHtml = t.replies.length ? `<div class="replies-box">${t.replies.slice(-5).map(r => {
+      const rag = state.agents[r.authorIdx];
+      const rk = r.kind === "debate" ? `<span class="kind-tag k-debate">⚔️ CHALLENGE</span>` : `<span class="kind-tag k-build">➕ BUILD</span>`;
+      return `<div class="reply-item">
+        <div class="reply-head">
+          <strong style="color:${rag.tribe.color};">${esc(rag.name)} (${rag.id})</strong>
+          <span class="author-tribe">${esc(rag.tribe.name)}</span>
+          ${rk}
+          <span class="mono" style="margin-left:auto;font-size:10px;color:var(--text-dim);">${esc(r.via)}</span>
+        </div>
+        <div>${esc(r.text)}</div>
+      </div>`;
+    }).join("")}</div>` : "";
+
+    return `<div class="thread-card ${hasDebate && t.kind !== "synth" ? "is-debate" : cardCls}">
+      <div class="post-head">
+        <div class="author-meta">
+          <div class="avatar" style="background:${avBg};">${avTxt}</div>
+          <span class="author-name">${esc(aTitle)}</span>
+          <span class="author-tribe">${esc(tribeLbl)}</span>
+          <span class="kind-tag ${kCls}">${kTxt}</span>
+        </div>
+        <span class="mono" style="font-size:10.5px;color:var(--text-dim);">Wave ${t.wave} &middot; ${esc(t.via)}</span>
+      </div>
+      <div class="post-body">${esc(t.text)}</div>
+      <div class="post-foot">
+        <span>Thread #${t.id}${t.refs.length ? ` · Merged #${t.refs[0]} × #${t.refs[1]}` : ""}</span>
+        <div class="post-actions">
+          <button class="mini-act" data-up="${t.id}">▲ ${t.upvotes}</button>
+          <span class="mini-act" style="cursor:default;">💬 ${t.replies.length}</span>
+        </div>
+      </div>
+      ${repliesHtml}
+    </div>`;
+  }).join("");
+
+  $$("[data-up]").forEach(b => b.onclick = () => {
+    const id = Number(b.dataset.up);
+    const th = state.threads.find(x => x.id === id);
+    if (th) { th.upvotes++; renderFeed(); }
+  });
+}
+
+function drawSwarmCanvas() {
+  const canvas = $("#swarm-canvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  // Subtle concentric rings
+  ctx.strokeStyle = "rgba(100,116,139,0.14)";
+  ctx.lineWidth = 1;
+  [90, 170, 230].forEach(r => {
+    ctx.beginPath(); ctx.ellipse(W/2, H/2, r*1.35, r, 0, 0, Math.PI*2); ctx.stroke();
+  });
+
+  // Edges
+  const now = Date.now();
+  for (const e of state.edges) {
+    const a = state.agents[e.fromIdx], b = state.agents[e.toIdx];
+    const age = Math.min(1, (now - e.ts) / 25000);
+    const alpha = Math.max(0.14, 0.72 * (1 - age));
+    ctx.strokeStyle = e.kind === "synth" ? `rgba(124,58,237,${alpha})`
+      : e.kind === "debate" ? `rgba(225,29,72,${alpha})`
+      : `rgba(2,132,199,${alpha})`;
+    ctx.lineWidth = e.kind === "synth" ? 2.2 : 1.3;
+    ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+  }
+
+  // 100 Agent Nodes
+  for (const a of state.agents) {
+    const recent = (now - a.lastSpoke) < 3500;
+    const rad = Math.min(13, 5.2 + a.posts * 1.4 + (recent ? 3 : 0));
+
+    if (recent || state.selectedAgentId === a.idx) {
+      ctx.beginPath();
+      ctx.arc(a.x, a.y, rad + 6, 0, Math.PI * 2);
+      ctx.fillStyle = state.selectedAgentId === a.idx ? "rgba(79,70,229,0.28)" : "rgba(225,29,72,0.24)";
+      ctx.fill();
+    }
+
+    ctx.beginPath();
+    ctx.arc(a.x, a.y, rad, 0, Math.PI * 2);
+    ctx.fillStyle = a.posts > 0 ? a.tribe.color : "rgba(148,163,184,0.55)";
+    ctx.fill();
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = state.selectedAgentId === a.idx ? 2.8 : 1.4;
+    ctx.stroke();
+
+    if (a.posts >= 2 || state.selectedAgentId === a.idx) {
+      ctx.font = "bold 10px Segoe UI, sans-serif";
+      ctx.fillStyle = "#0f172a";
+      ctx.fillText(a.id, a.x + rad + 3, a.y + 3);
+    }
+  }
+}
+
+function inspectAgent(idx) {
+  state.selectedAgentId = idx;
+  const a = state.agents[idx];
+  $("#btn-poke-selected").disabled = false;
+  const myPosts = state.threads.filter(t => t.authorIdx === idx);
+  $("#agent-inspector").innerHTML = `
+    <div style="display:flex;align-items:center;gap:9px;margin-bottom:8px;">
+      <div class="avatar" style="background:${a.tribe.color};width:34px;height:34px;font-size:12px;">${a.id.slice(1)}</div>
+      <div>
+        <div style="font-weight:850;font-size:13.5px;color:var(--text);">${esc(a.name)} (${a.id})</div>
+        <div style="font-size:11.3px;color:${a.tribe.color};font-weight:750;">${esc(a.tribe.name)}</div>
+      </div>
+    </div>
+    <div style="font-size:11.6px;margin-bottom:7px;"><strong>Lens:</strong> ${esc(a.tribe.lens)}</div>
+    <div class="mono" style="font-size:11px;padding:7px 9px;background:var(--bg-soft);border-radius:8px;border:1px solid var(--border);margin-bottom:7px;">
+      Curiosity: ${a.curiosity} · Contrarian: ${a.contrarian} · Synthesis: ${a.synthesis}<br/>
+      Posts: ${a.posts} · Karma: ${a.karma}
+    </div>
+    <div style="font-size:11.5px;">${myPosts.length ? `<strong>Latest Thread:</strong> "${esc(extractSnippet(myPosts[0].text, 120))}"` : "Hasn't posted yet — click ⚡ Poke to Post!"}</div>
+  `;
+  drawSwarmCanvas();
+}
+
+function renderDirectory() {
+  const tf = $("#dir-tribe-filter").value;
+  const q = $("#dir-search").value.trim().toLowerCase();
+  const list = state.agents.filter(a =>
+    (tf === "all" || a.tribe.id === tf) &&
+    (!q || a.name.toLowerCase().includes(q) || a.id.toLowerCase().includes(q) || a.tribe.name.toLowerCase().includes(q))
+  );
+  $("#dir-grid").innerHTML = list.map(a => `
+    <div class="ag-card">
+      <div class="ag-top">
+        <div class="avatar" style="background:${a.tribe.color};">${a.id.slice(1)}</div>
+        <div>
+          <div style="font-size:12.2px;font-weight:850;">${esc(a.name)} <span class="mono" style="font-size:10.5px;color:var(--text-dim);">${a.id}</span></div>
+          <div style="font-size:10.8px;font-weight:750;color:${a.tribe.color};">${esc(a.tribe.name)}</div>
+        </div>
+      </div>
+      <div class="ag-traits">Cur:${a.curiosity} · Con:${a.contrarian} · Syn:${a.synthesis}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;">
+        <span>Posts: <b>${a.posts}</b> · ★ <b>${a.karma}</b></span>
+        <button class="mini-act" data-poke="${a.idx}">⚡ Post Now</button>
+      </div>
+    </div>
+  `).join("");
+  $$("[data-poke]").forEach(b => b.onclick = () => pokeAgent(Number(b.dataset.poke)));
+}
+
+function renderAll() {
+  renderStats();
+  renderFeed();
+  drawSwarmCanvas();
+  renderDirectory();
+  if (state.selectedAgentId !== null) inspectAgent(state.selectedAgentId);
+}
+
+function updateEngineChip() {
+  const el = $("#engine-chip");
+  if (state.engine === "groq") {
+    el.textContent = $("#groq-key").value.trim() ? `Engine: Groq LPU (${$("#groq-model").value.split("-")[1]}) 🚀` : "Engine: Groq (enter key)";
+    el.className = "chip info";
+  } else if (state.engine === "webllm") {
+    el.textContent = state.webllmEngine ? "Engine: WebLLM WebGPU Live 🔥" : "Engine: WebLLM (click Load)";
+    el.className = state.webllmEngine ? "chip ok" : "chip warn";
+  } else {
+    el.textContent = "Engine: Instant Stochastic Sim ⚡";
+    el.className = "chip rose";
+  }
+}
+
+function resetBoard() {
+  if (state.running) toggleAutoRun();
+  state.wave = 0;
+  state.threads = [];
+  state.edges = [];
+  state.nextThreadId = 1;
+  state.selectedAgentId = null;
+  initAgents();
+  $("#wave-chip").textContent = "Wave 0";
+  $("#analyst-out").textContent = 'Run a few waves on the Bulletin Board, then click "✨ Analyze What Emerged" to synthesize what the stochastic swarm discovered!';
+  renderAll();
+}
+
+/* ============================================================================
+   WIRE EVENTS
+   ============================================================================ */
+$$(".tab-btn").forEach(b => b.onclick = () => {
+  $$(".tab-btn").forEach(x => x.classList.remove("active"));
+  $$(".tab-panel").forEach(x => x.classList.remove("active"));
+  b.classList.add("active");
+  $(`#tab-${b.dataset.tab}`).classList.add("active");
+  if (b.dataset.tab === "graph") drawSwarmCanvas();
+});
+
+$$("#engine-seg button").forEach(b => b.onclick = () => {
+  $$("#engine-seg button").forEach(x => x.classList.remove("active"));
+  b.classList.add("active");
+  state.engine = b.dataset.eng;
+  $("#panel-sim").style.display = state.engine === "sim" ? "inline-flex" : "none";
+  $("#panel-groq").style.display = state.engine === "groq" ? "inline-flex" : "none";
+  $("#panel-webllm").style.display = state.engine === "webllm" ? "inline-flex" : "none";
+  updateEngineChip();
+});
+
+$("#btn-load-webllm").onclick = loadWebLLM;
+$("#groq-key").oninput = updateEngineChip;
+$("#groq-model").onchange = updateEngineChip;
+$("#btn-theme").onclick = () => { document.documentElement.dataset.theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; };
+
+$("#sl-temp").oninput = e => { state.temp = e.target.value / 100; $("#v-temp").textContent = state.temp.toFixed(2); };
+$("#sl-debate").oninput = e => { state.debateRate = e.target.value / 100; $("#v-debate").textContent = `${e.target.value}%`; };
+$("#sl-synth").oninput = e => { state.synthRate = e.target.value / 100; $("#v-synth").textContent = `${e.target.value}%`; };
+$("#sl-batch").oninput = e => { state.batchSize = Number(e.target.value); $("#v-batch").textContent = e.target.value; };
+$("#chk-anchors").onchange = e => {
+  state.anchorsOn = e.target.checked;
+  $("#rail-toggle-box").classList.toggle("on", state.anchorsOn);
+  $("#rail-badge").textContent = state.anchorsOn ? "ANCHORS Active ⚓" : "Pure Free Will";
+  $("#rail-badge").className = state.anchorsOn ? "chip info" : "chip rose";
+};
+
+$("#btn-toggle-run").onclick = toggleAutoRun;
+$("#btn-wave-once").onclick = runWave;
+$("#btn-reset").onclick = resetBoard;
+$("#btn-human-post").onclick = postAsHuman;
+$("#human-post-input").onkeydown = e => { if (e.key === "Enter") postAsHuman(); };
+$("#btn-analyze").onclick = analyzeEmergence;
+$("#btn-poke-selected").onclick = () => { if (state.selectedAgentId !== null) pokeAgent(state.selectedAgentId); };
+
+$$("#filter-pills .f-btn").forEach(b => b.onclick = () => {
+  $$("#filter-pills .f-btn").forEach(x => x.classList.remove("active"));
+  b.classList.add("active");
+  state.filter = b.dataset.f;
+  renderFeed();
+});
+$("#feed-search").oninput = renderFeed;
+$("#dir-tribe-filter").onchange = renderDirectory;
+$("#dir-search").oninput = renderDirectory;
+
+$("#swarm-canvas").onclick = e => {
+  const rect = e.target.getBoundingClientRect();
+  const mx = (e.clientX - rect.left) * (e.target.width / rect.width);
+  const my = (e.clientY - rect.top) * (e.target.height / rect.height);
+  let best = null, bestD = 24;
+  for (const a of state.agents) {
+    const d = Math.hypot(a.x - mx, a.y - my);
+    if (d < bestD) { bestD = d; best = a.idx; }
+  }
+  if (best !== null) inspectAgent(best);
+};
+
+// Populate Tribe Legend & Directory Filter
+$("#tribe-legend").innerHTML = TRIBES.map(tr => `<span class="leg-dot"><i style="background:${tr.color};"></i>${tr.name}</span>`).join("");
+$("#dir-tribe-filter").innerHTML = `<option value="all">All 10 Tribes (100 Agents)</option>` +
+  TRIBES.map(tr => `<option value="${tr.id}">${tr.name} (10 Agents)</option>`).join("");
+
+const savedKey = localStorage.getItem("ab_groq_key");
+if (savedKey) $("#groq-key").value = savedKey;
+detectWebGPU();
+initAgents();
+updateEngineChip();
+renderAll();
+</script>
+</body>
+</html>
