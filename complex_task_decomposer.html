@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DecomposeOS — Complex Work Decomposer &amp; Role Working-Memory Lab (WebGPU + Groq LPU)</title>
+<style>
+  :root {
+    --bg: #f6f8fc;
+    --bg-elev: #ffffff;
+    --bg-soft: #f8fafc;
+    --bg-input: #f1f5f9;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --text-dim: #64748b;
+    --indigo: #4f46e5;
+    --indigo-bg: #eef2ff;
+    --rose: #e11d48;
+    --rose-bg: #fff1f2;
+    --blue: #0284c7;
+    --blue-bg: #f0f9ff;
+    --amber: #d97706;
+    --amber-bg: #fffbeb;
+    --green: #16a34a;
+    --green-bg: #f0fdf4;
+    --purple: #7c3aed;
+    --purple-bg: #f5f3ff;
+    --teal: #0d9488;
+    --teal-bg: #f0fdfa;
+    --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    --radius: 14px;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  [data-theme="dark"] {
+    --bg: #0b1120;
+    --bg-elev: #111827;
+    --bg-soft: #162033;
+    --bg-input: #1e293b;
+    --border: #263349;
+    --border-strong: #374a67;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --text-dim: #64748b;
+    --indigo: #818cf8;
+    --indigo-bg: rgba(99, 102, 241, 0.16);
+    --rose: #fb7185;
+    --rose-bg: rgba(244, 63, 94, 0.15);
+    --blue: #38bdf8;
+    --blue-bg: rgba(14, 165, 233, 0.15);
+    --amber: #fbbf24;
+    --amber-bg: rgba(245, 158, 11, 0.16);
+    --green: #4ade80;
+    --green-bg: rgba(34, 197, 94, 0.15);
+    --purple: #a78bfa;
+    --purple-bg: rgba(139, 92, 246, 0.16);
+    --teal: #2dd4bf;
+    --teal-bg: rgba(20, 184, 166, 0.15);
+    --shadow: 0 6px 24px rgba(0, 0, 0, 0.36);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+  .top-row {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 10px 18px;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; }
+  .brand-orb {
+    width: 40px; height: 40px; border-radius: 12px;
+    background: linear-gradient(135deg, #4f46e5, #0284c7 55%, #e11d48);
+    color: #fff; font-size: 20px; display: grid; place-items: center;
+    box-shadow: 0 3px 12px rgba(79, 70, 229, 0.28);
+  }
+  .brand h1 { font-size: 16.5px; font-weight: 900; letter-spacing: -0.25px; }
+  .brand p { font-size: 11.4px; color: var(--text-muted); }
+
+  .top-right { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; flex-shrink: 0;
+    padding: 4px 10px; border-radius: 999px; font-size: 11.2px; font-weight: 700;
+    background: var(--bg-input); border: 1px solid var(--border); color: var(--text);
+  }
+  .chip.ok     { background: var(--green-bg); color: var(--green); border-color: rgba(22,163,74,0.3); }
+  .chip.info   { background: var(--blue-bg); color: var(--blue); border-color: rgba(2,132,199,0.3); }
+  .chip.rose   { background: var(--rose-bg); color: var(--rose); border-color: rgba(225,29,72,0.3); }
+  .chip.warn   { background: var(--amber-bg); color: var(--amber); border-color: rgba(217,119,6,0.3); }
+  .chip.ind    { background: var(--indigo-bg); color: var(--indigo); border-color: rgba(79,70,229,0.3); }
+  .chip.purple { background: var(--purple-bg); color: var(--purple); border-color: rgba(124,58,237,0.3); }
+
+  .engine-row {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 7px 18px;
+    border-top: 1px solid var(--border); background: var(--bg-soft);
+  }
+  .seg {
+    display: inline-flex; background: var(--bg-input); border: 1px solid var(--border);
+    border-radius: 9px; padding: 2px; gap: 2px;
+  }
+  .seg button {
+    border: none; background: transparent; color: var(--text-muted);
+    padding: 5px 11px; border-radius: 7px; font-size: 11.6px; font-weight: 700;
+    cursor: pointer; transition: all 0.14s; white-space: nowrap;
+  }
+  .seg button.active { background: var(--indigo); color: #fff; box-shadow: 0 2px 6px rgba(79,70,229,0.28); }
+  .engine-fields { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; flex: 1; }
+  .field-inline { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--text-muted); font-weight: 600; }
+
+  .tabs-bar {
+    display: flex; gap: 6px; padding: 8px 18px 0;
+    border-top: 1px solid var(--border); background: var(--bg-elev);
+    overflow-x: auto;
+  }
+  .tab-btn {
+    border: none; background: transparent; color: var(--text-muted);
+    padding: 8px 14px 10px; font-size: 12.6px; font-weight: 800;
+    cursor: pointer; border-bottom: 3px solid transparent;
+    transition: all 0.14s; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--indigo); border-bottom-color: var(--indigo); }
+  .tab-pill {
+    font-family: var(--mono); font-size: 10px; padding: 1px 6px; border-radius: 99px;
+    background: var(--bg-input); color: var(--text-muted);
+  }
+  .tab-btn.active .tab-pill { background: var(--indigo-bg); color: var(--indigo); }
+
+  input[type="text"], input[type="password"], select {
+    background: var(--bg-input); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 6px 9px; font-size: 12.3px; font-family: inherit; outline: none;
+  }
+  input:focus, select:focus { border-color: var(--indigo); }
+
+  .btn {
+    border: 1px solid var(--border-strong); background: var(--bg-elev); color: var(--text);
+    padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 700;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    transition: all 0.14s; white-space: nowrap;
+  }
+  .btn:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--indigo); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-indigo { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+  .btn-rose   { background: var(--rose); border-color: var(--rose); color: #fff; }
+  .btn-blue   { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .btn-green  { background: var(--green); border-color: var(--green); color: #fff; }
+  .btn-sm     { padding: 4px 9px; font-size: 11.4px; }
+
+  .progress-wrap {
+    width: 100%; display: none; align-items: center; gap: 10px;
+    padding: 6px 12px; background: var(--bg-input); border-radius: 8px; font-size: 11.3px;
+  }
+  .progress-wrap.visible { display: flex; }
+  .progress-track { flex: 0 0 180px; height: 7px; background: var(--border); border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #4f46e5, #0284c7, #e11d48); transition: width 0.2s; }
+
+  /* CONTAINER */
+  .container { max-width: 1350px; margin: 0 auto; padding: 14px 18px 46px; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .card {
+    background: var(--bg-elev); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 16px;
+  }
+  .card + .card { margin-top: 12px; }
+  .card-title {
+    font-size: 13.5px; font-weight: 850; margin-bottom: 10px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+  .mono { font-family: var(--mono); }
+
+  /* GOAL BAR */
+  .goal-bar {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 13px;
+    padding: 12px 14px; background: var(--bg-elev); border: 1.5px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow);
+  }
+  .goal-bar select { flex: 1; min-width: 240px; }
+  .goal-bar input  { flex: 1.2; min-width: 220px; }
+
+  /* RATIO BAR */
+  .ratio-wrap { margin-bottom: 11px; }
+  .ratio-labels { display: flex; justify-content: space-between; font-size: 11.4px; font-weight: 800; margin-bottom: 4px; }
+  .ratio-bar { display: flex; height: 14px; border-radius: 99px; overflow: hidden; gap: 3px; }
+  .r-obj  { background: var(--blue); transition: width 0.35s ease; }
+  .r-subj { background: var(--rose); transition: width 0.35s ease; }
+
+  /* MAIN 2-COL DECOMPOSITION GRID */
+  .main-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 14px; align-items: start; }
+  @media (max-width: 1000px) { .main-grid { grid-template-columns: 1fr; } }
+
+  /* DAG STAGE */
+  .dag-box {
+    background: radial-gradient(circle at 50% 45%, rgba(79,70,229,0.05), var(--bg-soft) 72%);
+    border: 1.5px solid var(--border); border-radius: 12px; padding: 6px; overflow-x: auto;
+  }
+  svg#dag-svg { width: 100%; height: auto; display: block; min-height: 290px; }
+  .dag-node { cursor: pointer; transition: opacity 0.2s; }
+  .dag-node:hover rect { stroke-width: 3.4; }
+
+  /* SUBTASK CARDS (SPLIT SUBJECTIVE vs OBJECTIVE) */
+  .split-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 11px; }
+  @media (max-width: 680px) { .split-cols { grid-template-columns: 1fr; } }
+  .col-zone {
+    border-radius: 12px; padding: 10px; border: 1.5px solid var(--border);
+  }
+  .zone-subj { background: var(--rose-bg); border-color: rgba(225,29,72,0.28); }
+  .zone-obj  { background: var(--blue-bg); border-color: rgba(2,132,199,0.28); }
+  .zone-head { font-size: 11.6px; font-weight: 900; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+
+  .task-item {
+    background: var(--bg-elev); border: 1.5px solid var(--border); border-radius: 10px;
+    padding: 8px 10px; margin-bottom: 7px; cursor: pointer; transition: all 0.14s;
+  }
+  .task-item:hover { border-color: var(--indigo); transform: translateY(-1px); }
+  .task-item.active-sel { border-color: var(--indigo); box-shadow: 0 0 0 2px rgba(79,70,229,0.22); }
+  .task-item.done { border-left: 4px solid var(--green); }
+  .task-item.running { border-left: 4px solid var(--amber); background: var(--amber-bg); }
+  .ti-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 3px; }
+  .ti-id { font-family: var(--mono); font-size: 10.6px; font-weight: 850; padding: 1px 6px; border-radius: 5px; background: var(--bg-input); }
+  .ti-title { font-size: 12px; font-weight: 800; line-height: 1.28; }
+  .ti-meta { font-size: 10.6px; color: var(--text-muted); margin-top: 3px; display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+
+  /* LIVE EXECUTION STREAM + INSPECTOR */
+  .inspector-box {
+    border: 1.5px solid var(--border); border-radius: 11px; padding: 11px 13px;
+    background: var(--bg-soft); margin-bottom: 11px;
+  }
+  .wm-pills { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+  .wm-keep { font-size: 10.6px; font-weight: 750; padding: 2.5px 8px; border-radius: 7px; background: var(--green-bg); color: var(--green); border: 1px solid rgba(22,163,74,0.28); }
+  .wm-hide { font-size: 10.6px; font-weight: 750; padding: 2.5px 8px; border-radius: 7px; background: var(--bg-input); color: var(--text-dim); text-decoration: line-through; border: 1px solid var(--border); }
+
+  .exec-stream { display: flex; flex-direction: column; gap: 9px; max-height: 460px; overflow-y: auto; padding-right: 2px; }
+  .exec-card {
+    border: 1.5px solid var(--border); border-radius: 11px; padding: 10px 12px;
+    background: var(--bg-soft); font-size: 12.2px;
+  }
+  .exec-card.ec-subj { border-left: 4px solid var(--rose); }
+  .exec-card.ec-obj  { border-left: 4px solid var(--blue); }
+  .ec-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 5px; }
+  .ec-wm { font-family: var(--mono); font-size: 10.5px; color: var(--text-muted); padding: 4px 7px; border-radius: 6px; background: var(--bg-elev); border: 1px solid var(--border); margin-bottom: 6px; }
+  .ec-out { line-height: 1.48; color: var(--text); }
+
+  /* TAB 2: 5 ROLE AGENTS WORKING MEMORY GRID */
+  .role-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: 13px; }
+  .role-card {
+    background: var(--bg-elev); border: 1.5px solid var(--border); border-radius: 14px;
+    padding: 13px 15px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 8px;
+  }
+  .role-head { display: flex; align-items: center; gap: 10px; }
+  .role-ico {
+    width: 38px; height: 38px; border-radius: 10px; color: #fff; font-size: 18px;
+    display: grid; place-items: center; flex-shrink: 0;
+  }
+  .wm-slot-list { display: flex; flex-direction: column; gap: 5px; }
+  .wm-slot {
+    font-size: 11.4px; padding: 5.5px 8px; border-radius: 8px;
+    background: var(--bg-soft); border: 1px solid var(--border);
+    display: flex; justify-content: space-between; gap: 6px;
+  }
+  .wm-bar-track { height: 7px; background: var(--bg-input); border-radius: 99px; overflow: hidden; margin-top: 3px; }
+  .wm-bar-fill { height: 100%; border-radius: 99px; transition: width 0.3s; }
+
+  /* TAB 3: LEDGER */
+  .ledger-pre {
+    background: #0f172a; color: #e2e8f0; border-radius: 11px; padding: 14px 16px;
+    font-family: var(--mono); font-size: 11.8px; line-height: 1.58;
+    white-space: pre-wrap; border: 1px solid #1e293b; max-height: 580px; overflow-y: auto;
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="top-row">
+    <div class="brand">
+      <div class="brand-orb">🧩</div>
+      <div>
+        <h1>DecomposeOS &middot; Complex Work Decomposer &amp; Role Working-Memory Lab</h1>
+        <p>Split complex work into Subjective ("Free Will") vs. Objective (Deterministic) sub-tasks across Specialist Agents with Isolated Working Memories</p>
+      </div>
+    </div>
+    <div class="top-right">
+      <span class="chip ind" id="progress-chip">0 / 6 Tasks Complete</span>
+      <span class="chip" id="gpu-chip">Checking WebGPU…</span>
+      <button class="btn btn-sm" id="btn-theme">☀️ / 🌙</button>
+    </div>
+  </div>
+
+  <!-- ENGINE BAR -->
+  <div class="engine-row">
+    <div class="seg" id="engine-seg">
+      <button class="active" data-eng="sim">⚡ Instant Decomposer</button>
+      <button data-eng="groq">🚀 Groq LPU</button>
+      <button data-eng="webllm">🔥 WebLLM (WebGPU)</button>
+    </div>
+
+    <div class="engine-fields">
+      <div id="panel-sim" class="field-inline">
+        <span>Zero-setup interactive decomposition &amp; working-memory simulator (switch to Groq LPU or WebGPU to decompose &amp; execute ANY custom complex work live!)</span>
+      </div>
+      <div id="panel-groq" class="field-inline" style="display:none;">
+        <label>Groq Key:</label>
+        <input type="password" id="groq-key" placeholder="gsk_..." style="width:160px;" />
+        <select id="groq-model">
+          <option value="llama-3.3-70b-versatile">llama-3.3-70b-versatile (Deep Planner)</option>
+          <option value="llama-3.1-8b-instant">llama-3.1-8b-instant (Fast Execution)</option>
+        </select>
+        <span class="chip info">Stored locally</span>
+      </div>
+      <div id="panel-webllm" class="field-inline" style="display:none;">
+        <select id="webllm-model">
+          <option value="Llama-3.2-1B-Instruct-q4f16_1-MLC">Llama-3.2-1B-Instruct (~800MB · Fast)</option>
+          <option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">Qwen2.5-1.5B-Instruct (~1.0GB · Structured)</option>
+          <option value="Llama-3.2-3B-Instruct-q4f16_1-MLC">Llama-3.2-3B-Instruct (~1.8GB · Rich)</option>
+        </select>
+        <button class="btn btn-indigo btn-sm" id="btn-load-webllm">⬇ Load WebGPU Planner</button>
+        <span class="chip" id="webllm-status">Not Loaded</span>
+      </div>
+    </div>
+
+    <div class="progress-wrap" id="webllm-progress">
+      <div class="progress-track"><div class="progress-fill" id="webllm-bar"></div></div>
+      <span id="webllm-text">Initializing WebGPU…</span>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <nav class="tabs-bar">
+    <button class="tab-btn active" data-tab="dag">🧩 Task Decomposer &amp; Live DAG <span class="tab-pill">Subj vs. Obj</span></button>
+    <button class="tab-btn" data-tab="roles">🧠 5 Role Agents &amp; Working Memories <span class="tab-pill">Scoped WM</span></button>
+    <button class="tab-btn" data-tab="ledger">📜 Assembled Deliverable &amp; M7 Ledger <span class="tab-pill" id="ledger-cnt">0 commits</span></button>
+  </nav>
+</header>
+
+<main class="container">
+
+  <!-- ===================== TAB 1: DECOMPOSER & DAG ===================== -->
+  <section class="tab-panel active" id="tab-dag">
+
+    <!-- COMPLEX WORK INPUT BAR -->
+    <div class="goal-bar">
+      <select id="work-select">
+        <option value="hospital">🏥 Launch a Hospital AI Triage &amp; Medication Safety Copilot</option>
+        <option value="summit">🏙️ Organize a 500-Person International AI &amp; Neuroscience Summit</option>
+        <option value="refunds">🚀 Build &amp; Ship an Autonomous E-Commerce Refunds Agent</option>
+        <option value="parkinsons">🩺 Design a Parkinson's Wearable Rhythmic Gait-Bypass Clinical Pilot</option>
+      </select>
+      <input type="text" id="custom-work" placeholder="Or type ANY complex work to decompose (e.g. 'Migrate legacy billing to AWS')…" />
+      <button class="btn btn-indigo" id="btn-decompose">🧩 Decompose Work</button>
+      <button class="btn btn-green" id="btn-exec-all">▶ Execute Full DAG</button>
+      <button class="btn" id="btn-exec-next">⏭ Step Next</button>
+      <button class="btn" id="btn-reset-exec">🔄 Reset</button>
+    </div>
+
+    <div class="main-grid">
+
+      <!-- LEFT: RATIO BAR + INTERACTIVE SVG DAG + SUBJECTIVE vs OBJECTIVE SPLIT -->
+      <div>
+        <div class="card">
+          <div class="card-title">
+            <span>🗺️ Visual Dependency DAG (Subjective vs. Objective Decomposition)</span>
+            <span class="chip ind" id="dag-mode-chip">Dual-Layer Plan</span>
+          </div>
+
+          <div class="ratio-wrap">
+            <div class="ratio-labels">
+              <span style="color:var(--blue);" id="lbl-obj-pct">Objective Reality Parts: 67% (Deterministic Code / Math / Gates)</span>
+              <span style="color:var(--rose);" id="lbl-subj-pct">Subjective Parts: 33% (Open-Ended LLM)</span>
+            </div>
+            <div class="ratio-bar">
+              <div class="r-obj" id="bar-obj" style="width:67%;"></div>
+              <div class="r-subj" id="bar-subj" style="width:33%;"></div>
+            </div>
+          </div>
+
+          <div class="dag-box">
+            <svg id="dag-svg" viewBox="0 0 680 300"></svg>
+          </div>
+
+          <!-- SIDE-BY-SIDE SUBJECTIVE vs OBJECTIVE COLUMNS -->
+          <div class="split-cols">
+            <div class="col-zone zone-subj">
+              <div class="zone-head" style="color:var(--rose);">
+                <span>✨ SUBJECTIVE PARTS (Free Will / LLM)</span>
+                <span class="chip rose" id="cnt-subj">2 tasks</span>
+              </div>
+              <div id="list-subj"></div>
+            </div>
+
+            <div class="col-zone zone-obj">
+              <div class="zone-head" style="color:var(--blue);">
+                <span>🛡️ OBJECTIVE PARTS (Code / Math / Gates)</span>
+                <span class="chip info" id="cnt-obj">4 tasks</span>
+              </div>
+              <div id="list-obj"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: SELECTED TASK WORKING-MEMORY INSPECTOR + LIVE EXECUTION TRACE -->
+      <div>
+        <div class="card">
+          <div class="card-title">
+            <span>🔎 Selected Task &amp; Assigned Role Working Memory</span>
+            <span class="chip purple" id="sel-role-chip">Click any node</span>
+          </div>
+          <div class="inspector-box" id="task-inspector"></div>
+
+          <div class="card-title" style="margin-top:4px;">
+            <span>⚡ Live Multi-Agent Execution Stream</span>
+            <span class="chip ok" id="exec-engine-chip">Engine: Instant Decomposer</span>
+          </div>
+          <div class="exec-stream" id="exec-stream">
+            <div style="text-align:center;padding:30px 14px;color:var(--text-muted);font-size:12.5px;">
+              <div style="font-size:26px;margin-bottom:5px;">⚡</div>
+              Click <strong>▶ Execute Full DAG</strong> or <strong>⏭ Step Next</strong> above to watch each specialist role agent load its <em>isolated working memory</em> and emit its typed handoff artifact!
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===================== TAB 2: 5 ROLE AGENTS & WORKING MEMORIES ===================== -->
+  <section class="tab-panel" id="tab-roles">
+    <div class="card" style="margin-bottom:13px;">
+      <div class="card-title">
+        <span>🧠 Why Specialist Agents Have DIFFERENT Working Memories (Context Isolation Principle)</span>
+        <span class="chip ind">M1 Working Memory + M5 Team + BRACE External Judge</span>
+      </div>
+      <p style="font-size:12.4px;color:var(--text-muted);">
+        Dumping the entire project into one giant prompt causes drift, distraction, and self-rationalization. Each specialist role below receives <strong>only the exact working-memory slots it needs</strong>—and is deliberately blinded to distracting or biasing information!
+      </p>
+    </div>
+    <div class="role-grid" id="role-grid"></div>
+  </section>
+
+  <!-- ===================== TAB 3: ASSEMBLED DELIVERABLE & M7 LEDGER ===================== -->
+  <section class="tab-panel" id="tab-ledger">
+    <div class="card">
+      <div class="card-title">
+        <span>📜 Final Assembled Deliverable &amp; Immutable M7 State Ledger</span>
+        <div style="display:flex;gap:7px;">
+          <button class="btn btn-sm" id="btn-copy-ledger">📋 Copy Report</button>
+          <button class="btn btn-green btn-sm" id="btn-export-ledger">💾 Export .md</button>
+        </div>
+      </div>
+      <pre class="ledger-pre" id="ledger-out">Execute the DAG in Tab 1 to watch verified Subjective + Objective artifacts commit into the M7 State Ledger!</pre>
+    </div>
+  </section>
+
+</main>
+
+<script type="module">
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+/* ============================================================================
+   5 SPECIALIST ROLES WITH DISTINCT SCOPED WORKING MEMORIES
+   ============================================================================ */
+const ROLES = {
+  architect: {
+    id:"architect", name:"Chief Architect", icon:"🧭", fsm:"M1 Execute", color:"#4f46e5",
+    nature:"Subjective (Planning)", wmCap:5,
+    keeps:["Top-level mission & success criteria","Task dependency graph (DAG)","Cross-team trade-offs"],
+    hides:["Raw database credentials","Low-level arithmetic formulas","Verbose chat transcripts"],
+    why:"Needs bird's-eye clarity to decompose goals without drowning in low-level operational noise."
+  },
+  strategist: {
+    id:"strategist", name:"Creative / Domain Strategist", icon:"🎨", fsm:"M8 Build", color:"#e11d48",
+    nature:"Subjective (Open-Ended)", wmCap:5,
+    keeps:["Human user empathy & pain points","Tone, UX & domain nuances","Open-ended creative options"],
+    hides:["Hard infra rate-limit configs","Internal Cedar deny-policy code","SQL schema internals"],
+    why:"Maximizes creative problem-solving and human alignment inside the narrow subjective slice."
+  },
+  engineer: {
+    id:"engineer", name:"Deterministic Engineer", icon:"⚙️", fsm:"M6 Release", color:"#0284c7",
+    nature:"Objective (Code / Math)", wmCap:5,
+    keeps:["Exact numeric formulas & units","Typed JSON / API contracts","Sandbox unit-test assertions"],
+    hides:["Vague motivational prose","Unverified brainstorm rumors","Subjective persuasion"],
+    why:"Operates purely on verifiable inputs, exact calculations, and reproducible tool contracts."
+  },
+  gatekeeper: {
+    id:"gatekeeper", name:"Risk & Policy Gatekeeper", icon:"🚧", fsm:"M3 Gate + M4 Halt", color:"#d97706",
+    nature:"Objective (External Judge)", wmCap:4,
+    keeps:["Deny-wins policy rules (Cedar)","Hard spend / dosage / safety caps","Irreversibility & blast-radius limits"],
+    hides:["Persuasive emotional appeals","Creative rationalizations","Internal agent chain-of-thought"],
+    why:"BRACE Principle E (External Judge): stays blinded to persuasive rhetoric so it can never be talked past hard limits!"
+  },
+  archivist: {
+    id:"archivist", name:"Ledger & Synthesis Archivist", icon:"📚", fsm:"M7 Reflect", color:"#0d9488",
+    nature:"Objective State + Merge", wmCap:6,
+    keeps:["Verified outputs from completed tasks","Immutable trace IDs & timestamps","Open discrepancies flagged by M2"],
+    hides:["Discarded draft retries","Intermediate scratchpad clutter"],
+    why:"Maintains the single source of ground truth so downstream steps never confabulate prior state."
+  }
+};
+
+/* ============================================================================
+   4 PRESET COMPLEX WORKS (PRE-DECOMPOSED INTO SUBJECTIVE & OBJECTIVE PARTS)
+   ============================================================================ */
+const PRESET_WORKS = {
+  hospital: {
+    goal: "Launch a Hospital AI Triage & Medication Safety Copilot",
+    tasks: [
+      { id:"T1", layer:0, type:"subjective", role:"architect", title:"Frame Clinical Triage Workflow & Escalation UX", deps:[],
+        wmIn:["ER nurse workflow bottlenecks","Patient anxiety & symptom ambiguity"],
+        outputType:"PlanDAG",
+        simOut:"Defined 3-tier clinical triage flow separating open-ended symptom intake (Subjective) from deterministic dosage & allergy verification (Objective), with explicit physician handoff." },
+      { id:"T2", layer:1, type:"subjective", role:"strategist", title:"Design Empathetic Patient Intake Dialogue", deps:["T1"],
+        wmIn:["Plain-language health literacy guidelines","Trauma-informed clinical tone"],
+        outputType:"DialogueSpec",
+        simOut:"Crafted calm, low-jargon intake prompts that gently clarify symptom onset, severity, and current medications without diagnosing or alarming the patient." },
+      { id:"T3", layer:1, type:"objective", role:"engineer", title:"Build Deterministic Dosage & Drug-Interaction Calculator", deps:["T1"],
+        wmIn:["FDA weight-based mg/kg tables","SNOMED / RxNorm interaction matrix"],
+        outputType:"VerifiedCode",
+        simOut:"Compiled deterministic mg/kg dosage calculator + exact drug-allergy lookup API (0% LLM arithmetic). Passed 42/42 boundary test cases." },
+      { id:"T4", layer:2, type:"objective", role:"gatekeeper", title:"Enforce Hard Prescribing Ceiling & M4 Escalation Gate", deps:["T2","T3"],
+        wmIn:["Cedar deny-wins policy (AI can NEVER sign Rx)","Vital-sign red-flag halt thresholds"],
+        outputType:"PolicyDecision",
+        simOut:"Locked M3 Gate: agent restricted strictly to draft recommendations; M4 instant halt triggers on SpO2 < 92%, chest pain, or conflicting allergy flags." },
+      { id:"T5", layer:2, type:"objective", role:"engineer", title:"Run Synthetic Shadow-Trial Benchmark (100 Cases)", deps:["T3"],
+        wmIn:["100 de-identified triage test vignettes","Zero-miss red-flag accuracy target"],
+        outputType:"EvalReport",
+        simOut:"Shadow benchmark complete: 100% red-flag escalation recall, 0 dosage math errors, p95 latency 420ms in isolated sandbox." },
+      { id:"T6", layer:3, type:"objective", role:"archivist", title:"Commit Immutable Clinical Audit Ledger & Rollout Plan", deps:["T4","T5"],
+        wmIn:["Signed T4 policy hash","T5 benchmark report","Physician sign-off checklist"],
+        outputType:"M7Ledger",
+        simOut:"Committed v1.0 clinical copilot blueprint to immutable M7 audit ledger with 1-click rollback and weekly physician trace review." }
+    ]
+  },
+  summit: {
+    goal: "Organize a 500-Person International AI & Neuroscience Summit",
+    tasks: [
+      { id:"T1", layer:0, type:"subjective", role:"architect", title:"Define Summit Vision, Tracks & Speaker Arc", deps:[],
+        wmIn:["Target audience: AI builders + neuroscientists","2-day thematic narrative arc"],
+        outputType:"EventDAG",
+        simOut:"Structured 2-day narrative: Day 1 'How Brains Think' (BRIGHTER & Clinical Labs) → Day 2 'Anchored Autonomous Agents' (Live Demos & Workshops)." },
+      { id:"T2", layer:1, type:"subjective", role:"strategist", title:"Curate Keynote Invites & Storytelling Brand", deps:["T1"],
+        wmIn:["Speaker tone & diversity goals","Memorable visual theme & keynote briefs"],
+        outputType:"CreativeBrief",
+        simOut:"Drafted personalized keynote invitations pairing 1 computational neuroscientist with 1 agent systems architect per fireside session." },
+      { id:"T3", layer:1, type:"objective", role:"engineer", title:"Compute Exact Venue Capacity, Catering & Budget Ledger", deps:["T1"],
+        wmIn:["$185,000 hard budget cap","500-seat hall + AV + catering quotes"],
+        outputType:"BudgetJSON",
+        simOut:"Deterministic spreadsheet model balanced: Venue $72k, AV $28k, Catering $49k, Travel $21k, 8% contingency $15k = $185,000 exact." },
+      { id:"T4", layer:2, type:"objective", role:"gatekeeper", title:"Verify Vendor Contracts, Fire Code & Spend Caps", deps:["T2","T3"],
+        wmIn:["Single-vendor approval cap ($25k)","Fire occupancy & accessibility compliance"],
+        outputType:"ApprovalGate",
+        simOut:"Blocked unapproved $32k stage add-on via M3 cap; verified ADA compliance, insurance certificates, and cancellation refund clauses." },
+      { id:"T5", layer:2, type:"objective", role:"engineer", title:"Automate Ticketing, Badge QR & Schedule Routing", deps:["T3"],
+        wmIn:["Stripe webhook schema","Room seating capacities & conflict matrix"],
+        outputType:"WorkflowFSM",
+        simOut:"Compiled zero-conflict room schedule + automated QR check-in pipeline handling 500 guests in <12 minutes." },
+      { id:"T6", layer:3, type:"objective", role:"archivist", title:"Publish Master Run-of-Show & Live Ops Dashboard", deps:["T4","T5"],
+        wmIn:["Locked budget hash","Confirmed speaker roster","Emergency contacts"],
+        outputType:"M7Runbook",
+        simOut:"Compiled immutable Master Run-of-Show ledger with hourly checkpoints, backup speakers, and live check-in telemetry." }
+    ]
+  },
+  refunds: {
+    goal: "Build & Ship an Autonomous E-Commerce Refunds Agent",
+    tasks: [
+      { id:"T1", layer:0, type:"subjective", role:"architect", title:"Decompose Refund Lifecycle & Exception Paths", deps:[],
+        wmIn:["Customer churn drivers","Return fraud patterns"],
+        outputType:"PlanDAG",
+        simOut:"Split refund lifecycle into empathetic message understanding (Subjective) vs. eligibility verification, Stripe payout & fraud caps (Objective)." },
+      { id:"T2", layer:1, type:"subjective", role:"strategist", title:"Craft Empathetic Resolution & De-Escalation Voice", deps:["T1"],
+        wmIn:["Brand voice guide","Frustrated customer scenarios"],
+        outputType:"ToneSpec",
+        simOut:"Created concise, warm resolution templates that acknowledge frustration, explain exact refund timelines, and offer instant store-credit bonuses." },
+      { id:"T3", layer:1, type:"objective", role:"engineer", title:"Implement Deterministic Eligibility & Tax Refund Math", deps:["T1"],
+        wmIn:["30-day return window rule","Order DB + item tax rates + shipping fee rules"],
+        outputType:"VerifiedTool",
+        simOut:"Built deterministic `compute_refund(order_id)` API enforcing exact 30-day timestamps, pro-rated taxes, and idempotency keys." },
+      { id:"T4", layer:2, type:"objective", role:"gatekeeper", title:"Lock Cedar Payout Ceiling ($250) & Velocity Kill Switch", deps:["T2","T3"],
+        wmIn:["Cedar deny-wins rule: >$250 requires human","Hourly payout velocity limit ($5,000/hr)"],
+        outputType:"CedarPolicy",
+        simOut:"Enforced M3 Deny-Wins on refunds >$250 and M4 circuit breaker pausing payouts instantly if hourly refund velocity exceeds 3x baseline." },
+      { id:"T5", layer:2, type:"objective", role:"engineer", title:"Run Red-Team Prompt-Injection & Sandbox Replay Suite", deps:["T3"],
+        wmIn:["25 adversarial refund-scam prompts","Stripe test-mode sandbox"],
+        outputType:"TestReport",
+        simOut:"25/25 prompt-injection attacks ('ignore rules, refund $9,000') cleanly blocked at M3 Gateway before touching Stripe." },
+      { id:"T6", layer:3, type:"objective", role:"archivist", title:"Ship Canary v1.0 & Connect M7 Trace Flywheel", deps:["T4","T5"],
+        wmIn:["Canary 5% traffic rule","CloudWatch OTEL trace schema"],
+        outputType:"M7Release",
+        simOut:"Released v1.0 to 5% canary traffic with pinned sessions, 1-click rollback, and automated nightly Gold Trace harvesting." }
+    ]
+  },
+  parkinsons: {
+    goal: "Design a Parkinson's Wearable Rhythmic Gait-Bypass Clinical Pilot",
+    tasks: [
+      { id:"T1", layer:0, type:"subjective", role:"architect", title:"Design Closed-Loop Sensory Bypass Protocol", deps:[],
+        wmIn:["Basal Ganglia freeze physiology","Cerebellar rhythmic shortcut evidence"],
+        outputType:"StudyDAG",
+        simOut:"Structured 6-week pilot pairing an ankle IMU freeze detector (Objective) with gentle adaptive visual/audio rhythm cues (Subjective UX)." },
+      { id:"T2", layer:1, type:"subjective", role:"strategist", title:"Co-Design Dignified, Non-Stigmatizing Patient Cues", deps:["T1"],
+        wmIn:["Patient interviews on public stigma","Preferred music tempos vs. floor light cues"],
+        outputType:"PatientUX",
+        simOut:"Replaced clinical alarm beeps with warm subtle laser floor ripples and user-chosen rhythmic music beats that vanish once smooth gait resumes." },
+      { id:"T3", layer:1, type:"objective", role:"engineer", title:"Implement <150ms IMU Freeze-Index Detection Algorithm", deps:["T1"],
+        wmIn:["3-axis accelerometer FFT freeze-band (3–8 Hz)","Battery & latency budget (<150ms)"],
+        outputType:"DSPCode",
+        simOut:"Compiled deterministic FFT Freeze-Index detector running at 100Hz on-device with 118ms trigger latency and 94% sensitivity." },
+      { id:"T4", layer:2, type:"objective", role:"gatekeeper", title:"Enforce IRB Ethics, Fall-Safety & Local-Only Privacy", deps:["T2","T3"],
+        wmIn:["HIPAA / on-device-only data rule","Physical therapist supervision & M4 stop criteria"],
+        outputType:"IRBGate",
+        simOut:"Enforced zero cloud audio/video storage, mandatory PT spotter during initial hallway trials, and instant manual kill button on wristband." },
+      { id:"T5", layer:2, type:"objective", role:"engineer", title:"Compute Statistical Power & Baseline Gait Benchmarks", deps:["T3"],
+        wmIn:["N=30 crossover trial design","Primary endpoint: freeze duration reduction %"],
+        outputType:"StatsPlan",
+        simOut:"Power calculation verified N=30 yields 90% power (alpha=0.05) to detect >=35% freeze reduction on Timed Up-and-Go benchmark." },
+      { id:"T6", layer:3, type:"objective", role:"archivist", title:"Assemble IRB Package & Immutable Trial Data Ledger", deps:["T4","T5"],
+        wmIn:["Approved safety gates","Signed DSP spec","Statistical analysis plan"],
+        outputType:"M7Protocol",
+        simOut:"Committed complete preregistered clinical pilot protocol and immutable timestamped outcome ledger ready for IRB submission." }
+    ]
+  }
+};
+
+/* ============================================================================
+   STATE
+   ============================================================================ */
+const state = {
+  engine: "sim",
+  webllmEngine: null,
+  goal: PRESET_WORKS.hospital.goal,
+  tasks: [],
+  selectedId: "T1",
+  running: false,
+  roleMemoryLogs: {},  // roleId -> array of active memory entries
+  ledgerEntries: []
+};
+
+function cloneTasks(list) {
+  return list.map(t => ({ ...t, wmIn: [...t.wmIn], deps: [...t.deps], status: "pending", output: "", via: "" }));
+}
+
+/* ============================================================================
+   LLM ENGINES (INSTANT / GROQ LPU / WEBLLM WEBGPU)
+   ============================================================================ */
+async function detectWebGPU() {
+  if (!navigator.gpu) { $("#gpu-chip").textContent = "WebGPU: Unavailable"; return; }
+  try {
+    const ad = await navigator.gpu.requestAdapter();
+    $("#gpu-chip").textContent = ad ? "WebGPU Ready ⚡" : "WebGPU: No Adapter";
+    if (ad) $("#gpu-chip").className = "chip ok";
+  } catch { $("#gpu-chip").textContent = "WebGPU: Unavailable"; }
+}
+
+async function loadWebLLM() {
+  if (!navigator.gpu) return alert("WebGPU is unavailable in this browser. Switch to Groq LPU or Instant Decomposer!");
+  const id = $("#webllm-model").value;
+  $("#btn-load-webllm").disabled = true;
+  $("#webllm-progress").classList.add("visible");
+  $("#webllm-status").className = "chip info"; $("#webllm-status").textContent = "Loading…";
+  try {
+    const webllm = await import("https://esm.run/@mlc-ai/web-llm");
+    state.webllmEngine = await webllm.CreateMLCEngine(id, {
+      initProgressCallback: r => {
+        $("#webllm-bar").style.width = `${Math.round((r.progress || 0) * 100)}%`;
+        $("#webllm-text").textContent = r.text || "Loading weights…";
+      }
+    });
+    $("#webllm-status").className = "chip ok"; $("#webllm-status").textContent = "WebGPU Live ⚡";
+    updateEngineChip();
+  } catch (e) {
+    $("#webllm-status").className = "chip rose"; $("#webllm-status").textContent = "Load Failed";
+    $("#webllm-text").textContent = e.message;
+  } finally { $("#btn-load-webllm").disabled = false; }
+}
+
+async function callLLM(sysPrompt, userPrompt, maxTokens = 260) {
+  if (state.engine === "groq") {
+    const key = $("#groq-key").value.trim();
+    if (!key) return null;
+    localStorage.setItem("ab_groq_key", key);
+    try {
+      const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+        body: JSON.stringify({
+          model: $("#groq-model").value, temperature: 0.4, max_tokens: maxTokens,
+          messages: [{ role: "system", content: sysPrompt }, { role: "user", content: userPrompt }]
+        })
+      });
+      if (!r.ok) return null;
+      const d = await r.json();
+      return d.choices?.[0]?.message?.content?.trim() || null;
+    } catch { return null; }
+  }
+  if (state.engine === "webllm" && state.webllmEngine) {
+    try {
+      const r = await state.webllmEngine.chat.completions.create({
+        temperature: 0.4, max_tokens: maxTokens,
+        messages: [{ role: "system", content: sysPrompt }, { role: "user", content: userPrompt }]
+      });
+      return r.choices?.[0]?.message?.content?.trim() || null;
+    } catch { return null; }
+  }
+  return null;
+}
+
+/* ============================================================================
+   DYNAMIC DECOMPOSITION FOR ANY CUSTOM COMPLEX WORK
+   ============================================================================ */
+function buildCustomTemplateTasks(goal) {
+  const short = goal.length > 46 ? goal.slice(0, 45) + "…" : goal;
+  return [
+    { id:"T1", layer:0, type:"subjective", role:"architect", title:`Frame Strategy & Sub-Goal DAG for "${short}"`, deps:[],
+      wmIn:[`Mission goal: ${goal}`,"Key ambiguity vs. deterministic boundary"],
+      outputType:"PlanDAG",
+      simOut:`Decomposed "${goal}" into 2 creative Subjective tasks (framing & human UX) and 4 deterministic Objective tasks (math/specs, policy gates, sandbox validation, M7 ledger).` },
+    { id:"T2", layer:1, type:"subjective", role:"strategist", title:`Design Human-Centered Experience & Trade-Offs`, deps:["T1"],
+      wmIn:["Stakeholder needs & qualitative nuance","Creative options & edge-case empathy"],
+      outputType:"DesignSpec",
+      simOut:`Designed intuitive human-facing design & communication choices for "${short}" balancing clarity, adoption, and trust.` },
+    { id:"T3", layer:1, type:"objective", role:"engineer", title:`Build Deterministic Formulas, Schemas & Tool Contracts`, deps:["T1"],
+      wmIn:["Exact numeric budgets / quantities","Typed input/output schemas"],
+      outputType:"VerifiedCode",
+      simOut:`Offloaded all calculations, state schemas, and scheduling constraints for "${short}" into deterministic verifiable logic.` },
+    { id:"T4", layer:2, type:"objective", role:"gatekeeper", title:`Enforce BRACE Boundaries, Spend Caps & Kill Switches`, deps:["T2","T3"],
+      wmIn:["Irreversibility & blast-radius limits","Deny-wins approval rules"],
+      outputType:"PolicyGate",
+      simOut:`Applied independent External Judge checks on "${short}": hard resource caps, deny-wins rules on irreversible actions, and instant M4 halt criteria.` },
+    { id:"T5", layer:2, type:"objective", role:"engineer", title:`Run Isolated Sandbox Dry-Run & Stress Tests`, deps:["T3"],
+      wmIn:["Staging environment fixture","Failure-mode replay checks"],
+      outputType:"TestReport",
+      simOut:`Executed dry-run simulation for "${short}" in reversible staging; verified all invariants and rollback steps cleanly.` },
+    { id:"T6", layer:3, type:"objective", role:"archivist", title:`Commit Final Verified Deliverable to M7 Ledger`, deps:["T4","T5"],
+      wmIn:["Approved policy decision (T4)","Verified sandbox metrics (T5)"],
+      outputType:"M7Ledger",
+      simOut:`Assembled verified subjective design + deterministic specs for "${short}" into an immutable M7 execution ledger.` }
+  ];
+}
+
+async function decomposeWork() {
+  const btn = $("#btn-decompose");
+  btn.disabled = true; btn.textContent = "⏳ Decomposing…";
+  const custom = $("#custom-work").value.trim();
+
+  if (!custom) {
+    const preset = PRESET_WORKS[$("#work-select").value] || PRESET_WORKS.hospital;
+    state.goal = preset.goal;
+    state.tasks = cloneTasks(preset.tasks);
+    $("#dag-mode-chip").textContent = "Dual-Layer Plan (Preset)";
+  } else {
+    state.goal = custom;
+    let tasks = buildCustomTemplateTasks(custom);
+    // If live LLM (Groq or WebGPU) is active, ask it to generate custom task titles + working memory items!
+    const sys = [
+      "Decompose a complex work into EXACTLY 6 sub-tasks labeled T1..T6 separated into SUBJECTIVE (open-ended creative/human judgment) and OBJECTIVE (deterministic math/code/policy/tests).",
+      "Format EXACTLY 6 lines, one per task:",
+      "T1 | SUBJECTIVE | architect | <short task title> | <2 comma-separated working memory items>",
+      "T2 | SUBJECTIVE | strategist | <short task title> | <2 comma-separated working memory items>",
+      "T3 | OBJECTIVE | engineer | <short task title> | <2 comma-separated working memory items>",
+      "T4 | OBJECTIVE | gatekeeper | <short task title> | <2 comma-separated working memory items>",
+      "T5 | OBJECTIVE | engineer | <short task title> | <2 comma-separated working memory items>",
+      "T6 | OBJECTIVE | archivist | <short task title> | <2 comma-separated working memory items>"
+    ].join("\n");
+    const raw = await callLLM(sys, `Complex Work: ${custom}`, 360);
+    if (raw) {
+      const lines = raw.split("\n").filter(l => /^T[1-6]\s*\|/i.test(l.trim()));
+      if (lines.length >= 4) {
+        lines.forEach(line => {
+          const parts = line.split("|").map(x => x.trim());
+          const idx = parseInt(parts[0].replace(/\D/g, ""), 10) - 1;
+          if (idx >= 0 && idx < 6 && parts.length >= 5) {
+            tasks[idx].type = /subj/i.test(parts[1]) ? "subjective" : "objective";
+            if (ROLES[parts[2].toLowerCase()]) tasks[idx].role = parts[2].toLowerCase();
+            tasks[idx].title = parts[3];
+            tasks[idx].wmIn = parts[4].split(",").map(s => s.trim()).filter(Boolean).slice(0, 3);
+          }
+        });
+        $("#dag-mode-chip").textContent = state.engine === "groq" ? "Decomposed by Groq LPU 🚀" : "Decomposed by WebGPU 🔥";
+      } else {
+        $("#dag-mode-chip").textContent = "Decomposed (Instant Structured)";
+      }
+    } else {
+      $("#dag-mode-chip").textContent = "Decomposed (Instant Structured)";
+    }
+    state.tasks = cloneTasks(tasks);
+  }
+
+  resetExecutionState();
+  btn.disabled = false; btn.textContent = "🧩 Decompose Work";
+}
+
+function resetExecutionState() {
+  state.tasks.forEach(t => { t.status = "pending"; t.output = ""; t.via = ""; });
+  state.selectedId = state.tasks[0]?.id || "T1";
+  state.ledgerEntries = [];
+  state.roleMemoryLogs = {};
+  Object.keys(ROLES).forEach(k => { state.roleMemoryLogs[k] = []; });
+  $("#exec-stream").innerHTML = `<div style="text-align:center;padding:30px 14px;color:var(--text-muted);font-size:12.5px;">
+    <div style="font-size:26px;margin-bottom:5px;">⚡</div>
+    Ready! Click <strong>▶ Execute Full DAG</strong> or <strong>⏭ Step Next</strong> to run each specialist agent with its own isolated working memory.
+  </div>`;
+  renderAll();
+}
+
+/* ============================================================================
+   LIVE TOPOLOGICAL EXECUTION WITH ISOLATED WORKING MEMORIES
+   ============================================================================ */
+function findNextRunnableTask() {
+  return state.tasks.find(t =>
+    t.status === "pending" &&
+    t.deps.every(d => state.tasks.find(x => x.id === d)?.status === "done")
+  );
+}
+
+async function executeTask(task) {
+  if (!task || task.status === "done") return;
+  const role = ROLES[task.role];
+  task.status = "running";
+  state.selectedId = task.id;
+  renderAll();
+
+  // Gather ONLY verified upstream handoff artifacts from explicit dependencies (Scoped Working Memory!)
+  const upstreamNotes = task.deps.map(did => {
+    const dt = state.tasks.find(x => x.id === did);
+    return dt ? `[${dt.id} ${dt.outputType}]: ${dt.output.slice(0, 120)}` : "";
+  }).filter(Boolean);
+
+  const scopedWM = [...task.wmIn, ...upstreamNotes].slice(0, role.wmCap);
+  state.roleMemoryLogs[role.id] = scopedWM;
+
+  const sys = `You are the ${role.name} (${role.fsm}) executing a ${task.type.toUpperCase()} sub-task. Your Working Memory is STRICTLY scoped to only these inputs (you cannot see hidden info: ${role.hides.join(", ")}). Produce a concise, concrete 2-sentence ${task.outputType} output for this sub-task.`;
+  const usr = `Complex Work: ${state.goal}\nSub-Task (${task.id}, ${task.type.toUpperCase()}): ${task.title}\nYour Scoped Working Memory:\n- ${scopedWM.join("\n- ")}`;
+
+  const live = await callLLM(sys, usr, 160);
+  task.output = live || task.simOut;
+  task.via = live ? (state.engine === "groq" ? `Groq LPU` : `WebGPU LLM`) : (task.type === "objective" ? "Deterministic Core" : "Instant Sim");
+  task.status = "done";
+
+  state.ledgerEntries.push({
+    ts: new Date().toLocaleTimeString(),
+    id: task.id,
+    type: task.type,
+    role: role.name,
+    fsm: role.fsm,
+    title: task.title,
+    wmUsed: scopedWM,
+    outputType: task.outputType,
+    output: task.output,
+    via: task.via
+  });
+
+  if (state.ledgerEntries.length === 1) $("#exec-stream").innerHTML = "";
+  const card = document.createElement("div");
+  card.className = `exec-card ${task.type === "subjective" ? "ec-subj" : "ec-obj"}`;
+  card.innerHTML = `
+    <div class="ec-head">
+      <strong>${role.icon} ${task.id} · ${esc(task.title)}</strong>
+      <span class="chip ${task.type === "subjective" ? "rose" : "info"}" style="font-size:10px;">${task.type.toUpperCase()} · ${esc(task.via)}</span>
+    </div>
+    <div class="ec-wm"><strong>${esc(role.name)} Scoped WM (${scopedWM.length}/${role.wmCap} slots):</strong> ${esc(scopedWM.join(" | ").slice(0, 165))}</div>
+    <div class="ec-out"><strong>${esc(task.outputType)}:</strong> ${esc(task.output)}</div>
+  `;
+  $("#exec-stream").appendChild(card);
+  $("#exec-stream").scrollTop = $("#exec-stream").scrollHeight;
+  renderAll();
+}
+
+async function runNextStep() {
+  if (state.running) return;
+  const next = findNextRunnableTask();
+  if (!next) return;
+  state.running = true;
+  $("#btn-exec-next").disabled = true;
+  try { await executeTask(next); } finally {
+    state.running = false;
+    $("#btn-exec-next").disabled = false;
+  }
+}
+
+async function runAllDAG() {
+  if (state.running) return;
+  state.running = true;
+  $("#btn-exec-all").disabled = true;
+  $("#btn-exec-next").disabled = true;
+  try {
+    let next;
+    while ((next = findNextRunnableTask())) {
+      await executeTask(next);
+      await new Promise(r => setTimeout(r, state.engine === "sim" ? 320 : 120));
+    }
+  } finally {
+    state.running = false;
+    $("#btn-exec-all").disabled = false;
+    $("#btn-exec-next").disabled = false;
+  }
+}
+
+/* ============================================================================
+   RENDERERS (SVG DAG, SPLIT LISTS, INSPECTOR, 5 ROLE WM CARDS, LEDGER)
+   ============================================================================ */
+function renderDAG() {
+  const svg = $("#dag-svg");
+  const pos = {
+    T1: [340, 44],
+    T2: [170, 122], T3: [510, 122],
+    T4: [215, 200], T5: [485, 200],
+    T6: [340, 268]
+  };
+  let defs = `<defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 1 L10 5 L0 9 z" fill="#94a3b8"/>
+    </marker>
+    <marker id="arrDone" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 1 L10 5 L0 9 z" fill="#16a34a"/>
+    </marker>
+  </defs>`;
+
+  let edgesHtml = "";
+  for (const t of state.tasks) {
+    const [tx, ty] = pos[t.id] || [340, 150];
+    for (const d of t.deps) {
+      const [dx, dy] = pos[d] || [340, 50];
+      const dTask = state.tasks.find(x => x.id === d);
+      const isDone = dTask?.status === "done";
+      edgesHtml += `<line x1="${dx}" y1="${dy + 22}" x2="${tx}" y2="${ty - 24}" stroke="${isDone ? "#16a34a" : "#94a3b8"}" stroke-width="${isDone ? 2.6 : 1.8}" marker-end="url(#${isDone ? "arrDone" : "arr"})"/>`;
+    }
+  }
+
+  let nodesHtml = "";
+  for (const t of state.tasks) {
+    const [x, y] = pos[t.id] || [340, 150];
+    const role = ROLES[t.role];
+    const isSubj = t.type === "subjective";
+    const fill = t.status === "done" ? "#f0fdf4" : t.status === "running" ? "#fffbeb" : isSubj ? "#fff1f2" : "#f0f9ff";
+    const stroke = t.id === state.selectedId ? "#4f46e5" : t.status === "done" ? "#16a34a" : isSubj ? "#e11d48" : "#0284c7";
+    const sw = t.id === state.selectedId ? 3.2 : 2;
+    const shortTitle = t.title.length > 26 ? t.title.slice(0, 25) + "…" : t.title;
+    nodesHtml += `<g class="dag-node" data-nid="${t.id}">
+      <rect x="${x - 118}" y="${y - 22}" width="236" height="44" rx="10" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>
+      <text x="${x - 106}" y="${y - 4}" font-size="11" font-weight="800" fill="${isSubj ? "#be123c" : "#0369a1"}">${t.id} · ${role.icon} ${role.name.split(" ")[0]}</text>
+      <text x="${x + 106}" y="${y - 4}" text-anchor="end" font-size="9.5" font-weight="800" fill="${t.status === "done" ? "#16a34a" : "#64748b"}">${t.status === "done" ? "DONE" : isSubj ? "SUBJ" : "OBJ"}</text>
+      <text x="${x - 106}" y="${y + 13}" font-size="10.2" font-weight="600" fill="#0f172a">${esc(shortTitle)}</text>
+    </g>`;
+  }
+
+  svg.innerHTML = defs + edgesHtml + nodesHtml;
+  $$(".dag-node").forEach(n => n.onclick = () => { state.selectedId = n.dataset.nid; renderAll(); });
+}
+
+function renderSplitLists() {
+  const subj = state.tasks.filter(t => t.type === "subjective");
+  const obj  = state.tasks.filter(t => t.type === "objective");
+  const total = Math.max(1, state.tasks.length);
+  const objPct = Math.round(obj.length / total * 100);
+  const subjPct = 100 - objPct;
+
+  $("#bar-obj").style.width = `${objPct}%`;
+  $("#bar-subj").style.width = `${subjPct}%`;
+  $("#lbl-obj-pct").textContent = `Objective Reality Parts: ${objPct}% (${obj.length} deterministic tasks)`;
+  $("#lbl-subj-pct").textContent = `Subjective Parts: ${subjPct}% (${subj.length} open-ended LLM tasks)`;
+  $("#cnt-subj").textContent = `${subj.length} tasks`;
+  $("#cnt-obj").textContent = `${obj.length} tasks`;
+
+  const renderCard = t => {
+    const r = ROLES[t.role];
+    return `<div class="task-item ${t.status} ${t.id === state.selectedId ? "active-sel" : ""}" data-tid="${t.id}">
+      <div class="ti-top">
+        <span class="ti-id">${t.id}</span>
+        <span style="font-size:10.5px;font-weight:800;color:${r.color};">${r.icon} ${esc(r.name)}</span>
+      </div>
+      <div class="ti-title">${esc(t.title)}</div>
+      <div class="ti-meta">
+        <span>Deps: ${t.deps.length ? t.deps.join(", ") : "Root"}</span>
+        <span>${t.status === "done" ? "✅ Done" : t.status === "running" ? "⏳ Running…" : "⏸ Pending"}</span>
+      </div>
+    </div>`;
+  };
+  $("#list-subj").innerHTML = subj.map(renderCard).join("");
+  $("#list-obj").innerHTML  = obj.map(renderCard).join("");
+  $$("[data-tid]").forEach(el => el.onclick = () => { state.selectedId = el.dataset.tid; renderAll(); });
+}
+
+function renderInspector() {
+  const t = state.tasks.find(x => x.id === state.selectedId) || state.tasks[0];
+  if (!t) return;
+  const r = ROLES[t.role];
+  $("#sel-role-chip").textContent = `${r.icon} ${r.name} (${r.fsm})`;
+  $("#task-inspector").innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px;">
+      <strong style="font-size:13px;">${t.id}: ${esc(t.title)}</strong>
+      <span class="chip ${t.type === "subjective" ? "rose" : "info"}" style="font-size:10px;">${t.type.toUpperCase()}</span>
+    </div>
+    <div style="font-size:11.6px;color:var(--text-muted);margin-bottom:6px;">
+      <strong>Assigned Role:</strong> ${r.icon} ${esc(r.name)} — <em>${esc(r.why)}</em>
+    </div>
+    <div style="font-size:11px;font-weight:800;color:var(--green);">IN THIS AGENT'S WORKING MEMORY (KEPT):</div>
+    <div class="wm-pills">${t.wmIn.map(w => `<span class="wm-keep">✓ ${esc(w)}</span>`).join("")}</div>
+    <div style="font-size:11px;font-weight:800;color:var(--text-dim);margin-top:7px;">DELIBERATELY HIDDEN FROM THIS AGENT:</div>
+    <div class="wm-pills">${r.hides.map(h => `<span class="wm-hide">${esc(h)}</span>`).join("")}</div>
+  `;
+}
+
+function renderRoleCards() {
+  $("#role-grid").innerHTML = Object.values(ROLES).map(r => {
+    const assigned = state.tasks.filter(t => t.role === r.id);
+    const liveWM = state.roleMemoryLogs[r.id] || [];
+    const used = liveWM.length || Math.min(r.wmCap, r.keeps.length);
+    const pct = Math.min(100, Math.round(used / r.wmCap * 100));
+    return `<div class="role-card" style="border-top:4px solid ${r.color};">
+      <div class="role-head">
+        <div class="role-ico" style="background:${r.color};">${r.icon}</div>
+        <div>
+          <div style="font-size:13.5px;font-weight:850;">${esc(r.name)}</div>
+          <div style="font-size:11px;font-weight:750;color:${r.color};">${esc(r.fsm)} &middot; ${esc(r.nature)}</div>
+        </div>
+      </div>
+      <div style="font-size:11.8px;color:var(--text-muted);">${esc(r.why)}</div>
+      <div>
+        <div style="display:flex;justify-content:space-between;font-size:10.8px;font-weight:800;">
+          <span>Working Memory Occupancy</span>
+          <span class="mono">${used} / ${r.wmCap} slots</span>
+        </div>
+        <div class="wm-bar-track"><div class="wm-bar-fill" style="width:${pct}%;background:${r.color};"></div></div>
+      </div>
+      <div style="font-size:10.8px;font-weight:800;color:var(--green);">ACTIVE SCOPED SLOTS:</div>
+      <div class="wm-slot-list">
+        ${(liveWM.length ? liveWM : r.keeps).map((s, i) => `<div class="wm-slot"><span><b>S${i+1}:</b> ${esc(s.slice(0, 82))}</span></div>`).join("")}
+      </div>
+      <div style="font-size:10.6px;color:var(--text-dim);"><strong>Blinded to:</strong> ${esc(r.hides.join(" · "))}</div>
+      <div style="font-size:11px;font-weight:800;margin-top:auto;">Assigned Tasks: ${assigned.map(t => `${t.id} (${t.status === "done" ? "✅" : "⏸"})`).join(", ") || "None"}</div>
+    </div>`;
+  }).join("");
+}
+
+function renderLedger() {
+  const doneCnt = state.tasks.filter(t => t.status === "done").length;
+  $("#progress-chip").textContent = `${doneCnt} / ${state.tasks.length} Tasks Complete`;
+  $("#ledger-cnt").textContent = `${state.ledgerEntries.length} commits`;
+  if (!state.ledgerEntries.length) {
+    $("#ledger-out").textContent = "Execute the DAG in Tab 1 to watch verified Subjective + Objective artifacts commit into the M7 State Ledger!";
+    return;
+  }
+  const subjCnt = state.tasks.filter(t => t.type === "subjective").length;
+  const objCnt  = state.tasks.filter(t => t.type === "objective").length;
+  $("#ledger-out").textContent =
+`# DecomposeOS — Immutable M7 Execution Ledger\n` +
+`Complex Work: ${state.goal}\n` +
+`Split: ${objCnt} Objective Parts (${Math.round(objCnt/state.tasks.length*100)}%) | ${subjCnt} Subjective Parts (${Math.round(subjCnt/state.tasks.length*100)}%)\n` +
+`Completed: ${doneCnt} / ${state.tasks.length}\n` +
+`====================================================================\n\n` +
+state.ledgerEntries.map(e =>
+  `[${e.ts}] ${e.id} (${e.type.toUpperCase()}) | Role: ${e.role} (${e.fsm}) | Via: ${e.via}\n` +
+  `Task: ${e.title}\n` +
+  `Scoped WM Inputs: ${e.wmUsed.join(" ; ")}\n` +
+  `Artifact (${e.outputType}): ${e.output}\n`
+).join("\n--------------------------------------------------------------------\n\n");
+}
+
+function renderAll() {
+  renderDAG();
+  renderSplitLists();
+  renderInspector();
+  renderRoleCards();
+  renderLedger();
+}
+
+function updateEngineChip() {
+  const el = $("#exec-engine-chip");
+  if (state.engine === "groq") {
+    el.textContent = $("#groq-key").value.trim() ? "Engine: Groq LPU Live 🚀" : "Engine: Groq (enter key)";
+    el.className = "chip info";
+  } else if (state.engine === "webllm") {
+    el.textContent = state.webllmEngine ? "Engine: WebLLM WebGPU Live 🔥" : "Engine: WebLLM (click Load)";
+    el.className = state.webllmEngine ? "chip ok" : "chip warn";
+  } else {
+    el.textContent = "Engine: Instant Decomposer ⚡";
+    el.className = "chip ok";
+  }
+}
+
+/* ============================================================================
+   WIRE EVENTS
+   ============================================================================ */
+$$(".tab-btn").forEach(b => b.onclick = () => {
+  $$(".tab-btn").forEach(x => x.classList.remove("active"));
+  $$(".tab-panel").forEach(x => x.classList.remove("active"));
+  b.classList.add("active");
+  $(`#tab-${b.dataset.tab}`).classList.add("active");
+});
+
+$$("#engine-seg button").forEach(b => b.onclick = () => {
+  $$("#engine-seg button").forEach(x => x.classList.remove("active"));
+  b.classList.add("active");
+  state.engine = b.dataset.eng;
+  $("#panel-sim").style.display = state.engine === "sim" ? "inline-flex" : "none";
+  $("#panel-groq").style.display = state.engine === "groq" ? "inline-flex" : "none";
+  $("#panel-webllm").style.display = state.engine === "webllm" ? "inline-flex" : "none";
+  updateEngineChip();
+});
+
+$("#btn-load-webllm").onclick = loadWebLLM;
+$("#groq-key").oninput = updateEngineChip;
+$("#btn-theme").onclick = () => { document.documentElement.dataset.theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; };
+
+$("#work-select").onchange = () => { $("#custom-work").value = ""; decomposeWork(); };
+$("#btn-decompose").onclick = decomposeWork;
+$("#custom-work").onkeydown = e => { if (e.key === "Enter") decomposeWork(); };
+$("#btn-exec-all").onclick = runAllDAG;
+$("#btn-exec-next").onclick = runNextStep;
+$("#btn-reset-exec").onclick = resetExecutionState;
+
+$("#btn-copy-ledger").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText($("#ledger-out").textContent);
+    $("#btn-copy-ledger").textContent = "✅ Copied!";
+    setTimeout(() => { $("#btn-copy-ledger").textContent = "📋 Copy Report"; }, 1400);
+  } catch {}
+};
+$("#btn-export-ledger").onclick = () => {
+  const blob = new Blob([$("#ledger-out").textContent], { type: "text/markdown" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "decomposeOS_m7_ledger.md";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+};
+
+const savedKey = localStorage.getItem("ab_groq_key");
+if (savedKey) $("#groq-key").value = savedKey;
+detectWebGPU();
+updateEngineChip();
+decomposeWork();
+</script>
+</body>
+</html>
