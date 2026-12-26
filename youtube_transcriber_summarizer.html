@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TubeMind — Embedded YouTube Search, Transcriber &amp; AI Summarizer (WebGPU + Groq LPU)</title>
+<style>
+  :root {
+    --bg: #f6f8fc;
+    --bg-elev: #ffffff;
+    --bg-soft: #f8fafc;
+    --bg-input: #f1f5f9;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --text-dim: #64748b;
+    --yt: #dc2626;
+    --yt-bg: #fef2f2;
+    --indigo: #4f46e5;
+    --indigo-bg: #eef2ff;
+    --blue: #0284c7;
+    --blue-bg: #f0f9ff;
+    --green: #16a34a;
+    --green-bg: #f0fdf4;
+    --amber: #d97706;
+    --amber-bg: #fffbeb;
+    --purple: #7c3aed;
+    --purple-bg: #f5f3ff;
+    --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
+    --radius: 14px;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  [data-theme="dark"] {
+    --bg: #0b1120;
+    --bg-elev: #111827;
+    --bg-soft: #162033;
+    --bg-input: #1e293b;
+    --border: #263349;
+    --border-strong: #374a67;
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --text-dim: #64748b;
+    --yt: #f87171;
+    --yt-bg: rgba(220, 38, 38, 0.16);
+    --indigo: #818cf8;
+    --indigo-bg: rgba(99, 102, 241, 0.16);
+    --blue: #38bdf8;
+    --blue-bg: rgba(14, 165, 233, 0.15);
+    --green: #4ade80;
+    --green-bg: rgba(34, 197, 94, 0.15);
+    --amber: #fbbf24;
+    --amber-bg: rgba(245, 158, 11, 0.16);
+    --purple: #a78bfa;
+    --purple-bg: rgba(139, 92, 246, 0.16);
+    --shadow: 0 6px 24px rgba(0, 0, 0, 0.38);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow);
+  }
+  .top-row {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 10px 18px;
+  }
+  .brand { display: flex; align-items: center; gap: 11px; }
+  .brand-orb {
+    width: 40px; height: 40px; border-radius: 12px;
+    background: linear-gradient(135deg, #dc2626, #7c3aed 58%, #0284c7);
+    color: #fff; font-size: 20px; display: grid; place-items: center;
+    box-shadow: 0 3px 12px rgba(220, 38, 38, 0.28);
+  }
+  .brand h1 { font-size: 16.5px; font-weight: 900; letter-spacing: -0.25px; }
+  .brand p { font-size: 11.4px; color: var(--text-muted); }
+
+  .top-right { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; flex-shrink: 0;
+    padding: 4px 10px; border-radius: 999px; font-size: 11.2px; font-weight: 700;
+    background: var(--bg-input); border: 1px solid var(--border); color: var(--text);
+  }
+  .chip.ok     { background: var(--green-bg); color: var(--green); border-color: rgba(22,163,74,0.3); }
+  .chip.info   { background: var(--blue-bg); color: var(--blue); border-color: rgba(2,132,199,0.3); }
+  .chip.yt     { background: var(--yt-bg); color: var(--yt); border-color: rgba(220,38,38,0.3); }
+  .chip.warn   { background: var(--amber-bg); color: var(--amber); border-color: rgba(217,119,6,0.3); }
+  .chip.ind    { background: var(--indigo-bg); color: var(--indigo); border-color: rgba(79,70,229,0.3); }
+
+  .engine-row {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 7px 18px;
+    border-top: 1px solid var(--border); background: var(--bg-soft);
+  }
+  .seg {
+    display: inline-flex; background: var(--bg-input); border: 1px solid var(--border);
+    border-radius: 9px; padding: 2px; gap: 2px;
+  }
+  .seg button {
+    border: none; background: transparent; color: var(--text-muted);
+    padding: 5px 11px; border-radius: 7px; font-size: 11.6px; font-weight: 700;
+    cursor: pointer; transition: all 0.14s; white-space: nowrap;
+  }
+  .seg button.active { background: var(--yt); color: #fff; box-shadow: 0 2px 6px rgba(220,38,38,0.28); }
+  .engine-fields { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; flex: 1; }
+  .field-inline { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--text-muted); font-weight: 600; }
+
+  input[type="text"], input[type="password"], select, textarea {
+    background: var(--bg-input); color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 6.5px 9px; font-size: 12.4px; font-family: inherit; outline: none;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--yt); }
+  textarea { width: 100%; resize: vertical; line-height: 1.5; }
+
+  .btn {
+    border: 1px solid var(--border-strong); background: var(--bg-elev); color: var(--text);
+    padding: 6.5px 12px; border-radius: 8px; font-size: 12px; font-weight: 700;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+    transition: all 0.14s; white-space: nowrap;
+  }
+  .btn:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--yt); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-yt     { background: var(--yt); border-color: var(--yt); color: #fff; }
+  .btn-indigo { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+  .btn-blue   { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .btn-green  { background: var(--green); border-color: var(--green); color: #fff; }
+  .btn-sm     { padding: 4.5px 9px; font-size: 11.4px; }
+
+  .progress-wrap {
+    width: 100%; display: none; align-items: center; gap: 10px;
+    padding: 6px 12px; background: var(--bg-input); border-radius: 8px; font-size: 11.3px;
+  }
+  .progress-wrap.visible { display: flex; }
+  .progress-track { flex: 0 0 180px; height: 7px; background: var(--border); border-radius: 99px; overflow: hidden; }
+  .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #dc2626, #7c3aed, #0284c7); transition: width 0.2s; }
+
+  /* LAYOUT */
+  .container { max-width: 1360px; margin: 0 auto; padding: 14px 18px 46px; }
+
+  .search-bar {
+    background: var(--bg-elev); border: 1.5px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 12px 14px; margin-bottom: 13px;
+  }
+  .search-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .search-row input { flex: 1; min-width: 250px; padding: 9px 12px; font-size: 13px; }
+  .quick-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; align-items: center; }
+  .v-chip {
+    border: 1px solid var(--border); background: var(--bg-soft); color: var(--text);
+    padding: 4.5px 10px; border-radius: 999px; font-size: 11.4px; font-weight: 750;
+    cursor: pointer; transition: all 0.14s;
+  }
+  .v-chip:hover { border-color: var(--yt); background: var(--yt-bg); color: var(--yt); }
+  .v-chip.active { background: var(--yt); color: #fff; border-color: var(--yt); }
+
+  .main-grid { display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 14px; align-items: start; }
+  @media (max-width: 980px) { .main-grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--bg-elev); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 16px;
+  }
+  .card + .card { margin-top: 12px; }
+  .card-title {
+    font-size: 13.5px; font-weight: 850; margin-bottom: 10px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+  .mono { font-family: var(--mono); }
+
+  /* EMBEDDED YOUTUBE PLAYER */
+  .player-wrap {
+    position: relative; width: 100%; aspect-ratio: 16 / 9;
+    border-radius: 12px; overflow: hidden; background: #0f172a;
+    border: 1.5px solid var(--border); margin-bottom: 10px;
+  }
+  .player-wrap iframe { width: 100%; height: 100%; border: 0; display: block; }
+
+  .video-meta {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    padding: 8px 11px; border-radius: 10px; background: var(--bg-soft); border: 1px solid var(--border);
+    margin-bottom: 10px; font-size: 12px;
+  }
+
+  /* TRANSCRIBER METHODS GRID */
+  .trans-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 9px; }
+  .t-tab {
+    border: 1.5px solid var(--border); background: var(--bg-soft); color: var(--text-muted);
+    padding: 5px 10px; border-radius: 9px; font-size: 11.4px; font-weight: 800; cursor: pointer;
+  }
+  .t-tab.active { background: var(--indigo); color: #fff; border-color: var(--indigo); }
+  .t-pane {
+    display: none; padding: 10px 12px; border-radius: 10px;
+    background: var(--bg-soft); border: 1px solid var(--border); margin-bottom: 9px; font-size: 11.8px;
+  }
+  .t-pane.active { display: block; }
+
+  .rec-dot {
+    display: inline-block; width: 9px; height: 9px; border-radius: 99px; background: #dc2626;
+    animation: pulseRec 1s infinite;
+  }
+  @keyframes pulseRec { 0%,100% { opacity: 1; } 50% { opacity: 0.2; } }
+
+  /* SUMMARY STUDIO */
+  .summary-out {
+    background: var(--bg-soft); border: 1.5px solid var(--border); border-radius: 11px;
+    padding: 13px 14px; font-size: 12.8px; line-height: 1.62; color: var(--text);
+    white-space: pre-wrap; min-height: 290px; max-height: 540px; overflow-y: auto;
+  }
+  .qa-row { display: flex; gap: 7px; margin-top: 10px; flex-wrap: wrap; }
+  .qa-row input { flex: 1; min-width: 190px; }
+
+  .search-results-strip {
+    display: none; margin-top: 10px; padding: 9px 11px; border-radius: 10px;
+    background: var(--blue-bg); border: 1px solid rgba(2,132,199,0.28); font-size: 11.8px;
+  }
+  .search-results-strip.visible { display: block; }
+  .sr-list { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 6px; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="top-row">
+    <div class="brand">
+      <div class="brand-orb">📺</div>
+      <div>
+        <h1>TubeMind &middot; Embedded YouTube Search, Transcriber &amp; AI Summarizer</h1>
+        <p>Search &amp; play YouTube inside HTML &rarr; Transcribe via Tab Audio/Whisper, Transcript API, or Live Mic &rarr; Summarize with WebLLM (WebGPU) or Groq LPU</p>
+      </div>
+    </div>
+    <div class="top-right">
+      <span class="chip yt" id="status-chip">Ready</span>
+      <span class="chip" id="gpu-chip">Checking WebGPU…</span>
+      <button class="btn btn-sm" id="btn-theme">☀️ / 🌙</button>
+    </div>
+  </div>
+
+  <!-- AI ENGINE BAR -->
+  <div class="engine-row">
+    <div class="seg" id="engine-seg">
+      <button class="active" data-eng="sim">⚡ Instant Summarizer</button>
+      <button data-eng="groq">🚀 Groq LPU (Llama 3.3 + Whisper)</button>
+      <button data-eng="webllm">🔥 WebLLM (Local WebGPU)</button>
+    </div>
+
+    <div class="engine-fields">
+      <div id="panel-sim" class="field-inline">
+        <span>Instant extractive summary + zero-key Live Mic transcription (switch to Groq LPU for Whisper audio transcription &amp; Llama-3.3-70B, or WebGPU for local LLM!)</span>
+      </div>
+      <div id="panel-groq" class="field-inline" style="display:none;">
+        <label>Groq Key:</label>
+        <input type="password" id="groq-key" placeholder="gsk_..." style="width:165px;" />
+        <select id="groq-model">
+          <option value="llama-3.3-70b-versatile">llama-3.3-70b-versatile (Best Summary)</option>
+          <option value="llama-3.1-8b-instant">llama-3.1-8b-instant (Ultra-Fast)</option>
+        </select>
+        <span class="chip ok">Powers Whisper-v3-turbo too!</span>
+      </div>
+      <div id="panel-webllm" class="field-inline" style="display:none;">
+        <select id="webllm-model">
+          <option value="Llama-3.2-1B-Instruct-q4f16_1-MLC">Llama-3.2-1B-Instruct (~800MB · Fast)</option>
+          <option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">Qwen2.5-1.5B-Instruct (~1.0GB · Sharp)</option>
+          <option value="Llama-3.2-3B-Instruct-q4f16_1-MLC">Llama-3.2-3B-Instruct (~1.8GB · Rich)</option>
+        </select>
+        <button class="btn btn-yt btn-sm" id="btn-load-webllm">⬇ Load WebGPU LLM</button>
+        <span class="chip" id="webllm-status">Not Loaded</span>
+      </div>
+    </div>
+
+    <div class="progress-wrap" id="webllm-progress">
+      <div class="progress-track"><div class="progress-fill" id="webllm-bar"></div></div>
+      <span id="webllm-text">Initializing WebGPU…</span>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- STEP 1: SEARCH OR PASTE ANY YOUTUBE URL -->
+  <section class="search-bar">
+    <div class="search-row">
+      <input type="text" id="yt-query-input" placeholder="Search a topic (e.g. 'angular acceleration') OR paste ANY YouTube URL (https://youtube.com/watch?v=…)…" />
+      <button class="btn btn-yt" id="btn-search-load">🔍 Search / Embed Video</button>
+      <a class="btn" id="btn-open-yt-search" href="https://www.youtube.com/results?search_query=angular+acceleration" target="_blank" rel="noopener" style="text-decoration:none;">↗ Open on YouTube</a>
+    </div>
+
+    <div class="quick-row">
+      <span style="font-size:11px;font-weight:800;color:var(--text-muted);">VERIFIED INSTANT-EMBED LECTURES:</span>
+      <button class="v-chip active" data-vid="WQ9AH2S8B6Y">🌀 Angular Acceleration (Organic Chem Tutor)</button>
+      <button class="v-chip" data-vid="a99sO7pogXA">📐 Rotational Kinematics Equations</button>
+      <button class="v-chip" data-vid="wjZofJX0v4M">🤖 Transformers &amp; LLMs (3Blue1Brown)</button>
+      <button class="v-chip" data-vid="aircAruvnKk">🧠 What is a Neural Network? (3Blue1Brown)</button>
+      <button class="v-chip" data-vid="WUvTyaaNkzM">📈 Essence of Calculus (3Blue1Brown)</button>
+    </div>
+
+    <div class="search-results-strip" id="search-results-strip"></div>
+  </section>
+
+  <!-- MAIN 2-COLUMN WORKSPACE -->
+  <div class="main-grid">
+
+    <!-- LEFT COLUMN: EMBEDDED YOUTUBE PLAYER + 4 IN-APP TRANSCRIPTION ENGINES -->
+    <div>
+      <div class="card">
+        <div class="card-title">
+          <span>📺 1. Embedded YouTube Player</span>
+          <span class="chip info mono" id="vid-id-chip">ID: WQ9AH2S8B6Y</span>
+        </div>
+
+        <div class="player-wrap">
+          <iframe id="yt-iframe"
+            src="https://www.youtube-nocookie.com/embed/WQ9AH2S8B6Y?rel=0"
+            title="Embedded YouTube Video Player"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowfullscreen></iframe>
+        </div>
+
+        <div class="video-meta">
+          <div>
+            <strong id="vid-title" style="font-size:12.6px;">Rotational Motion Physics, Basic Introduction, Angular Velocity &amp; Tangential Acceleration</strong>
+            <div id="vid-channel" style="font-size:11.2px;color:var(--text-muted);">The Organic Chemistry Tutor</div>
+          </div>
+          <a id="vid-watch-link" href="https://www.youtube.com/watch?v=WQ9AH2S8B6Y" target="_blank" rel="noopener" class="btn btn-sm" style="text-decoration:none;">↗ Watch / Show Transcript</a>
+        </div>
+
+        <!-- STEP 2: TRANSCRIPTION WORKBENCH -->
+        <div class="card-title" style="margin-top:8px;">
+          <span>🎙️ 2. In-App YouTube Transcriber</span>
+          <span class="chip ok" id="trans-word-cnt">0 words</span>
+        </div>
+
+        <div class="trans-tabs" id="trans-tabs">
+          <button class="t-tab active" data-tp="tabaudio">🎧 Record Embedded Audio (Whisper)</button>
+          <button class="t-tab" data-tp="urlapi">⚡ 1-Click URL API (Supadata/Proxy)</button>
+          <button class="t-tab" data-tp="mic">🎙️ Live Mic (Zero Key)</button>
+          <button class="t-tab" data-tp="file">📂 Upload File / Paste</button>
+        </div>
+
+        <!-- PANE 1: CAPTURE EMBEDDED TAB AUDIO -> GROQ WHISPER -->
+        <div class="t-pane active" id="tp-tabaudio">
+          <div style="margin-bottom:7px;color:var(--text-muted);">
+            <strong>Desktop Chrome / Edge:</strong> Press Play on the embedded video above, click <strong>Start Tab Audio Capture</strong> (select <em>This Tab</em> + check <em>Share tab audio</em>), then click <strong>Stop &amp; Transcribe</strong> to run <strong>Groq Whisper-large-v3-turbo</strong>!
+          </div>
+          <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;">
+            <button class="btn btn-yt btn-sm" id="btn-tab-rec">🎧 Start Tab Audio Capture</button>
+            <button class="btn btn-green btn-sm" id="btn-tab-stop" disabled>⏹ Stop &amp; Transcribe (Whisper)</button>
+            <span id="tab-rec-status" style="font-size:11.2px;font-weight:700;color:var(--text-muted);"></span>
+          </div>
+        </div>
+
+        <!-- PANE 2: 1-CLICK INSTANT URL -> TRANSCRIPT API -->
+        <div class="t-pane" id="tp-urlapi">
+          <div style="margin-bottom:7px;color:var(--text-muted);">
+            <strong>Works on Phone &amp; Desktop:</strong> Enter a free-tier <strong>Supadata API Key</strong> (or your own CORS Lambda/Worker URL like <span class="mono">https://my-worker.dev/transcript?url=</span>) to pull full YouTube captions in 1 click!
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+            <select id="api-provider" style="width:145px;">
+              <option value="supadata">Supadata API</option>
+              <option value="custom">Custom Proxy URL</option>
+            </select>
+            <input type="password" id="trans-api-key" placeholder="Supadata API key (or Proxy URL)" style="flex:1;min-width:170px;" />
+            <button class="btn btn-indigo btn-sm" id="btn-fetch-api-trans">⚡ Fetch Transcript</button>
+          </div>
+          <div id="api-trans-status" style="font-size:11.2px;color:var(--text-muted);margin-top:6px;"></div>
+        </div>
+
+        <!-- PANE 3: ZERO-KEY LIVE BROWSER MIC -->
+        <div class="t-pane" id="tp-mic">
+          <div style="margin-bottom:7px;color:var(--text-muted);">
+            <strong>Zero API Keys:</strong> Play the embedded video above aloud and click <strong>Start Live Mic Transcribe</strong> to capture real-time speech directly via your browser's SpeechRecognition engine.
+          </div>
+          <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;">
+            <button class="btn btn-indigo btn-sm" id="btn-mic-toggle">🎙️ Start Live Mic Transcribe</button>
+            <span id="mic-status" style="font-size:11.2px;color:var(--text-muted);"></span>
+          </div>
+        </div>
+
+        <!-- PANE 4: UPLOAD FILE OR PASTE -->
+        <div class="t-pane" id="tp-file">
+          <div style="margin-bottom:7px;color:var(--text-muted);">
+            Upload any audio/video file (`.mp3`, `.mp4`, `.wav`, `.m4a`, `.webm`) for <strong>Groq Whisper-large-v3-turbo</strong>, or paste YouTube's *"Show transcript"* / `.srt` / `.vtt` directly into the box below!
+          </div>
+          <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;">
+            <label class="btn btn-blue btn-sm" style="cursor:pointer;">
+              📂 Transcribe Audio/Video File (Whisper)
+              <input type="file" id="file-whisper" accept="audio/*,video/*" style="display:none;" />
+            </label>
+            <button class="btn btn-sm" id="btn-clean-ts">🧹 Clean Timestamps</button>
+            <span id="file-status" style="font-size:11.2px;color:var(--text-muted);"></span>
+          </div>
+        </div>
+
+        <!-- LIVE TRANSCRIPT TEXTAREA -->
+        <textarea id="transcript-text" rows="7" placeholder="Transcript appears here automatically from Tab Audio Whisper, URL API, Live Mic, File Upload — or paste YouTube's transcript here…"></textarea>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN: AI SUMMARIZER & Q&A STUDIO -->
+    <div>
+      <div class="card">
+        <div class="card-title">
+          <span>✨ 3. AI Transcript Summarizer &amp; Study Studio</span>
+          <span class="chip ind" id="sum-engine-chip">Engine: Instant Summarizer</span>
+        </div>
+
+        <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+          <select id="sum-mode" style="flex:1;min-width:210px;">
+            <option value="exec">📋 Executive Summary + Key Takeaways</option>
+            <option value="formulas">🧮 Key Formulas, Definitions &amp; Concepts</option>
+            <option value="chapters">⏱️ Structured Section / Chapter Breakdown</option>
+            <option value="quiz">🎯 5 Study Quiz Questions with Answers</option>
+          </select>
+          <button class="btn btn-indigo" id="btn-summarize">✨ Summarize Transcript</button>
+        </div>
+
+        <div class="summary-out" id="summary-out">1. Search or pick any YouTube lecture on the left to embed &amp; play it live.
+2. Transcribe it using any of the 4 built-in transcriber methods (Tab Audio -> Groq Whisper, 1-Click Supadata/Proxy API, Zero-Key Live Mic, or File/Caption Paste).
+3. Click "✨ Summarize Transcript" to synthesize executive takeaways, formulas, chapters, or study quizzes using WebLLM (WebGPU), Groq LPU, or Instant Summarizer!</div>
+
+        <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:10px;">
+          <button class="btn btn-sm" id="btn-tts">🔊 Read Aloud</button>
+          <button class="btn btn-sm" id="btn-copy-sum">📋 Copy Summary</button>
+          <button class="btn btn-green btn-sm" id="btn-export-md">💾 Export Transcript + Summary (.md)</button>
+        </div>
+
+        <!-- ASK ANY QUESTION ABOUT THE VIDEO -->
+        <div class="qa-row">
+          <input type="text" id="qa-input" placeholder="Ask any specific question about this video transcript…" />
+          <button class="btn btn-blue" id="btn-ask-qa">💬 Ask Video</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</main>
+
+<script type="module">
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+
+/* ============================================================================
+   CURATED VERIFIED EDUCATIONAL YOUTUBE LIBRARY (REAL PLAYABLE VIDEO IDS)
+   ============================================================================ */
+const CURATED_VIDEOS = [
+  { id:"WQ9AH2S8B6Y", title:"Rotational Motion Physics, Basic Introduction, Angular Velocity & Tangential Acceleration", channel:"The Organic Chemistry Tutor", tags:["angular","acceleration","physics","rotational","velocity","kinematics"] },
+  { id:"a99sO7pogXA", title:"Rotational Kinematics Physics Problems, Basic Introduction, Equations & Formulas", channel:"The Organic Chemistry Tutor", tags:["angular","acceleration","rotational","kinematics","equations","formulas","physics"] },
+  { id:"dc7ap_YYg5g", title:"Torque, Moment of Inertia, Rotational Kinetic Energy & Angular Acceleration", channel:"The Organic Chemistry Tutor", tags:["torque","inertia","angular","acceleration","physics"] },
+  { id:"wjZofJX0v4M", title:"Transformers, the tech behind LLMs | Deep Learning Chapter 5", channel:"3Blue1Brown", tags:["transformer","llm","ai","attention","deep learning","gpt"] },
+  { id:"aircAruvnKk", title:"But what is a neural network? | Deep Learning Chapter 1", channel:"3Blue1Brown", tags:["neural","network","ai","brain","deep learning","machine learning"] },
+  { id:"WUvTyaaNkzM", title:"The essence of calculus", channel:"3Blue1Brown", tags:["calculus","derivative","integral","math","rate of change"] },
+  { id:"PFDu9oVAE-g", title:"Eigenvectors and eigenvalues | Essence of linear algebra", channel:"3Blue1Brown", tags:["eigen","matrix","linear algebra","math","vectors"] },
+  { id:"1-NxodiGPCU", title:"This Virus Shouldn't Exist (But it Does)", channel:"Kurzgesagt – In a Nutshell", tags:["biology","virus","immune","science","evolution"] }
+];
+
+const state = {
+  engine: "sim",
+  webllmEngine: null,
+  videoId: "WQ9AH2S8B6Y",
+  videoTitle: CURATED_VIDEOS[0].title,
+  videoChannel: CURATED_VIDEOS[0].channel,
+  mediaRecorder: null,
+  audioChunks: [],
+  captureStream: null,
+  speechRec: null,
+  micActive: false
+};
+
+/* ============================================================================
+   YOUTUBE ID PARSER + LIVE OEMBED METADATA + SEARCH
+   ============================================================================ */
+function extractYouTubeId(input) {
+  const s = String(input || "").trim();
+  if (/^[a-zA-Z0-9_-]{11}$/.test(s)) return s;
+  const patterns = [
+    /[?&]v=([a-zA-Z0-9_-]{11})/,
+    /youtu\.be\/([a-zA-Z0-9_-]{11})/,
+    /youtube\.com\/embed\/([a-zA-Z0-9_-]{11})/,
+    /youtube\.com\/shorts\/([a-zA-Z0-9_-]{11})/
+  ];
+  for (const re of patterns) {
+    const m = s.match(re);
+    if (m) return m[1];
+  }
+  return null;
+}
+
+async function loadYouTubeVideo(vid, fallbackTitle = "", fallbackChannel = "") {
+  state.videoId = vid;
+  const watchUrl = `https://www.youtube.com/watch?v=${vid}`;
+  const originParam = (location.protocol === "http:" || location.protocol === "https:") ? `&origin=${encodeURIComponent(location.origin)}` : "";
+  $("#yt-iframe").src = `https://www.youtube-nocookie.com/embed/${vid}?rel=0${originParam}`;
+  $("#vid-id-chip").textContent = `ID: ${vid}`;
+  $("#vid-watch-link").href = watchUrl;
+  $$(".v-chip").forEach(b => b.classList.toggle("active", b.dataset.vid === vid));
+
+  $("#vid-title").textContent = fallbackTitle || "Loading video metadata…";
+  $("#vid-channel").textContent = fallbackChannel || "Fetching from YouTube…";
+  $("#status-chip").textContent = "Video Embedded 📺";
+
+  try {
+    const r = await fetch(`https://noembed.com/embed?url=${encodeURIComponent(watchUrl)}`);
+    if (r.ok) {
+      const d = await r.json();
+      if (d.title) {
+        state.videoTitle = d.title;
+        state.videoChannel = d.author_name || fallbackChannel || "YouTube";
+        $("#vid-title").textContent = state.videoTitle;
+        $("#vid-channel").textContent = state.videoChannel;
+      }
+    }
+  } catch {}
+}
+
+function handleSearchOrUrl() {
+  const q = $("#yt-query-input").value.trim();
+  if (!q) return;
+  const directId = extractYouTubeId(q);
+  const strip = $("#search-results-strip");
+
+  if (directId) {
+    strip.classList.remove("visible");
+    loadYouTubeVideo(directId);
+    return;
+  }
+
+  // Update external YouTube search button
+  const ytUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`;
+  $("#btn-open-yt-search").href = ytUrl;
+
+  // Match curated verified lectures first
+  const words = q.toLowerCase().split(/\s+/).filter(w => w.length >= 2);
+  const scored = CURATED_VIDEOS.map(v => {
+    const hay = `${v.title} ${v.channel} ${v.tags.join(" ")}`.toLowerCase();
+    const hits = words.filter(w => hay.includes(w)).length;
+    return { v, hits };
+  }).filter(x => x.hits > 0).sort((a, b) => b.hits - a.hits);
+
+  strip.classList.add("visible");
+  if (scored.length > 0) {
+    loadYouTubeVideo(scored[0].v.id, scored[0].v.title, scored[0].v.channel);
+    strip.innerHTML = `<strong>✅ Found ${scored.length} instant-embed match(es) for "${esc(q)}":</strong>
+      <div class="sr-list">
+        ${scored.map(x => `<button class="btn btn-sm" data-pick-vid="${x.v.id}">▶ ${esc(x.v.title.slice(0, 58))}</button>`).join("")}
+        <a class="btn btn-yt btn-sm" href="${esc(ytUrl)}" target="_blank" rel="noopener" style="text-decoration:none;">↗ Search More on YouTube &amp; Paste URL</a>
+      </div>`;
+    $$("[data-pick-vid]").forEach(b => b.onclick = () => {
+      const hit = CURATED_VIDEOS.find(x => x.id === b.dataset.pickVid);
+      loadYouTubeVideo(b.dataset.pickVid, hit?.title, hit?.channel);
+    });
+  } else {
+    strip.innerHTML = `<strong>🔍 Topic Search "${esc(q)}":</strong>
+      <a href="${esc(ytUrl)}" target="_blank" rel="noopener" style="color:var(--blue);font-weight:800;">Open YouTube Search Results ↗</a>, copy any video URL, and paste it into the bar above to embed &amp; transcribe it immediately!`;
+  }
+}
+
+/* ============================================================================
+   GROQ WHISPER AUDIO TRANSCRIPTION (TAB CAPTURE + FILE UPLOAD)
+   ============================================================================ */
+async function transcribeBlobWithGroqWhisper(blob, filename, statusEl) {
+  const key = $("#groq-key").value.trim() || localStorage.getItem("ab_groq_key") || "";
+  if (!key) {
+    statusEl.textContent = "⚠️ Select '🚀 Groq LPU' in the top bar and enter your Groq API key to run Whisper-large-v3-turbo!";
+    return;
+  }
+  localStorage.setItem("ab_groq_key", key);
+  statusEl.textContent = `⏳ Transcribing audio via Groq whisper-large-v3-turbo…`;
+  $("#status-chip").textContent = "Transcribing (Whisper)…";
+  try {
+    const fd = new FormData();
+    fd.append("file", blob, filename);
+    fd.append("model", "whisper-large-v3-turbo");
+    fd.append("response_format", "verbose_json");
+    const r = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}` },
+      body: fd
+    });
+    if (!r.ok) throw new Error(`HTTP ${r.status}`);
+    const d = await r.json();
+    const out = d.segments?.length
+      ? d.segments.map(s => `[${Math.floor(s.start/60)}:${String(Math.floor(s.start%60)).padStart(2,"0")}] ${s.text.trim()}`).join("\n")
+      : (d.text || "");
+    $("#transcript-text").value = out;
+    updateWordCount();
+    statusEl.textContent = `✅ Transcribed ${out.split(/\s+/).filter(Boolean).length} words via Groq Whisper!`;
+    $("#status-chip").textContent = "Transcript Ready ✅";
+  } catch (err) {
+    statusEl.textContent = `❌ Whisper error: ${err.message}`;
+    $("#status-chip").textContent = "Whisper Error";
+  }
+}
+
+async function startTabAudioCapture() {
+  if (!navigator.mediaDevices?.getDisplayMedia) {
+    $("#tab-rec-status").textContent = "⚠️ Tab audio capture requires Desktop Chrome/Edge. On mobile, use '1-Click URL API' or 'Live Mic'!";
+    return;
+  }
+  try {
+    const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+    const audioTracks = stream.getAudioTracks();
+    if (!audioTracks.length) {
+      stream.getTracks().forEach(t => t.stop());
+      $("#tab-rec-status").textContent = "⚠️ No audio track shared! Re-click and check 'Share tab audio' in the popup.";
+      return;
+    }
+    state.captureStream = stream;
+    state.audioChunks = [];
+    const audioOnly = new MediaStream(audioTracks);
+    state.mediaRecorder = new MediaRecorder(audioOnly, { mimeType: MediaRecorder.isTypeSupported("audio/webm") ? "audio/webm" : "" });
+    state.mediaRecorder.ondataavailable = e => { if (e.data.size > 0) state.audioChunks.push(e.data); };
+    state.mediaRecorder.start(500);
+    $("#btn-tab-rec").disabled = true;
+    $("#btn-tab-stop").disabled = false;
+    $("#tab-rec-status").innerHTML = `<span class="rec-dot"></span> Recording embedded video audio… press Stop when ready!`;
+    $("#status-chip").textContent = "Recording Audio 🔴";
+  } catch (e) {
+    $("#tab-rec-status").textContent = `Capture cancelled: ${e.message}`;
+  }
+}
+
+function stopTabAudioAndTranscribe() {
+  if (!state.mediaRecorder) return;
+  state.mediaRecorder.onstop = async () => {
+    const blob = new Blob(state.audioChunks, { type: "audio/webm" });
+    if (state.captureStream) state.captureStream.getTracks().forEach(t => t.stop());
+    $("#btn-tab-rec").disabled = false;
+    $("#btn-tab-stop").disabled = true;
+    await transcribeBlobWithGroqWhisper(blob, `youtube_${state.videoId}.webm`, $("#tab-rec-status"));
+  };
+  state.mediaRecorder.stop();
+}
+
+/* ============================================================================
+   1-CLICK URL TRANSCRIPT API (SUPADATA OR CUSTOM CORS WORKER / LAMBDA)
+   ============================================================================ */
+async function fetchTranscriptFromUrlApi() {
+  const provider = $("#api-provider").value;
+  const val = $("#trans-api-key").value.trim();
+  const statusEl = $("#api-trans-status");
+  if (!val) {
+    statusEl.textContent = provider === "supadata"
+      ? "⚠️ Paste a Supadata API key (free tier at supadata.ai) to pull captions directly from any YouTube URL."
+      : "⚠️ Paste your CORS-enabled transcript proxy URL (e.g. AWS Lambda Function URL / Cloudflare Worker).";
+    return;
+  }
+  localStorage.setItem("tm_trans_api", val);
+  const ytUrl = `https://www.youtube.com/watch?v=${state.videoId}`;
+  statusEl.textContent = "⏳ Fetching timestamped YouTube transcript…";
+  try {
+    let resp;
+    if (provider === "supadata") {
+      resp = await fetch(`https://api.supadata.ai/v1/youtube/transcript?url=${encodeURIComponent(ytUrl)}&text=false`, {
+        headers: { "x-api-key": val }
+      });
+    } else {
+      const sep = val.includes("?") ? "&" : "?";
+      resp = await fetch(`${val}${sep}url=${encodeURIComponent(ytUrl)}&v=${state.videoId}`);
+    }
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const d = await resp.json();
+    let txt = "";
+    if (Array.isArray(d.content)) {
+      txt = d.content.map(c => {
+        const sec = Math.floor((c.offset || c.start || 0) / (c.offset > 1000 ? 1000 : 1));
+        return `[${Math.floor(sec/60)}:${String(sec%60).padStart(2,"0")}] ${c.text}`;
+      }).join("\n");
+    } else if (typeof d.content === "string") {
+      txt = d.content;
+    } else if (typeof d.transcript === "string") {
+      txt = d.transcript;
+    } else if (Array.isArray(d.transcript)) {
+      txt = d.transcript.map(c => c.text || c).join("\n");
+    } else {
+      txt = JSON.stringify(d, null, 2);
+    }
+    $("#transcript-text").value = txt;
+    updateWordCount();
+    statusEl.textContent = `✅ Fetched full YouTube transcript (${txt.split(/\s+/).filter(Boolean).length} words)!`;
+    $("#status-chip").textContent = "Transcript Ready ✅";
+  } catch (e) {
+    statusEl.textContent = `❌ Fetch failed (${e.message}). Check API key/CORS or use Tab Audio Whisper / Live Mic!`;
+  }
+}
+
+/* ============================================================================
+   LLM ENGINES (WEBLLM WEBGPU + GROQ LPU + INSTANT EXTRACTIVE SUMMARIZER)
+   ============================================================================ */
+async function detectWebGPU() {
+  if (!navigator.gpu) { $("#gpu-chip").textContent = "WebGPU: Unavailable"; return; }
+  try {
+    const ad = await navigator.gpu.requestAdapter();
+    $("#gpu-chip").textContent = ad ? "WebGPU Ready ⚡" : "WebGPU: No Adapter";
+    if (ad) $("#gpu-chip").className = "chip ok";
+  } catch { $("#gpu-chip").textContent = "WebGPU: Unavailable"; }
+}
+
+async function loadWebLLM() {
+  if (!navigator.gpu) return alert("WebGPU is unavailable in this browser. Switch to Groq LPU or Instant Summarizer!");
+  const id = $("#webllm-model").value;
+  $("#btn-load-webllm").disabled = true;
+  $("#webllm-progress").classList.add("visible");
+  $("#webllm-status").className = "chip info"; $("#webllm-status").textContent = "Loading…";
+  try {
+    const webllm = await import("https://esm.run/@mlc-ai/web-llm");
+    state.webllmEngine = await webllm.CreateMLCEngine(id, {
+      initProgressCallback: r => {
+        $("#webllm-bar").style.width = `${Math.round((r.progress || 0) * 100)}%`;
+        $("#webllm-text").textContent = r.text || "Loading weights…";
+      }
+    });
+    $("#webllm-status").className = "chip ok"; $("#webllm-status").textContent = "WebGPU Live ⚡";
+    updateEngineChip();
+  } catch (e) {
+    $("#webllm-status").className = "chip yt"; $("#webllm-status").textContent = "Load Failed";
+    $("#webllm-text").textContent = e.message;
+  } finally { $("#btn-load-webllm").disabled = false; }
+}
+
+async function callSummaryLLM(sysPrompt, userPrompt, maxTokens = 560) {
+  if (state.engine === "groq") {
+    const key = $("#groq-key").value.trim();
+    if (!key) return null;
+    localStorage.setItem("ab_groq_key", key);
+    try {
+      const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+        body: JSON.stringify({
+          model: $("#groq-model").value, temperature: 0.35, max_tokens: maxTokens,
+          messages: [{ role:"system", content:sysPrompt }, { role:"user", content:userPrompt }]
+        })
+      });
+      if (!r.ok) return null;
+      const d = await r.json();
+      return d.choices?.[0]?.message?.content?.trim() || null;
+    } catch { return null; }
+  }
+  if (state.engine === "webllm" && state.webllmEngine) {
+    try {
+      const r = await state.webllmEngine.chat.completions.create({
+        temperature: 0.35, max_tokens: maxTokens,
+        messages: [{ role:"system", content:sysPrompt }, { role:"user", content:userPrompt }]
+      });
+      return r.choices?.[0]?.message?.content?.trim() || null;
+    } catch { return null; }
+  }
+  return null;
+}
+
+function instantExtractiveSummary(transcript, mode) {
+  const clean = transcript.replace(/\[\d+:\d+\]/g, "").replace(/\s+/g, " ").trim();
+  const sents = clean.split(/(?<=[.!?])\s+/).filter(s => s.length > 24);
+  if (!sents.length) return `Transcript captured (${clean.split(/\s+/).length} words):\n\n${clean}`;
+
+  // Score sentences by keyword frequency (classic TF extractive summarization!)
+  const stop = new Set(["the","and","for","that","with","this","from","have","will","what","when","your","into","they","their","about","would","could","should","just","like","very","been","were","them","then","here","there","going","because","actually","really"]);
+  const freq = {};
+  (clean.toLowerCase().match(/[a-z]{4,}/g) || []).forEach(w => { if (!stop.has(w)) freq[w] = (freq[w] || 0) + 1; });
+  const ranked = sents.map((s, idx) => {
+    const ws = s.toLowerCase().match(/[a-z]{4,}/g) || [];
+    const sc = ws.reduce((sum, w) => sum + (freq[w] || 0), 0) / Math.max(4, ws.length);
+    return { s, idx, sc };
+  }).sort((a, b) => b.sc - a.sc);
+
+  const top = ranked.slice(0, Math.min(5, ranked.length)).sort((a, b) => a.idx - b.idx);
+  const topTerms = Object.entries(freq).sort((a, b) => b[1] - a[1]).slice(0, 7).map(x => x[0]).join(", ");
+
+  return `VIDEO: ${state.videoTitle} (${state.videoChannel})\nMODE: ${mode.toUpperCase()} (Instant Extractive Summary)\nKEY CONCEPTS: ${topTerms}\n\nKEY TAKEAWAYS:\n${top.map((x, i) => `${i + 1}. ${x.s}`).join("\n\n")}\n\n(Switch top bar to Groq LPU or WebLLM WebGPU for full abstractive synthesis, formulas & custom quizzes!)`;
+}
+
+async function runSummarize(customQuestion = null) {
+  const tr = $("#transcript-text").value.trim();
+  if (!tr) {
+    $("#summary-out").textContent = "⚠️ No transcript yet!\n\nUse any of the 4 transcriber options on the left first:\n• 🎧 Record Embedded Video Audio (Desktop Chrome/Edge -> Groq Whisper)\n• ⚡ 1-Click URL API (Supadata or custom Lambda/Worker)\n• 🎙️ Live Mic Transcribe (Zero key)\n• 📂 Upload audio/video file or paste YouTube's 'Show transcript' text!";
+    return;
+  }
+
+  const btn = $("#btn-summarize");
+  btn.disabled = true; btn.textContent = "⏳ Summarizing…";
+  $("#summary-out").textContent = "⏳ Synthesizing transcript…";
+
+  const mode = $("#sum-mode").value;
+  const modePrompts = {
+    exec:     "Write a crisp Executive Summary (3 sentences) followed by 5 bullet-point Key Takeaways from this YouTube transcript.",
+    formulas: "Extract and clearly explain every key formula, definition, law, and step-by-step concept taught in this YouTube transcript.",
+    chapters: "Organize this YouTube transcript into a clean Chapter-by-Chapter breakdown with clear headings and concise explanations.",
+    quiz:     "Create 5 thoughtful study quiz questions (with crisp answers right below each question) based strictly on this YouTube transcript."
+  };
+
+  const sys = "You are a clear, thorough educational summarizer. Base your response strictly on the provided YouTube video transcript. Keep formatting clean and easy to scan.";
+  const user = `Video: ${state.videoTitle} by ${state.videoChannel}\nTask: ${customQuestion ? `Answer this specific question from the transcript: "${customQuestion}"` : modePrompts[mode]}\n\nTRANSCRIPT:\n${tr.slice(0, 9500)}`;
+
+  const live = await callSummaryLLM(sys, user, 640);
+  $("#summary-out").textContent = live || instantExtractiveSummary(tr, customQuestion ? "Q&A" : mode);
+  btn.disabled = false; btn.textContent = "✨ Summarize Transcript";
+}
+
+function updateWordCount() {
+  const words = $("#transcript-text").value.trim().split(/\s+/).filter(Boolean).length;
+  $("#trans-word-cnt").textContent = `${words.toLocaleString()} words`;
+}
+
+function updateEngineChip() {
+  const el = $("#sum-engine-chip");
+  if (state.engine === "groq") {
+    el.textContent = $("#groq-key").value.trim() ? "Engine: Groq LPU Live 🚀" : "Engine: Groq (enter key)";
+    el.className = "chip info";
+  } else if (state.engine === "webllm") {
+    el.textContent = state.webllmEngine ? "Engine: WebLLM WebGPU Live 🔥" : "Engine: WebLLM (click Load)";
+    el.className = state.webllmEngine ? "chip ok" : "chip warn";
+  } else {
+    el.textContent = "Engine: Instant Summarizer ⚡";
+    el.className = "chip ind";
+  }
+}
+
+/* ============================================================================
+   EVENTS
+   ============================================================================ */
+$$("#engine-seg button").forEach(b => b.onclick = () => {
+  $$("#engine-seg button").forEach(x => x.classList.remove("active"));
+  b.classList.add("active");
+  state.engine = b.dataset.eng;
+  $("#panel-sim").style.display = state.engine === "sim" ? "inline-flex" : "none";
+  $("#panel-groq").style.display = state.engine === "groq" ? "inline-flex" : "none";
+  $("#panel-webllm").style.display = state.engine === "webllm" ? "inline-flex" : "none";
+  updateEngineChip();
+});
+
+$$("#trans-tabs .t-tab").forEach(b => b.onclick = () => {
+  $$("#trans-tabs .t-tab").forEach(x => x.classList.remove("active"));
+  $$(".t-pane").forEach(x => x.classList.remove("active"));
+  b.classList.add("active");
+  $(`#tp-${b.dataset.tp}`).classList.add("active");
+});
+
+$$(".v-chip").forEach(b => b.onclick = () => {
+  const hit = CURATED_VIDEOS.find(x => x.id === b.dataset.vid);
+  loadYouTubeVideo(b.dataset.vid, hit?.title, hit?.channel);
+});
+
+$("#btn-search-load").onclick = handleSearchOrUrl;
+$("#yt-query-input").onkeydown = e => { if (e.key === "Enter") handleSearchOrUrl(); };
+
+$("#btn-load-webllm").onclick = loadWebLLM;
+$("#groq-key").oninput = updateEngineChip;
+$("#btn-theme").onclick = () => { document.documentElement.dataset.theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; };
+
+$("#btn-tab-rec").onclick = startTabAudioCapture;
+$("#btn-tab-stop").onclick = stopTabAudioAndTranscribe;
+$("#btn-fetch-api-trans").onclick = fetchTranscriptFromUrlApi;
+
+$("#btn-mic-toggle").onclick = () => {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) { $("#mic-status").textContent = "⚠️ Web Speech API unavailable in this browser."; return; }
+  if (state.micActive && state.speechRec) {
+    state.speechRec.stop(); state.micActive = false;
+    $("#btn-mic-toggle").textContent = "🎙️ Start Live Mic Transcribe";
+    $("#mic-status").textContent = "⏹ Stopped.";
+    return;
+  }
+  state.speechRec = new SR();
+  state.speechRec.continuous = true;
+  state.speechRec.interimResults = true;
+  state.speechRec.lang = "en-US";
+  let acc = $("#transcript-text").value;
+  state.speechRec.onresult = ev => {
+    let interim = "";
+    for (let i = ev.resultIndex; i < ev.results.length; i++) {
+      if (ev.results[i].isFinal) acc += (acc ? " " : "") + ev.results[i][0].transcript.trim();
+      else interim += ev.results[i][0].transcript;
+    }
+    $("#transcript-text").value = acc + (interim ? " " + interim : "");
+    updateWordCount();
+  };
+  state.speechRec.onend = () => { state.micActive = false; $("#btn-mic-toggle").textContent = "🎙️ Start Live Mic Transcribe"; };
+  state.speechRec.start();
+  state.micActive = true;
+  $("#btn-mic-toggle").textContent = "⏹ Stop Live Mic";
+  $("#mic-status").innerHTML = `<span class="rec-dot"></span> Listening live… play the embedded video aloud!`;
+};
+
+$("#file-whisper").onchange = async e => {
+  const f = e.target.files?.[0];
+  if (f) await transcribeBlobWithGroqWhisper(f, f.name, $("#file-status"));
+};
+
+$("#btn-clean-ts").onclick = () => {
+  const raw = $("#transcript-text").value;
+  const cleaned = raw.replace(/^\d+\s*$/gm, "").replace(/\d{2}:\d{2}:\d{2}[.,]\d{3}\s*-->\s*\d{2}:\d{2}:\d{2}[.,]\d{3}/g, "").replace(/\n{2,}/g, "\n").trim();
+  $("#transcript-text").value = cleaned;
+  updateWordCount();
+};
+
+$("#transcript-text").oninput = updateWordCount;
+$("#btn-summarize").onclick = () => runSummarize();
+$("#btn-ask-qa").onclick = () => { const q = $("#qa-input").value.trim(); if (q) runSummarize(q); };
+$("#qa-input").onkeydown = e => { if (e.key === "Enter") { const q = $("#qa-input").value.trim(); if (q) runSummarize(q); } };
+
+$("#btn-tts").onclick = () => {
+  if (!("speechSynthesis" in window)) return;
+  if (speechSynthesis.speaking) { speechSynthesis.cancel(); $("#btn-tts").textContent = "🔊 Read Aloud"; return; }
+  const u = new SpeechSynthesisUtterance($("#summary-out").textContent);
+  u.onend = () => { $("#btn-tts").textContent = "🔊 Read Aloud"; };
+  $("#btn-tts").textContent = "⏹ Stop Voice";
+  speechSynthesis.cancel();
+  setTimeout(() => speechSynthesis.speak(u), 60);
+};
+
+$("#btn-copy-sum").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText($("#summary-out").textContent);
+    $("#btn-copy-sum").textContent = "✅ Copied!";
+    setTimeout(() => { $("#btn-copy-sum").textContent = "📋 Copy Summary"; }, 1400);
+  } catch {}
+};
+
+$("#btn-export-md").onclick = () => {
+  const md = `# TubeMind Summary: ${state.videoTitle}\nChannel: ${state.videoChannel}\nURL: https://www.youtube.com/watch?v=${state.videoId}\n\n## AI Summary\n${$("#summary-out").textContent}\n\n## Transcript\n${$("#transcript-text").value}\n`;
+  const blob = new Blob([md], { type: "text/markdown" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `tubemind_${state.videoId}.md`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+};
+
+// Init
+const sk = localStorage.getItem("ab_groq_key");
+if (sk) $("#groq-key").value = sk;
+const ta = localStorage.getItem("tm_trans_api");
+if (ta) $("#trans-api-key").value = ta;
+detectWebGPU();
+updateEngineChip();
+loadYouTubeVideo("WQ9AH2S8B6Y", CURATED_VIDEOS[0].title, CURATED_VIDEOS[0].channel);
+</script>
+</body>
+</html>
