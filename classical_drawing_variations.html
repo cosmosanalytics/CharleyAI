@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>AtelierForge — Classical Drawing Variation Studio (WebGPU + Groq LPU)</title>
+<title>AtelierForge — Real Classical Drawing Variation Studio (WebGPU + Groq LPU)</title>
 <style>
   :root {
     --bg: #f7f5f0;
@@ -200,6 +200,12 @@
   .w-name { font-size: 11.6px; font-weight: 850; line-height: 1.22; }
   .w-sub  { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
 
+  .upload-bar {
+    margin-top: 9px; padding: 8px 10px; border-radius: 10px;
+    border: 1.5px dashed var(--border-strong); background: var(--bg-soft);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11.4px;
+  }
+
   .slider-block { margin-bottom: 9px; }
   .slider-head { display: flex; justify-content: space-between; font-size: 11.6px; font-weight: 750; margin-bottom: 3px; }
   input[type="range"] { width: 100%; accent-color: var(--sienna); cursor: pointer; }
@@ -224,7 +230,7 @@
     padding: 7px 11px; border-bottom: 1px solid var(--border); background: var(--bg-elev);
     font-size: 11.5px; font-weight: 800;
   }
-  canvas.art-canvas { width: 100%; height: auto; aspect-ratio: 1 / 1; display: block; }
+  canvas.art-canvas { width: 100%; height: auto; aspect-ratio: 1 / 1; display: block; background: #18181b; }
 
   .palette-strip {
     display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 10px;
@@ -267,8 +273,8 @@
     <div class="brand">
       <div class="brand-orb">🎨</div>
       <div>
-        <h1>AtelierForge &middot; Classical Drawing Variation Studio</h1>
-        <p>Reimagine 8 iconic master drawings with procedural brush engines + WebLLM (WebGPU) / Groq LPU</p>
+        <h1>AtelierForge &middot; Real Classical Drawing Variation Studio</h1>
+        <p>Transform 8 authentic museum masterworks (or your own drawings) via pixel-level brush physics + WebLLM (WebGPU) / Groq LPU</p>
       </div>
     </div>
     <div class="top-right">
@@ -288,7 +294,7 @@
 
     <div class="engine-fields">
       <div id="panel-sim" class="field-inline">
-        <span>Instant procedural art-movement synthesizer (switch to Groq LPU or WebGPU to let an LLM direct custom visual variations!)</span>
+        <span>Instant pixel-accurate brush &amp; color synthesizer (switch to Groq LPU or WebGPU to let an LLM direct custom variations!)</span>
       </div>
       <div id="panel-groq" class="field-inline" style="display:none;">
         <label>Groq Key:</label>
@@ -318,8 +324,8 @@
 
   <!-- TABS -->
   <nav class="tabs-bar">
-    <button class="tab-btn active" data-tab="studio">🎨 Drawing Studio <span class="tab-pill">Original vs. AI</span></button>
-    <button class="tab-btn" data-tab="gallery">🖼️ Exhibition Gallery <span class="tab-pill" id="gal-cnt">1 saved</span></button>
+    <button class="tab-btn active" data-tab="studio">🎨 Drawing Studio <span class="tab-pill">Real Masterworks</span></button>
+    <button class="tab-btn" data-tab="gallery">🖼️ Exhibition Gallery <span class="tab-pill" id="gal-cnt">0 saved</span></button>
     <button class="tab-btn" data-tab="genome">📐 Artistic Genome &amp; ANCHORS <span class="tab-pill">Structure Diff</span></button>
   </nav>
 </header>
@@ -334,54 +340,61 @@
       <div>
         <div class="card">
           <div class="card-title">
-            <span>🏛️ 1. Choose Classic Master Drawing</span>
-            <span class="chip info">8 Classics</span>
+            <span>🏛️ 1. Authentic Museum Masterworks</span>
+            <span class="chip ok">Public Domain</span>
           </div>
           <div class="work-grid" id="work-grid"></div>
+          <div class="upload-bar">
+            <span>Or transform your own image:</span>
+            <label class="btn btn-sm" style="cursor:pointer;">
+              📂 Upload Drawing
+              <input type="file" id="file-upload" accept="image/*" style="display:none;" />
+            </label>
+          </div>
         </div>
 
         <div class="card">
           <div class="card-title">
-            <span>✨ 2. Variation Movement &amp; Brush</span>
+            <span>✨ 2. Variation Style &amp; Brush Physics</span>
             <span class="chip teal" id="engine-badge">Instant Atelier</span>
           </div>
 
-          <label style="font-size:11.5px;font-weight:750;display:block;margin-bottom:4px;">Artistic Variation Style:</label>
+          <label style="font-size:11.5px;font-weight:750;display:block;margin-bottom:4px;">Pixel-Level Artistic Variation Engine:</label>
           <select id="style-select" style="width:100%;margin-bottom:8px;">
-            <option value="renaissance">✒️ Renaissance Sepia Ink &amp; Crosshatch (Da Vinci)</option>
-            <option value="vangogh">🌌 Swirling Impasto Night (Van Gogh)</option>
-            <option value="ukiyoe">🌊 Japanese Ukiyo-e Woodblock (Hokusai)</option>
-            <option value="cubist">🔷 Geometric Cubist &amp; Bauhaus Facets (Picasso)</option>
-            <option value="watercolor">💧 Luminous Watercolor Wash &amp; Gold Leaf</option>
-            <option value="cyber">⚡ Bioluminescent Neon Blueprint</option>
-            <option value="charcoal">✏️ Dramatic Charcoal &amp; Sanguine Chalk</option>
+            <option value="vangogh">🌌 Van Gogh Swirling Impasto Oil</option>
+            <option value="hatch">✒️ Renaissance Ink &amp; Crosshatch Engraving</option>
+            <option value="ukiyoe">🌊 Japanese Ukiyo-e Woodblock Print</option>
+            <option value="cubist">🔷 Geometric Cubist / Stained-Glass Mosaic</option>
+            <option value="watercolor">💧 Pointillist &amp; Watercolor Wash</option>
+            <option value="neon">⚡ Bioluminescent Neon Edge Blueprint</option>
+            <option value="charcoal">✏️ Sanguine Chalk &amp; Charcoal Chiaroscuro</option>
           </select>
 
-          <input type="text" id="custom-twist" placeholder="Optional creative twist (e.g. 'sunset desert mirage' or 'kaleidoscope')…" style="width:100%;margin-bottom:10px;" />
+          <input type="text" id="custom-twist" placeholder="Optional creative twist (e.g. 'sunset copper', 'icy moonlight')…" style="width:100%;margin-bottom:10px;" />
 
           <div class="slider-block">
-            <div class="slider-head"><span>🔥 Free-Will Chaos / Mutation</span><span class="mono" id="v-chaos">0.55</span></div>
-            <input type="range" id="sl-chaos" min="10" max="100" value="55" />
+            <div class="slider-head"><span>🔥 Free-Will Palette / Color Shift</span><span class="mono" id="v-shift">55%</span></div>
+            <input type="range" id="sl-shift" min="0" max="100" value="55" />
           </div>
           <div class="slider-block">
-            <div class="slider-head"><span>🌀 Swirl / Organic Flow Field</span><span class="mono" id="v-swirl">35%</span></div>
-            <input type="range" id="sl-swirl" min="0" max="100" value="35" />
+            <div class="slider-head"><span>🖌️ Brush / Facet Expressiveness</span><span class="mono" id="v-brush">55%</span></div>
+            <input type="range" id="sl-brush" min="15" max="100" value="55" />
           </div>
           <div class="slider-block">
-            <div class="slider-head"><span>🖌️ Stroke &amp; Texture Density</span><span class="mono" id="v-dens">70%</span></div>
-            <input type="range" id="sl-dens" min="20" max="100" value="70" />
+            <div class="slider-head"><span>✒️ Edge Contour Emphasis</span><span class="mono" id="v-edge">65%</span></div>
+            <input type="range" id="sl-edge" min="0" max="100" value="65" />
           </div>
 
           <label class="toggle-lock on" id="lock-box">
             <input type="checkbox" id="chk-anchor-lock" checked />
             <div>
-              <div style="font-size:11.6px;font-weight:800;">⚓ ANCHORS Classic Proportion Lock</div>
-              <div style="font-size:10.4px;color:var(--text-muted);">Preserves recognizable silhouette &amp; golden geometry while mutating style/brush (turn OFF for wild surreal warping!).</div>
+              <div style="font-size:11.6px;font-weight:800;">⚓ ANCHORS Classic Anatomy Lock</div>
+              <div style="font-size:10.4px;color:var(--text-muted);">Preserves the real master drawing's proportions &amp; contours (turn OFF for surreal flow-field warping &amp; mirror symmetry!).</div>
             </div>
           </label>
 
           <button class="btn btn-sienna" id="btn-generate" style="width:100%;justify-content:center;padding:10px;margin-top:11px;font-size:13px;">
-            ✨ Create Drawing Variation
+            ✨ Create Masterwork Variation
           </button>
         </div>
       </div>
@@ -390,9 +403,8 @@
       <div>
         <div class="card">
           <div class="card-title">
-            <span>🖼️ Live Side-by-Side Atelier Canvas</span>
+            <span>🖼️ Authentic Original vs. AI-Directed Pixel Variation</span>
             <div style="display:flex;gap:7px;flex-wrap:wrap;">
-              <button class="btn btn-indigo btn-sm" id="btn-replay">🎬 Replay Brush Strokes</button>
               <button class="btn btn-teal btn-sm" id="btn-mutate-again">🧬 Evolve Variation +1</button>
               <button class="btn btn-green btn-sm" id="btn-download">💾 Save PNG</button>
             </div>
@@ -401,15 +413,15 @@
           <div class="canvas-pair">
             <div class="frame-box">
               <div class="frame-head">
-                <span id="orig-head" style="color:var(--blue);">CLASSIC STUDY · Vitruvian Man</span>
-                <span class="mono" style="font-size:10.5px;color:var(--text-muted);">Original Blueprint</span>
+                <span id="orig-head" style="color:var(--blue);">ORIGINAL · Vitruvian Man</span>
+                <span class="mono" style="font-size:10.5px;color:var(--text-muted);">Museum Masterwork</span>
               </div>
               <canvas class="art-canvas" id="cv-orig" width="520" height="520"></canvas>
             </div>
 
             <div class="frame-box">
               <div class="frame-head">
-                <span id="var-head" style="color:var(--sienna);">AI VARIATION · Swirling Impasto</span>
+                <span id="var-head" style="color:var(--sienna);">AI VARIATION · Van Gogh Impasto</span>
                 <span class="mono" style="font-size:10.5px;color:var(--text-muted);" id="var-via-lbl">Instant Atelier</span>
               </div>
               <canvas class="art-canvas" id="cv-var" width="520" height="520"></canvas>
@@ -418,7 +430,7 @@
 
           <div class="palette-strip" id="palette-strip"></div>
           <div class="curator-box" id="curator-note">
-            <strong>🖋️ Curator Note:</strong> Select any classic masterpiece on the left and click <strong>✨ Create Drawing Variation</strong> — or switch to <strong>Groq LPU / WebGPU</strong> to let an LLM direct custom artistic mutations!
+            <strong>🖋️ Curator Note:</strong> Loading authentic museum artwork…
           </div>
         </div>
       </div>
@@ -430,8 +442,8 @@
   <section class="tab-panel" id="tab-gallery">
     <div class="card">
       <div class="card-title">
-        <span>🖼️ Exhibition Gallery &amp; Iterative Evolution</span>
-        <span class="chip purple">Every generated variation is preserved as a downloadable artwork</span>
+        <span>🖼️ Exhibition Gallery &amp; Recursive Evolution</span>
+        <span class="chip purple">Every rendered variation is saved as a crisp PNG</span>
       </div>
       <div class="gal-grid" id="gallery-grid"></div>
     </div>
@@ -441,14 +453,14 @@
   <section class="tab-panel" id="tab-genome">
     <div class="card">
       <div class="card-title">
-        <span>📐 Live Artistic Variation Genome (Objective Geometry + Subjective Style)</span>
-        <span class="chip ind" id="genome-anchor-chip">ANCHORS Proportion Lock: ON</span>
+        <span>📐 Live Artistic Genome (Real Pixel Geometry + Subjective Style)</span>
+        <span class="chip ind" id="genome-anchor-chip">ANCHORS Anatomy Lock: ON</span>
       </div>
       <div class="stat-row">
-        <div class="stat-box"><div class="stat-val" id="g-pres">92%</div><div class="stat-lbl">Proportion Fidelity</div></div>
-        <div class="stat-box"><div class="stat-val" id="g-sym">1×</div><div class="stat-lbl">Symmetry Fold</div></div>
-        <div class="stat-box"><div class="stat-val" id="g-brush">impasto</div><div class="stat-lbl">Brush Physics</div></div>
-        <div class="stat-box"><div class="stat-val" id="g-gen">Gen 1</div><div class="stat-lbl">Evolution Generation</div></div>
+        <div class="stat-box"><div class="stat-val" id="g-pres">96%</div><div class="stat-lbl">Anatomy Fidelity</div></div>
+        <div class="stat-box"><div class="stat-val" id="g-sym">Normal</div><div class="stat-lbl">Warp / Symmetry</div></div>
+        <div class="stat-box"><div class="stat-val" id="g-brush">impasto</div><div class="stat-lbl">Pixel Engine</div></div>
+        <div class="stat-box"><div class="stat-val" id="g-gen">Gen 1</div><div class="stat-lbl">Generation</div></div>
       </div>
       <pre class="genome-pre" id="genome-json"></pre>
     </div>
@@ -461,48 +473,47 @@ const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
 const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 
-/* ============================================================================
-   8 CLASSIC MASTER DRAWINGS & STYLE PRESETS
-   ============================================================================ */
+const GH_BASE = "https://cosmosanalytics.github.io/CharleyAI/assets/classics/";
+
 const MASTERWORKS = [
-  { id:"vitruvian", name:"Vitruvian Man", artist:"Leonardo da Vinci · 1490", basePalette:["#f4e8cf","#4a2e1b","#8c5a34","#b8864b","#2a1a10"] },
-  { id:"wave",      name:"The Great Wave", artist:"Hokusai · 1831",          basePalette:["#f2e6cf","#0e345a","#1f5b8f","#e8f0f6","#c99b66"] },
-  { id:"starry",    name:"Starry Night",   artist:"Van Gogh · 1889",         basePalette:["#0d1b3e","#1d4ed8","#facc15","#93c5fd","#111827"] },
-  { id:"dove",      name:"Peace Dove",     artist:"Pablo Picasso · 1949",    basePalette:["#fafaf9","#18181b","#3f3f46","#15803d","#a1a1aa"] },
-  { id:"escher",    name:"Impossible Stairs", artist:"M.C. Escher · 1960",   basePalette:["#efeae1","#27272a","#52525b","#a1a1aa","#18181b"] },
-  { id:"mondrian",  name:"Composition II", artist:"Piet Mondrian · 1930",    basePalette:["#f8f7f2","#111111","#dc2626","#2563eb","#facc15"] },
-  { id:"durer",     name:"Melencolia Solid", artist:"Albrecht Dürer · 1514", basePalette:["#ebe3d3","#231f20","#574c41","#8d7f71","#111111"] },
-  { id:"klimt",     name:"Tree of Life",   artist:"Gustav Klimt · 1909",     basePalette:["#f5ecd7","#9a6b24","#d97706","#1e3a5f","#be123c"] }
+  { id:"vitruvian",  name:"Vitruvian Man",         artist:"Leonardo da Vinci · 1490", file:"vitruvian.jpg" },
+  { id:"wave",       name:"The Great Wave",        artist:"Katsushika Hokusai · 1831",file:"wave.jpg" },
+  { id:"starry",     name:"The Starry Night",      artist:"Vincent van Gogh · 1889",  file:"starry.jpg" },
+  { id:"hare",       name:"Young Hare",            artist:"Albrecht Dürer · 1502",    file:"hare.jpg" },
+  { id:"melencolia", name:"Melencolia I",          artist:"Albrecht Dürer · 1514",    file:"melencolia.jpg" },
+  { id:"pearl",      name:"Girl w/ Pearl Earring", artist:"Johannes Vermeer · 1665",  file:"pearl.jpg" },
+  { id:"monalisa",   name:"Mona Lisa",             artist:"Leonardo da Vinci · 1503", file:"monalisa.jpg" },
+  { id:"kiss",       name:"The Kiss",              artist:"Gustav Klimt · 1908",      file:"kiss.jpg" }
 ];
 
 const STYLE_PRESETS = {
-  renaissance: { label:"Renaissance Ink & Crosshatch", brush:"hatch",    palette:["#f3e5c8","#3e2412","#7c4a26","#b07d4b","#231309"], swirl:0.12, facets:0, symmetry:1, glow:false, ornament:"calipers" },
-  vangogh:     { label:"Swirling Impasto Night",       brush:"impasto",  palette:["#0b1939","#38bdf8","#facc15","#93c5fd","#fb923c"], swirl:0.85, facets:0, symmetry:1, glow:true,  ornament:"stars" },
-  ukiyoe:      { label:"Japanese Ukiyo-e Woodblock",   brush:"woodblock",palette:["#f5e8ce","#103559","#25638f","#d94e34","#1e1b18"], swirl:0.35, facets:0, symmetry:1, glow:false, ornament:"clouds" },
-  cubist:      { label:"Cubist & Bauhaus Facets",      brush:"cubist",   palette:["#f2ece1","#1c1917","#c2410c","#1d4ed8","#eab308"], swirl:0.10, facets:14,symmetry:1, glow:false, ornament:"shards" },
-  watercolor:  { label:"Luminous Watercolor & Gold",   brush:"wash",     palette:["#fbf8f3","#0f766e","#be123c","#d97706","#4338ca"], swirl:0.42, facets:0, symmetry:1, glow:false, ornament:"petals" },
-  cyber:       { label:"Bioluminescent Neon Blueprint",brush:"neon",     palette:["#070b18","#22d3ee","#f43f5e","#a855f7","#38bdf8"], swirl:0.30, facets:6, symmetry:1, glow:true,  ornament:"grid" },
-  charcoal:    { label:"Charcoal & Sanguine Chalk",    brush:"charcoal", palette:["#eae3d7","#1c1917","#9a3412","#57534e","#a8a29e"], swirl:0.20, facets:0, symmetry:1, glow:false, ornament:"dust" }
+  vangogh:    { label:"Van Gogh Swirling Impasto",      engine:"impasto",    palette:["#0b1939","#1d4ed8","#38bdf8","#facc15","#fef3c7"], colorMix:0.42 },
+  hatch:      { label:"Renaissance Ink & Crosshatch",   engine:"hatch",      palette:["#f5ead2","#d9c39b","#8c5a34","#4a2e1b","#1e120a"], colorMix:0.75 },
+  ukiyoe:     { label:"Japanese Ukiyo-e Woodblock",     engine:"woodblock",  palette:["#f4e8ce","#c99b66","#25638f","#d94e34","#142b44"], colorMix:0.58 },
+  cubist:     { label:"Cubist Stained-Glass Mosaic",    engine:"cubist",     palette:["#1c1917","#c2410c","#1d4ed8","#eab308","#f5f0e6"], colorMix:0.32 },
+  watercolor: { label:"Pointillist & Watercolor Wash",  engine:"watercolor", palette:["#fbf8f3","#0f766e","#be123c","#d97706","#4338ca"], colorMix:0.35 },
+  neon:       { label:"Bioluminescent Neon Blueprint",  engine:"neon",       palette:["#060b18","#0ea5e9","#22d3ee","#f43f5e","#facc15"], colorMix:0.90 },
+  charcoal:   { label:"Sanguine Chalk & Charcoal",      engine:"charcoal",   palette:["#eee6d8","#cbbba0","#9a3412","#44403c","#171717"], colorMix:0.82 }
 };
 
-/* ============================================================================
-   STATE
-   ============================================================================ */
 const state = {
   engine: "sim",
   webllmEngine: null,
   work: MASTERWORKS[0],
-  chaos: 0.55,
-  swirl: 0.35,
-  density: 0.70,
+  customImg: null,
+  customName: "",
+  imgCache: new Map(),
+  activeImg: null,
+  colorShift: 0.55,
+  brushExpr: 0.55,
+  edgeEmph: 0.65,
   anchorLock: true,
   currentVar: null,
-  gallery: [],
-  replayRaf: null
+  gallery: []
 };
 
 /* ============================================================================
-   DETERMINISTIC PRNG (REPRODUCIBLE PER VARIATION SEED)
+   COLOR & PRNG HELPERS
    ============================================================================ */
 function mulberry32(seed) {
   let a = seed >>> 0;
@@ -514,338 +525,352 @@ function mulberry32(seed) {
   };
 }
 
-/* ============================================================================
-   CORE PROCEDURAL VECTOR DRAWING ENGINE (ALL 8 CLASSICS + STYLIZED MUTATIONS)
-   ============================================================================ */
-function warpPt(x, y, cx, cy, genome, rand) {
-  const dx = x - cx, dy = y - cy;
-  const r = Math.hypot(dx, dy);
-  const sw = genome.swirl * 0.0022 * (genome.anchorLock ? 0.55 : 1.45);
-  const ang = Math.atan2(dy, dx) + r * sw * Math.sin(r * 0.02 + genome.seed * 0.01);
-  const jitter = genome.chaos * (genome.anchorLock ? 3.2 : 11.5);
-  const nx = cx + Math.cos(ang) * r + (rand() - 0.5) * jitter;
-  const ny = cy + Math.sin(ang) * r + (rand() - 0.5) * jitter;
-  return [nx, ny];
+function hexToRgb(hex) {
+  const h = hex.replace("#", "");
+  return [parseInt(h.slice(0,2),16)||0, parseInt(h.slice(2,4),16)||0, parseInt(h.slice(4,6),16)||0];
 }
 
-function drawStyledPath(ctx, pts, color, lw, genome, rand, fillCol = null) {
-  if (!pts.length) return;
-  const cx = 260, cy = 260;
-  const wPts = pts.map(([x, y]) => warpPt(x, y, cx, cy, genome, rand));
+function mapPaletteColor(r, g, b, lum, palRGBs, mixAmt) {
+  // Sort palette dark -> light so luminance mapping always preserves real light & shadow!
+  const sorted = [...palRGBs].sort((a, b) => (0.299*a[0]+0.587*a[1]+0.114*a[2]) - (0.299*b[0]+0.587*b[1]+0.114*b[2]));
+  const idxF = Math.max(0, Math.min(sorted.length - 1, lum * (sorted.length - 1)));
+  const i0 = Math.floor(idxF), i1 = Math.min(sorted.length - 1, i0 + 1);
+  const f = idxF - i0;
+  const pr = sorted[i0][0] * (1 - f) + sorted[i1][0] * f;
+  const pg = sorted[i0][1] * (1 - f) + sorted[i1][1] * f;
+  const pb = sorted[i0][2] * (1 - f) + sorted[i1][2] * f;
+  return [
+    Math.round(r * (1 - mixAmt) + pr * mixAmt),
+    Math.round(g * (1 - mixAmt) + pg * mixAmt),
+    Math.round(b * (1 - mixAmt) + pb * mixAmt)
+  ];
+}
 
-  ctx.save();
-  if (genome.glow) {
-    ctx.shadowColor = color;
-    ctx.shadowBlur = 12;
+/* ============================================================================
+   IMAGE LOADER (SAME-ORIGIN FIRST + CORS GITHUB PAGES FALLBACK FOR file://!)
+   ============================================================================ */
+function loadImageUrl(url, useCors = true) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    if (useCors) img.crossOrigin = "anonymous";
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error("load failed"));
+    img.src = url;
+  });
+}
+
+async function loadMasterworkImage(work) {
+  if (state.imgCache.has(work.id)) return state.imgCache.get(work.id);
+  const isHttp = location.protocol === "http:" || location.protocol === "https:";
+  const urls = isHttp
+    ? [`assets/classics/${work.file}`, `${GH_BASE}${work.file}`]
+    : [`${GH_BASE}${work.file}`, `assets/classics/${work.file}`];
+
+  for (const u of urls) {
+    try {
+      const img = await loadImageUrl(u, u.startsWith("http") || isHttp);
+      state.imgCache.set(work.id, img);
+      return img;
+    } catch {}
+  }
+  return null;
+}
+
+function drawFittedImage(ctx, img, W, H, bgHex = "#f5efe2") {
+  ctx.fillStyle = bgHex;
+  ctx.fillRect(0, 0, W, H);
+  if (!img) return { dx: 0, dy: 0, dw: W, dh: H };
+  const scale = Math.min((W - 16) / img.naturalWidth, (H - 16) / img.naturalHeight);
+  const dw = Math.round(img.naturalWidth * scale);
+  const dh = Math.round(img.naturalHeight * scale);
+  const dx = Math.round((W - dw) / 2);
+  const dy = Math.round((H - dh) / 2);
+  ctx.drawImage(img, dx, dy, dw, dh);
+  return { dx, dy, dw, dh };
+}
+
+/* ============================================================================
+   REAL PIXEL-LEVEL SOBEL & GRADIENT ANALYZER + 7 ARTISTIC BRUSH ENGINES
+   ============================================================================ */
+function analyzeSourcePixels(img, W, H, genome) {
+  const off = document.createElement("canvas");
+  off.width = W; off.height = H;
+  const octx = off.getContext("2d", { willReadFrequently: true });
+  const box = drawFittedImage(octx, img, W, H, "#f5efe2");
+
+  // Apply surreal pixel warp / mirror ONLY when ANCHORS Lock is OFF!
+  let raw;
+  try {
+    raw = octx.getImageData(0, 0, W, H);
+  } catch {
+    return null; // tainted fallback
   }
 
-  if (fillCol) {
-    ctx.beginPath();
-    wPts.forEach(([x, y], i) => i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y));
-    ctx.closePath();
-    ctx.globalAlpha = genome.brush === "wash" ? 0.34 : genome.brush === "cubist" ? 0.78 : 0.88;
-    ctx.fillStyle = fillCol;
-    ctx.fill();
-    ctx.globalAlpha = 1;
+  const src = raw.data;
+  const data = new Uint8ClampedArray(src.length);
+
+  if (!genome.anchorLock) {
+    const waveAmp = 7 + genome.brushExpr * 16;
+    const freq = 0.025 + (genome.seed % 10) * 0.002;
+    const mirror = genome.mirror;
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        let sx = x + Math.sin(y * freq + genome.seed) * waveAmp;
+        let sy = y + Math.cos(x * freq + genome.seed * 0.5) * waveAmp;
+        if (mirror && sx > W / 2) sx = W - sx;
+        sx = Math.max(0, Math.min(W - 1, Math.round(sx)));
+        sy = Math.max(0, Math.min(H - 1, Math.round(sy)));
+        const di = (y * W + x) * 4;
+        const si = (sy * W + sx) * 4;
+        data[di] = src[si]; data[di+1] = src[si+1]; data[di+2] = src[si+2]; data[di+3] = 255;
+      }
+    }
+  } else {
+    data.set(src);
   }
 
-  // Brush-specific rendering
-  const passes = genome.brush === "charcoal" ? 3 : genome.brush === "impasto" ? 2 : 1;
-  for (let p = 0; p < passes; p++) {
-    ctx.beginPath();
-    wPts.forEach(([x, y], i) => {
-      const ox = p === 0 ? 0 : (rand() - 0.5) * 4;
-      const oy = p === 0 ? 0 : (rand() - 0.5) * 4;
-      if (i === 0) ctx.moveTo(x + ox, y + oy);
-      else ctx.lineTo(x + ox, y + oy);
-    });
-    ctx.strokeStyle = color;
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
-    ctx.lineWidth = genome.brush === "impasto" ? lw * 1.9 : genome.brush === "woodblock" ? lw * 1.35 : lw;
-    ctx.globalAlpha = genome.brush === "charcoal" ? 0.48 : genome.brush === "wash" ? 0.65 : 0.94;
-    if (genome.brush === "impasto") ctx.setLineDash([10, 5]);
-    else ctx.setLineDash([]);
-    ctx.stroke();
+  // Compute luminance, Sobel edges, and local tangent orientation
+  const lum = new Float32Array(W * H);
+  const edge = new Float32Array(W * H);
+  const angle = new Float32Array(W * H);
+  for (let i = 0; i < W * H; i++) {
+    lum[i] = (0.299 * data[i*4] + 0.587 * data[i*4+1] + 0.114 * data[i*4+2]) / 255;
   }
-
-  // Crosshatch overlay for Renaissance ink
-  if (genome.brush === "hatch" && wPts.length >= 3 && rand() < genome.density) {
-    ctx.strokeStyle = color;
-    ctx.globalAlpha = 0.22;
-    ctx.lineWidth = 0.9;
-    ctx.setLineDash([]);
-    for (let i = 0; i < wPts.length - 1; i += 2) {
-      const [x, y] = wPts[i];
-      ctx.beginPath();
-      ctx.moveTo(x - 6, y - 4);
-      ctx.lineTo(x + 6, y + 4);
-      ctx.stroke();
+  for (let y = 1; y < H - 1; y++) {
+    for (let x = 1; x < W - 1; x++) {
+      const i = y * W + x;
+      const gx = -lum[i-W-1] + lum[i-W+1] - 2*lum[i-1] + 2*lum[i+1] - lum[i+W-1] + lum[i+W+1];
+      const gy = -lum[i-W-1] - 2*lum[i-W] - lum[i-W+1] + lum[i+W-1] + 2*lum[i+W] + lum[i+W+1];
+      edge[i] = Math.min(1, Math.hypot(gx, gy) * 1.45);
+      angle[i] = Math.atan2(gy, gx) + Math.PI / 2; // tangent along contour!
     }
   }
-  ctx.restore();
+  return { data, lum, edge, angle, box };
 }
 
-function circlePts(cx, cy, r, steps = 48) {
-  const pts = [];
-  for (let i = 0; i <= steps; i++) {
-    const a = (i / steps) * Math.PI * 2;
-    pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]);
-  }
-  return pts;
-}
-
-function renderArtwork(canvas, workId, genome, progress = 1.0) {
+function renderPixelVariation(canvas, img, genome) {
   const ctx = canvas.getContext("2d");
   const W = canvas.width, H = canvas.height;
-  const rand = mulberry32(genome.seed || 42);
-  const pal = genome.palette;
+  const rand = mulberry32(genome.seed || 77);
+  const palRGBs = genome.palette.map(hexToRgb);
+  const mixAmt = Math.min(1, genome.colorShift * 0.92 + 0.08);
+  const analysis = analyzeSourcePixels(img, W, H, genome);
 
-  // 1. Background canvas texture
-  const grad = ctx.createLinearGradient(0, 0, W, H);
-  grad.addColorStop(0, pal[0]);
-  grad.addColorStop(1, genome.glow ? "#020617" : pal[0]);
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, W, H);
+  // Graceful fallback if opened offline via file:// without CORS
+  if (!analysis) {
+    ctx.save();
+    ctx.filter = genome.engine === "neon" ? "invert(1) hue-rotate(180deg) contrast(1.6) saturate(2)"
+      : genome.engine === "hatch" ? "sepia(0.85) contrast(1.45)"
+      : genome.engine === "charcoal" ? "grayscale(1) contrast(1.7)"
+      : "saturate(1.7) contrast(1.25)";
+    drawFittedImage(ctx, img, W, H, genome.palette[0]);
+    ctx.restore();
+    return;
+  }
 
-  // Subtle paper grain / watercolor wash / blueprint grid
-  if (genome.ornament === "grid" || genome.brush === "neon") {
-    ctx.strokeStyle = "rgba(56,189,248,0.12)";
+  const { data, lum, edge, angle, box } = analysis;
+  const eng = genome.engine;
+
+  if (eng === "impasto") {
+    // 1. VAN GOGH SWIRLING IMPASTO OIL (real contour-following brush strokes!)
+    ctx.fillStyle = genome.palette[0];
+    ctx.fillRect(0, 0, W, H);
+
+    // Base underpainting wash
+    const outImg = ctx.createImageData(W, H);
+    for (let i = 0; i < W * H; i++) {
+      const [nr, ng, nb] = mapPaletteColor(data[i*4], data[i*4+1], data[i*4+2], lum[i], palRGBs, mixAmt * 0.85);
+      outImg.data[i*4] = nr; outImg.data[i*4+1] = ng; outImg.data[i*4+2] = nb; outImg.data[i*4+3] = 255;
+    }
+    ctx.putImageData(outImg, 0, 0);
+
+    // 3,600 adaptive directional impasto dabs: broad in open areas, crisp & fine on anatomical edges!
+    const count = 2800 + Math.round(genome.brushExpr * 1800);
+    const lenBase = 7 + genome.brushExpr * 12;
+    const widBase = 2.2 + genome.brushExpr * 3.0;
+    ctx.lineCap = "round";
+    for (let k = 0; k < count; k++) {
+      const x = box.dx + Math.floor(rand() * box.dw);
+      const y = box.dy + Math.floor(rand() * box.dh);
+      const i = y * W + x;
+      const e = edge[i];
+      const [r, g, b] = mapPaletteColor(data[i*4], data[i*4+1], data[i*4+2], lum[i], palRGBs, mixAmt);
+      const a = angle[i] + Math.sin(x * 0.02 + y * 0.02) * (e > 0.2 ? 0.12 : 0.42);
+      const detailScale = e > 0.18 ? 0.42 : 1.0;
+      const len = lenBase * detailScale * (0.65 + rand() * 0.65);
+      ctx.strokeStyle = `rgba(${r},${g},${b},${e > 0.18 ? 0.92 : 0.80})`;
+      ctx.lineWidth = Math.max(1.1, widBase * detailScale * (0.7 + rand() * 0.5));
+      ctx.beginPath();
+      ctx.moveTo(x - Math.cos(a) * len * 0.5, y - Math.sin(a) * len * 0.5);
+      ctx.quadraticCurveTo(x + Math.sin(a) * 2.5 * detailScale, y - Math.cos(a) * 2.5 * detailScale, x + Math.cos(a) * len * 0.5, y + Math.sin(a) * len * 0.5);
+      ctx.stroke();
+    }
+    // Crisp dark-ink contour reinforcement so fine faces, limbs & lines stay unmistakably vivid!
+    if (genome.edgeEmph > 0.05) {
+      const cur = ctx.getImageData(0, 0, W, H);
+      const ink = palRGBs[0] || [15, 23, 42];
+      for (let i = 0; i < W * H; i++) {
+        if (edge[i] > 0.16) {
+          const t = Math.min(0.85, (edge[i] - 0.16) * 2.2 * genome.edgeEmph);
+          cur.data[i*4]   = Math.round(cur.data[i*4]   * (1 - t) + ink[0] * t);
+          cur.data[i*4+1] = Math.round(cur.data[i*4+1] * (1 - t) + ink[1] * t);
+          cur.data[i*4+2] = Math.round(cur.data[i*4+2] * (1 - t) + ink[2] * t);
+        }
+      }
+      ctx.putImageData(cur, 0, 0);
+    }
+  } else if (eng === "hatch" || eng === "charcoal") {
+    // 2. RENAISSANCE INK ENGRAVING / SANGUINE CHARCOAL CHIAROSCURO
+    const paperCol = eng === "hatch" ? "#f4e8cf" : "#ede4d6";
+    const inkDark = eng === "hatch" ? "#26160b" : "#18181b";
+    const inkMid  = eng === "hatch" ? "#6d4020" : "#9a3412";
+    ctx.fillStyle = paperCol;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle paper grain
+    ctx.fillStyle = "rgba(120,90,50,0.05)";
+    for (let p = 0; p < 1200; p++) ctx.fillRect(rand() * W, rand() * H, 2, 2);
+
+    // Soft tinted tone underlayer
+    const tone = ctx.createImageData(W, H);
+    const baseRGB = hexToRgb(paperCol);
+    const inkRGB = hexToRgb(inkMid);
+    for (let i = 0; i < W * H; i++) {
+      const darkness = 1 - lum[i];
+      const eBoost = edge[i] * genome.edgeEmph * 0.85;
+      const t = Math.min(1, darkness * 0.55 + eBoost);
+      tone.data[i*4]   = Math.round(baseRGB[0] * (1 - t) + inkRGB[0] * t);
+      tone.data[i*4+1] = Math.round(baseRGB[1] * (1 - t) + inkRGB[1] * t);
+      tone.data[i*4+2] = Math.round(baseRGB[2] * (1 - t) + inkRGB[2] * t);
+      tone.data[i*4+3] = 255;
+    }
+    ctx.putImageData(tone, 0, 0);
+
+    // Real luminance-driven crosshatching strokes!
+    const step = Math.max(5, Math.round(10 - genome.brushExpr * 4));
+    ctx.lineCap = "round";
+    for (let y = box.dy; y < box.dy + box.dh; y += step) {
+      for (let x = box.dx; x < box.dx + box.dw; x += step) {
+        const i = y * W + x;
+        const dark = 1 - lum[i];
+        const e = edge[i];
+        if (dark > 0.28 || e > 0.22) {
+          ctx.strokeStyle = dark > 0.62 ? inkDark : inkMid;
+          ctx.globalAlpha = Math.min(0.88, 0.22 + dark * 0.5 + e * 0.4);
+          ctx.lineWidth = eng === "charcoal" ? 1.8 : 1.05;
+          // Hatch 1 (45 deg)
+          ctx.beginPath();
+          ctx.moveTo(x - step*0.6, y - step*0.5);
+          ctx.lineTo(x + step*0.6, y + step*0.5);
+          ctx.stroke();
+          // Crosshatch 2 in deeper shadows
+          if (dark > 0.52) {
+            ctx.beginPath();
+            ctx.moveTo(x + step*0.55, y - step*0.55);
+            ctx.lineTo(x - step*0.55, y + step*0.55);
+            ctx.stroke();
+          }
+        }
+      }
+    }
+    ctx.globalAlpha = 1;
+  } else if (eng === "woodblock") {
+    // 3. JAPANESE UKIYO-E WOODBLOCK PRINT (5-plate color quantization + sumi ink contours!)
+    const out = ctx.createImageData(W, H);
+    const ink = [20, 26, 38];
+    const edgeThresh = Math.max(0.16, 0.42 - genome.edgeEmph * 0.25);
+    for (let i = 0; i < W * H; i++) {
+      // Quantize luminance into 5 crisp woodblock tonal bands
+      const qLum = Math.round(lum[i] * 4) / 4;
+      let [r, g, b] = mapPaletteColor(data[i*4], data[i*4+1], data[i*4+2], qLum, palRGBs, mixAmt);
+      if (edge[i] > edgeThresh) {
+        const k = Math.min(1, (edge[i] - edgeThresh) * 3.2);
+        r = Math.round(r * (1 - k) + ink[0] * k);
+        g = Math.round(g * (1 - k) + ink[1] * k);
+        b = Math.round(b * (1 - k) + ink[2] * k);
+      }
+      out.data[i*4] = r; out.data[i*4+1] = g; out.data[i*4+2] = b; out.data[i*4+3] = 255;
+    }
+    ctx.putImageData(out, 0, 0);
+  } else if (eng === "cubist") {
+    // 4. CUBIST / STAINED-GLASS TRIANGULAR MOSAIC (real artwork colors in sharp facets!)
+    ctx.fillStyle = "#18181b";
+    ctx.fillRect(0, 0, W, H);
+    const cell = Math.max(12, Math.round(14 + genome.brushExpr * 18));
+    const cols = Math.ceil(W / cell) + 1;
+    const rows = Math.ceil(H / cell) + 1;
+    const pts = [];
+    for (let r = 0; r <= rows; r++) {
+      pts[r] = [];
+      for (let c = 0; c <= cols; c++) {
+        const jx = (c === 0 || c === cols) ? 0 : (rand() - 0.5) * cell * 0.72;
+        const jy = (r === 0 || r === rows) ? 0 : (rand() - 0.5) * cell * 0.72;
+        pts[r][c] = [Math.max(0, Math.min(W - 1, c * cell + jx)), Math.max(0, Math.min(H - 1, r * cell + jy))];
+      }
+    }
+    const drawTri = (p1, p2, p3) => {
+      const cx = Math.max(0, Math.min(W - 1, Math.round((p1[0] + p2[0] + p3[0]) / 3)));
+      const cy = Math.max(0, Math.min(H - 1, Math.round((p1[1] + p2[1] + p3[1]) / 3)));
+      const i = cy * W + cx;
+      const [rr, gg, bb] = mapPaletteColor(data[i*4], data[i*4+1], data[i*4+2], lum[i], palRGBs, mixAmt * 0.72);
+      ctx.fillStyle = `rgb(${rr},${gg},${bb})`;
+      ctx.strokeStyle = `rgba(15,23,42,${0.25 + genome.edgeEmph * 0.55})`;
+      ctx.lineWidth = 0.8 + genome.edgeEmph * 1.1;
+      ctx.beginPath();
+      ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.lineTo(p3[0], p3[1]);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    };
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        drawTri(pts[r][c], pts[r][c+1], pts[r+1][c]);
+        drawTri(pts[r][c+1], pts[r+1][c+1], pts[r+1][c]);
+      }
+    }
+  } else if (eng === "watercolor") {
+    // 5. POINTILLIST & WATERCOLOR WASH
+    ctx.fillStyle = "#fbf8f3";
+    ctx.fillRect(0, 0, W, H);
+    const dabs = 4200 + Math.round(genome.brushExpr * 2200);
+    const maxR = 4 + genome.brushExpr * 10;
+    for (let k = 0; k < dabs; k++) {
+      const x = box.dx + Math.floor(rand() * box.dw);
+      const y = box.dy + Math.floor(rand() * box.dh);
+      const i = y * W + x;
+      const [r, g, b] = mapPaletteColor(data[i*4], data[i*4+1], data[i*4+2], lum[i], palRGBs, mixAmt * 0.65);
+      const rad = (edge[i] > 0.25 ? 2.4 : maxR) * (0.45 + rand() * 0.75);
+      ctx.fillStyle = `rgba(${r},${g},${b},${0.35 + edge[i] * 0.45})`;
+      ctx.beginPath();
+      ctx.arc(x, y, rad, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else {
+    // 6. BIOLUMINESCENT NEON EDGE BLUEPRINT (crisp glowing edges extracted from actual drawing!)
+    ctx.fillStyle = "#060b18";
+    ctx.fillRect(0, 0, W, H);
+    // Faint blueprint grid
+    ctx.strokeStyle = "rgba(56,189,248,0.09)";
     ctx.lineWidth = 1;
     for (let g = 0; g <= W; g += 26) {
       ctx.beginPath(); ctx.moveTo(g, 0); ctx.lineTo(g, H); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(0, g); ctx.lineTo(W, g); ctx.stroke();
     }
-  } else if (genome.brush === "wash") {
-    for (let i = 0; i < 6; i++) {
-      ctx.fillStyle = pal[1 + (i % (pal.length - 1))];
-      ctx.globalAlpha = 0.08;
-      ctx.beginPath();
-      ctx.arc(rand() * W, rand() * H, 65 + rand() * 110, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-  } else if (genome.brush === "hatch" || genome.brush === "charcoal") {
-    ctx.fillStyle = "rgba(120,90,50,0.045)";
-    for (let i = 0; i < 420 * genome.density; i++) {
-      ctx.fillRect(rand() * W, rand() * H, 2, 2);
-    }
-  }
-
-  // Optional Cubist background shards
-  if (genome.facets > 0) {
-    for (let f = 0; f < genome.facets; f++) {
-      const fx = 60 + rand() * 400, fy = 60 + rand() * 400;
-      const s = 35 + rand() * 85;
-      ctx.fillStyle = pal[1 + (f % (pal.length - 1))];
-      ctx.globalAlpha = 0.16;
-      ctx.beginPath();
-      ctx.moveTo(fx, fy);
-      ctx.lineTo(fx + (rand() - 0.5) * s * 2, fy + (rand() - 0.5) * s * 2);
-      ctx.lineTo(fx + (rand() - 0.5) * s * 2, fy + (rand() - 0.5) * s * 2);
-      ctx.closePath();
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-  }
-
-  // Build ordered list of draw commands for stroke-by-stroke replay!
-  const cmds = [];
-  const push = (pts, col, lw = 2.4, fill = null) => cmds.push({ pts, col, lw, fill });
-
-  if (workId === "vitruvian") {
-    // Golden Circle + Square + Proportion grid + Vitruvian Figure (2 arm/leg stances)
-    push(circlePts(260, 258, 192, 64), pal[2], 2.2);
-    push([[98, 108], [422, 108], [422, 432], [98, 432], [98, 108]], pal[2], 2.2);
-    push([[98, 258], [422, 258]], pal[3], 1.1);
-    push([[260, 66], [260, 450]], pal[3], 1.1);
-    // Head + torso
-    push(circlePts(260, 142, 24, 28), pal[1], 3.0, genome.brush === "cubist" ? pal[3] : null);
-    push([[260, 166], [260, 282]], pal[1], 4.2);
-    push([[224, 186], [296, 186], [282, 282], [238, 282], [224, 186]], pal[1], 2.6, pal[3]);
-    // Horizontal arms + Raised diagonal arms
-    push([[104, 186], [416, 186]], pal[1], 3.2);
-    push([[116, 134], [224, 186]], pal[2], 2.5);
-    push([[404, 134], [296, 186]], pal[2], 2.5);
-    // Straight legs + Spread diagonal legs
-    push([[244, 282], [244, 428]], pal[1], 3.4);
-    push([[276, 282], [276, 428]], pal[1], 3.4);
-    push([[244, 282], [176, 418]], pal[2], 2.5);
-    push([[276, 282], [344, 418]], pal[2], 2.5);
-  } else if (workId === "wave") {
-    // Sun / Horizon + Mount Fuji + Towering Great Wave + Foam Claws + Boat
-    push(circlePts(395, 128, 36, 32), pal[4], 2.0, pal[4]);
-    push([[280, 385], [358, 282], [435, 385]], pal[1], 2.8, pal[1]);
-    push([[332, 316], [358, 282], [384, 316], [368, 310], [358, 320], [346, 310]], pal[3], 2.0, pal[3]);
-    // Main Wave Curve
-    const waveOuter = [[20,465],[65,300],[125,185],[205,128],[285,126],[330,152],[302,190],[250,192],[214,235],[228,315],[315,375],[498,370],[498,495],[20,495]];
-    push(waveOuter, pal[1], 3.4, pal[2]);
-    // Inner wave striations
-    for (let s = 0; s < 5; s++) {
-      const dy = s * 22;
-      push([[40, 440 - dy], [115, 290 - dy*0.6], [190, 190 - dy*0.3], [260, 175 - dy*0.2]], pal[3], 2.0);
-    }
-    // Foam claws at crest
-    for (let c = 0; c < 6; c++) {
-      const cx = 230 + c * 22, cy = 128 + (c % 2) * 14;
-      push([[cx, cy], [cx + 18, cy + 20], [cx + 6, cy + 32]], pal[3], 2.6, pal[3]);
-    }
-    // Lower foreground wave + fishing boat
-    push([[18, 432], [140, 365], [275, 435], [405, 395], [502, 445], [502, 502], [18, 502]], pal[1], 3.0, pal[1]);
-    push([[195, 342], [292, 328], [274, 352], [212, 356]], pal[4], 2.8, pal[4]);
-  } else if (workId === "starry") {
-    // Rolling hills + village + towering cypress + swirling night sky + glowing moon & stars
-    push([[10, 420], [130, 370], [270, 405], [410, 355], [510, 395], [510, 510], [10, 510]], pal[1], 2.6, pal[1]);
-    // Village steeple & cottages
-    push([[268, 415], [276, 330], [284, 415]], pal[4], 2.4, pal[4]);
-    push([[215, 418], [215, 456], [255, 456], [255, 418]], pal[3], 2.0, pal[1]);
-    push([[302, 415], [302, 458], [348, 458], [348, 415]], pal[3], 2.0, pal[1]);
-    // Iconic Swirling Sky Ribbons
-    for (let r = 0; r < 4; r++) {
-      const pts = [];
-      for (let t = 0; t <= 42; t++) {
-        const x = 60 + t * 9.5;
-        const y = 185 + r * 20 + Math.sin(t * 0.35 + r) * 34;
-        pts.push([x, y]);
+    const out = ctx.getImageData(0, 0, W, H);
+    const c1 = palRGBs[1] || [34, 211, 238];
+    const c2 = palRGBs[3] || [244, 63, 94];
+    const c3 = palRGBs[4] || [250, 204, 21];
+    for (let i = 0; i < W * H; i++) {
+      const e = Math.pow(edge[i], 0.85) * (0.7 + genome.edgeEmph * 1.15);
+      if (e > 0.08) {
+        const t = Math.min(1, e);
+        const mixCol = lum[i] > 0.62 ? c3 : lum[i] > 0.35 ? c1 : c2;
+        out.data[i*4]   = Math.min(255, Math.round(out.data[i*4]   * (1 - t) + mixCol[0] * t * 1.15));
+        out.data[i*4+1] = Math.min(255, Math.round(out.data[i*4+1] * (1 - t) + mixCol[1] * t * 1.15));
+        out.data[i*4+2] = Math.min(255, Math.round(out.data[i*4+2] * (1 - t) + mixCol[2] * t * 1.15));
       }
-      push(pts, r % 2 === 0 ? pal[3] : pal[2], 3.2);
     }
-    // Spiral vortex center
-    const sp = [];
-    for (let a = 0; a < 18; a += 0.35) {
-      const rad = 4 + a * 3.4;
-      sp.push([250 + Math.cos(a) * rad, 175 + Math.sin(a) * rad]);
-    }
-    push(sp, pal[2], 3.2);
-    // Crescent Moon + Halos
-    push(circlePts(432, 102, 34, 32), pal[2], 3.0, pal[2]);
-    push(circlePts(432, 102, 54, 32), pal[3], 2.0);
-    // Glowing stars
-    [[105,92,16],[195,78,12],[318,95,14],[150,152,10]].forEach(([sx,sy,sr]) => {
-      push(circlePts(sx, sy, sr, 20), pal[2], 2.2, pal[2]);
-      push(circlePts(sx, sy, sr + 12, 24), pal[3], 1.5);
-    });
-    // Towering dark flame cypress left foreground
-    push([[84,508],[72,390],[92,275],[108,165],[124,95],[138,175],[152,295],[146,415],[156,508]], pal[4], 3.4, pal[4]);
-  } else if (workId === "dove") {
-    // Picasso Continuous Single-Line Dove + Olive Branch
-    const dove = [
-      [115,340],[170,295],[225,268],[280,220],[342,152],[372,175],[335,235],[390,192],[416,216],[348,278],
-      [395,295],[342,332],[288,358],[220,368],[162,350],[126,310],[108,262],[124,225],[158,220],[182,248],[172,285]
-    ];
-    push(dove, pal[1], 3.8);
-    // Tail feathers
-    push([[288,358],[352,412],[386,396],[342,332]], pal[2], 3.0);
-    // Eye + Beak
-    push(circlePts(136, 245, 5, 12), pal[1], 2.6, pal[1]);
-    push([[108,258],[82,268],[110,276]], pal[1], 2.6);
-    // Olive branch in beak
-    push([[92,268],[56,310],[42,362]], pal[3], 2.6);
-    [[72,292,50,282],[62,315,82,324],[52,338,34,332]].forEach(([x1,y1,x2,y2]) => {
-      push([[x1,y1],[x2,y2],[x1-6,y1+14]], pal[3], 2.2, pal[3]);
-    });
-  } else if (workId === "escher") {
-    // Penrose Impossible Staircase Isometric Loop
-    const outer = [[260,72],[446,176],[446,348],[260,452],[74,348],[74,176],[260,72]];
-    push(outer, pal[1], 3.2, pal[3]);
-    const inner = [[260,156],[372,218],[372,306],[260,368],[148,306],[148,218],[260,156]];
-    push(inner, pal[1], 2.8, pal[0]);
-    // 16 rising isometric stairs around all 4 sides
-    for (let i = 0; i < 6; i++) {
-      const t = i / 6;
-      const sx = 260 + t * 150, sy = 96 + t * 88;
-      push([[sx, sy], [sx + 26, sy + 14], [sx + 26, sy + 32], [sx, sy + 18]], pal[1], 2.2, pal[2]);
-      const sx2 = 415 - t * 150, sy2 = 240 + t * 88;
-      push([[sx2, sy2], [sx2 - 26, sy2 + 14], [sx2 - 26, sy2 + 32], [sx2, sy2 + 18]], pal[1], 2.2, pal[4]);
-      const sx3 = 260 - t * 150, sy3 = 408 - t * 88;
-      push([[sx3, sy3], [sx3 - 26, sy3 - 14], [sx3 - 26, sy3 + 6], [sx3, sy3 + 20]], pal[1], 2.2, pal[2]);
-      const sx4 = 105 + t * 150, sy4 = 250 - t * 88;
-      push([[sx4, sy4], [sx4 + 26, sy4 - 14], [sx4 + 26, sy4 + 6], [sx4, sy4 + 20]], pal[1], 2.2, pal[4]);
-    }
-  } else if (workId === "mondrian") {
-    // Mondrian Golden Orthogonal Planes
-    push([[180,32],[488,32],[488,328],[180,328]], pal[1], 4.5, pal[2]);
-    push([[32,328],[180,328],[180,488],[32,488]], pal[1], 4.5, pal[3]);
-    push([[420,408],[488,408],[488,488],[420,488]], pal[1], 4.5, pal[4]);
-    push([[32,32],[180,32],[180,192],[32,192]], pal[1], 4.5, pal[0]);
-    push([[32,192],[180,192],[180,328],[32,328]], pal[1], 4.5, pal[0]);
-    push([[180,328],[420,328],[420,488],[180,488]], pal[1], 4.5, pal[0]);
-    push([[420,328],[488,328],[488,408],[420,408]], pal[1], 4.5, pal[0]);
-    // Thick black structural mullions
-    [[180,26,180,494],[420,328,420,494],[26,328,494,328],[26,192,180,192],[420,408,494,408]].forEach(([x1,y1,x2,y2]) => {
-      push([[x1,y1],[x2,y2]], pal[1], 8.0);
-    });
-  } else if (workId === "durer") {
-    // Melencolia I Truncated Rhombohedron + Sphere + Compass + Magic Square
-    push([[260,88],[384,158],[356,312],[226,368],[124,274],[152,146],[260,88]], pal[1], 3.2, pal[3]);
-    push([[260,88],[242,226],[384,158]], pal[1], 2.4, pal[2]);
-    push([[242,226],[226,368],[124,274],[242,226]], pal[1], 2.4);
-    push([[242,226],[356,312]], pal[1], 2.4);
-    // Stone sphere + Compass
-    push(circlePts(112, 404, 52, 36), pal[1], 2.8, pal[2]);
-    push([[365,375],[406,465],[448,375]], pal[4], 3.2);
-    // 4x4 Magic Square frame upper right
-    push([[392,52],[480,52],[480,140],[392,140],[392,52]], pal[1], 2.2);
-    for (let k = 1; k < 4; k++) {
-      push([[392 + k*22, 52], [392 + k*22, 140]], pal[1], 1.2);
-      push([[392, 52 + k*22], [480, 52 + k*22]], pal[1], 1.2);
-    }
-  } else {
-    // Klimt Tree of Life Spirals + Golden Mosaic
-    push([[230,492],[242,350],[246,245],[274,245],[278,350],[290,492]], pal[1], 3.6, pal[2]);
-    const spiral = (cx, cy, r0, dir, turns) => {
-      const pts = [];
-      for (let a = 0; a <= turns * Math.PI * 2; a += 0.22) {
-        const rad = r0 * (1 - a / (turns * Math.PI * 2.15));
-        pts.push([cx + Math.cos(a * dir) * rad, cy + Math.sin(a * dir) * rad]);
-      }
-      return pts;
-    };
-    push([[246,255],[152,218],[98,165]], pal[1], 4.0);
-    push(spiral(115, 165, 58, 1, 2.2), pal[2], 3.4);
-    push([[274,255],[368,218],[422,165]], pal[1], 4.0);
-    push(spiral(405, 165, 58, -1, 2.2), pal[2], 3.4);
-    push([[260,245],[260,115]], pal[1], 3.8);
-    push(spiral(260, 108, 52, 1, 2.3), pal[2], 3.4);
-    push(spiral(155, 310, 48, -1, 2.0), pal[2], 3.0);
-    push(spiral(365, 310, 48, 1, 2.0), pal[2], 3.0);
-    // Decorative Klimt eyes / mosaic circles
-    [[115,165],[405,165],[260,108],[155,310],[365,310],[260,340],[260,410]].forEach(([ex,ey], i) => {
-      push(circlePts(ex, ey, 11 + (i % 2) * 4, 20), pal[3], 2.2, i % 2 === 0 ? pal[4] : pal[3]);
-    });
-  }
-
-  // Execute commands up to progress (for animated stroke replay!)
-  const maxCmd = Math.max(1, Math.ceil(cmds.length * progress));
-  const sym = genome.anchorLock ? 1 : (genome.symmetry || 1);
-
-  for (let s = 0; s < sym; s++) {
-    ctx.save();
-    if (sym > 1) {
-      ctx.translate(W / 2, H / 2);
-      ctx.rotate((s * Math.PI * 2) / sym);
-      ctx.scale(0.82, 0.82);
-      ctx.translate(-W / 2, -H / 2);
-    }
-    for (let i = 0; i < maxCmd; i++) {
-      const c = cmds[i];
-      drawStyledPath(ctx, c.pts, c.col, c.lw, genome, rand, c.fill);
-    }
-    ctx.restore();
-  }
-
-  // Decorative finishing ornaments (stars, petals, gold dust)
-  if (progress >= 0.85) {
-    const count = Math.round(18 * genome.density);
-    for (let i = 0; i < count; i++) {
-      const ox = 25 + rand() * (W - 50), oy = 25 + rand() * (H - 50);
-      ctx.fillStyle = pal[2 + (i % (pal.length - 2))];
-      ctx.globalAlpha = genome.glow ? 0.85 : 0.45;
-      ctx.beginPath();
-      ctx.arc(ox, oy, 1.5 + rand() * 3.5, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
+    ctx.putImageData(out, 0, 0);
   }
 }
 
@@ -894,8 +919,8 @@ async function callArtistLLM(sysPrompt, userPrompt) {
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
         body: JSON.stringify({
           model: $("#groq-model").value,
-          temperature: Math.min(1.2, 0.4 + state.chaos * 0.8),
-          max_tokens: 220,
+          temperature: Math.min(1.2, 0.45 + state.colorShift * 0.7),
+          max_tokens: 210,
           messages: [{ role: "system", content: sysPrompt }, { role: "user", content: userPrompt }]
         })
       });
@@ -907,8 +932,8 @@ async function callArtistLLM(sysPrompt, userPrompt) {
   if (state.engine === "webllm" && state.webllmEngine) {
     try {
       const r = await state.webllmEngine.chat.completions.create({
-        temperature: Math.min(1.2, 0.4 + state.chaos * 0.8),
-        max_tokens: 200,
+        temperature: Math.min(1.2, 0.45 + state.colorShift * 0.7),
+        max_tokens: 190,
         messages: [{ role: "system", content: sysPrompt }, { role: "user", content: userPrompt }]
       });
       return r.choices?.[0]?.message?.content?.trim() || null;
@@ -917,82 +942,70 @@ async function callArtistLLM(sysPrompt, userPrompt) {
   return null;
 }
 
-function parseArtistGenome(raw, fallbackGenome) {
+function parseArtistGenome(raw, base) {
   if (!raw) return null;
-  const g = { ...fallbackGenome, palette: [...fallbackGenome.palette] };
+  const g = { ...base, palette: [...base.palette] };
   const hexes = raw.match(/#[0-9a-fA-F]{6}\b/g);
   if (hexes && hexes.length >= 4) g.palette = hexes.slice(0, 5);
-
-  const bMatch = raw.match(/BRUSH\s*:\s*(hatch|impasto|woodblock|cubist|wash|neon|charcoal)/i);
-  if (bMatch) g.brush = bMatch[1].toLowerCase();
-
-  const swMatch = raw.match(/SWIRL\s*:\s*(\d+(?:\.\d+)?)/i);
-  if (swMatch) g.swirl = Math.min(1.0, Math.max(0, parseFloat(swMatch[1])));
-
-  const symMatch = raw.match(/SYMMETRY\s*:\s*([1-4])/i);
-  if (symMatch) g.symmetry = parseInt(symMatch[1], 10);
-
-  const fMatch = raw.match(/FACETS\s*:\s*(\d+)/i);
-  if (fMatch) g.facets = Math.min(24, parseInt(fMatch[1], 10));
-
-  const noteMatch = raw.match(/NOTE\s*:\s*(.+)/i);
-  if (noteMatch) g.curatorNote = noteMatch[1].trim();
+  const eMatch = raw.match(/ENGINE\s*:\s*(impasto|hatch|woodblock|cubist|watercolor|neon|charcoal)/i);
+  if (eMatch) g.engine = eMatch[1].toLowerCase();
+  const nMatch = raw.match(/NOTE\s*:\s*(.+)/i);
+  if (nMatch) g.curatorNote = nMatch[1].trim();
   return g;
 }
 
 /* ============================================================================
-   VARIATION GENERATION + ANIMATED REPLAY
+   MAIN GENERATION WORKFLOW
    ============================================================================ */
-async function generateVariation(parentGenome = null, instantRender = false) {
+async function generateVariation(parentGenome = null) {
   const btn = $("#btn-generate");
   btn.disabled = true;
-  btn.textContent = "⏳ Directing variation…";
+  btn.textContent = "⏳ Rendering variation…";
+
+  const img = state.customImg || await loadMasterworkImage(state.work);
+  state.activeImg = img;
+  const workTitle = state.customImg ? state.customName : state.work.name;
+  const workArtist = state.customImg ? "Your Uploaded Drawing" : state.work.artist;
+
+  // Draw authentic original on left canvas
+  $("#orig-head").textContent = `ORIGINAL · ${workTitle}`;
+  drawFittedImage($("#cv-orig").getContext("2d"), img, 520, 520, "#f5efe2");
 
   const styleKey = $("#style-select").value;
   const preset = STYLE_PRESETS[styleKey];
   const twist = $("#custom-twist").value.trim();
   const genNum = parentGenome ? parentGenome.gen + 1 : 1;
 
-  // Base algorithmic genome blended with user sliders
   const baseGenome = {
     seed: Math.floor(Math.random() * 999999),
-    workId: state.work.id,
-    workName: state.work.name,
+    workName: workTitle,
     styleLabel: twist ? `${preset.label} · "${twist}"` : preset.label,
-    brush: parentGenome ? parentGenome.brush : preset.brush,
+    engine: parentGenome ? parentGenome.engine : preset.engine,
     palette: [...(parentGenome ? parentGenome.palette : preset.palette)],
-    swirl: +(0.5 * preset.swirl + 0.5 * state.swirl).toFixed(2),
-    chaos: +state.chaos.toFixed(2),
-    density: +state.density.toFixed(2),
-    facets: styleKey === "cubist" ? 12 + Math.round(state.chaos * 10) : (styleKey === "cyber" ? 6 : 0),
-    symmetry: state.anchorLock ? 1 : (Math.random() < 0.45 ? 2 : Math.random() < 0.35 ? 4 : 1),
-    glow: preset.glow,
-    ornament: preset.ornament,
+    colorShift: +state.colorShift.toFixed(2),
+    brushExpr: +state.brushExpr.toFixed(2),
+    edgeEmph: +state.edgeEmph.toFixed(2),
     anchorLock: state.anchorLock,
+    mirror: !state.anchorLock && Math.random() < 0.45,
     gen: genNum,
     via: "Instant Atelier",
-    curatorNote: `Reinterpreted ${state.work.name} (${state.work.artist}) with ${preset.label} brush physics${twist ? ` inspired by "${twist}"` : ""}${state.anchorLock ? " — ANCHORS preserved the iconic silhouette while free will reinvented texture & palette." : " — ANCHORS unlocked for bold surreal warping & symmetry!"}`
+    curatorNote: `Transformed the authentic "${workTitle}" (${workArtist}) through pixel-level ${preset.label} physics${twist ? ` inspired by "${twist}"` : ""}${state.anchorLock ? " — ANCHORS preserved every real anatomical contour while mutating brush & palette." : " — ANCHORS unlocked for surreal flow-field warping!"}`
   };
 
-  // Subtle palette mutation on higher chaos or Gen+1 evolution
-  if (parentGenome || state.chaos > 0.65) {
+  if (parentGenome) {
     const rot = baseGenome.palette.slice(1);
     rot.push(rot.shift());
     baseGenome.palette = [baseGenome.palette[0], ...rot];
   }
 
-  // Ask WebLLM / Groq LPU for live Art Direction!
   const sysPrompt = [
-    "You are an avant-garde art director creating a visual variation of a classic drawing.",
-    "Reply in EXACTLY these 5 short lines:",
-    "PALETTE: 5 hex colors (background first, then 4 ink/accent colors), e.g. #0b1939 #facc15 #38bdf8 #f43f5e #ffffff",
-    "BRUSH: one of hatch, impasto, woodblock, cubist, wash, neon, charcoal",
-    "SWIRL: number from 0.0 to 1.0",
-    "SYMMETRY: 1, 2, or 4",
-    "NOTE: 1 vivid sentence describing your artistic variation concept."
+    "You are an avant-garde museum art director reimagining an authentic classic drawing.",
+    "Reply in EXACTLY 3 short lines:",
+    "PALETTE: 5 hex colors (darkest to lightest mood), e.g. #0b1939 #1d4ed8 #38bdf8 #facc15 #fef3c7",
+    "ENGINE: one of impasto, hatch, woodblock, cubist, watercolor, neon, charcoal",
+    "NOTE: 1 vivid sentence explaining your artistic reinterpretation of this masterwork."
   ].join("\n");
-
-  const userPrompt = `Classic Drawing: ${state.work.name} (${state.work.artist})\nTarget Style: ${preset.label}\nCustom Twist: ${twist || "Surprise me with an original museum-worthy reinterpretation"}\nANCHORS Proportion Lock: ${state.anchorLock ? "ON (keep classic silhouette recognizable)" : "OFF (surreal geometric freedom allowed)"}`;
+  const userPrompt = `Masterwork: ${workTitle} (${workArtist})\nTarget Style: ${preset.label}\nCustom Twist: ${twist || "Original museum-worthy color & texture reinterpretation"}\nANCHORS Anatomy Lock: ${state.anchorLock ? "ON" : "OFF (surreal warp)"}`;
 
   const raw = await callArtistLLM(sysPrompt, userPrompt);
   let finalGenome = baseGenome;
@@ -1005,87 +1018,46 @@ async function generateVariation(parentGenome = null, instantRender = false) {
   }
 
   state.currentVar = finalGenome;
-  renderOriginal();
-  if (instantRender) {
-    renderArtwork($("#cv-var"), finalGenome.workId, finalGenome, 1.0);
+  renderPixelVariation($("#cv-var"), img, finalGenome);
+  renderMeta(finalGenome, workTitle, workArtist);
+
+  try {
     const thumb = $("#cv-var").toDataURL("image/png");
     state.gallery.unshift({ genome: { ...finalGenome }, thumb });
+    if (state.gallery.length > 18) state.gallery.pop();
     renderGallery();
-  } else {
-    animateVariationReplay(finalGenome, () => {
-      // Capture crisp thumbnail for Exhibition Gallery!
-      const thumb = $("#cv-var").toDataURL("image/png");
-      state.gallery.unshift({ genome: { ...finalGenome }, thumb });
-      if (state.gallery.length > 18) state.gallery.pop();
-      renderGallery();
-    });
-  }
+  } catch {}
 
-  renderMeta(finalGenome);
   btn.disabled = false;
-  btn.textContent = "✨ Create Drawing Variation";
+  btn.textContent = "✨ Create Masterwork Variation";
 }
 
-function renderOriginal() {
-  const origGenome = {
-    seed: 101,
-    brush: state.work.id === "starry" ? "impasto" : state.work.id === "wave" ? "woodblock" : "hatch",
-    palette: state.work.basePalette,
-    swirl: 0.04,
-    chaos: 0.05,
-    density: 0.65,
-    facets: 0,
-    symmetry: 1,
-    glow: false,
-    ornament: "none",
-    anchorLock: true
-  };
-  $("#orig-head").textContent = `CLASSIC STUDY · ${state.work.name}`;
-  renderArtwork($("#cv-orig"), state.work.id, origGenome, 1.0);
-}
-
-function animateVariationReplay(genome, onComplete) {
-  if (state.replayRaf) cancelAnimationFrame(state.replayRaf);
-  const start = performance.now();
-  const durMs = 680;
-  const step = now => {
-    const p = Math.min(1, (now - start) / durMs);
-    renderArtwork($("#cv-var"), genome.workId, genome, p);
-    if (p < 1) {
-      state.replayRaf = requestAnimationFrame(step);
-    } else if (onComplete) {
-      onComplete();
-    }
-  };
-  state.replayRaf = requestAnimationFrame(step);
-}
-
-function renderMeta(g) {
-  $("#active-work-chip").textContent = `${state.work.name} · ${state.work.artist.split(" · ")[0]}`;
+function renderMeta(g, workTitle, workArtist) {
+  $("#active-work-chip").textContent = `${workTitle} · ${workArtist.split(" · ")[0]}`;
   $("#var-head").textContent = `AI VARIATION (Gen ${g.gen}) · ${g.styleLabel.slice(0, 32)}`;
   $("#var-via-lbl").textContent = g.via;
   $("#curator-note").innerHTML = `<strong>🖋️ Curator Note (${esc(g.via)}):</strong> ${esc(g.curatorNote)}`;
   $("#palette-strip").innerHTML = `<span style="font-size:11px;font-weight:800;color:var(--text-muted);">PALETTE:</span>` +
     g.palette.map(c => `<span class="swatch" style="background:${c};" title="${c}"></span><span class="mono" style="font-size:10.5px;color:var(--text-muted);">${c}</span>`).join("");
 
-  // Tab 3 Genome Inspector
-  const fidelity = g.anchorLock ? Math.round(96 - g.chaos * 14 - g.swirl * 8) : Math.round(62 - g.chaos * 26 - (g.symmetry > 1 ? 12 : 0));
-  $("#genome-anchor-chip").textContent = `ANCHORS Proportion Lock: ${g.anchorLock ? "ON" : "OFF"}`;
-  $("#g-pres").textContent = `${Math.max(18, fidelity)}%`;
-  $("#g-sym").textContent = `${g.symmetry}×`;
-  $("#g-brush").textContent = g.brush;
+  const fidelity = g.anchorLock ? Math.round(98 - g.brushExpr * 10) : Math.round(58 - g.brushExpr * 22);
+  $("#genome-anchor-chip").textContent = `ANCHORS Anatomy Lock: ${g.anchorLock ? "ON" : "OFF"}`;
+  $("#g-pres").textContent = `${Math.max(24, fidelity)}%`;
+  $("#g-sym").textContent = g.anchorLock ? "Exact" : g.mirror ? "Mirror Warp" : "Flow Warp";
+  $("#g-brush").textContent = g.engine;
   $("#g-gen").textContent = `Gen ${g.gen}`;
   $("#genome-json").textContent = JSON.stringify(g, null, 2);
 }
 
 function renderWorkGrid() {
   $("#work-grid").innerHTML = MASTERWORKS.map(w => `
-    <button class="w-btn ${w.id === state.work.id ? "active" : ""}" data-wid="${w.id}">
+    <button class="w-btn ${!state.customImg && w.id === state.work.id ? "active" : ""}" data-wid="${w.id}">
       <div class="w-name">${esc(w.name)}</div>
       <div class="w-sub">${esc(w.artist)}</div>
     </button>
   `).join("");
   $$("[data-wid]").forEach(b => b.onclick = () => {
+    state.customImg = null;
     state.work = MASTERWORKS.find(x => x.id === b.dataset.wid) || MASTERWORKS[0];
     renderWorkGrid();
     generateVariation();
@@ -1104,15 +1076,13 @@ function renderGallery() {
       <div style="font-size:11px;color:var(--sienna);font-weight:750;">${esc(item.genome.styleLabel)}</div>
       <div style="display:flex;gap:6px;margin-top:auto;">
         <button class="btn btn-teal btn-sm" data-gevol="${i}">🧬 Evolve +1</button>
-        <a class="btn btn-sm" href="${item.thumb}" download="${item.genome.workId}_gen${item.genome.gen}.png" style="text-decoration:none;">💾 PNG</a>
+        <a class="btn btn-sm" href="${item.thumb}" download="${item.genome.workName.toLowerCase().replace(/\W+/g,'_')}_gen${item.genome.gen}.png" style="text-decoration:none;">💾 PNG</a>
       </div>
     </div>
   `).join("");
 
   $$("[data-gevol]").forEach(b => b.onclick = () => {
     const item = state.gallery[Number(b.dataset.gevol)];
-    state.work = MASTERWORKS.find(x => x.id === item.genome.workId) || state.work;
-    renderWorkGrid();
     $$(".tab-btn")[0].click();
     generateVariation(item.genome);
   });
@@ -1156,19 +1126,35 @@ $("#btn-load-webllm").onclick = loadWebLLM;
 $("#groq-key").oninput = updateEngineBadge;
 $("#btn-theme").onclick = () => { document.documentElement.dataset.theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; };
 
-$("#sl-chaos").oninput = e => { state.chaos = e.target.value / 100; $("#v-chaos").textContent = state.chaos.toFixed(2); };
-$("#sl-swirl").oninput = e => { state.swirl = e.target.value / 100; $("#v-swirl").textContent = `${e.target.value}%`; };
-$("#sl-dens").oninput = e => { state.density = e.target.value / 100; $("#v-dens").textContent = `${e.target.value}%`; };
+$("#sl-shift").oninput = e => { state.colorShift = e.target.value / 100; $("#v-shift").textContent = `${e.target.value}%`; };
+$("#sl-brush").oninput = e => { state.brushExpr = e.target.value / 100; $("#v-brush").textContent = `${e.target.value}%`; };
+$("#sl-edge").oninput = e => { state.edgeEmph = e.target.value / 100; $("#v-edge").textContent = `${e.target.value}%`; };
 $("#chk-anchor-lock").onchange = e => { state.anchorLock = e.target.checked; $("#lock-box").classList.toggle("on", state.anchorLock); };
+
+$("#file-upload").onchange = e => {
+  const f = e.target.files?.[0];
+  if (!f) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = new Image();
+    img.onload = () => {
+      state.customImg = img;
+      state.customName = f.name.replace(/\.[^.]+$/, "");
+      renderWorkGrid();
+      generateVariation();
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(f);
+};
 
 $("#btn-generate").onclick = () => generateVariation();
 $("#btn-mutate-again").onclick = () => generateVariation(state.currentVar);
-$("#btn-replay").onclick = () => { if (state.currentVar) animateVariationReplay(state.currentVar); };
 $("#btn-download").onclick = () => {
   if (!state.currentVar) return;
   const a = document.createElement("a");
   a.href = $("#cv-var").toDataURL("image/png");
-  a.download = `${state.currentVar.workId}_variation_gen${state.currentVar.gen}.png`;
+  a.download = `${state.currentVar.workName.toLowerCase().replace(/\W+/g,'_')}_variation_gen${state.currentVar.gen}.png`;
   a.click();
 };
 
@@ -1177,8 +1163,7 @@ if (savedKey) $("#groq-key").value = savedKey;
 detectWebGPU();
 renderWorkGrid();
 updateEngineBadge();
-$("#style-select").value = "vangogh";
-generateVariation(null, true);
+generateVariation();
 </script>
 </body>
 </html>
