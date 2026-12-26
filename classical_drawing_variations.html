@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>AtelierForge — Real Classical Drawing Variation Studio (WebGPU + Groq LPU)</title>
+<title>AtelierForge — Image → Language → Alter → Image Variation Studio (WebGPU + Groq LPU)</title>
 <style>
   :root {
     --bg: #f7f5f0;
@@ -83,11 +83,11 @@
   .brand { display: flex; align-items: center; gap: 11px; }
   .brand-orb {
     width: 40px; height: 40px; border-radius: 12px;
-    background: linear-gradient(135deg, #9a3412, #0f766e 55%, #4338ca);
+    background: linear-gradient(135deg, #9a3412, #4338ca 55%, #0f766e);
     color: #fff; font-size: 20px; display: grid; place-items: center;
-    box-shadow: 0 3px 12px rgba(154, 52, 18, 0.28);
+    box-shadow: 0 3px 12px rgba(67, 56, 202, 0.28);
   }
-  .brand h1 { font-family: Georgia, serif; font-size: 17.5px; font-weight: 800; letter-spacing: -0.2px; }
+  .brand h1 { font-family: Georgia, serif; font-size: 17px; font-weight: 800; letter-spacing: -0.2px; }
   .brand p { font-size: 11.4px; color: var(--text-muted); }
 
   .top-right { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
@@ -118,7 +118,7 @@
     padding: 5px 11px; border-radius: 7px; font-size: 11.6px; font-weight: 700;
     cursor: pointer; transition: all 0.14s; white-space: nowrap;
   }
-  .seg button.active { background: var(--sienna); color: #fff; box-shadow: 0 2px 6px rgba(154,52,18,0.28); }
+  .seg button.active { background: var(--indigo); color: #fff; box-shadow: 0 2px 6px rgba(67,56,202,0.28); }
   .engine-fields { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; flex: 1; }
   .field-inline { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--text-muted); font-weight: 600; }
 
@@ -134,18 +134,19 @@
     transition: all 0.14s; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px;
   }
   .tab-btn:hover { color: var(--text); }
-  .tab-btn.active { color: var(--sienna); border-bottom-color: var(--sienna); }
+  .tab-btn.active { color: var(--indigo); border-bottom-color: var(--indigo); }
   .tab-pill {
     font-family: var(--mono); font-size: 10px; padding: 1px 6px; border-radius: 99px;
     background: var(--bg-input); color: var(--text-muted);
   }
-  .tab-btn.active .tab-pill { background: var(--sienna-bg); color: var(--sienna); }
+  .tab-btn.active .tab-pill { background: var(--indigo-bg); color: var(--indigo); }
 
-  input[type="text"], input[type="password"], select {
+  input[type="text"], input[type="password"], select, textarea {
     background: var(--bg-input); color: var(--text); border: 1px solid var(--border);
-    border-radius: 8px; padding: 6px 9px; font-size: 12.3px; font-family: inherit; outline: none;
+    border-radius: 8px; padding: 6px 9px; font-size: 12.2px; font-family: inherit; outline: none;
   }
-  input:focus, select:focus { border-color: var(--sienna); }
+  input:focus, select:focus, textarea:focus { border-color: var(--indigo); }
+  textarea { width: 100%; resize: vertical; line-height: 1.48; }
 
   .btn {
     border: 1px solid var(--border-strong); background: var(--bg-elev); color: var(--text);
@@ -153,11 +154,12 @@
     cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
     transition: all 0.14s; white-space: nowrap;
   }
-  .btn:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--sienna); }
+  .btn:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--indigo); }
   .btn:disabled { opacity: 0.45; cursor: not-allowed; }
   .btn-sienna { background: var(--sienna); border-color: var(--sienna); color: #fff; }
   .btn-teal   { background: var(--teal); border-color: var(--teal); color: #fff; }
   .btn-indigo { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+  .btn-rose   { background: var(--rose); border-color: var(--rose); color: #fff; }
   .btn-green  { background: var(--green); border-color: var(--green); color: #fff; }
   .btn-sm     { padding: 4px 9px; font-size: 11.4px; }
 
@@ -167,103 +169,85 @@
   }
   .progress-wrap.visible { display: flex; }
   .progress-track { flex: 0 0 180px; height: 7px; background: var(--border); border-radius: 99px; overflow: hidden; }
-  .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #9a3412, #0f766e, #4338ca); transition: width 0.2s; }
+  .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #9a3412, #4338ca, #0f766e); transition: width 0.2s; }
 
   /* LAYOUT */
-  .container { max-width: 1340px; margin: 0 auto; padding: 15px 18px 46px; }
+  .container { max-width: 1360px; margin: 0 auto; padding: 14px 18px 46px; }
   .tab-panel { display: none; }
   .tab-panel.active { display: block; }
 
-  .studio-grid { display: grid; grid-template-columns: 355px 1fr; gap: 15px; align-items: start; }
-  @media (max-width: 980px) { .studio-grid { grid-template-columns: 1fr; } }
+  /* TOP ARTWORK STRIP */
+  .picker-bar {
+    background: var(--bg-elev); border: 1px solid var(--border); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 11px 14px; margin-bottom: 13px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .work-pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .w-pill {
+    border: 1.5px solid var(--border); background: var(--bg-soft); color: var(--text);
+    padding: 5px 10px; border-radius: 9px; font-size: 11.6px; font-weight: 800;
+    cursor: pointer; transition: all 0.14s;
+  }
+  .w-pill:hover { border-color: var(--sienna); background: var(--sienna-bg); }
+  .w-pill.active { background: var(--sienna); color: #fff; border-color: var(--sienna); }
+
+  /* 3-STAGE PIPELINE GRID */
+  .pipe-grid {
+    display: grid; grid-template-columns: 1fr 1.08fr 1fr; gap: 13px; align-items: start;
+  }
+  @media (max-width: 1080px) { .pipe-grid { grid-template-columns: 1fr; } }
+
+  .stage-card {
+    background: var(--bg-elev); border: 1.5px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow); padding: 13px 14px;
+    display: flex; flex-direction: column; gap: 9px;
+  }
+  .st-1 { border-top: 4px solid var(--blue); }
+  .st-2 { border-top: 4px solid var(--rose); }
+  .st-3 { border-top: 4px solid var(--green); }
+
+  .st-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 7px; flex-wrap: wrap;
+    border-bottom: 1px solid var(--border); padding-bottom: 7px;
+  }
+  .st-title { font-size: 13px; font-weight: 900; display: flex; align-items: center; gap: 6px; }
+  .mono { font-family: var(--mono); }
+
+  canvas.art-canvas {
+    width: 100%; height: auto; aspect-ratio: 1 / 1; display: block;
+    border-radius: 10px; border: 1px solid var(--border); background: #f5efe2;
+  }
+  .gen-img-el {
+    width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border-radius: 10px;
+    border: 1px solid var(--border); display: none; background: #0f172a;
+  }
+
+  .lbl-mini { font-size: 10.6px; font-weight: 850; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-muted); margin-bottom: 3px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .lbl-mini .chip { white-space: nowrap; flex-shrink: 0; }
+  .tag-strip { display: flex; flex-wrap: wrap; gap: 5px; }
+  .cue-tag {
+    font-family: var(--mono); font-size: 10.2px; font-weight: 800; padding: 2px 7px;
+    border-radius: 6px; background: var(--indigo-bg); color: var(--indigo); border: 1px solid rgba(67,56,202,0.22);
+  }
+  .swatch { width: 17px; height: 17px; border-radius: 5px; border: 1px solid rgba(0,0,0,0.18); display: inline-block; }
+
+  .toggle-lock {
+    padding: 7px 9px; border-radius: 9px; border: 1.5px solid var(--border); background: var(--bg-soft);
+    display: flex; align-items: flex-start; gap: 7px; cursor: pointer; user-select: none; font-size: 11.2px;
+  }
+  .toggle-lock.on { background: var(--blue-bg); border-color: var(--blue); }
+  .toggle-lock input { margin-top: 2px; accent-color: var(--blue); }
 
   .card {
     background: var(--bg-elev); border: 1px solid var(--border);
     border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 16px;
   }
-  .card + .card { margin-top: 12px; }
-  .card-title {
-    font-size: 13.5px; font-weight: 850; margin-bottom: 10px;
-    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
-  }
-  .mono { font-family: var(--mono); }
-
-  /* MASTERWORK PICKER */
-  .work-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
-  .w-btn {
-    text-align: left; border: 1.5px solid var(--border); background: var(--bg-soft); color: var(--text);
-    padding: 7.5px 9px; border-radius: 10px; cursor: pointer; transition: all 0.14s;
-  }
-  .w-btn:hover { border-color: var(--sienna); background: var(--sienna-bg); }
-  .w-btn.active { background: var(--sienna); color: #fff; border-color: var(--sienna); }
-  .w-btn.active .w-sub { color: rgba(255,255,255,0.88); }
-  .w-name { font-size: 11.6px; font-weight: 850; line-height: 1.22; }
-  .w-sub  { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
-
-  .upload-bar {
-    margin-top: 9px; padding: 8px 10px; border-radius: 10px;
-    border: 1.5px dashed var(--border-strong); background: var(--bg-soft);
-    display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11.4px;
-  }
-
-  .slider-block { margin-bottom: 9px; }
-  .slider-head { display: flex; justify-content: space-between; font-size: 11.6px; font-weight: 750; margin-bottom: 3px; }
-  input[type="range"] { width: 100%; accent-color: var(--sienna); cursor: pointer; }
-
-  .toggle-lock {
-    margin-top: 8px; padding: 8px 10px; border-radius: 10px;
-    border: 1.5px solid var(--border); background: var(--bg-soft);
-    display: flex; align-items: flex-start; gap: 8px; cursor: pointer; user-select: none;
-  }
-  .toggle-lock.on { background: var(--blue-bg); border-color: var(--blue); }
-  .toggle-lock input { margin-top: 3px; accent-color: var(--blue); width: 15px; height: 15px; }
-
-  /* DUAL CANVAS STAGE */
-  .canvas-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  @media (max-width: 760px) { .canvas-pair { grid-template-columns: 1fr; } }
-  .frame-box {
-    border: 1.5px solid var(--border); border-radius: 13px; overflow: hidden;
-    background: var(--bg-soft);
-  }
-  .frame-head {
-    display: flex; justify-content: space-between; align-items: center; gap: 6px;
-    padding: 7px 11px; border-bottom: 1px solid var(--border); background: var(--bg-elev);
-    font-size: 11.5px; font-weight: 800;
-  }
-  canvas.art-canvas { width: 100%; height: auto; aspect-ratio: 1 / 1; display: block; background: #18181b; }
-
-  .palette-strip {
-    display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 10px;
-  }
-  .swatch {
-    width: 22px; height: 22px; border-radius: 6px; border: 1.5px solid rgba(0,0,0,0.16);
-    display: inline-block;
-  }
-  .curator-box {
-    margin-top: 10px; padding: 10px 13px; border-radius: 10px;
-    background: var(--sienna-bg); border: 1px solid rgba(154,52,18,0.28);
-    font-size: 12.3px; color: var(--text); line-height: 1.5;
-  }
-
-  /* GALLERY */
-  .gal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+  .gal-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
   .gal-card {
     border: 1.5px solid var(--border); border-radius: 12px; padding: 10px;
     background: var(--bg-soft); display: flex; flex-direction: column; gap: 7px;
   }
   .gal-thumb { width: 100%; border-radius: 8px; border: 1px solid var(--border); display: block; }
-
-  /* GENOME INSPECTOR */
-  .genome-pre {
-    background: #0f172a; color: #e2e8f0; border-radius: 10px; padding: 13px 15px;
-    font-family: var(--mono); font-size: 11.8px; line-height: 1.55;
-    white-space: pre-wrap; border: 1px solid #1e293b;
-  }
-  .stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; margin-bottom: 12px; }
-  @media (max-width: 720px) { .stat-row { grid-template-columns: repeat(2, 1fr); } }
-  .stat-box { background: var(--bg-soft); border: 1px solid var(--border); border-radius: 10px; padding: 10px; text-align: center; }
-  .stat-val { font-size: 19px; font-weight: 900; font-family: var(--mono); color: var(--sienna); }
-  .stat-lbl { font-size: 10.6px; font-weight: 700; color: var(--text-muted); margin-top: 2px; }
 </style>
 </head>
 <body>
@@ -273,45 +257,45 @@
     <div class="brand">
       <div class="brand-orb">🎨</div>
       <div>
-        <h1>AtelierForge &middot; Real Classical Drawing Variation Studio</h1>
-        <p>Transform 8 authentic museum masterworks (or your own drawings) via pixel-level brush physics + WebLLM (WebGPU) / Groq LPU</p>
+        <h1>AtelierForge &middot; Image &rarr; Language &rarr; Alter &rarr; Image Studio</h1>
+        <p>Step 1: Convert classic artwork into visual language &rarr; Step 2: Alter the language with AI &rarr; Step 3: Synthesize the new variation</p>
       </div>
     </div>
     <div class="top-right">
-      <span class="chip sienna" id="active-work-chip">Da Vinci — Vitruvian Man</span>
+      <button class="btn btn-indigo" id="btn-run-pipeline">✨ Run Full 3-Stage Pipeline</button>
       <span class="chip" id="gpu-chip">Checking WebGPU…</span>
       <button class="btn btn-sm" id="btn-theme">☀️ / 🌙</button>
     </div>
   </div>
 
-  <!-- ENGINE BAR -->
+  <!-- LANGUAGE ENGINE BAR -->
   <div class="engine-row">
     <div class="seg" id="engine-seg">
-      <button class="active" data-eng="sim">🎨 Instant Atelier Engine</button>
-      <button data-eng="groq">🚀 Groq LPU</button>
-      <button data-eng="webllm">🔥 WebLLM (WebGPU)</button>
+      <button class="active" data-eng="sim">⚡ Instant Semantic Engine</button>
+      <button data-eng="groq">🚀 Groq LPU (Llama-4 Vision + 70B)</button>
+      <button data-eng="webllm">🔥 WebLLM (Local WebGPU)</button>
     </div>
 
     <div class="engine-fields">
       <div id="panel-sim" class="field-inline">
-        <span>Instant pixel-accurate brush &amp; color synthesizer (switch to Groq LPU or WebGPU to let an LLM direct custom variations!)</span>
+        <span>Zero-setup 3-stage pipeline (switch to Groq LPU for live Llama-4 Vision + LLM language rewriting, or WebLLM for local GPU!)</span>
       </div>
       <div id="panel-groq" class="field-inline" style="display:none;">
         <label>Groq Key:</label>
-        <input type="password" id="groq-key" placeholder="gsk_..." style="width:165px;" />
+        <input type="password" id="groq-key" placeholder="gsk_..." style="width:160px;" />
         <select id="groq-model">
-          <option value="llama-3.3-70b-versatile">llama-3.3-70b-versatile (Master Art Director)</option>
-          <option value="llama-3.1-8b-instant">llama-3.1-8b-instant (Rapid Variations)</option>
+          <option value="llama-3.3-70b-versatile">llama-3.3-70b-versatile (Language Alter)</option>
+          <option value="llama-3.1-8b-instant">llama-3.1-8b-instant (Ultra-Fast)</option>
         </select>
-        <span class="chip info">Stored locally</span>
+        <span class="chip ok">Stage 1 uses Llama-4 Scout Vision!</span>
       </div>
       <div id="panel-webllm" class="field-inline" style="display:none;">
         <select id="webllm-model">
           <option value="Llama-3.2-1B-Instruct-q4f16_1-MLC">Llama-3.2-1B-Instruct (~800MB · Fast)</option>
-          <option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">Qwen2.5-1.5B-Instruct (~1.0GB · Creative)</option>
+          <option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">Qwen2.5-1.5B-Instruct (~1.0GB · Vivid)</option>
           <option value="Llama-3.2-3B-Instruct-q4f16_1-MLC">Llama-3.2-3B-Instruct (~1.8GB · Rich)</option>
         </select>
-        <button class="btn btn-sienna btn-sm" id="btn-load-webllm">⬇ Load WebGPU Artist</button>
+        <button class="btn btn-indigo btn-sm" id="btn-load-webllm">⬇ Load WebGPU LLM</button>
         <span class="chip" id="webllm-status">Not Loaded</span>
       </div>
     </div>
@@ -324,145 +308,134 @@
 
   <!-- TABS -->
   <nav class="tabs-bar">
-    <button class="tab-btn active" data-tab="studio">🎨 Drawing Studio <span class="tab-pill">Real Masterworks</span></button>
-    <button class="tab-btn" data-tab="gallery">🖼️ Exhibition Gallery <span class="tab-pill" id="gal-cnt">0 saved</span></button>
-    <button class="tab-btn" data-tab="genome">📐 Artistic Genome &amp; ANCHORS <span class="tab-pill">Structure Diff</span></button>
+    <button class="tab-btn active" data-tab="pipe">🔄 3-Stage Language-Mediated Pipeline <span class="tab-pill">Img → Lang → Img</span></button>
+    <button class="tab-btn" data-tab="gallery">🖼️ Variation Gallery <span class="tab-pill" id="gal-cnt">0 saved</span></button>
   </nav>
 </header>
 
 <main class="container">
 
-  <!-- ===================== TAB 1: DRAWING STUDIO ===================== -->
-  <section class="tab-panel active" id="tab-studio">
-    <div class="studio-grid">
+  <!-- ===================== TAB 1: 3-STAGE PIPELINE ===================== -->
+  <section class="tab-panel active" id="tab-pipe">
 
-      <!-- LEFT SIDEBAR -->
-      <div>
-        <div class="card">
-          <div class="card-title">
-            <span>🏛️ 1. Authentic Museum Masterworks</span>
-            <span class="chip ok">Public Domain</span>
-          </div>
-          <div class="work-grid" id="work-grid"></div>
-          <div class="upload-bar">
-            <span>Or transform your own image:</span>
-            <label class="btn btn-sm" style="cursor:pointer;">
-              📂 Upload Drawing
-              <input type="file" id="file-upload" accept="image/*" style="display:none;" />
-            </label>
-          </div>
+    <!-- MASTERWORK + UPLOAD BAR -->
+    <div class="picker-bar">
+      <div class="work-pills" id="work-pills"></div>
+      <label class="btn btn-sm" style="cursor:pointer;">
+        📂 Upload Your Own Image
+        <input type="file" id="file-upload" accept="image/*" style="display:none;" />
+      </label>
+    </div>
+
+    <!-- 3-COLUMN HORIZONTAL PIPELINE -->
+    <div class="pipe-grid">
+
+      <!-- STAGE 1: IMAGE -> LANGUAGE -->
+      <div class="stage-card st-1">
+        <div class="st-head">
+          <span class="st-title" style="color:var(--blue);">1. 👁️ Image &rarr; Language</span>
+          <button class="btn btn-sm" id="btn-stage1">👁️ Extract Language</button>
         </div>
 
-        <div class="card">
-          <div class="card-title">
-            <span>✨ 2. Variation Style &amp; Brush Physics</span>
-            <span class="chip teal" id="engine-badge">Instant Atelier</span>
+        <canvas class="art-canvas" id="cv-orig" width="480" height="480"></canvas>
+
+        <div>
+          <div class="lbl-mini">
+            <span>Extracted Original Visual Language</span>
+            <span class="chip info" id="st1-via" style="font-size:10px;padding:1.5px 7px;">Art Curator + Pixel Scan</span>
           </div>
-
-          <label style="font-size:11.5px;font-weight:750;display:block;margin-bottom:4px;">Pixel-Level Artistic Variation Engine:</label>
-          <select id="style-select" style="width:100%;margin-bottom:8px;">
-            <option value="vangogh">🌌 Van Gogh Swirling Impasto Oil</option>
-            <option value="hatch">✒️ Renaissance Ink &amp; Crosshatch Engraving</option>
-            <option value="ukiyoe">🌊 Japanese Ukiyo-e Woodblock Print</option>
-            <option value="cubist">🔷 Geometric Cubist / Stained-Glass Mosaic</option>
-            <option value="watercolor">💧 Pointillist &amp; Watercolor Wash</option>
-            <option value="neon">⚡ Bioluminescent Neon Edge Blueprint</option>
-            <option value="charcoal">✏️ Sanguine Chalk &amp; Charcoal Chiaroscuro</option>
-          </select>
-
-          <input type="text" id="custom-twist" placeholder="Optional creative twist (e.g. 'sunset copper', 'icy moonlight')…" style="width:100%;margin-bottom:10px;" />
-
-          <div class="slider-block">
-            <div class="slider-head"><span>🔥 Free-Will Palette / Color Shift</span><span class="mono" id="v-shift">55%</span></div>
-            <input type="range" id="sl-shift" min="0" max="100" value="55" />
-          </div>
-          <div class="slider-block">
-            <div class="slider-head"><span>🖌️ Brush / Facet Expressiveness</span><span class="mono" id="v-brush">55%</span></div>
-            <input type="range" id="sl-brush" min="15" max="100" value="55" />
-          </div>
-          <div class="slider-block">
-            <div class="slider-head"><span>✒️ Edge Contour Emphasis</span><span class="mono" id="v-edge">65%</span></div>
-            <input type="range" id="sl-edge" min="0" max="100" value="65" />
-          </div>
-
-          <label class="toggle-lock on" id="lock-box">
-            <input type="checkbox" id="chk-anchor-lock" checked />
-            <div>
-              <div style="font-size:11.6px;font-weight:800;">⚓ ANCHORS Classic Anatomy Lock</div>
-              <div style="font-size:10.4px;color:var(--text-muted);">Preserves the real master drawing's proportions &amp; contours (turn OFF for surreal flow-field warping &amp; mirror symmetry!).</div>
-            </div>
-          </label>
-
-          <button class="btn btn-sienna" id="btn-generate" style="width:100%;justify-content:center;padding:10px;margin-top:11px;font-size:13px;">
-            ✨ Create Masterwork Variation
-          </button>
+          <textarea id="txt-orig-lang" rows="6" placeholder="Original visual description extracted from the image…"></textarea>
         </div>
       </div>
 
-      <!-- RIGHT DUAL CANVAS STUDIO -->
-      <div>
-        <div class="card">
-          <div class="card-title">
-            <span>🖼️ Authentic Original vs. AI-Directed Pixel Variation</span>
-            <div style="display:flex;gap:7px;flex-wrap:wrap;">
-              <button class="btn btn-teal btn-sm" id="btn-mutate-again">🧬 Evolve Variation +1</button>
-              <button class="btn btn-green btn-sm" id="btn-download">💾 Save PNG</button>
-            </div>
-          </div>
+      <!-- STAGE 2: ALTER THE LANGUAGE (SUBJECTIVE FREE WILL) -->
+      <div class="stage-card st-2">
+        <div class="st-head">
+          <span class="st-title" style="color:var(--rose);">2. ✍️ Alter the Language</span>
+          <button class="btn btn-rose btn-sm" id="btn-stage2">✍️ Rewrite Language</button>
+        </div>
 
-          <div class="canvas-pair">
-            <div class="frame-box">
-              <div class="frame-head">
-                <span id="orig-head" style="color:var(--blue);">ORIGINAL · Vitruvian Man</span>
-                <span class="mono" style="font-size:10.5px;color:var(--text-muted);">Museum Masterwork</span>
-              </div>
-              <canvas class="art-canvas" id="cv-orig" width="520" height="520"></canvas>
-            </div>
+        <div>
+          <div class="lbl-mini"><span>Choose Language Transformation Preset</span></div>
+          <select id="alter-preset" style="width:100%;">
+            <option value="vangogh">🌌 Van Gogh Swirling Starry Midnight Oil</option>
+            <option value="ukiyoe">🌊 Japanese Autumn Ukiyo-e Woodblock &amp; Falling Petals</option>
+            <option value="cyber">⚡ Rainy Neon Cyberpunk Blueprint with Cyan Glow</option>
+            <option value="cubist">🔷 Golden Cubist Cathedral Stained-Glass Mosaic</option>
+            <option value="winter">❄️ Frosted Indigo Moonlight with Drifting Snow</option>
+            <option value="hatch">✒️ Candlelit Renaissance Sepia Copper Engraving</option>
+            <option value="watercolor">💧 Dreamy Twilight Watercolor Wash &amp; Sunbeams</option>
+            <option value="charcoal">✏️ Dramatic Stormy Charcoal &amp; Sanguine Chalk</option>
+          </select>
+        </div>
 
-            <div class="frame-box">
-              <div class="frame-head">
-                <span id="var-head" style="color:var(--sienna);">AI VARIATION · Van Gogh Impasto</span>
-                <span class="mono" style="font-size:10.5px;color:var(--text-muted);" id="var-via-lbl">Instant Atelier</span>
-              </div>
-              <canvas class="art-canvas" id="cv-var" width="520" height="520"></canvas>
-            </div>
-          </div>
+        <div>
+          <div class="lbl-mini"><span>Or Type ANY Custom Language Alteration</span></div>
+          <input type="text" id="custom-alter" placeholder="e.g. 'set in fiery sunset volcano light with drifting embers and charcoal lines'…" style="width:100%;" />
+        </div>
 
-          <div class="palette-strip" id="palette-strip"></div>
-          <div class="curator-box" id="curator-note">
-            <strong>🖋️ Curator Note:</strong> Loading authentic museum artwork…
+        <label class="toggle-lock on" id="lock-box">
+          <input type="checkbox" id="chk-anchor-lock" checked />
+          <div>
+            <strong>⚓ ANCHORS Subject Preservation Lock</strong><br/>
+            <span style="color:var(--text-muted);font-size:10.5px;">Keeps the classic subject/anatomy intact while altering lighting, medium, colors &amp; atmosphere (OFF = surreal warping!).</span>
           </div>
+        </label>
+
+        <div>
+          <div class="lbl-mini">
+            <span>Altered Visual Language (Fully Editable!)</span>
+            <span class="chip rose" id="st2-via" style="font-size:10px;padding:1.5px 7px;">Semantic Rewriter</span>
+          </div>
+          <textarea id="txt-alt-lang" rows="7" placeholder="Altered visual language will appear here — you can edit ANY word before generating Stage 3!"></textarea>
+        </div>
+
+        <div>
+          <div class="lbl-mini"><span>Parsed Visual Directives Detected in Your Altered Language</span></div>
+          <div class="tag-strip" id="parsed-cues-strip"></div>
+        </div>
+      </div>
+
+      <!-- STAGE 3: ALTERED LANGUAGE -> GENERATED IMAGE -->
+      <div class="stage-card st-3">
+        <div class="st-head">
+          <span class="st-title" style="color:var(--green);">3. 🎨 Language &rarr; Image</span>
+          <div style="display:flex;gap:5px;">
+            <button class="btn btn-green btn-sm" id="btn-stage3">🎨 Generate</button>
+            <button class="btn btn-sm" id="btn-download">💾 PNG</button>
+          </div>
+        </div>
+
+        <!-- STAGE 3 ENGINE SWITCHER -->
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <select id="img-gen-mode" style="flex:1;">
+            <option value="local">🎨 Local Language-Driven Synthesizer (Instant, Free)</option>
+            <option value="hf">⚡ Hugging Face FLUX.1-schnell (Real Diffusion T2I)</option>
+            <option value="openai">✨ OpenAI gpt-image-1 / dall-e-3 (Real Diffusion T2I)</option>
+          </select>
+          <input type="password" id="t2i-key" placeholder="hf_... or sk-..." style="width:128px;display:none;" />
+        </div>
+
+        <canvas class="art-canvas" id="cv-var" width="480" height="480"></canvas>
+        <img class="gen-img-el" id="img-cloud-out" alt="Generated AI Variation" />
+
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11.2px;">
+          <span id="st3-status" style="color:var(--text-muted);font-weight:700;">Synthesized from Altered Language</span>
+          <button class="btn btn-teal btn-sm" id="btn-iterate">🔁 Feed Back to Stage 1</button>
         </div>
       </div>
 
     </div>
   </section>
 
-  <!-- ===================== TAB 2: EXHIBITION GALLERY ===================== -->
+  <!-- ===================== TAB 2: GALLERY ===================== -->
   <section class="tab-panel" id="tab-gallery">
     <div class="card">
-      <div class="card-title">
-        <span>🖼️ Exhibition Gallery &amp; Recursive Evolution</span>
-        <span class="chip purple">Every rendered variation is saved as a crisp PNG</span>
+      <div class="st-head" style="margin-bottom:11px;">
+        <span class="st-title">🖼️ Language-Mediated Variation History</span>
+        <span class="chip purple">Each card preserves the exact Altered Language that produced the image</span>
       </div>
       <div class="gal-grid" id="gallery-grid"></div>
-    </div>
-  </section>
-
-  <!-- ===================== TAB 3: ARTISTIC GENOME & ANCHORS ===================== -->
-  <section class="tab-panel" id="tab-genome">
-    <div class="card">
-      <div class="card-title">
-        <span>📐 Live Artistic Genome (Real Pixel Geometry + Subjective Style)</span>
-        <span class="chip ind" id="genome-anchor-chip">ANCHORS Anatomy Lock: ON</span>
-      </div>
-      <div class="stat-row">
-        <div class="stat-box"><div class="stat-val" id="g-pres">96%</div><div class="stat-lbl">Anatomy Fidelity</div></div>
-        <div class="stat-box"><div class="stat-val" id="g-sym">Normal</div><div class="stat-lbl">Warp / Symmetry</div></div>
-        <div class="stat-box"><div class="stat-val" id="g-brush">impasto</div><div class="stat-lbl">Pixel Engine</div></div>
-        <div class="stat-box"><div class="stat-val" id="g-gen">Gen 1</div><div class="stat-lbl">Generation</div></div>
-      </div>
-      <pre class="genome-pre" id="genome-json"></pre>
     </div>
   </section>
 
@@ -476,24 +449,49 @@ const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>
 const GH_BASE = "https://cosmosanalytics.github.io/CharleyAI/assets/classics/";
 
 const MASTERWORKS = [
-  { id:"vitruvian",  name:"Vitruvian Man",         artist:"Leonardo da Vinci · 1490", file:"vitruvian.jpg" },
-  { id:"wave",       name:"The Great Wave",        artist:"Katsushika Hokusai · 1831",file:"wave.jpg" },
-  { id:"starry",     name:"The Starry Night",      artist:"Vincent van Gogh · 1889",  file:"starry.jpg" },
-  { id:"hare",       name:"Young Hare",            artist:"Albrecht Dürer · 1502",    file:"hare.jpg" },
-  { id:"melencolia", name:"Melencolia I",          artist:"Albrecht Dürer · 1514",    file:"melencolia.jpg" },
-  { id:"pearl",      name:"Girl w/ Pearl Earring", artist:"Johannes Vermeer · 1665",  file:"pearl.jpg" },
-  { id:"monalisa",   name:"Mona Lisa",             artist:"Leonardo da Vinci · 1503", file:"monalisa.jpg" },
-  { id:"kiss",       name:"The Kiss",              artist:"Gustav Klimt · 1908",      file:"kiss.jpg" }
+  {
+    id:"vitruvian", name:"Vitruvian Man", artist:"Leonardo da Vinci (1490)", file:"vitruvian.jpg",
+    lang:"A Renaissance pen-and-ink anatomical study on warm aged sepia parchment showing a male figure in two superimposed poses with outstretched arms and legs inscribed perfectly inside a geometric circle and square, surrounded by fine handwritten mirror-script notes and crisp golden-ratio proportion lines."
+  },
+  {
+    id:"wave", name:"The Great Wave", artist:"Katsushika Hokusai (1831)", file:"wave.jpg",
+    lang:"A dramatic Japanese ukiyo-e woodblock print of a towering Prussian-blue ocean wave curling with clawed white foam tendrils over wooden fishing boats, framing a calm snow-capped Mount Fuji on the distant horizon beneath a pale ochre sky."
+  },
+  {
+    id:"starry", name:"Starry Night", artist:"Vincent van Gogh (1889)", file:"starry.jpg",
+    lang:"A vibrant Post-Impressionist oil painting with thick swirling impasto brushstrokes across a deep cobalt night sky, luminous golden stars and crescent moon, a towering flame-like dark cypress tree in the foreground, and a quiet moonlit village steeple nestled beneath rolling hills."
+  },
+  {
+    id:"hare", name:"Young Hare", artist:"Albrecht Dürer (1502)", file:"hare.jpg",
+    lang:"An exquisitely detailed Renaissance watercolor and gouache nature study of a crouched brown wild hare rendered with microscopic fur texture, warm chestnut and cream tones, alert dark eyes, and a soft cast shadow on pale parchment."
+  },
+  {
+    id:"melencolia", name:"Melencolia I", artist:"Albrecht Dürer (1514)", file:"melencolia.jpg",
+    lang:"A richly crosshatched monochrome copper engraving depicting a winged allegorical figure deep in contemplation beside a giant geometric polyhedron, a stone sphere, compass, hourglass, 4x4 magic square, sleeping hound, and a glowing comet rainbow over a distant sea."
+  },
+  {
+    id:"pearl", name:"Girl w/ Pearl Earring", artist:"Johannes Vermeer (1665)", file:"pearl.jpg",
+    lang:"A luminous Dutch Golden Age oil portrait set against a deep dark background, showing a young woman turning gently over her shoulder wearing an ultramarine blue and ochre yellow turban, soft chiaroscuro skin glow, and a single gleaming pearl earring."
+  },
+  {
+    id:"monalisa", name:"Mona Lisa", artist:"Leonardo da Vinci (1503)", file:"monalisa.jpg",
+    lang:"A serene Renaissance sfumato oil portrait of a seated woman with folded hands and an enigmatic gentle smile, dressed in dark folded drapery against a misty winding mountain and river landscape bathed in soft amber twilight."
+  },
+  {
+    id:"kiss", name:"The Kiss", artist:"Gustav Klimt (1908)", file:"kiss.jpg",
+    lang:"An opulent Art Nouveau oil and gold-leaf painting of an embracing couple wrapped in shimmering golden robes patterned with geometric rectangles and colorful floral spirals, kneeling on a meadow of bright blossoms against a radiant bronze sky."
+  }
 ];
 
-const STYLE_PRESETS = {
-  vangogh:    { label:"Van Gogh Swirling Impasto",      engine:"impasto",    palette:["#0b1939","#1d4ed8","#38bdf8","#facc15","#fef3c7"], colorMix:0.42 },
-  hatch:      { label:"Renaissance Ink & Crosshatch",   engine:"hatch",      palette:["#f5ead2","#d9c39b","#8c5a34","#4a2e1b","#1e120a"], colorMix:0.75 },
-  ukiyoe:     { label:"Japanese Ukiyo-e Woodblock",     engine:"woodblock",  palette:["#f4e8ce","#c99b66","#25638f","#d94e34","#142b44"], colorMix:0.58 },
-  cubist:     { label:"Cubist Stained-Glass Mosaic",    engine:"cubist",     palette:["#1c1917","#c2410c","#1d4ed8","#eab308","#f5f0e6"], colorMix:0.32 },
-  watercolor: { label:"Pointillist & Watercolor Wash",  engine:"watercolor", palette:["#fbf8f3","#0f766e","#be123c","#d97706","#4338ca"], colorMix:0.35 },
-  neon:       { label:"Bioluminescent Neon Blueprint",  engine:"neon",       palette:["#060b18","#0ea5e9","#22d3ee","#f43f5e","#facc15"], colorMix:0.90 },
-  charcoal:   { label:"Sanguine Chalk & Charcoal",      engine:"charcoal",   palette:["#eee6d8","#cbbba0","#9a3412","#44403c","#171717"], colorMix:0.82 }
+const ALTER_PRESETS = {
+  vangogh:    { label:"Van Gogh Swirling Starry Midnight Oil", directive:"Reimagine with thick swirling impasto oil brushstrokes, deep midnight cobalt and electric gold starlight, glowing halos, and drifting stars in the sky." },
+  ukiyoe:     { label:"Japanese Autumn Ukiyo-e Woodblock",     directive:"Transform into a crisp Japanese ukiyo-e woodblock print with crimson autumn vermilion, deep indigo ink outlines, warm washi parchment, and drifting cherry petals." },
+  cyber:      { label:"Rainy Neon Cyberpunk Blueprint",        directive:"Recast as a glowing bioluminescent neon blueprint on midnight obsidian with electric cyan and magenta edge contours, falling neon rain streaks, and holographic grid lines." },
+  cubist:     { label:"Golden Cubist Stained-Glass Mosaic",    directive:"Fracture into luminous geometric Cubist stained-glass mosaic shards with bold amber gold, sapphire blue, crimson facets, and crisp dark lead outlines." },
+  winter:     { label:"Frosted Indigo Moonlight & Snow",       directive:"Shift into a serene frozen winter twilight palette of icy silver-blue, frosted indigo shadows, pale moonlight mist, and gently falling white snow." },
+  hatch:      { label:"Candlelit Renaissance Copper Engraving",directive:"Render as a finely crosshatched Renaissance ink engraving on warm antique parchment illuminated by golden candlelight chiaroscuro." },
+  watercolor: { label:"Dreamy Twilight Watercolor & Sunbeams", directive:"Dissolve into delicate translucent watercolor washes and pointillist stippling in rose violet, teal, and warm golden sunset sunbeams." },
+  charcoal:   { label:"Stormy Charcoal & Sanguine Chalk",      directive:"Redraw in dramatic stormy charcoal and burnt-sienna sanguine chalk with raw expressive shading, high contrast chiaroscuro, and misty dark atmosphere." }
 };
 
 const state = {
@@ -504,16 +502,13 @@ const state = {
   customName: "",
   imgCache: new Map(),
   activeImg: null,
-  colorShift: 0.55,
-  brushExpr: 0.55,
-  edgeEmph: 0.65,
   anchorLock: true,
-  currentVar: null,
+  lastParsed: null,
   gallery: []
 };
 
 /* ============================================================================
-   COLOR & PRNG HELPERS
+   HELPERS: IMAGE LOADING, PRNG, COLOR PARSING FROM NATURAL LANGUAGE
    ============================================================================ */
 function mulberry32(seed) {
   let a = seed >>> 0;
@@ -531,7 +526,6 @@ function hexToRgb(hex) {
 }
 
 function mapPaletteColor(r, g, b, lum, palRGBs, mixAmt) {
-  // Sort palette dark -> light so luminance mapping always preserves real light & shadow!
   const sorted = [...palRGBs].sort((a, b) => (0.299*a[0]+0.587*a[1]+0.114*a[2]) - (0.299*b[0]+0.587*b[1]+0.114*b[2]));
   const idxF = Math.max(0, Math.min(sorted.length - 1, lum * (sorted.length - 1)));
   const i0 = Math.floor(idxF), i1 = Math.min(sorted.length - 1, i0 + 1);
@@ -546,9 +540,6 @@ function mapPaletteColor(r, g, b, lum, palRGBs, mixAmt) {
   ];
 }
 
-/* ============================================================================
-   IMAGE LOADER (SAME-ORIGIN FIRST + CORS GITHUB PAGES FALLBACK FOR file://!)
-   ============================================================================ */
 function loadImageUrl(url, useCors = true) {
   return new Promise((resolve, reject) => {
     const img = new Image();
@@ -562,10 +553,7 @@ function loadImageUrl(url, useCors = true) {
 async function loadMasterworkImage(work) {
   if (state.imgCache.has(work.id)) return state.imgCache.get(work.id);
   const isHttp = location.protocol === "http:" || location.protocol === "https:";
-  const urls = isHttp
-    ? [`assets/classics/${work.file}`, `${GH_BASE}${work.file}`]
-    : [`${GH_BASE}${work.file}`, `assets/classics/${work.file}`];
-
+  const urls = isHttp ? [`assets/classics/${work.file}`, `${GH_BASE}${work.file}`] : [`${GH_BASE}${work.file}`, `assets/classics/${work.file}`];
   for (const u of urls) {
     try {
       const img = await loadImageUrl(u, u.startsWith("http") || isHttp);
@@ -580,7 +568,7 @@ function drawFittedImage(ctx, img, W, H, bgHex = "#f5efe2") {
   ctx.fillStyle = bgHex;
   ctx.fillRect(0, 0, W, H);
   if (!img) return { dx: 0, dy: 0, dw: W, dh: H };
-  const scale = Math.min((W - 16) / img.naturalWidth, (H - 16) / img.naturalHeight);
+  const scale = Math.min((W - 14) / img.naturalWidth, (H - 14) / img.naturalHeight);
   const dw = Math.round(img.naturalWidth * scale);
   const dh = Math.round(img.naturalHeight * scale);
   const dx = Math.round((W - dw) / 2);
@@ -590,292 +578,93 @@ function drawFittedImage(ctx, img, W, H, bgHex = "#f5efe2") {
 }
 
 /* ============================================================================
-   REAL PIXEL-LEVEL SOBEL & GRADIENT ANALYZER + 7 ARTISTIC BRUSH ENGINES
+   LANGUAGE -> VISUAL DIRECTIVES PARSER (DRIVES STAGE 3 DIRECTLY FROM TEXT!)
    ============================================================================ */
-function analyzeSourcePixels(img, W, H, genome) {
-  const off = document.createElement("canvas");
-  off.width = W; off.height = H;
-  const octx = off.getContext("2d", { willReadFrequently: true });
-  const box = drawFittedImage(octx, img, W, H, "#f5efe2");
+function parseLanguageToVisualDirectives(langText) {
+  const full = (langText || "").toLowerCase();
+  // Prioritize the newly altered clause (after "—") when detecting the target artistic medium!
+  const t = full.includes("—") ? full.split("—").slice(1).join(" ") : full;
 
-  // Apply surreal pixel warp / mirror ONLY when ANCHORS Lock is OFF!
-  let raw;
-  try {
-    raw = octx.getImageData(0, 0, W, H);
-  } catch {
-    return null; // tainted fallback
+  // 1. Detect Medium / Brush Engine from altered language (no generic shape words like 'geometric'!)
+  let engine = "impasto";
+  if (/neon|cyberpunk|holographic|blueprint|bioluminescent/.test(t)) engine = "neon";
+  else if (/impasto|swirl|van gogh|starry.*oil/.test(t)) engine = "impasto";
+  else if (/cubist|stained[- ]glass|mosaic|shard|facet|origami|polygonal/.test(t)) engine = "cubist";
+  else if (/woodblock|ukiyo|japanese|sumi|washi/.test(t)) engine = "woodblock";
+  else if (/watercolor|pointill|wash|dreamy|pastel|translucent|stippl/.test(t)) engine = "watercolor";
+  else if (/charcoal|chalk|sanguine|graphite|noir|monochrome|sketch/.test(t)) engine = "charcoal";
+  else if (/engraving|crosshatch|etching|copperplate|candlelit.*ink/.test(t)) engine = "hatch";
+  else if (/frost|winter|snow|ice|icy|moonlight/.test(t)) engine = "watercolor";
+
+  // 2. Extract Color Palette dynamically from ANY color words in the Altered Language!
+  const colorVocab = [
+    [/midnight|obsidian|abyss|noir|stormy|night/, "#0a132b"],
+    [/indigo|cobalt|sapphire|prussian|ultramarine/, "#1d4ed8"],
+    [/cyan|electric blue|aqua|glacial|ice|icy|frosted/, "#38bdf8"],
+    [/teal|emerald|jade|forest|pine|moss/, "#0f766e"],
+    [/crimson|vermilion|scarlet|ruby|blood|fiery|volcano/, "#dc2626"],
+    [/magenta|fuchsia|neon pink|rose/, "#e11d48"],
+    [/violet|purple|lavender|amethyst|twilight/, "#7c3aed"],
+    [/copper|sienna|rust|terracotta|autumn|burnt|amber|ember/, "#c2410c"],
+    [/gold|golden|sunlight|sunbeam|candle|ochre|yellow|starlight/, "#facc15"],
+    [/silver|moonlight|mist|frost|snow|pale|ivory|cream|parchment|washi/, "#f4ecd8"]
+  ];
+  const detectedColors = [];
+  for (const [re, hex] of colorVocab) {
+    if (re.test(t) && !detectedColors.includes(hex)) detectedColors.push(hex);
   }
-
-  const src = raw.data;
-  const data = new Uint8ClampedArray(src.length);
-
-  if (!genome.anchorLock) {
-    const waveAmp = 7 + genome.brushExpr * 16;
-    const freq = 0.025 + (genome.seed % 10) * 0.002;
-    const mirror = genome.mirror;
-    for (let y = 0; y < H; y++) {
-      for (let x = 0; x < W; x++) {
-        let sx = x + Math.sin(y * freq + genome.seed) * waveAmp;
-        let sy = y + Math.cos(x * freq + genome.seed * 0.5) * waveAmp;
-        if (mirror && sx > W / 2) sx = W - sx;
-        sx = Math.max(0, Math.min(W - 1, Math.round(sx)));
-        sy = Math.max(0, Math.min(H - 1, Math.round(sy)));
-        const di = (y * W + x) * 4;
-        const si = (sy * W + sx) * 4;
-        data[di] = src[si]; data[di+1] = src[si+1]; data[di+2] = src[si+2]; data[di+3] = 255;
-      }
-    }
-  } else {
-    data.set(src);
-  }
-
-  // Compute luminance, Sobel edges, and local tangent orientation
-  const lum = new Float32Array(W * H);
-  const edge = new Float32Array(W * H);
-  const angle = new Float32Array(W * H);
-  for (let i = 0; i < W * H; i++) {
-    lum[i] = (0.299 * data[i*4] + 0.587 * data[i*4+1] + 0.114 * data[i*4+2]) / 255;
-  }
-  for (let y = 1; y < H - 1; y++) {
-    for (let x = 1; x < W - 1; x++) {
-      const i = y * W + x;
-      const gx = -lum[i-W-1] + lum[i-W+1] - 2*lum[i-1] + 2*lum[i+1] - lum[i+W-1] + lum[i+W+1];
-      const gy = -lum[i-W-1] - 2*lum[i-W] - lum[i-W+1] + lum[i+W-1] + 2*lum[i+W] + lum[i+W+1];
-      edge[i] = Math.min(1, Math.hypot(gx, gy) * 1.45);
-      angle[i] = Math.atan2(gy, gx) + Math.PI / 2; // tangent along contour!
+  // Ensure rich 5-color luminance ramp even if user typed only 1-2 color words
+  if (detectedColors.length < 4) {
+    const defaults = engine === "neon" ? ["#060b18","#0ea5e9","#22d3ee","#f43f5e","#facc15"]
+      : engine === "hatch" ? ["#1e120a","#4a2e1b","#8c5a34","#d9c39b","#f5ead2"]
+      : engine === "charcoal" ? ["#171717","#44403c","#9a3412","#cbbba0","#eee6d8"]
+      : ["#0f172a","#1d4ed8","#0f766e","#eab308","#f8f4ea"];
+    for (const c of defaults) {
+      if (detectedColors.length < 5 && !detectedColors.includes(c)) detectedColors.push(c);
     }
   }
-  return { data, lum, edge, angle, box };
+  const palette = detectedColors.slice(0, 5);
+
+  // 3. Detect Atmospheric & Scenic Elements mentioned in the Altered Language!
+  const motifs = [];
+  if (/star|starry|cosmos|galaxy|constellation|halo/.test(t)) motifs.push("stars");
+  if (/rain|storm|downpour|drizzle|wet/.test(t)) motifs.push("rain");
+  if (/snow|frost|winter|blizzard|ice/.test(t)) motifs.push("snow");
+  if (/petal|cherry|blossom|leaf|leaves|autumn|flower/.test(t)) motifs.push("petals");
+  if (/ember|fire|fiery|volcano|flame|spark|candle/.test(t)) motifs.push("embers");
+  if (/sunbeam|sunset|ray|radiant|dawn|light.*beam|cathedral/.test(t)) motifs.push("sunbeams");
+  if (/mist|fog|cloud|dreamy|ethereal/.test(t)) motifs.push("mist");
+
+  // 4. Deterministic seed from text hash (editing a word visibly updates the variation!)
+  let hash = 2166136261;
+  for (let i = 0; i < t.length; i++) {
+    hash ^= t.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+
+  return {
+    engine,
+    palette,
+    motifs,
+    colorMix: /vivid|neon|crimson|cobalt|midnight|gold|fiery|frosted|stained/.test(t) ? 0.68 : 0.48,
+    edgeEmph: /crisp|outline|engraving|woodblock|blueprint|ink|charcoal|stained/.test(t) ? 0.78 : 0.52,
+    anchorLock: state.anchorLock,
+    seed: Math.abs(hash) % 999999
+  };
 }
 
-function renderPixelVariation(canvas, img, genome) {
-  const ctx = canvas.getContext("2d");
-  const W = canvas.width, H = canvas.height;
-  const rand = mulberry32(genome.seed || 77);
-  const palRGBs = genome.palette.map(hexToRgb);
-  const mixAmt = Math.min(1, genome.colorShift * 0.92 + 0.08);
-  const analysis = analyzeSourcePixels(img, W, H, genome);
-
-  // Graceful fallback if opened offline via file:// without CORS
-  if (!analysis) {
-    ctx.save();
-    ctx.filter = genome.engine === "neon" ? "invert(1) hue-rotate(180deg) contrast(1.6) saturate(2)"
-      : genome.engine === "hatch" ? "sepia(0.85) contrast(1.45)"
-      : genome.engine === "charcoal" ? "grayscale(1) contrast(1.7)"
-      : "saturate(1.7) contrast(1.25)";
-    drawFittedImage(ctx, img, W, H, genome.palette[0]);
-    ctx.restore();
-    return;
-  }
-
-  const { data, lum, edge, angle, box } = analysis;
-  const eng = genome.engine;
-
-  if (eng === "impasto") {
-    // 1. VAN GOGH SWIRLING IMPASTO OIL (real contour-following brush strokes!)
-    ctx.fillStyle = genome.palette[0];
-    ctx.fillRect(0, 0, W, H);
-
-    // Base underpainting wash
-    const outImg = ctx.createImageData(W, H);
-    for (let i = 0; i < W * H; i++) {
-      const [nr, ng, nb] = mapPaletteColor(data[i*4], data[i*4+1], data[i*4+2], lum[i], palRGBs, mixAmt * 0.85);
-      outImg.data[i*4] = nr; outImg.data[i*4+1] = ng; outImg.data[i*4+2] = nb; outImg.data[i*4+3] = 255;
-    }
-    ctx.putImageData(outImg, 0, 0);
-
-    // 3,600 adaptive directional impasto dabs: broad in open areas, crisp & fine on anatomical edges!
-    const count = 2800 + Math.round(genome.brushExpr * 1800);
-    const lenBase = 7 + genome.brushExpr * 12;
-    const widBase = 2.2 + genome.brushExpr * 3.0;
-    ctx.lineCap = "round";
-    for (let k = 0; k < count; k++) {
-      const x = box.dx + Math.floor(rand() * box.dw);
-      const y = box.dy + Math.floor(rand() * box.dh);
-      const i = y * W + x;
-      const e = edge[i];
-      const [r, g, b] = mapPaletteColor(data[i*4], data[i*4+1], data[i*4+2], lum[i], palRGBs, mixAmt);
-      const a = angle[i] + Math.sin(x * 0.02 + y * 0.02) * (e > 0.2 ? 0.12 : 0.42);
-      const detailScale = e > 0.18 ? 0.42 : 1.0;
-      const len = lenBase * detailScale * (0.65 + rand() * 0.65);
-      ctx.strokeStyle = `rgba(${r},${g},${b},${e > 0.18 ? 0.92 : 0.80})`;
-      ctx.lineWidth = Math.max(1.1, widBase * detailScale * (0.7 + rand() * 0.5));
-      ctx.beginPath();
-      ctx.moveTo(x - Math.cos(a) * len * 0.5, y - Math.sin(a) * len * 0.5);
-      ctx.quadraticCurveTo(x + Math.sin(a) * 2.5 * detailScale, y - Math.cos(a) * 2.5 * detailScale, x + Math.cos(a) * len * 0.5, y + Math.sin(a) * len * 0.5);
-      ctx.stroke();
-    }
-    // Crisp dark-ink contour reinforcement so fine faces, limbs & lines stay unmistakably vivid!
-    if (genome.edgeEmph > 0.05) {
-      const cur = ctx.getImageData(0, 0, W, H);
-      const ink = palRGBs[0] || [15, 23, 42];
-      for (let i = 0; i < W * H; i++) {
-        if (edge[i] > 0.16) {
-          const t = Math.min(0.85, (edge[i] - 0.16) * 2.2 * genome.edgeEmph);
-          cur.data[i*4]   = Math.round(cur.data[i*4]   * (1 - t) + ink[0] * t);
-          cur.data[i*4+1] = Math.round(cur.data[i*4+1] * (1 - t) + ink[1] * t);
-          cur.data[i*4+2] = Math.round(cur.data[i*4+2] * (1 - t) + ink[2] * t);
-        }
-      }
-      ctx.putImageData(cur, 0, 0);
-    }
-  } else if (eng === "hatch" || eng === "charcoal") {
-    // 2. RENAISSANCE INK ENGRAVING / SANGUINE CHARCOAL CHIAROSCURO
-    const paperCol = eng === "hatch" ? "#f4e8cf" : "#ede4d6";
-    const inkDark = eng === "hatch" ? "#26160b" : "#18181b";
-    const inkMid  = eng === "hatch" ? "#6d4020" : "#9a3412";
-    ctx.fillStyle = paperCol;
-    ctx.fillRect(0, 0, W, H);
-
-    // Subtle paper grain
-    ctx.fillStyle = "rgba(120,90,50,0.05)";
-    for (let p = 0; p < 1200; p++) ctx.fillRect(rand() * W, rand() * H, 2, 2);
-
-    // Soft tinted tone underlayer
-    const tone = ctx.createImageData(W, H);
-    const baseRGB = hexToRgb(paperCol);
-    const inkRGB = hexToRgb(inkMid);
-    for (let i = 0; i < W * H; i++) {
-      const darkness = 1 - lum[i];
-      const eBoost = edge[i] * genome.edgeEmph * 0.85;
-      const t = Math.min(1, darkness * 0.55 + eBoost);
-      tone.data[i*4]   = Math.round(baseRGB[0] * (1 - t) + inkRGB[0] * t);
-      tone.data[i*4+1] = Math.round(baseRGB[1] * (1 - t) + inkRGB[1] * t);
-      tone.data[i*4+2] = Math.round(baseRGB[2] * (1 - t) + inkRGB[2] * t);
-      tone.data[i*4+3] = 255;
-    }
-    ctx.putImageData(tone, 0, 0);
-
-    // Real luminance-driven crosshatching strokes!
-    const step = Math.max(5, Math.round(10 - genome.brushExpr * 4));
-    ctx.lineCap = "round";
-    for (let y = box.dy; y < box.dy + box.dh; y += step) {
-      for (let x = box.dx; x < box.dx + box.dw; x += step) {
-        const i = y * W + x;
-        const dark = 1 - lum[i];
-        const e = edge[i];
-        if (dark > 0.28 || e > 0.22) {
-          ctx.strokeStyle = dark > 0.62 ? inkDark : inkMid;
-          ctx.globalAlpha = Math.min(0.88, 0.22 + dark * 0.5 + e * 0.4);
-          ctx.lineWidth = eng === "charcoal" ? 1.8 : 1.05;
-          // Hatch 1 (45 deg)
-          ctx.beginPath();
-          ctx.moveTo(x - step*0.6, y - step*0.5);
-          ctx.lineTo(x + step*0.6, y + step*0.5);
-          ctx.stroke();
-          // Crosshatch 2 in deeper shadows
-          if (dark > 0.52) {
-            ctx.beginPath();
-            ctx.moveTo(x + step*0.55, y - step*0.55);
-            ctx.lineTo(x - step*0.55, y + step*0.55);
-            ctx.stroke();
-          }
-        }
-      }
-    }
-    ctx.globalAlpha = 1;
-  } else if (eng === "woodblock") {
-    // 3. JAPANESE UKIYO-E WOODBLOCK PRINT (5-plate color quantization + sumi ink contours!)
-    const out = ctx.createImageData(W, H);
-    const ink = [20, 26, 38];
-    const edgeThresh = Math.max(0.16, 0.42 - genome.edgeEmph * 0.25);
-    for (let i = 0; i < W * H; i++) {
-      // Quantize luminance into 5 crisp woodblock tonal bands
-      const qLum = Math.round(lum[i] * 4) / 4;
-      let [r, g, b] = mapPaletteColor(data[i*4], data[i*4+1], data[i*4+2], qLum, palRGBs, mixAmt);
-      if (edge[i] > edgeThresh) {
-        const k = Math.min(1, (edge[i] - edgeThresh) * 3.2);
-        r = Math.round(r * (1 - k) + ink[0] * k);
-        g = Math.round(g * (1 - k) + ink[1] * k);
-        b = Math.round(b * (1 - k) + ink[2] * k);
-      }
-      out.data[i*4] = r; out.data[i*4+1] = g; out.data[i*4+2] = b; out.data[i*4+3] = 255;
-    }
-    ctx.putImageData(out, 0, 0);
-  } else if (eng === "cubist") {
-    // 4. CUBIST / STAINED-GLASS TRIANGULAR MOSAIC (real artwork colors in sharp facets!)
-    ctx.fillStyle = "#18181b";
-    ctx.fillRect(0, 0, W, H);
-    const cell = Math.max(12, Math.round(14 + genome.brushExpr * 18));
-    const cols = Math.ceil(W / cell) + 1;
-    const rows = Math.ceil(H / cell) + 1;
-    const pts = [];
-    for (let r = 0; r <= rows; r++) {
-      pts[r] = [];
-      for (let c = 0; c <= cols; c++) {
-        const jx = (c === 0 || c === cols) ? 0 : (rand() - 0.5) * cell * 0.72;
-        const jy = (r === 0 || r === rows) ? 0 : (rand() - 0.5) * cell * 0.72;
-        pts[r][c] = [Math.max(0, Math.min(W - 1, c * cell + jx)), Math.max(0, Math.min(H - 1, r * cell + jy))];
-      }
-    }
-    const drawTri = (p1, p2, p3) => {
-      const cx = Math.max(0, Math.min(W - 1, Math.round((p1[0] + p2[0] + p3[0]) / 3)));
-      const cy = Math.max(0, Math.min(H - 1, Math.round((p1[1] + p2[1] + p3[1]) / 3)));
-      const i = cy * W + cx;
-      const [rr, gg, bb] = mapPaletteColor(data[i*4], data[i*4+1], data[i*4+2], lum[i], palRGBs, mixAmt * 0.72);
-      ctx.fillStyle = `rgb(${rr},${gg},${bb})`;
-      ctx.strokeStyle = `rgba(15,23,42,${0.25 + genome.edgeEmph * 0.55})`;
-      ctx.lineWidth = 0.8 + genome.edgeEmph * 1.1;
-      ctx.beginPath();
-      ctx.moveTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.lineTo(p3[0], p3[1]);
-      ctx.closePath();
-      ctx.fill();
-      ctx.stroke();
-    };
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        drawTri(pts[r][c], pts[r][c+1], pts[r+1][c]);
-        drawTri(pts[r][c+1], pts[r+1][c+1], pts[r+1][c]);
-      }
-    }
-  } else if (eng === "watercolor") {
-    // 5. POINTILLIST & WATERCOLOR WASH
-    ctx.fillStyle = "#fbf8f3";
-    ctx.fillRect(0, 0, W, H);
-    const dabs = 4200 + Math.round(genome.brushExpr * 2200);
-    const maxR = 4 + genome.brushExpr * 10;
-    for (let k = 0; k < dabs; k++) {
-      const x = box.dx + Math.floor(rand() * box.dw);
-      const y = box.dy + Math.floor(rand() * box.dh);
-      const i = y * W + x;
-      const [r, g, b] = mapPaletteColor(data[i*4], data[i*4+1], data[i*4+2], lum[i], palRGBs, mixAmt * 0.65);
-      const rad = (edge[i] > 0.25 ? 2.4 : maxR) * (0.45 + rand() * 0.75);
-      ctx.fillStyle = `rgba(${r},${g},${b},${0.35 + edge[i] * 0.45})`;
-      ctx.beginPath();
-      ctx.arc(x, y, rad, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  } else {
-    // 6. BIOLUMINESCENT NEON EDGE BLUEPRINT (crisp glowing edges extracted from actual drawing!)
-    ctx.fillStyle = "#060b18";
-    ctx.fillRect(0, 0, W, H);
-    // Faint blueprint grid
-    ctx.strokeStyle = "rgba(56,189,248,0.09)";
-    ctx.lineWidth = 1;
-    for (let g = 0; g <= W; g += 26) {
-      ctx.beginPath(); ctx.moveTo(g, 0); ctx.lineTo(g, H); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(0, g); ctx.lineTo(W, g); ctx.stroke();
-    }
-    const out = ctx.getImageData(0, 0, W, H);
-    const c1 = palRGBs[1] || [34, 211, 238];
-    const c2 = palRGBs[3] || [244, 63, 94];
-    const c3 = palRGBs[4] || [250, 204, 21];
-    for (let i = 0; i < W * H; i++) {
-      const e = Math.pow(edge[i], 0.85) * (0.7 + genome.edgeEmph * 1.15);
-      if (e > 0.08) {
-        const t = Math.min(1, e);
-        const mixCol = lum[i] > 0.62 ? c3 : lum[i] > 0.35 ? c1 : c2;
-        out.data[i*4]   = Math.min(255, Math.round(out.data[i*4]   * (1 - t) + mixCol[0] * t * 1.15));
-        out.data[i*4+1] = Math.min(255, Math.round(out.data[i*4+1] * (1 - t) + mixCol[1] * t * 1.15));
-        out.data[i*4+2] = Math.min(255, Math.round(out.data[i*4+2] * (1 - t) + mixCol[2] * t * 1.15));
-      }
-    }
-    ctx.putImageData(out, 0, 0);
-  }
+function renderParsedCuesUI(parsed) {
+  const sw = parsed.palette.map(c => `<span class="swatch" style="background:${c};" title="${c}"></span>`).join("");
+  const mTags = parsed.motifs.map(m => `<span class="cue-tag">+ ${m}</span>`).join("");
+  $("#parsed-cues-strip").innerHTML =
+    `<span class="cue-tag">medium: ${parsed.engine}</span>` +
+    mTags +
+    `<span class="cue-tag">${parsed.anchorLock ? "ANCHORS: ON" : "SURREAL WARP"}</span>` +
+    sw;
 }
 
 /* ============================================================================
-   LLM ENGINES (INSTANT ATELIER / GROQ LPU / WEBLLM WEBGPU)
+   LLM ENGINES (GROQ LLAMA-4 VISION + GROQ 70B + WEBLLM WEBGPU)
    ============================================================================ */
 async function detectWebGPU() {
   if (!navigator.gpu) { $("#gpu-chip").textContent = "WebGPU: Unavailable"; return; }
@@ -887,7 +676,7 @@ async function detectWebGPU() {
 }
 
 async function loadWebLLM() {
-  if (!navigator.gpu) return alert("WebGPU is unavailable in this browser. Switch to Groq LPU or Instant Atelier Engine!");
+  if (!navigator.gpu) return alert("WebGPU is unavailable in this browser. Switch to Groq LPU or Instant Semantic Engine!");
   const id = $("#webllm-model").value;
   $("#btn-load-webllm").disabled = true;
   $("#webllm-progress").classList.add("visible");
@@ -901,14 +690,40 @@ async function loadWebLLM() {
       }
     });
     $("#webllm-status").className = "chip ok"; $("#webllm-status").textContent = "WebGPU Live ⚡";
-    updateEngineBadge();
   } catch (e) {
     $("#webllm-status").className = "chip rose"; $("#webllm-status").textContent = "Load Failed";
     $("#webllm-text").textContent = e.message;
   } finally { $("#btn-load-webllm").disabled = false; }
 }
 
-async function callArtistLLM(sysPrompt, userPrompt) {
+async function callGroqVision(dataUrl) {
+  const key = $("#groq-key").value.trim();
+  if (state.engine !== "groq" || !key) return null;
+  localStorage.setItem("ab_groq_key", key);
+  try {
+    const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
+      body: JSON.stringify({
+        model: "meta-llama/llama-4-scout-17b-16e-instruct",
+        temperature: 0.35,
+        max_tokens: 180,
+        messages: [{
+          role: "user",
+          content: [
+            { type: "text", text: "Describe this artwork in 2–3 vivid, precise sentences covering: main subject & pose, composition, artistic medium/brushwork, dominant colors, and lighting/mood." },
+            { type: "image_url", image_url: { url: dataUrl } }
+          ]
+        }]
+      })
+    });
+    if (!r.ok) return null;
+    const d = await r.json();
+    return d.choices?.[0]?.message?.content?.trim() || null;
+  } catch { return null; }
+}
+
+async function callLanguageLLM(sysPrompt, userPrompt) {
   if (state.engine === "groq") {
     const key = $("#groq-key").value.trim();
     if (!key) return null;
@@ -919,7 +734,7 @@ async function callArtistLLM(sysPrompt, userPrompt) {
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
         body: JSON.stringify({
           model: $("#groq-model").value,
-          temperature: Math.min(1.2, 0.45 + state.colorShift * 0.7),
+          temperature: 0.78,
           max_tokens: 210,
           messages: [{ role: "system", content: sysPrompt }, { role: "user", content: userPrompt }]
         })
@@ -932,7 +747,7 @@ async function callArtistLLM(sysPrompt, userPrompt) {
   if (state.engine === "webllm" && state.webllmEngine) {
     try {
       const r = await state.webllmEngine.chat.completions.create({
-        temperature: Math.min(1.2, 0.45 + state.colorShift * 0.7),
+        temperature: 0.78,
         max_tokens: 190,
         messages: [{ role: "system", content: sysPrompt }, { role: "user", content: userPrompt }]
       });
@@ -942,169 +757,449 @@ async function callArtistLLM(sysPrompt, userPrompt) {
   return null;
 }
 
-function parseArtistGenome(raw, base) {
-  if (!raw) return null;
-  const g = { ...base, palette: [...base.palette] };
-  const hexes = raw.match(/#[0-9a-fA-F]{6}\b/g);
-  if (hexes && hexes.length >= 4) g.palette = hexes.slice(0, 5);
-  const eMatch = raw.match(/ENGINE\s*:\s*(impasto|hatch|woodblock|cubist|watercolor|neon|charcoal)/i);
-  if (eMatch) g.engine = eMatch[1].toLowerCase();
-  const nMatch = raw.match(/NOTE\s*:\s*(.+)/i);
-  if (nMatch) g.curatorNote = nMatch[1].trim();
-  return g;
+/* ============================================================================
+   STAGE 1: IMAGE -> LANGUAGE
+   ============================================================================ */
+function describeUploadedPixels(canvas, name) {
+  try {
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    const d = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+    let rSum = 0, gSum = 0, bSum = 0, n = 0;
+    for (let i = 0; i < d.length; i += 40) { rSum += d[i]; gSum += d[i+1]; bSum += d[i+2]; n++; }
+    const r = rSum/n, g = gSum/n, b = bSum/n;
+    const lum = (0.299*r + 0.587*g + 0.114*b) / 255;
+    const tone = lum > 0.65 ? "bright, luminous" : lum < 0.35 ? "dark, moody chiaroscuro" : "balanced mid-tone";
+    const hue = r > b + 25 ? "warm amber and ochre hues" : b > r + 25 ? "cool cobalt and indigo hues" : "neutral, understated tones";
+    return `An uploaded visual study titled "${name}" featuring ${tone} lighting, dominated by ${hue}, with crisp structural contours and balanced focal composition.`;
+  } catch {
+    return `An uploaded visual artwork titled "${name}" with distinct foreground contours, tonal shading, and expressive composition.`;
+  }
 }
 
-/* ============================================================================
-   MAIN GENERATION WORKFLOW
-   ============================================================================ */
-async function generateVariation(parentGenome = null) {
-  const btn = $("#btn-generate");
-  btn.disabled = true;
-  btn.textContent = "⏳ Rendering variation…";
+async function runStage1_ImageToLanguage() {
+  const btn = $("#btn-stage1");
+  btn.disabled = true; btn.textContent = "⏳ Reading…";
 
   const img = state.customImg || await loadMasterworkImage(state.work);
   state.activeImg = img;
-  const workTitle = state.customImg ? state.customName : state.work.name;
-  const workArtist = state.customImg ? "Your Uploaded Drawing" : state.work.artist;
+  drawFittedImage($("#cv-orig").getContext("2d"), img, 480, 480, "#f5efe2");
 
-  // Draw authentic original on left canvas
-  $("#orig-head").textContent = `ORIGINAL · ${workTitle}`;
-  drawFittedImage($("#cv-orig").getContext("2d"), img, 520, 520, "#f5efe2");
-
-  const styleKey = $("#style-select").value;
-  const preset = STYLE_PRESETS[styleKey];
-  const twist = $("#custom-twist").value.trim();
-  const genNum = parentGenome ? parentGenome.gen + 1 : 1;
-
-  const baseGenome = {
-    seed: Math.floor(Math.random() * 999999),
-    workName: workTitle,
-    styleLabel: twist ? `${preset.label} · "${twist}"` : preset.label,
-    engine: parentGenome ? parentGenome.engine : preset.engine,
-    palette: [...(parentGenome ? parentGenome.palette : preset.palette)],
-    colorShift: +state.colorShift.toFixed(2),
-    brushExpr: +state.brushExpr.toFixed(2),
-    edgeEmph: +state.edgeEmph.toFixed(2),
-    anchorLock: state.anchorLock,
-    mirror: !state.anchorLock && Math.random() < 0.45,
-    gen: genNum,
-    via: "Instant Atelier",
-    curatorNote: `Transformed the authentic "${workTitle}" (${workArtist}) through pixel-level ${preset.label} physics${twist ? ` inspired by "${twist}"` : ""}${state.anchorLock ? " — ANCHORS preserved every real anatomical contour while mutating brush & palette." : " — ANCHORS unlocked for surreal flow-field warping!"}`
-  };
-
-  if (parentGenome) {
-    const rot = baseGenome.palette.slice(1);
-    rot.push(rot.shift());
-    baseGenome.palette = [baseGenome.palette[0], ...rot];
+  let extracted = null;
+  if (state.engine === "groq" && $("#groq-key").value.trim()) {
+    try {
+      const dataUrl = $("#cv-orig").toDataURL("image/jpeg", 0.82);
+      extracted = await callGroqVision(dataUrl);
+    } catch {}
   }
 
-  const sysPrompt = [
-    "You are an avant-garde museum art director reimagining an authentic classic drawing.",
-    "Reply in EXACTLY 3 short lines:",
-    "PALETTE: 5 hex colors (darkest to lightest mood), e.g. #0b1939 #1d4ed8 #38bdf8 #facc15 #fef3c7",
-    "ENGINE: one of impasto, hatch, woodblock, cubist, watercolor, neon, charcoal",
-    "NOTE: 1 vivid sentence explaining your artistic reinterpretation of this masterwork."
-  ].join("\n");
-  const userPrompt = `Masterwork: ${workTitle} (${workArtist})\nTarget Style: ${preset.label}\nCustom Twist: ${twist || "Original museum-worthy color & texture reinterpretation"}\nANCHORS Anatomy Lock: ${state.anchorLock ? "ON" : "OFF (surreal warp)"}`;
+  if (extracted) {
+    $("#txt-orig-lang").value = extracted;
+    $("#st1-via").textContent = "Groq Llama-4 Vision 👁️";
+  } else if (state.customImg) {
+    $("#txt-orig-lang").value = describeUploadedPixels($("#cv-orig"), state.customName);
+    $("#st1-via").textContent = "Local Pixel Analyzer";
+  } else {
+    $("#txt-orig-lang").value = state.work.lang;
+    $("#st1-via").textContent = "Curator Language Model";
+  }
 
-  const raw = await callArtistLLM(sysPrompt, userPrompt);
-  let finalGenome = baseGenome;
-  if (raw) {
-    const parsed = parseArtistGenome(raw, baseGenome);
-    if (parsed) {
-      finalGenome = parsed;
-      finalGenome.via = state.engine === "groq" ? `Groq LPU (${$("#groq-model").value.split("-")[1]})` : "WebLLM (WebGPU)";
+  btn.disabled = false; btn.textContent = "👁️ Extract Language";
+}
+
+/* ============================================================================
+   STAGE 2: ALTER THE LANGUAGE
+   ============================================================================ */
+async function runStage2_AlterLanguage() {
+  const btn = $("#btn-stage2");
+  btn.disabled = true; btn.textContent = "⏳ Rewriting…";
+
+  const origLang = $("#txt-orig-lang").value.trim() || state.work.lang;
+  const presetKey = $("#alter-preset").value;
+  const preset = ALTER_PRESETS[presetKey];
+  const customTwist = $("#custom-alter").value.trim();
+  const goal = customTwist || preset.directive;
+
+  const sysPrompt = [
+    "You are a visionary art director rewriting an image's visual description into an altered variation prompt.",
+    "Rewrite the Original Description into 2–3 vivid, concrete sentences specifying exact new artistic medium, color palette words, lighting, and atmospheric elements (like stars, rain, snow, petals, sunbeams, or embers).",
+    state.anchorLock
+      ? "ANCHORS LOCK ON: Preserve the core subject and pose clearly while transforming style, palette, lighting, and atmosphere."
+      : "ANCHORS LOCK OFF: Feel free to warp geometry, mirror symmetry, and reimagine the scene surreally!",
+    "Output ONLY the rewritten visual description paragraph (no preamble)."
+  ].join("\n");
+
+  const userPrompt = `ORIGINAL VISUAL LANGUAGE:\n${origLang}\n\nREQUESTED ALTERATION:\n${goal}`;
+  const liveRewrite = await callLanguageLLM(sysPrompt, userPrompt);
+
+  if (liveRewrite) {
+    $("#txt-alt-lang").value = liveRewrite;
+    $("#st2-via").textContent = state.engine === "groq" ? `Groq LPU (${$("#groq-model").value.split("-")[1]})` : "WebLLM (WebGPU)";
+  } else {
+    // Crisp semantic rewrite combining original subject with altered style/atmosphere!
+    const firstClause = origLang.split(",")[0].replace(/^(A|An)\s+/i, "");
+    const rewritten = `Reimagining ${firstClause} — ${goal.charAt(0).toLowerCase() + goal.slice(1)}${state.anchorLock ? " The iconic proportions and contours remain unmistakably recognizable beneath the transformed brushwork and atmosphere." : " The geometry ripples with surreal dreamlike flow-field distortion and fractured reflections."}`;
+    $("#txt-alt-lang").value = rewritten;
+    $("#st2-via").textContent = "Instant Semantic Rewriter";
+  }
+
+  const parsed = parseLanguageToVisualDirectives($("#txt-alt-lang").value);
+  state.lastParsed = parsed;
+  renderParsedCuesUI(parsed);
+
+  btn.disabled = false; btn.textContent = "✍️ Rewrite Language";
+}
+
+/* ============================================================================
+   STAGE 3: ALTERED LANGUAGE -> GENERATED IMAGE
+   ============================================================================ */
+function renderLocalLanguageSynth(canvas, img, parsed) {
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width, H = canvas.height;
+  const rand = mulberry32(parsed.seed || 99);
+  const palRGBs = parsed.palette.map(hexToRgb);
+
+  const off = document.createElement("canvas");
+  off.width = W; off.height = H;
+  const octx = off.getContext("2d", { willReadFrequently: true });
+  const box = drawFittedImage(octx, img, W, H, "#f5efe2");
+
+  let raw;
+  try { raw = octx.getImageData(0, 0, W, H); } catch {
+    ctx.save();
+    ctx.filter = parsed.engine === "neon" ? "invert(1) hue-rotate(180deg) contrast(1.5)" : "saturate(1.6) contrast(1.2)";
+    drawFittedImage(ctx, img, W, H, parsed.palette[0]);
+    ctx.restore();
+    return;
+  }
+
+  const src = raw.data;
+  const data = new Uint8ClampedArray(src.length);
+  if (!parsed.anchorLock) {
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const sx = Math.max(0, Math.min(W - 1, Math.round(x + Math.sin(y * 0.03 + parsed.seed) * 14)));
+        const sy = Math.max(0, Math.min(H - 1, Math.round(y + Math.cos(x * 0.03 + parsed.seed) * 14)));
+        const di = (y * W + x) * 4, si = (sy * W + sx) * 4;
+        data[di] = src[si]; data[di+1] = src[si+1]; data[di+2] = src[si+2]; data[di+3] = 255;
+      }
+    }
+  } else {
+    data.set(src);
+  }
+
+  const lum = new Float32Array(W * H);
+  const edge = new Float32Array(W * H);
+  const angle = new Float32Array(W * H);
+  for (let i = 0; i < W * H; i++) lum[i] = (0.299*data[i*4] + 0.587*data[i*4+1] + 0.114*data[i*4+2]) / 255;
+  for (let y = 1; y < H - 1; y++) {
+    for (let x = 1; x < W - 1; x++) {
+      const i = y * W + x;
+      const gx = -lum[i-W-1] + lum[i-W+1] - 2*lum[i-1] + 2*lum[i+1] - lum[i+W-1] + lum[i+W+1];
+      const gy = -lum[i-W-1] - 2*lum[i-W] - lum[i-W+1] + lum[i+W-1] + 2*lum[i+W] + lum[i+W+1];
+      edge[i] = Math.min(1, Math.hypot(gx, gy) * 1.45);
+      angle[i] = Math.atan2(gy, gx) + Math.PI / 2;
     }
   }
 
-  state.currentVar = finalGenome;
-  renderPixelVariation($("#cv-var"), img, finalGenome);
-  renderMeta(finalGenome, workTitle, workArtist);
+  const eng = parsed.engine;
+  if (eng === "neon") {
+    ctx.fillStyle = "#060b18"; ctx.fillRect(0, 0, W, H);
+    ctx.strokeStyle = "rgba(56,189,248,0.09)"; ctx.lineWidth = 1;
+    for (let g = 0; g <= W; g += 24) {
+      ctx.beginPath(); ctx.moveTo(g,0); ctx.lineTo(g,H); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(0,g); ctx.lineTo(W,g); ctx.stroke();
+    }
+    const out = ctx.getImageData(0, 0, W, H);
+    const c1 = palRGBs[1] || [34,211,238], c2 = palRGBs[2] || [244,63,94], c3 = palRGBs[3] || [250,204,21];
+    for (let i = 0; i < W * H; i++) {
+      const e = Math.pow(edge[i], 0.82) * 1.65;
+      if (e > 0.08) {
+        const t = Math.min(1, e);
+        const mc = lum[i] > 0.62 ? c3 : lum[i] > 0.35 ? c1 : c2;
+        out.data[i*4]   = Math.min(255, Math.round(out.data[i*4]*(1-t) + mc[0]*t*1.15));
+        out.data[i*4+1] = Math.min(255, Math.round(out.data[i*4+1]*(1-t) + mc[1]*t*1.15));
+        out.data[i*4+2] = Math.min(255, Math.round(out.data[i*4+2]*(1-t) + mc[2]*t*1.15));
+      }
+    }
+    ctx.putImageData(out, 0, 0);
+  } else if (eng === "cubist") {
+    ctx.fillStyle = "#18181b"; ctx.fillRect(0, 0, W, H);
+    const cell = 13, cols = Math.ceil(W / cell) + 1, rows = Math.ceil(H / cell) + 1;
+    const pts = [];
+    for (let r = 0; r <= rows; r++) {
+      pts[r] = [];
+      for (let c = 0; c <= cols; c++) {
+        pts[r][c] = [
+          Math.max(0, Math.min(W-1, c*cell + (c===0||c===cols?0:(rand()-0.5)*cell*0.7))),
+          Math.max(0, Math.min(H-1, r*cell + (r===0||r===rows?0:(rand()-0.5)*cell*0.7)))
+        ];
+      }
+    }
+    const tri = (p1, p2, p3) => {
+      const cx = Math.max(0, Math.min(W-1, Math.round((p1[0]+p2[0]+p3[0])/3)));
+      const cy = Math.max(0, Math.min(H-1, Math.round((p1[1]+p2[1]+p3[1])/3)));
+      const i = cy * W + cx;
+      const [rr, gg, bb] = mapPaletteColor(data[i*4], data[i*4+1], data[i*4+2], lum[i], palRGBs, parsed.colorMix);
+      ctx.fillStyle = `rgb(${rr},${gg},${bb})`;
+      ctx.strokeStyle = "rgba(15,23,42,0.58)"; ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.moveTo(p1[0],p1[1]); ctx.lineTo(p2[0],p2[1]); ctx.lineTo(p3[0],p3[1]); ctx.closePath();
+      ctx.fill(); ctx.stroke();
+    };
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      tri(pts[r][c], pts[r][c+1], pts[r+1][c]);
+      tri(pts[r][c+1], pts[r+1][c+1], pts[r+1][c]);
+    }
+  } else if (eng === "woodblock") {
+    const out = ctx.createImageData(W, H);
+    for (let i = 0; i < W * H; i++) {
+      const qL = Math.round(lum[i] * 4) / 4;
+      let [r, g, b] = mapPaletteColor(data[i*4], data[i*4+1], data[i*4+2], qL, palRGBs, parsed.colorMix + 0.12);
+      if (edge[i] > 0.2) {
+        const k = Math.min(1, (edge[i] - 0.2) * 3.0);
+        r = Math.round(r*(1-k) + 18*k); g = Math.round(g*(1-k) + 22*k); b = Math.round(b*(1-k) + 34*k);
+      }
+      out.data[i*4]=r; out.data[i*4+1]=g; out.data[i*4+2]=b; out.data[i*4+3]=255;
+    }
+    ctx.putImageData(out, 0, 0);
+  } else if (eng === "hatch" || eng === "charcoal") {
+    const paper = eng === "hatch" ? "#f4e8cf" : "#ece4d8";
+    const inkRGB = eng === "hatch" ? [74,46,27] : [45,35,32];
+    const pRGB = hexToRgb(paper);
+    const out = ctx.createImageData(W, H);
+    for (let i = 0; i < W * H; i++) {
+      const t = Math.min(1, (1 - lum[i]) * 0.62 + edge[i] * 0.72);
+      out.data[i*4] = Math.round(pRGB[0]*(1-t)+inkRGB[0]*t);
+      out.data[i*4+1] = Math.round(pRGB[1]*(1-t)+inkRGB[1]*t);
+      out.data[i*4+2] = Math.round(pRGB[2]*(1-t)+inkRGB[2]*t);
+      out.data[i*4+3] = 255;
+    }
+    ctx.putImageData(out, 0, 0);
+    ctx.strokeStyle = eng === "hatch" ? "rgba(42,24,12,0.42)" : "rgba(154,52,18,0.44)";
+    ctx.lineWidth = eng === "hatch" ? 0.95 : 1.5;
+    for (let y = box.dy; y < box.dy + box.dh; y += 7) {
+      for (let x = box.dx; x < box.dx + box.dw; x += 7) {
+        const dark = 1 - lum[y * W + x];
+        if (dark > 0.30) {
+          ctx.beginPath(); ctx.moveTo(x-4,y-3); ctx.lineTo(x+4,y+3); ctx.stroke();
+          if (dark > 0.55) { ctx.beginPath(); ctx.moveTo(x+4,y-3); ctx.lineTo(x-4,y+3); ctx.stroke(); }
+        }
+      }
+    }
+  } else {
+    // Impasto / Watercolor adaptive detail-preserving strokes!
+    const out = ctx.createImageData(W, H);
+    for (let i = 0; i < W * H; i++) {
+      const [nr, ng, nb] = mapPaletteColor(data[i*4], data[i*4+1], data[i*4+2], lum[i], palRGBs, parsed.colorMix);
+      out.data[i*4]=nr; out.data[i*4+1]=ng; out.data[i*4+2]=nb; out.data[i*4+3]=255;
+    }
+    ctx.putImageData(out, 0, 0);
+    ctx.lineCap = "round";
+    for (let k = 0; k < 3400; k++) {
+      const x = box.dx + Math.floor(rand() * box.dw);
+      const y = box.dy + Math.floor(rand() * box.dh);
+      const i = y * W + x;
+      const e = edge[i];
+      const [r, g, b] = mapPaletteColor(data[i*4], data[i*4+1], data[i*4+2], lum[i], palRGBs, parsed.colorMix + 0.1);
+      if (eng === "watercolor") {
+        ctx.fillStyle = `rgba(${r},${g},${b},${e > 0.2 ? 0.65 : 0.34})`;
+        ctx.beginPath(); ctx.arc(x, y, e > 0.2 ? 2.6 : 4 + rand() * 7, 0, Math.PI * 2); ctx.fill();
+      } else {
+        const a = angle[i] + Math.sin(x * 0.02 + y * 0.02) * (e > 0.18 ? 0.12 : 0.42);
+        const len = (e > 0.18 ? 5 : 13) * (0.7 + rand() * 0.6);
+        ctx.strokeStyle = `rgba(${r},${g},${b},0.86)`;
+        ctx.lineWidth = e > 0.18 ? 1.5 : 3.2;
+        ctx.beginPath();
+        ctx.moveTo(x - Math.cos(a)*len*0.5, y - Math.sin(a)*len*0.5);
+        ctx.lineTo(x + Math.cos(a)*len*0.5, y + Math.sin(a)*len*0.5);
+        ctx.stroke();
+      }
+    }
+    // Edge contour reinforcement
+    const cur = ctx.getImageData(0, 0, W, H);
+    const ink = palRGBs[0] || [15,23,42];
+    for (let i = 0; i < W * H; i++) {
+      if (edge[i] > 0.16) {
+        const t = Math.min(0.8, (edge[i] - 0.16) * 2.0 * parsed.edgeEmph);
+        cur.data[i*4] = Math.round(cur.data[i*4]*(1-t)+ink[0]*t);
+        cur.data[i*4+1] = Math.round(cur.data[i*4+1]*(1-t)+ink[1]*t);
+        cur.data[i*4+2] = Math.round(cur.data[i*4+2]*(1-t)+ink[2]*t);
+      }
+    }
+    ctx.putImageData(cur, 0, 0);
+  }
 
-  try {
-    const thumb = $("#cv-var").toDataURL("image/png");
-    state.gallery.unshift({ genome: { ...finalGenome }, thumb });
+  // ATMOSPHERIC OVERLAYS SYNTHESIZED DIRECTLY FROM WORDS IN THE ALTERED LANGUAGE!
+  ctx.save();
+  if (parsed.motifs.includes("sunbeams")) {
+    const gr = ctx.createRadialGradient(W*0.8, H*0.12, 10, W*0.8, H*0.12, W*0.9);
+    gr.addColorStop(0, "rgba(253,224,71,0.34)");
+    gr.addColorStop(1, "rgba(253,224,71,0)");
+    ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
+  }
+  if (parsed.motifs.includes("mist")) {
+    const gr = ctx.createLinearGradient(0, H*0.55, 0, H);
+    gr.addColorStop(0, "rgba(241,245,249,0)");
+    gr.addColorStop(1, "rgba(241,245,249,0.42)");
+    ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
+  }
+  if (parsed.motifs.includes("stars")) {
+    for (let s = 0; s < 42; s++) {
+      const sx = rand() * W, sy = rand() * H * 0.65, sr = 1.2 + rand() * 3.2;
+      ctx.fillStyle = "rgba(254,240,138,0.85)";
+      ctx.shadowColor = "#facc15"; ctx.shadowBlur = 10;
+      ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  if (parsed.motifs.includes("rain")) {
+    ctx.strokeStyle = parsed.engine === "neon" ? "rgba(34,211,238,0.45)" : "rgba(186,230,253,0.48)";
+    ctx.lineWidth = 1.2;
+    for (let r = 0; r < 110; r++) {
+      const rx = rand() * W, ry = rand() * H;
+      ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 6, ry + 22); ctx.stroke();
+    }
+  }
+  if (parsed.motifs.includes("snow")) {
+    ctx.fillStyle = "rgba(255,255,255,0.82)";
+    for (let s = 0; s < 95; s++) {
+      ctx.beginPath(); ctx.arc(rand() * W, rand() * H, 1.2 + rand() * 2.8, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  if (parsed.motifs.includes("petals")) {
+    for (let p = 0; p < 34; p++) {
+      ctx.fillStyle = p % 2 === 0 ? "rgba(244,63,94,0.75)" : "rgba(251,146,60,0.75)";
+      ctx.beginPath();
+      ctx.ellipse(rand() * W, rand() * H, 5.5, 2.8, rand() * Math.PI, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  if (parsed.motifs.includes("embers")) {
+    for (let e = 0; e < 45; e++) {
+      ctx.fillStyle = "rgba(251,146,60,0.88)";
+      ctx.shadowColor = "#ea580c"; ctx.shadowBlur = 8;
+      ctx.beginPath(); ctx.arc(rand() * W, rand() * H, 1.5 + rand() * 2.5, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
+async function callCloudDiffusion(promptText, mode, token) {
+  if (mode === "hf" && token) {
+    const r = await fetch("https://router.huggingface.co/hf-inference/models/black-forest-labs/FLUX.1-schnell", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ inputs: promptText })
+    });
+    if (!r.ok) throw new Error(`HF HTTP ${r.status}`);
+    const blob = await r.blob();
+    return URL.createObjectURL(blob);
+  }
+  if (mode === "openai" && token) {
+    const r = await fetch("https://api.openai.com/v1/images/generations", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ model: "dall-e-3", prompt: promptText, size: "1024x1024", response_format: "b64_json" })
+    });
+    if (!r.ok) throw new Error(`OpenAI HTTP ${r.status}`);
+    const d = await r.json();
+    return `data:image/png;base64,${d.data[0].b64_json}`;
+  }
+  return null;
+}
+
+async function runStage3_LanguageToImage() {
+  const btn = $("#btn-stage3");
+  btn.disabled = true; btn.textContent = "⏳ Generating…";
+
+  const altLang = $("#txt-alt-lang").value.trim() || $("#txt-orig-lang").value.trim();
+  const parsed = parseLanguageToVisualDirectives(altLang);
+  state.lastParsed = parsed;
+  renderParsedCuesUI(parsed);
+
+  const mode = $("#img-gen-mode").value;
+  const t2iKey = $("#t2i-key").value.trim();
+  const cv = $("#cv-var");
+  const cloudImg = $("#img-cloud-out");
+  let savedThumb = null;
+  let viaLabel = `Local Semantic Synth (${parsed.engine})`;
+
+  if ((mode === "hf" || mode === "openai") && t2iKey) {
+    $("#st3-status").textContent = `⏳ Generating real diffusion image via ${mode.toUpperCase()}…`;
+    try {
+      const imgUrl = await callCloudDiffusion(altLang, mode, t2iKey);
+      if (imgUrl) {
+        cloudImg.src = imgUrl;
+        cloudImg.style.display = "block";
+        cv.style.display = "none";
+        savedThumb = imgUrl;
+        viaLabel = mode === "hf" ? "HF FLUX.1-schnell Diffusion" : "OpenAI DALL-E 3 Diffusion";
+      }
+    } catch (e) {
+      $("#st3-status").textContent = `Cloud T2I error (${e.message}) — rendered via Local Semantic Synth!`;
+    }
+  }
+
+  if (!savedThumb) {
+    cloudImg.style.display = "none";
+    cv.style.display = "block";
+    const img = state.activeImg || state.customImg || await loadMasterworkImage(state.work);
+    renderLocalLanguageSynth(cv, img, parsed);
+    try { savedThumb = cv.toDataURL("image/png"); } catch {}
+  }
+
+  $("#st3-status").textContent = `Generated via ${viaLabel}`;
+  if (savedThumb) {
+    state.gallery.unshift({
+      title: state.customImg ? state.customName : state.work.name,
+      via: viaLabel,
+      altLang,
+      thumb: savedThumb
+    });
     if (state.gallery.length > 18) state.gallery.pop();
     renderGallery();
-  } catch {}
+  }
 
-  btn.disabled = false;
-  btn.textContent = "✨ Create Masterwork Variation";
+  btn.disabled = false; btn.textContent = "🎨 Generate";
 }
 
-function renderMeta(g, workTitle, workArtist) {
-  $("#active-work-chip").textContent = `${workTitle} · ${workArtist.split(" · ")[0]}`;
-  $("#var-head").textContent = `AI VARIATION (Gen ${g.gen}) · ${g.styleLabel.slice(0, 32)}`;
-  $("#var-via-lbl").textContent = g.via;
-  $("#curator-note").innerHTML = `<strong>🖋️ Curator Note (${esc(g.via)}):</strong> ${esc(g.curatorNote)}`;
-  $("#palette-strip").innerHTML = `<span style="font-size:11px;font-weight:800;color:var(--text-muted);">PALETTE:</span>` +
-    g.palette.map(c => `<span class="swatch" style="background:${c};" title="${c}"></span><span class="mono" style="font-size:10.5px;color:var(--text-muted);">${c}</span>`).join("");
-
-  const fidelity = g.anchorLock ? Math.round(98 - g.brushExpr * 10) : Math.round(58 - g.brushExpr * 22);
-  $("#genome-anchor-chip").textContent = `ANCHORS Anatomy Lock: ${g.anchorLock ? "ON" : "OFF"}`;
-  $("#g-pres").textContent = `${Math.max(24, fidelity)}%`;
-  $("#g-sym").textContent = g.anchorLock ? "Exact" : g.mirror ? "Mirror Warp" : "Flow Warp";
-  $("#g-brush").textContent = g.engine;
-  $("#g-gen").textContent = `Gen ${g.gen}`;
-  $("#genome-json").textContent = JSON.stringify(g, null, 2);
+async function runFullPipeline() {
+  const btn = $("#btn-run-pipeline");
+  btn.disabled = true; btn.textContent = "⏳ Running Stages 1 → 2 → 3…";
+  await runStage1_ImageToLanguage();
+  await runStage2_AlterLanguage();
+  await runStage3_LanguageToImage();
+  btn.disabled = false; btn.textContent = "✨ Run Full 3-Stage Pipeline";
 }
 
-function renderWorkGrid() {
-  $("#work-grid").innerHTML = MASTERWORKS.map(w => `
-    <button class="w-btn ${!state.customImg && w.id === state.work.id ? "active" : ""}" data-wid="${w.id}">
-      <div class="w-name">${esc(w.name)}</div>
-      <div class="w-sub">${esc(w.artist)}</div>
-    </button>
+/* ============================================================================
+   UI RENDERING & EVENTS
+   ============================================================================ */
+function renderWorkPills() {
+  $("#work-pills").innerHTML = MASTERWORKS.map(w => `
+    <button class="w-pill ${!state.customImg && w.id === state.work.id ? "active" : ""}" data-wid="${w.id}">${esc(w.name)}</button>
   `).join("");
   $$("[data-wid]").forEach(b => b.onclick = () => {
     state.customImg = null;
     state.work = MASTERWORKS.find(x => x.id === b.dataset.wid) || MASTERWORKS[0];
-    renderWorkGrid();
-    generateVariation();
+    renderWorkPills();
+    runFullPipeline();
   });
 }
 
 function renderGallery() {
   $("#gal-cnt").textContent = `${state.gallery.length} saved`;
-  $("#gallery-grid").innerHTML = state.gallery.map((item, i) => `
+  $("#gallery-grid").innerHTML = state.gallery.map((g, i) => `
     <div class="gal-card">
-      <img class="gal-thumb" src="${item.thumb}" alt="${esc(item.genome.workName)}" />
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:5px;">
-        <strong style="font-size:12px;">${esc(item.genome.workName)} (Gen ${item.genome.gen})</strong>
-        <span class="chip ind" style="font-size:9.8px;">${esc(item.genome.via)}</span>
+      <img class="gal-thumb" src="${g.thumb}" alt="${esc(g.title)}" />
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+        <strong style="font-size:12px;">#${state.gallery.length - i} · ${esc(g.title)}</strong>
+        <span class="chip ind" style="font-size:9.8px;">${esc(g.via)}</span>
       </div>
-      <div style="font-size:11px;color:var(--sienna);font-weight:750;">${esc(item.genome.styleLabel)}</div>
-      <div style="display:flex;gap:6px;margin-top:auto;">
-        <button class="btn btn-teal btn-sm" data-gevol="${i}">🧬 Evolve +1</button>
-        <a class="btn btn-sm" href="${item.thumb}" download="${item.genome.workName.toLowerCase().replace(/\W+/g,'_')}_gen${item.genome.gen}.png" style="text-decoration:none;">💾 PNG</a>
-      </div>
+      <div style="font-size:11px;color:var(--text-muted);line-height:1.4;">${esc(g.altLang.slice(0, 145))}${g.altLang.length > 145 ? "…" : ""}</div>
+      <a class="btn btn-sm" href="${g.thumb}" download="${g.title.toLowerCase().replace(/\W+/g,'_')}_var.png" style="text-decoration:none;margin-top:auto;">💾 Download PNG</a>
     </div>
   `).join("");
-
-  $$("[data-gevol]").forEach(b => b.onclick = () => {
-    const item = state.gallery[Number(b.dataset.gevol)];
-    $$(".tab-btn")[0].click();
-    generateVariation(item.genome);
-  });
 }
 
-function updateEngineBadge() {
-  const el = $("#engine-badge");
-  if (state.engine === "groq") {
-    el.textContent = $("#groq-key").value.trim() ? "Groq LPU Live 🚀" : "Groq (enter key)";
-    el.className = "chip info";
-  } else if (state.engine === "webllm") {
-    el.textContent = state.webllmEngine ? "WebGPU Live 🔥" : "WebLLM (click Load)";
-    el.className = state.webllmEngine ? "chip ok" : "chip sienna";
-  } else {
-    el.textContent = "Instant Atelier 🎨";
-    el.className = "chip teal";
-  }
-}
-
-/* ============================================================================
-   EVENTS
-   ============================================================================ */
 $$(".tab-btn").forEach(b => b.onclick = () => {
   $$(".tab-btn").forEach(x => x.classList.remove("active"));
   $$(".tab-panel").forEach(x => x.classList.remove("active"));
@@ -1119,17 +1214,19 @@ $$("#engine-seg button").forEach(b => b.onclick = () => {
   $("#panel-sim").style.display = state.engine === "sim" ? "inline-flex" : "none";
   $("#panel-groq").style.display = state.engine === "groq" ? "inline-flex" : "none";
   $("#panel-webllm").style.display = state.engine === "webllm" ? "inline-flex" : "none";
-  updateEngineBadge();
 });
 
 $("#btn-load-webllm").onclick = loadWebLLM;
-$("#groq-key").oninput = updateEngineBadge;
 $("#btn-theme").onclick = () => { document.documentElement.dataset.theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; };
-
-$("#sl-shift").oninput = e => { state.colorShift = e.target.value / 100; $("#v-shift").textContent = `${e.target.value}%`; };
-$("#sl-brush").oninput = e => { state.brushExpr = e.target.value / 100; $("#v-brush").textContent = `${e.target.value}%`; };
-$("#sl-edge").oninput = e => { state.edgeEmph = e.target.value / 100; $("#v-edge").textContent = `${e.target.value}%`; };
-$("#chk-anchor-lock").onchange = e => { state.anchorLock = e.target.checked; $("#lock-box").classList.toggle("on", state.anchorLock); };
+$("#chk-anchor-lock").onchange = e => {
+  state.anchorLock = e.target.checked;
+  $("#lock-box").classList.toggle("on", state.anchorLock);
+  renderParsedCuesUI(parseLanguageToVisualDirectives($("#txt-alt-lang").value));
+};
+$("#txt-alt-lang").oninput = () => renderParsedCuesUI(parseLanguageToVisualDirectives($("#txt-alt-lang").value));
+$("#img-gen-mode").onchange = e => {
+  $("#t2i-key").style.display = e.target.value === "local" ? "none" : "inline-block";
+};
 
 $("#file-upload").onchange = e => {
   const f = e.target.files?.[0];
@@ -1140,30 +1237,39 @@ $("#file-upload").onchange = e => {
     img.onload = () => {
       state.customImg = img;
       state.customName = f.name.replace(/\.[^.]+$/, "");
-      renderWorkGrid();
-      generateVariation();
+      renderWorkPills();
+      runFullPipeline();
     };
     img.src = ev.target.result;
   };
   reader.readAsDataURL(f);
 };
 
-$("#btn-generate").onclick = () => generateVariation();
-$("#btn-mutate-again").onclick = () => generateVariation(state.currentVar);
+$("#btn-stage1").onclick = runStage1_ImageToLanguage;
+$("#btn-stage2").onclick = runStage2_AlterLanguage;
+$("#btn-stage3").onclick = runStage3_LanguageToImage;
+$("#btn-run-pipeline").onclick = runFullPipeline;
+
+$("#btn-iterate").onclick = () => {
+  // Feed Stage 3's Altered Language back into Stage 1 as the new baseline for Gen+1 evolution!
+  $("#txt-orig-lang").value = $("#txt-alt-lang").value;
+  $("#st1-via").textContent = "Fed Back from Stage 3 🔁";
+  runStage2_AlterLanguage().then(runStage3_LanguageToImage);
+};
+
 $("#btn-download").onclick = () => {
-  if (!state.currentVar) return;
   const a = document.createElement("a");
-  a.href = $("#cv-var").toDataURL("image/png");
-  a.download = `${state.currentVar.workName.toLowerCase().replace(/\W+/g,'_')}_variation_gen${state.currentVar.gen}.png`;
+  const cloudVisible = $("#img-cloud-out").style.display === "block";
+  a.href = cloudVisible ? $("#img-cloud-out").src : $("#cv-var").toDataURL("image/png");
+  a.download = `${state.work.id}_language_variation.png`;
   a.click();
 };
 
 const savedKey = localStorage.getItem("ab_groq_key");
 if (savedKey) $("#groq-key").value = savedKey;
 detectWebGPU();
-renderWorkGrid();
-updateEngineBadge();
-generateVariation();
+renderWorkPills();
+runFullPipeline();
 </script>
 </body>
 </html>
