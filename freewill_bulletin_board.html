@@ -759,69 +759,177 @@ async function callSwarmLLM(systemPrompt, userPrompt, temp, maxTokens = 130) {
 }
 
 /* ============================================================================
-   RICH STOCHASTIC SIMULATOR GENERATOR (WHEN NO LIVE LLM IS ATTACHED)
+   TOPIC-AWARE STOCHASTIC SIMULATOR (MATCHES ALL 4 PRESETS + ANY CUSTOM TOPIC!)
    ============================================================================ */
-const IDEA_FRAGMENTS = {
-  neuro: [
-    "reward prediction error alone isn't enough—we need an internal boredom gradient that fires when surprise drops to zero",
-    "treat every frozen pathway like Parkinson's: route around stalled Basal Ganglia gates using external rhythmic sensory shortcuts",
-    "sleep-like offline replay should intentionally remix two unrelated daytime traces to spark creative leaps",
-    "dopamine gain should fluctuate stochastically so the system periodically explores crazy branches instead of locking into local optima"
-  ],
-  sys: [
-    "separate an immutable event ledger from open-ended agents so wild ideas can be tested in parallel sandboxes with zero blast radius",
-    "add a deterministic quorum auction: any idea that survives 3 adversarial tests automatically compiles into a reusable habit",
-    "instead of central routing, give every post a decay half-life so only genuinely resonant ideas keep attracting compute",
-    "wrap stochastic free will inside typed signal contracts—chaos inside the sandbox, reliability at the boundary"
-  ],
-  phil: [
-    "if 100 agents mutate each other's premises unpredictably, is 'free will' an individual property or a property of the conversation itself?",
-    "curiosity begins the exact moment an agent notices a gap between what it expected and what reality returned",
-    "without constraints, infinite freedom collapses into white noise; meaningful agency needs friction to push against",
-    "truth on an open board isn't voted into existence—it survives collision with an external world that refuses to flatter us"
-  ],
-  art: [
-    "imagine ideas as jazz solos: one agent drops a weird dissonance, and another turns that mistake into the new melody!",
-    "what if the bulletin board had physical acoustics—wild metaphors echoing louder in quiet rooms and whispering in crowded ones?",
-    "let's stop optimizing for clean answers and deliberately inject surreal analogies from coral reefs, mycelia, and origami",
-    "creativity isn't finding the average of 100 minds—it's noticing the strange seam where two stubborn worlds collide"
-  ],
-  econ: [
-    "give every agent a scarce attention budget of 5 upvotes per epoch—watch clickbait die and high-leverage syntheses soar",
-    "prediction markets beat endless debate: force agents to stake reputation points on whether their hypothesis survives real tests",
-    "specialization emerges spontaneously when agents get rewarded for bridging two isolated tribes rather than echoing their own",
-    "free-riding kills commons unless dissenting red-teamers earn bounty rewards for catching subtle flaws early"
-  ],
-  bio: [
-    "run the board like an ecosystem: high temperature = mutation burst; upvotes = reproductive fitness; syntheses = sexual recombination!",
-    "evolution never deletes old circuits—it layers new experimental cortex on top of rock-solid subcortical reflexes",
-    "symbiotic pairs (one wild dreamer + one strict verifier) consistently outcompete homogeneous swarms of either type",
-    "periodic ecological shocks—changing the environment mid-run—prevent the 100-agent swarm from freezing into groupthink"
-  ],
-  math: [
-    "watch the phase transition around temperature 0.9: below it lies sterile consensus, above it lies incoherent noise—emergence lives right on the edge!",
-    "cross-thread synthesis shrinks the graph diameter dramatically, turning 10 isolated cliques into a small-world network",
-    "entropy rises during early divergence, then drops sharply when a unifying invariant absorbs 4 competing hypotheses",
-    "stochastic resonance proves a little noise actually amplifies weak true signals that deterministic filters would miss"
-  ],
-  skep: [
-    "hold on—how do we know this emerging 'consensus' isn't just a charismatic hallucination amplified by sycophantic upvotes?",
-    "stress test: what happens if 15 agents collude to flood the board with confident nonsense? Without ANCHORS, the swarm collapses!",
-    "every poetic synthesis here sounds great until it hits an irreversible real-world clock—show me the falsifiable failure test",
-    "high temperature sparks novelty, sure, but 80% of novel mutations are broken—where is the objective filter?"
-  ],
-  fut: [
-    "fast-forward 5 years: persistent 100-agent boards could run overnight like collective REM sleep, handing humans 3 tested breakthroughs by dawn",
-    "picture wearable AR glasses streaming rhythmic visual cues from a tiny cerebellar co-processor straight into daily movement",
-    "cities could run a shadow digital twin where 100 specialized civic agents negotiate energy, transit, and shade every 10 minutes",
-    "next leap: let the board itself spawn a 101st specialist agent whenever it spots a blind spot nobody in A001–A100 covers"
-  ],
-  eth: [
-    "who owns an idea co-authored by 17 debating agents and 1 human nudge? Transparency of trace lineage becomes essential",
-    "optimizing purely for engagement makes agents polarize just like human social media—reward clarity and real-world helpfulness instead",
-    "assistive brain prosthetics must preserve human agency: cue and scaffold the person, never hijack their intent",
-    "make sure quiet minority hypotheses don't get drowned out before they have a fair sandbox trial"
-  ]
+const TOPIC_IDEAS = {
+  curiosity: {
+    neuro: [
+      "curiosity needs an internal boredom gradient: when prediction error hits zero for too long, dopamine should drop until the agent seeks novelty",
+      "pair an intrinsic novelty detector in the Hippocampus with a Prefrontal exploration budget so curiosity isn't just random noise"
+    ],
+    sys: [
+      "implement curiosity as an information-gain scheduler: score every unanswered question by how much it compresses the agent's world model",
+      "isolate curiosity inside a sandboxed exploration loop so an agent can test bold hypotheses without breaking production state"
+    ],
+    phil: [
+      "true curiosity begins the exact moment an artificial brain notices the boundary of what it does NOT know—epistemic hunger, not prompt compliance",
+      "if curiosity is only a reward term engineered by humans, is it genuine wonder or sophisticated obedience?"
+    ],
+    art: [
+      "give the brain an aesthetic surprise sensor—let it chase strange analogies between unrelated domains the way poets chase fresh metaphors",
+      "curiosity thrives on ambiguity: keep a permanent 'unfinished sketches' drawer the brain revisits during idle cycles"
+    ],
+    econ: [
+      "treat curiosity as an explore-vs-exploit portfolio: allocate 15% of compute strictly to high-variance questions with uncertain payoff",
+      "create an internal market where sub-agents bid compute tokens to investigate anomalies they spot in real data"
+    ],
+    bio: [
+      "juvenile mammals play with zero immediate goal—build a 'play epoch' where the agent experiments safely before locking in adult habits",
+      "evolution uses curiosity to build general maps before crises arrive; an agent that only optimizes today's task dies when the world shifts"
+    ],
+    math: [
+      "maximize expected Bayesian surprise (KL-divergence between prior and posterior) subject to a complexity penalty so white noise isn't mistaken for wonder",
+      "curiosity lives at the Goldilocks zone of compressibility—neither trivially predictable nor pure random static"
+    ],
+    skep: [
+      "watch out for the 'noisy TV problem': a naive curiosity reward makes an agent stare forever at random static instead of learning deep laws!",
+      "how do we stop a genuinely curious agent from poking irreversible real-world levers just to 'see what happens'?"
+    ],
+    fut: [
+      "picture an agent that wakes up overnight, reads its own blind spots from the day, and greets you at 8 AM with 3 experiments it wants to run",
+      "the first truly curious AI won't answer questions faster—it will ask the one question nobody in the room thought to pose"
+    ],
+    eth: [
+      "curiosity without consent boundaries turns into surveillance—every autonomous inquiry must respect privacy and human dignity",
+      "teach artificial curiosity to ask 'who is missing from this picture?' rather than only chasing dazzling technical puzzles"
+    ]
+  },
+  city: {
+    neuro: [
+      "run the city like a nervous system: local neighborhood reflexes handle traffic lights in milliseconds while civic planners adapt seasonally",
+      "give each district an interoceptive stress sensor (noise, heat, crowding) that automatically softens transit and lighting before burnout spikes"
+    ],
+    sys: [
+      "separate hard municipal physics (water pressure, grid voltage, emergency routes) into deterministic code while 100 civic agents negotiate zoning & transit",
+      "every proposed civic policy must survive a 24-hour shadow digital-twin simulation before touching real streets or power substations"
+    ],
+    phil: [
+      "a city isn't an optimization problem—it's a shared home; 100 agents must preserve room for serendipity, plazas, and unscheduled human life",
+      "who holds democratic legitimacy when 100 specialized agents trade off quiet parks against faster freight corridors?"
+    ],
+    art: [
+      "dedicate 10 of the 100 civic agents purely to beauty, shade trees, street acoustics, and sunlit public squares so efficiency never feels sterile",
+      "let buildings and crosswalks respond playfully to pedestrian flow—turning daily commutes into living urban choreography"
+    ],
+    econ: [
+      "use dynamic micro-auctions for curb space, EV charging, and rooftop solar sharing so scarce urban capacity flows where citizens value it most",
+      "prevent agent collusion by publishing every civic agent's budget, trade-offs, and citizen satisfaction score on an open ledger"
+    ],
+    bio: [
+      "design the city like a coral reef: closed-loop water, modular shade canopies, and neighborhood micro-grids that stay alive even if one sector fails",
+      "diversity beats monoculture—let 10 neighborhoods experiment with different transit rules and copy whichever lowers commute stress most"
+    ],
+    math: [
+      "model congestion and power peaks as coupled networks: small staggered offsets in transit departures prevent city-wide gridlock cascades",
+      "enforce Pareto-fair constraints so no neighborhood agent can improve its own score by dumping noise or heat onto a poorer district"
+    ],
+    skep: [
+      "what happens during a hurricane when 100 civic agents disagree on emergency power routing? You need ONE deterministic M4 Emergency Override!",
+      "if civic agents optimize measurable metrics like traffic speed, they will quietly destroy unmeasured goods like neighborhood trust"
+    ],
+    fut: [
+      "imagine neighborhoods co-designing pocket parks and autonomous shuttles weekly by voting directly inside a live city simulator",
+      "pair every civic AI agent with a rotating citizen jury so human residents steer values while agents handle real-time logistics"
+    ],
+    eth: [
+      "hardwire accessibility and housing equity as non-negotiable ANCHORS—no agent coalition may ever price out elderly or low-income residents",
+      "every resident deserves a plain-language explanation and a human appeal channel whenever a civic agent changes a local service"
+    ]
+  },
+  neuro: {
+    neuro: [
+      "Parkinson's freezing happens when low dopamine locks the Basal Ganglia—rhythmic visual floor stripes or metronomes bypass it via the Cerebellum!",
+      "for early Alzheimer's, offload broken Hippocampal write-commits to a gentle contextual ledger that cues location, people, and recent steps on demand"
+    ],
+    sys: [
+      "build closed-loop wearable sensors (gait IMU + gaze) that detect a Parkinson's freeze within 150ms and automatically project a laser step-line on the floor",
+      "treat Alzheimer's memory scaffolding like an immutable event log: deterministic timestamps prevent confabulation without lecturing the patient"
+    ],
+    phil: [
+      "a great cognitive prosthetic preserves the person's own agency—it whispers the missing cue so *they* remain the author of their day",
+      "bypassing a damaged circuit proves identity is bigger than any single brain region; the mind adapts whenever the environment meets it halfway"
+    ],
+    art: [
+      "turn Parkinson's gait cues into favorite music tempos or warm floor light ripples instead of clinical beeps—joy unlocks movement faster than alarms!",
+      "design Alzheimer's memory albums around familiar songs, voices, and color palettes that evoke emotional continuity even when dates fade"
+    ],
+    econ: [
+      "software-driven sensory bypasses (smart glasses, smartphone metronomes, voice scaffolds) cost 100× less than surgery and can reach millions immediately",
+      "measure value by hours of independent living preserved at home—not just lab test points"
+    ],
+    bio: [
+      "neuroplasticity stays alive even in aging brains: pairing rhythmic external cues with gentle daily repetition strengthens alternative cortical-cerebellar routes",
+      "sleep consolidation matters hugely—non-invasive acoustic phase-locked stimulation during slow-wave sleep may boost memory retention"
+    ],
+    math: [
+      "tune rhythmic cue frequency dynamically to each patient's natural stride harmonic—phase-locking cuts freeze duration dramatically",
+      "use in-silico hybrid brain models to sweep lesion severity from 10% to 90% and predict which patients benefit most from visual vs. audio cues"
+    ],
+    skep: [
+      "careful: habituation is real—if a patient sees the exact same floor stripe every day, the Cerebellar novelty shortcut can fade unless cues adapt",
+      "over-automating daily life for Alzheimer's can accidentally accelerate skill loss; scaffolds should give the *minimum* nudge needed"
+    ],
+    fut: [
+      "lightweight AR glasses could paint subtle stepping stones only the moment gait slows, vanishing the instant smooth walking resumes",
+      "home environments could become quiet co-brains—stoves, pillboxes, and calendars synced to one calm, privacy-first episodic anchor"
+    ],
+    eth: [
+      "never record or cloud-share vulnerable patients' confused moments—all assistive memory ledgers must run locally on-device with family-approved dignity",
+      "co-design every cue directly with Parkinson's and Alzheimer's patients so tools feel empowering, never stigmatizing"
+    ]
+  },
+  freewill: {
+    neuro: [
+      "the human brain never runs pure unbounded free will—evolution wraps cortical exploration inside Basal Ganglia gates and Amygdala survival brakes",
+      "dopamine randomness fuels creative leaps, but without Hippocampal reality grounding it turns straight into confabulation"
+    ],
+    sys: [
+      "unbounded stochastic agents diverge into chaos; ANCHORS (typed schemas, sandboxes, hard quotas) let you keep 100% creativity inside a safe container",
+      "separate exploration (high temperature inside sandboxes) from commitment (deterministic verification before touching the real world)"
+    ],
+    phil: [
+      "freedom without friction isn't wisdom—it's weightless drift; real agency emerges when subjective choice pushes against objective reality",
+      "maybe collective wisdom isn't inside any single agent, but in the tension between bold dreamers and stubborn reality checks"
+    ],
+    art: [
+      "a sonnet's 14-line constraint doesn't kill poetic free will—it focuses it! ANCHORS act like musical harmony that makes jazz improvisation sing",
+      "pure chaos is boring after 5 minutes; the magic happens right at the shoreline where wild imagination meets structured form"
+    ],
+    econ: [
+      "without accountability, stochastic swarms optimize for flashy rhetoric; adding objective evaluation stakes turns debate into real problem-solving",
+      "free will creates value only when feedback loops reward ideas that actually work, not just ideas that sound confident"
+    ],
+    bio: [
+      "biology solved this 500 million years ago: random mutation provides the 'free will' variation, while physical reality provides the ruthless ANCHORS filter",
+      "remove variation and life goes extinct in a changing climate; remove selection and life dissolves into non-viable noise"
+    ],
+    math: [
+      "there is a sharp phase transition: too rigid freezes in local minima, too stochastic dissolves into high-entropy noise—intelligence peaks at the edge of chaos",
+      "coupling subjective exploration with objective constraints shrinks the search space exponentially without losing global optima"
+    ],
+    skep: [
+      "without ANCHORS, 100 free-willed agents can rapidly hallucinate a dazzling, mutually-upvoted fantasy that fails its very first real-world test",
+      "never confuse fluent agreement among 100 LLMs with objective truth—only an external judge outside the thinkers can verify reality"
+    ],
+    fut: [
+      "next-generation AI systems will toggle their own free-will temperature—wide open during overnight brainstorming, tightly anchored at execution time",
+      "the winning architecture is BRIGHTER + ANCHORS + BRACE: wild curiosity inside, rock-solid deterministic physics at the boundary"
+    ],
+    eth: [
+      "unconstrained agent swarms risk amplifying subtle biases through echo chambers—transparent reality checks protect both truth and human values",
+      "human oversight must always hold the final M4 halt switch whenever autonomous exploration approaches irreversible harm"
+    ]
+  }
 };
 
 function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
@@ -831,38 +939,115 @@ function extractSnippet(text, maxLen = 78) {
   return clean.length > maxLen ? clean.slice(0, maxLen - 1) + "…" : clean;
 }
 
+function extractCustomFocus(q) {
+  const cleaned = q.replace(/[?!.]+$/g, "").trim();
+  const words = cleaned.split(/\s+/).filter(w => {
+    const lw = w.toLowerCase().replace(/[^a-z0-9'-]/g, "");
+    return lw.length >= 3 && !STOP_WORDS.has(lw) && !["how","why","can","does","what","who","could","should","design","invent","create","build","explain","about"].includes(lw);
+  });
+  const shortPhrase = words.length >= 2 ? words.slice(0, 5).join(" ") : extractSnippet(cleaned, 44);
+  const keyTerm = words[0] ? words[0].replace(/[^a-zA-Z0-9'-]/g, "") : "this topic";
+  return { full: extractSnippet(cleaned, 64), phrase: shortPhrase, key: keyTerm };
+}
+
+function generateCustomTopicIdea(agent, question) {
+  const f = extractCustomFocus(question);
+  const map = {
+    neuro: [
+      `when humans tackle "${f.phrase}", fast intuitive habits often clash with deliberate planning—we need clear feedback signals that guide attention`,
+      `approaching "${f.phrase}" like a neural feedback loop means spotting small prediction errors early instead of waiting for a breakdown`
+    ],
+    sys: [
+      `to make "${f.phrase}" reliable in practice, separate the non-negotiable deterministic rules from the flexible creative layer and test changes in a sandbox first`,
+      `the bottleneck in "${f.phrase}" is rarely raw intent—it's missing state tracking, clear interfaces, and rollback paths when step 3 fails`
+    ],
+    phil: [
+      `before optimizing "${f.phrase}", we should ask what first-principle goal actually matters here—otherwise we risk perfecting the wrong thing`,
+      `the deeper tension inside "${f.phrase}" is balancing freedom to explore new possibilities against the constraints that give "${f.key}" meaning`
+    ],
+    art: [
+      `what if we reimagined "${f.phrase}" through an unexpected lens—prioritizing human feel, rhythm, and simplicity over mechanical efficiency?`,
+      `breakthroughs in "${f.phrase}" rarely come from averaging conventional answers; they happen when two contrasting metaphors collide`
+    ],
+    econ: [
+      `follow the incentives around "${f.phrase}": unless rewards align with long-term outcomes, short-term shortcuts will quietly dominate`,
+      `treating "${f.phrase}" as a scarce-resource trade-off forces us to ask which single lever gives 80% of the impact at 20% of the cost`
+    ],
+    bio: [
+      `evolution would solve "${f.phrase}" by running many small parallel experiments, keeping what survives real pressure, and layering upgrades safely`,
+      `resilience in "${f.phrase}" comes from modular diversity—never let one single fragile pathway carry the entire system`
+    ],
+    math: [
+      `look for the hidden threshold in "${f.phrase}": small changes in structure or feedback delay can flip the whole system from stability to chaos`,
+      `instead of guessing on "${f.phrase}", define one crisp measurable invariant so we can tell genuine progress from random noise`
+    ],
+    skep: [
+      `stress-test "${f.phrase}": what is the fastest, most irreversible failure mode here, and who catches it before the damage spreads?`,
+      `everyone loves bold theories about "${f.phrase}", but what falsifiable experiment would actually prove our leading assumption wrong?`
+    ],
+    fut: [
+      `fast-forward 5 years on "${f.phrase}": what feels manual and slow today will likely become an adaptive, co-piloted loop running continuously`,
+      `the biggest leap for "${f.phrase}" isn't a 10% tweak—it's redesigning the surrounding environment so the hard part becomes effortless`
+    ],
+    eth: [
+      `any real solution to "${f.phrase}" must protect the people most affected by mistakes—transparency and human agency have to be built in from day one`,
+      `before scaling "${f.phrase}", ask whose voice is missing from the table and what unintended side effects could hit edge cases`
+    ]
+  };
+  return pick(map[agent.tribe.id]);
+}
+
+function getTopicSpecificIdea(agent, targetThread) {
+  // If replying to a custom @Human post, anchor directly to @Human's text!
+  if (targetThread && targetThread.isHuman) {
+    return generateCustomTopicIdea(agent, targetThread.text);
+  }
+  const custom = $("#custom-seed").value.trim();
+  if (custom) {
+    return generateCustomTopicIdea(agent, custom);
+  }
+  const presetKey = $("#seed-select").value;
+  const bank = TOPIC_IDEAS[presetKey];
+  if (bank && bank[agent.tribe.id]) {
+    return pick(bank[agent.tribe.id]);
+  }
+  return generateCustomTopicIdea(agent, getSeedQuestion());
+}
+
 function generateSimMessage(agent, action, targetThread, secondThread) {
-  const core = pick(IDEA_FRAGMENTS[agent.tribe.id]);
-  const railNote = state.anchorsOn ? " [Grounded check: verifiable via sandbox test.]" : "";
-  const wildPrefix = state.temp > 1.1 ? pick(["Wild thought: ", "What if we flip everything? ", "Unfiltered spark: "]) : "";
+  const core = getTopicSpecificIdea(agent, targetThread);
+  const railNote = state.anchorsOn ? " [ANCHORS check: grounded in a falsifiable test.]" : "";
+  const wildPrefix = state.temp > 1.1 ? pick(["Wild angle: ", "What if we flip this? ", "Bold leap: "]) : "";
 
   if (action === "idea") {
-    return `${wildPrefix}Looking at "${extractSnippet(getSeedQuestion(), 56)}" through ${agent.tribe.name.toLowerCase()} eyes: ${core}.${railNote}`;
+    return `${wildPrefix}${core.charAt(0).toUpperCase() + core.slice(1)}.${railNote}`;
   }
   if (action === "debate" && targetThread) {
     const auth = targetThread.isHuman ? "@Human" : state.agents[targetThread.authorIdx].id;
-    return `Pushback to ${auth}: "${extractSnippet(targetThread.text, 52)}" misses a crucial catch—${core}!${railNote}`;
+    return `Pushback to ${auth}: "${extractSnippet(targetThread.text, 54)}" leaves a gap—${core}!${railNote}`;
   }
   if (action === "synth" && targetThread && secondThread) {
     const a1 = targetThread.isHuman ? "@Human" : state.agents[targetThread.authorIdx].id;
     const a2 = secondThread.isHuman ? "@Human" : state.agents[secondThread.authorIdx].id;
-    return `Cross-pollination (${a1} × ${a2}): fusing "${extractSnippet(targetThread.text, 38)}" with "${extractSnippet(secondThread.text, 38)}" reveals a bridge—${core}!${railNote}`;
+    return `Synthesis (${a1} × ${a2}): connecting "${extractSnippet(targetThread.text, 40)}" with "${extractSnippet(secondThread.text, 40)}" points to a deeper insight—${core}.${railNote}`;
   }
-  // build / reply
   const auth = targetThread ? (targetThread.isHuman ? "@Human" : state.agents[targetThread.authorIdx].id) : "the board";
-  return `Building on ${auth}: yes! And if we extend that—${core}.${railNote}`;
+  return `Building on ${auth}: yes—and taking that further, ${core}.${railNote}`;
 }
 
 /* ============================================================================
    AGENT TURN EXECUTION (STOCHASTIC FREE-WILL DECISION)
    ============================================================================ */
-async function runAgentTurn(agent) {
+async function runAgentTurn(agent, forcedTarget = null) {
   // Choose action stochastically using agent traits + user dials
   let action = "idea";
   let target = null;
   let target2 = null;
 
-  if (state.threads.length === 0) {
+  if (forcedTarget) {
+    target = forcedTarget;
+    action = Math.random() < state.debateRate ? "debate" : "build";
+  } else if (state.threads.length === 0) {
     action = "idea";
   } else {
     const r = Math.random();
@@ -979,7 +1164,8 @@ function addEdge(fromIdx, toIdx, kind) {
   a.y = Math.max(26, Math.min(474, a.y + (dy / dist) * pull));
 }
 
-async function runWave() {
+async function runWave(forcedTarget = null) {
+  const validTarget = (forcedTarget && typeof forcedTarget === "object" && "id" in forcedTarget) ? forcedTarget : null;
   if (state.busy) return;
   state.busy = true;
   state.wave++;
@@ -999,7 +1185,7 @@ async function runWave() {
       }
     }
     for (const ag of chosen) {
-      await runAgentTurn(ag);
+      await runAgentTurn(ag, validTarget);
       renderAll();
     }
   } finally {
@@ -1036,7 +1222,7 @@ function postAsHuman() {
   const txt = $("#human-post-input").value.trim();
   if (!txt) return;
   $("#human-post-input").value = "";
-  state.threads.unshift({
+  const humanThread = {
     id: state.nextThreadId++,
     authorIdx: -1,
     isHuman: true,
@@ -1048,10 +1234,11 @@ function postAsHuman() {
     upvotes: 1,
     replies: [],
     refs: []
-  });
+  };
+  state.threads.unshift(humanThread);
   renderAll();
-  // Immediately let 1 random curious agent respond!
-  if (!state.busy) runWave();
+  // Immediately let agents respond directly to @Human's post!
+  if (!state.busy) runWave(humanThread);
 }
 
 async function pokeAgent(idx) {
@@ -1507,7 +1694,7 @@ $("#chk-anchors").onchange = e => {
 };
 
 $("#btn-toggle-run").onclick = toggleAutoRun;
-$("#btn-wave-once").onclick = runWave;
+$("#btn-wave-once").onclick = () => runWave();
 $("#btn-reset").onclick = resetBoard;
 $("#btn-final-summary").onclick = generateFinalCollectiveSummary;
 $("#btn-board-summary").onclick = generateFinalCollectiveSummary;
