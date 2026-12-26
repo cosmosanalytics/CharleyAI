@@ -54,8 +54,13 @@
       --shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
     }
     * { box-sizing: border-box; }
-    body {
+    html, body {
       margin: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+    body {
       font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
@@ -64,11 +69,15 @@
     }
     .app-shell {
       max-width: 1400px;
+      width: 100%;
       margin: 0 auto;
       padding: 14px 16px 26px;
       display: flex;
       flex-direction: column;
       gap: 12px;
+    }
+    @media (max-width: 640px) {
+      .app-shell { padding: 8px 8px 20px; gap: 9px; }
     }
     /* Header */
     .topbar {
@@ -184,7 +193,8 @@
       align-items: center;
       gap: 8px;
       flex: 1;
-      min-width: 240px;
+      min-width: 0;
+      max-width: 100%;
       font-size: 12px;
       color: var(--muted);
     }
@@ -195,6 +205,8 @@
       border-radius: 8px;
       padding: 5px 9px;
       font-size: 12px;
+      max-width: 100%;
+      min-width: 0;
     }
     .mini-btn {
       border: 1px solid var(--border);
@@ -225,12 +237,17 @@
     /* Main Workspace Grid */
     .workspace {
       display: grid;
-      grid-template-columns: minmax(340px, 1.08fr) minmax(360px, 1fr);
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
       gap: 14px;
       align-items: start;
+      width: 100%;
+    }
+    .workspace > * {
+      min-width: 0;
+      max-width: 100%;
     }
     @media (max-width: 980px) {
-      .workspace { grid-template-columns: 1fr; }
+      .workspace { grid-template-columns: minmax(0, 1fr); }
     }
 
     /* Left 3D Stage Card */
@@ -243,10 +260,14 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
+      min-width: 0;
+      max-width: 100%;
+      overflow: hidden;
     }
     .viewport-wrap {
       position: relative;
       width: 100%;
+      max-width: 100%;
       height: 520px;
       border-radius: 14px;
       overflow: hidden;
@@ -254,7 +275,8 @@
       border: 1px solid var(--border);
     }
     @media (max-width: 640px) {
-      .viewport-wrap { height: 390px; }
+      .stage-card { padding: 9px; }
+      .viewport-wrap { height: 340px; }
     }
     #threeCanvas {
       width: 100%;
@@ -314,39 +336,27 @@
       0%, 100% { transform: scale(1); }
       50% { transform: scale(1.04); }
     }
-    .stage-hud-bottom {
-      position: absolute;
-      bottom: 12px;
-      left: 12px;
-      right: 12px;
+    .light-strip {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      pointer-events: none;
+      gap: 6px;
     }
     .hud-controls {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
-      pointer-events: auto;
+      gap: 5px;
     }
     .hud-mini {
-      background: rgba(255, 255, 255, 0.88);
-      backdrop-filter: blur(8px);
-      color: #0f172a;
-      border: 1px solid rgba(148, 163, 184, 0.4);
-      border-radius: 9px;
-      padding: 5px 9px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 8px;
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
-    }
-    body.dark .hud-mini {
-      background: rgba(15, 23, 42, 0.82);
-      color: #f1f5f9;
-      border-color: rgba(148, 163, 184, 0.25);
     }
     .hud-mini.active {
       background: var(--accent);
@@ -466,6 +476,8 @@
       overflow: hidden;
       display: flex;
       flex-direction: column;
+      min-width: 0;
+      max-width: 100%;
     }
     .tabs {
       display: flex;
@@ -525,9 +537,11 @@
     .director-input-row {
       display: flex;
       gap: 8px;
+      min-width: 0;
     }
     .director-input-row input {
       flex: 1;
+      min-width: 0;
       border: 1px solid var(--border);
       background: var(--surface);
       color: var(--text);
@@ -855,18 +869,17 @@
             </div>
             <div class="hud-speaking" id="hudSpeaking">🔊 Speaking + Lip-Sync…</div>
           </div>
+        </div>
 
-          <div class="stage-hud-bottom">
-            <div class="hud-controls">
-              <button class="hud-mini active" data-light="studio">Studio Soft</button>
-              <button class="hud-mini" data-light="warm">Warm Portrait</button>
-              <button class="hud-mini" data-light="dramatic">Dramatic Rim</button>
-              <button class="hud-mini" data-light="clay">Sculpt Clay</button>
-            </div>
-            <div class="hud-controls">
-              <button class="hud-mini" id="resetCamBtn">🎯 Reset View</button>
-            </div>
+        <!-- Clean Lighting & Camera Reset Strip (never covers face on mobile) -->
+        <div class="light-strip">
+          <div class="hud-controls">
+            <button class="hud-mini active" data-light="studio">Studio Soft</button>
+            <button class="hud-mini" data-light="warm">Warm Portrait</button>
+            <button class="hud-mini" data-light="dramatic">Dramatic Rim</button>
+            <button class="hud-mini" data-light="clay">Sculpt Clay</button>
           </div>
+          <button class="hud-mini" id="resetCamBtn">🎯 Reset View</button>
         </div>
 
         <!-- Stage Action Toolbar -->
@@ -1362,16 +1375,19 @@
       }
     }
 
+    let activeCamPreset = 'front';
     function resizeRenderer() {
-      const w = viewportWrap.clientWidth;
-      const h = viewportWrap.clientHeight;
+      const w = Math.floor(viewportWrap.clientWidth);
+      const h = Math.floor(viewportWrap.clientHeight);
       if (w > 0 && h > 0) {
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
         renderer.setSize(w, h, false);
+        setCameraPreset(activeCamPreset);
       }
     }
     new ResizeObserver(resizeRenderer).observe(viewportWrap);
+    window.addEventListener('resize', resizeRenderer);
     resizeRenderer();
 
     // =========================================================================
@@ -1465,14 +1481,18 @@
     // 6. CAMERA PRESETS & RENDER LOOP (MORPH + BLINK + GAZE + LIP-SYNC)
     // =========================================================================
     function setCameraPreset(preset) {
+      activeCamPreset = preset || 'front';
       const map = {
-        front:        { pos: [0, 0.03, 1.48], tgt: [0, 0.02, 0] },
-        threequarter: { pos: [0.58, 0.09, 1.32], tgt: [0, 0.02, 0] },
-        closeup:      { pos: [0, 0.09, 0.94], tgt: [0, 0.08, 0] },
-        profile:      { pos: [1.35, 0.04, 0.25], tgt: [0, 0.02, 0] }
+        front:        { pos: [0, 0.03, 1.62], tgt: [0, 0.03, 0] },
+        threequarter: { pos: [0.60, 0.08, 1.44], tgt: [0, 0.03, 0] },
+        closeup:      { pos: [0, 0.08, 1.05], tgt: [0, 0.07, 0] },
+        profile:      { pos: [1.46, 0.03, 0.25], tgt: [0, 0.03, 0] }
       };
-      const cfg = map[preset] || map.front;
-      camera.position.set(...cfg.pos);
+      const cfg = map[activeCamPreset] || map.front;
+      // Pull camera back automatically on narrow/portrait mobile viewports so entire head always fits
+      const aspect = camera.aspect || 1;
+      const zoomOut = aspect < 1.15 ? (1.15 / Math.max(0.55, aspect)) : 1.0;
+      camera.position.set(cfg.pos[0] * zoomOut, cfg.pos[1], cfg.pos[2] * zoomOut);
       controls.target.set(...cfg.tgt);
       controls.update();
     }
