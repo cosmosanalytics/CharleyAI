@@ -1,0 +1,12 @@
+{
+  "standard": "agentos-fs/1.1",
+  "active_profile": "founder-guardian",
+  "trait_switches": {
+    "skill.brace_policy@2.0": true,
+    "skill.clinical_rx_guard@1.4": true
+  },
+  "expression_tuning": {
+    "max_session_spend_usd": 0.0,
+    "require_hitl_above_usd": 0.0
+  }
+}

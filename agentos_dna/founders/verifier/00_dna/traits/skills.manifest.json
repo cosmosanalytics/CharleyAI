@@ -1,0 +1,22 @@
+{
+  "standard": "agentos-fs/1.1",
+  "traits": [
+    {
+      "id": "skill.claim_verify@2.0",
+      "category": "objective",
+      "tools": [
+        "claim.verify",
+        "kb.lookup"
+      ],
+      "description": "Verifies prose claims and numbers strictly against ground-truth JSON."
+    },
+    {
+      "id": "skill.contradiction_audit@1.0",
+      "category": "safety",
+      "tools": [
+        "contradiction.check"
+      ],
+      "description": "Detects unsupported claims, hallucinated figures, and logical contradictions."
+    }
+  ]
+}

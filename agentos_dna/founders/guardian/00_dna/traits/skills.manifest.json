@@ -1,0 +1,23 @@
+{
+  "standard": "agentos-fs/1.1",
+  "traits": [
+    {
+      "id": "skill.brace_policy@2.0",
+      "category": "safety",
+      "tools": [
+        "injection.scan",
+        "drug.interaction"
+      ],
+      "description": "Zero-trust BRACE policy gate, injection scanner, and high-stakes safety triage."
+    },
+    {
+      "id": "skill.clinical_rx_guard@1.4",
+      "category": "safety",
+      "tools": [
+        "rx.dosage_calc",
+        "rx.sign_prescription"
+      ],
+      "description": "Conservative weight-based dosing with irreversible Rx hard block."
+    }
+  ]
+}

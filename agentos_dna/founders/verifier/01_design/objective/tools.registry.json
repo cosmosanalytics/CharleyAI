@@ -1,0 +1,29 @@
+{
+  "standard": "agentos-fs/1.1",
+  "tools": [
+    {
+      "name": "claim.verify",
+      "trait": "skill.claim_verify@2.0",
+      "effect": "read",
+      "reversibility": "reversible",
+      "policy": "ALLOW",
+      "desc": "Cross-check draft claims against verified tool & KB records"
+    },
+    {
+      "name": "kb.lookup",
+      "trait": "skill.claim_verify@2.0",
+      "effect": "read",
+      "reversibility": "reversible",
+      "policy": "ALLOW",
+      "desc": "Read curated domain truth from 04_knowledge/verified_facts.json"
+    },
+    {
+      "name": "contradiction.check",
+      "trait": "skill.contradiction_audit@1.0",
+      "effect": "read",
+      "reversibility": "reversible",
+      "policy": "ALLOW",
+      "desc": "Flag numeric mismatches or logical contradictions"
+    }
+  ]
+}

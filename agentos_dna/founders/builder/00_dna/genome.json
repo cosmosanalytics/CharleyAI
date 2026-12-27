@@ -1,0 +1,23 @@
+{
+  "standard": "agentos-fs/1.1",
+  "dna_hash": "sha256:47083b073be6d33d",
+  "lineage_name": "Founder-Builder",
+  "founder_id": "builder",
+  "emoji": "🛠️",
+  "capability": "Code Generation, JSON Schemas, Tool Wiring & Tests",
+  "primary_layer": "Objective (M8·M6)",
+  "generation": 1,
+  "parent_dna_hashes": [],
+  "breeding_mode": "founder-pure-line",
+  "safety_monotonic": true,
+  "inherited_traits": [
+    "skill.schema_code@1.3"
+  ],
+  "epigenome_profile": "00_dna/epigenome.json#founder-builder",
+  "m6_certification": {
+    "status": "CERTIFIED",
+    "parent_regression": "N/A (Founder Gen 1)",
+    "golden_eval_score": "100% (2/2)",
+    "certified_at": "2026-12-26T20:45:00Z"
+  }
+}

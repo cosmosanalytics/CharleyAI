@@ -1,0 +1,23 @@
+{
+  "standard": "agentos-fs/1.1",
+  "dna_hash": "sha256:1e43c403c8c0e869",
+  "lineage_name": "Founder-Scout",
+  "founder_id": "scout",
+  "emoji": "📡",
+  "capability": "Retrieval, Document Extraction & Media Distillation",
+  "primary_layer": "Hybrid (M1)",
+  "generation": 1,
+  "parent_dna_hashes": [],
+  "breeding_mode": "founder-pure-line",
+  "safety_monotonic": true,
+  "inherited_traits": [
+    "skill.media_retrieval@1.1"
+  ],
+  "epigenome_profile": "00_dna/epigenome.json#founder-scout",
+  "m6_certification": {
+    "status": "CERTIFIED",
+    "parent_regression": "N/A (Founder Gen 1)",
+    "golden_eval_score": "100% (1/1)",
+    "certified_at": "2026-12-26T20:45:00Z"
+  }
+}

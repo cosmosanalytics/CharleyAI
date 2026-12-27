@@ -1,0 +1,18 @@
+{
+  "standard": "agentos-fs/1.1",
+  "read_only_at_runtime": true,
+  "records": {
+    "anchors_levers": {
+      "acronym": "ANCHORS",
+      "levers": [
+        "Anchor State",
+        "Narrow Capabilities",
+        "Compile Habits",
+        "Hardwire Limits",
+        "Offload Calculation",
+        "Rehearse Safely",
+        "Schema Lock"
+      ]
+    }
+  }
+}

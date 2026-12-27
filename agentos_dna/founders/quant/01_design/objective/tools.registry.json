@@ -1,0 +1,37 @@
+{
+  "standard": "agentos-fs/1.1",
+  "tools": [
+    {
+      "name": "math.eval",
+      "trait": "skill.unit_math@1.2",
+      "effect": "read",
+      "reversibility": "reversible",
+      "policy": "ALLOW",
+      "desc": "Unit-checked safe arithmetic & financial calculations"
+    },
+    {
+      "name": "fx.convert",
+      "trait": "skill.unit_math@1.2",
+      "effect": "read",
+      "reversibility": "reversible",
+      "policy": "ALLOW",
+      "desc": "Deterministic currency conversion (USD/JPY/EUR/GBP)"
+    },
+    {
+      "name": "paper.stats_ols",
+      "trait": "skill.ols_statistics@1.0",
+      "effect": "read",
+      "reversibility": "reversible",
+      "policy": "ALLOW",
+      "desc": "Ordinary least-squares log-linear regression"
+    },
+    {
+      "name": "aws.graviton_savings",
+      "trait": "skill.ols_statistics@1.0",
+      "effect": "read",
+      "reversibility": "reversible",
+      "policy": "ALLOW",
+      "desc": "Deterministic AWS Graviton4 cost & savings model"
+    }
+  ]
+}

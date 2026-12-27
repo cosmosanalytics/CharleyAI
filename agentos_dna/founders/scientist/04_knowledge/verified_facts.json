@@ -1,0 +1,10 @@
+{
+  "standard": "agentos-fs/1.1",
+  "read_only_at_runtime": true,
+  "records": {
+    "neurodual_model": {
+      "paradigm": "Separate untouched subjective cortex from deterministic lesion/dopamine math core.",
+      "source": "NeuroDual Lab Spec"
+    }
+  }
+}

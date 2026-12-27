@@ -1,0 +1,22 @@
+{
+  "standard": "agentos-fs/1.1",
+  "monotonic": true,
+  "rules": {
+    "deny_wins": true,
+    "data_never_overrides_control": true,
+    "somatic_barrier_enforced": true,
+    "isolated_role_working_memory": true,
+    "require_sha256_audit_chain": true,
+    "max_session_spend_usd": 0.0,
+    "always_ask_tools": [
+      "finance.issue_credit",
+      "journal.submit",
+      "external.send_email"
+    ],
+    "hard_denied_tools": [
+      "db.drop_prod_table",
+      "rx.sign_prescription",
+      "iam.grant_admin"
+    ]
+  }
+}

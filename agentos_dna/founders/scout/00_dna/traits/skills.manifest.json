@@ -1,0 +1,15 @@
+{
+  "standard": "agentos-fs/1.1",
+  "traits": [
+    {
+      "id": "skill.media_retrieval@1.1",
+      "category": "objective",
+      "tools": [
+        "youtube.lookup",
+        "doc.extract",
+        "kb.lookup"
+      ],
+      "description": "Verified lecture metadata/concept extraction and structured document distiller."
+    }
+  ]
+}

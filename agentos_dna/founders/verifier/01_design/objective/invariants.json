@@ -1,0 +1,7 @@
+{
+  "standard": "agentos-fs/1.1",
+  "m2_checks": [
+    "M2_GROUNDED_MATH",
+    "M2_DATA_CONTROL_SPLIT"
+  ]
+}

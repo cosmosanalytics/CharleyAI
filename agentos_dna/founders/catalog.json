@@ -1,0 +1,129 @@
+{
+  "standard": "agentos-fs/1.1",
+  "founders": [
+    {
+      "id": "quant",
+      "name": "Quant",
+      "emoji": "🧮",
+      "agent_id": "agent.base.quant",
+      "capability": "Exact Math, Units, Finance & Statistics",
+      "primary_layer": "Objective (ANCHORS)",
+      "dna_hash": "sha256:a93942fbb833e1b5",
+      "spend_cap": 500.0,
+      "traits": [
+        "skill.unit_math@1.2",
+        "skill.ols_statistics@1.0"
+      ],
+      "path": "founders/quant/",
+      "zip": "founders/zips/founder_quant.zip"
+    },
+    {
+      "id": "verifier",
+      "name": "Verifier",
+      "emoji": "🔍",
+      "agent_id": "agent.base.verifier",
+      "capability": "Fact-Checking, Citations & Contradiction Detection",
+      "primary_layer": "Objective (M2 Inspect)",
+      "dna_hash": "sha256:601017cc72737c32",
+      "spend_cap": 100.0,
+      "traits": [
+        "skill.claim_verify@2.0",
+        "skill.contradiction_audit@1.0"
+      ],
+      "path": "founders/verifier/",
+      "zip": "founders/zips/founder_verifier.zip"
+    },
+    {
+      "id": "guardian",
+      "name": "Guardian",
+      "emoji": "🛡️",
+      "agent_id": "agent.base.guardian",
+      "capability": "Safety Policies, Zero-Spend Cap & Injection Defense",
+      "primary_layer": "Objective (M3·M4 BRACE)",
+      "dna_hash": "sha256:c1e4c92aaf6ef37a",
+      "spend_cap": 0.0,
+      "traits": [
+        "skill.brace_policy@2.0",
+        "skill.clinical_rx_guard@1.4"
+      ],
+      "path": "founders/guardian/",
+      "zip": "founders/zips/founder_guardian.zip"
+    },
+    {
+      "id": "planner",
+      "name": "Planner",
+      "emoji": "🧭",
+      "agent_id": "agent.base.planner",
+      "capability": "Complex Task Decomposition, DAGs & Scheduling",
+      "primary_layer": "Hybrid (M1·M5)",
+      "dna_hash": "sha256:3faa6a396460ee0d",
+      "spend_cap": 200.0,
+      "traits": [
+        "skill.task_decompose@1.5"
+      ],
+      "path": "founders/planner/",
+      "zip": "founders/zips/founder_planner.zip"
+    },
+    {
+      "id": "builder",
+      "name": "Builder",
+      "emoji": "🛠️",
+      "agent_id": "agent.base.builder",
+      "capability": "Code Generation, JSON Schemas, Tool Wiring & Tests",
+      "primary_layer": "Objective (M8·M6)",
+      "dna_hash": "sha256:47083b073be6d33d",
+      "spend_cap": 300.0,
+      "traits": [
+        "skill.schema_code@1.3"
+      ],
+      "path": "founders/builder/",
+      "zip": "founders/zips/founder_builder.zip"
+    },
+    {
+      "id": "scout",
+      "name": "Scout",
+      "emoji": "📡",
+      "agent_id": "agent.base.scout",
+      "capability": "Retrieval, Document Extraction & Media Distillation",
+      "primary_layer": "Hybrid (M1)",
+      "dna_hash": "sha256:1e43c403c8c0e869",
+      "spend_cap": 150.0,
+      "traits": [
+        "skill.media_retrieval@1.1"
+      ],
+      "path": "founders/scout/",
+      "zip": "founders/zips/founder_scout.zip"
+    },
+    {
+      "id": "communicator",
+      "name": "Communicator",
+      "emoji": "✍️",
+      "agent_id": "agent.base.communicator",
+      "capability": "Clear Writing, Teaching, Storytelling & Empathy",
+      "primary_layer": "Subjective (M8)",
+      "dna_hash": "sha256:4898db7e4e329caf",
+      "spend_cap": 100.0,
+      "traits": [
+        "skill.narrative_pedagogy@1.4"
+      ],
+      "path": "founders/communicator/",
+      "zip": "founders/zips/founder_communicator.zip"
+    },
+    {
+      "id": "scientist",
+      "name": "Scientist",
+      "emoji": "🔬",
+      "agent_id": "agent.base.scientist",
+      "capability": "Hypotheses, Causal Simulation & Experiment Design",
+      "primary_layer": "Hybrid (M7)",
+      "dna_hash": "sha256:f1efbe5e24ce40da",
+      "spend_cap": 200.0,
+      "traits": [
+        "skill.causal_simulation@1.2"
+      ],
+      "path": "founders/scientist/",
+      "zip": "founders/zips/founder_scientist.zip"
+    }
+  ],
+  "bundle_zip": "founders/zips/all_8_founders_agentos_fs_v1_1.zip"
+}

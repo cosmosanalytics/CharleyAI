@@ -1,0 +1,23 @@
+{
+  "standard": "agentos-fs/1.1",
+  "dna_hash": "sha256:3faa6a396460ee0d",
+  "lineage_name": "Founder-Planner",
+  "founder_id": "planner",
+  "emoji": "🧭",
+  "capability": "Complex Task Decomposition, DAGs & Scheduling",
+  "primary_layer": "Hybrid (M1·M5)",
+  "generation": 1,
+  "parent_dna_hashes": [],
+  "breeding_mode": "founder-pure-line",
+  "safety_monotonic": true,
+  "inherited_traits": [
+    "skill.task_decompose@1.5"
+  ],
+  "epigenome_profile": "00_dna/epigenome.json#founder-planner",
+  "m6_certification": {
+    "status": "CERTIFIED",
+    "parent_regression": "N/A (Founder Gen 1)",
+    "golden_eval_score": "100% (1/1)",
+    "certified_at": "2026-12-26T20:45:00Z"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "standard": "agentos-fs/1.1",
+  "dna_hash": "sha256:601017cc72737c32",
+  "lineage_name": "Founder-Verifier",
+  "founder_id": "verifier",
+  "emoji": "🔍",
+  "capability": "Fact-Checking, Citations & Contradiction Detection",
+  "primary_layer": "Objective (M2 Inspect)",
+  "generation": 1,
+  "parent_dna_hashes": [],
+  "breeding_mode": "founder-pure-line",
+  "safety_monotonic": true,
+  "inherited_traits": [
+    "skill.claim_verify@2.0",
+    "skill.contradiction_audit@1.0"
+  ],
+  "epigenome_profile": "00_dna/epigenome.json#founder-verifier",
+  "m6_certification": {
+    "status": "CERTIFIED",
+    "parent_regression": "N/A (Founder Gen 1)",
+    "golden_eval_score": "100% (2/2)",
+    "certified_at": "2026-12-26T20:45:00Z"
+  }
+}

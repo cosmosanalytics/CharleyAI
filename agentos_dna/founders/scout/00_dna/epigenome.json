@@ -1,0 +1,11 @@
+{
+  "standard": "agentos-fs/1.1",
+  "active_profile": "founder-scout",
+  "trait_switches": {
+    "skill.media_retrieval@1.1": true
+  },
+  "expression_tuning": {
+    "max_session_spend_usd": 150.0,
+    "require_hitl_above_usd": 75.0
+  }
+}

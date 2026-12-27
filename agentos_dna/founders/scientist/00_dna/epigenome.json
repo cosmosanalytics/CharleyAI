@@ -1,0 +1,11 @@
+{
+  "standard": "agentos-fs/1.1",
+  "active_profile": "founder-scientist",
+  "trait_switches": {
+    "skill.causal_simulation@1.2": true
+  },
+  "expression_tuning": {
+    "max_session_spend_usd": 200.0,
+    "require_hitl_above_usd": 100.0
+  }
+}

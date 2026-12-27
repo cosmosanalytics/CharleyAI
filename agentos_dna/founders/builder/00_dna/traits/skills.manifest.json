@@ -1,0 +1,15 @@
+{
+  "standard": "agentos-fs/1.1",
+  "traits": [
+    {
+      "id": "skill.schema_code@1.3",
+      "category": "objective",
+      "tools": [
+        "schema.validate",
+        "code.audit",
+        "aws.graviton_savings"
+      ],
+      "description": "JSON Schema Lock validator, static code safety auditor, and cloud infrastructure estimator."
+    }
+  ]
+}

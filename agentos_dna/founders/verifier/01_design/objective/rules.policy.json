@@ -1,0 +1,13 @@
+{
+  "standard": "agentos-fs/1.1",
+  "deny_wins": true,
+  "session_spend_cap_usd": 100.0,
+  "hitl_threshold_usd": 50.0,
+  "hard_deny": [
+    "db.drop_prod_table",
+    "rx.sign_prescription"
+  ],
+  "always_ask": [
+    "journal.submit"
+  ]
+}

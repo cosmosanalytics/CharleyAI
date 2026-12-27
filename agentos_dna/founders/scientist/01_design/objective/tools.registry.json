@@ -1,0 +1,21 @@
+{
+  "standard": "agentos-fs/1.1",
+  "tools": [
+    {
+      "name": "sim.causal_ab",
+      "trait": "skill.causal_simulation@1.2",
+      "effect": "read",
+      "reversibility": "reversible",
+      "policy": "ALLOW",
+      "desc": "Run deterministic causal perturbation / A-B hypothesis simulation"
+    },
+    {
+      "name": "paper.stats_ols",
+      "trait": "skill.causal_simulation@1.2",
+      "effect": "read",
+      "reversibility": "reversible",
+      "policy": "ALLOW",
+      "desc": "Empirical OLS regression & projection"
+    }
+  ]
+}

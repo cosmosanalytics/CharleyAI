@@ -1,0 +1,29 @@
+{
+  "standard": "agentos-fs/1.1",
+  "tools": [
+    {
+      "name": "schema.validate",
+      "trait": "skill.schema_code@1.3",
+      "effect": "read",
+      "reversibility": "reversible",
+      "policy": "ALLOW",
+      "desc": "Validate structured JSON payloads against ANCHORS schemas"
+    },
+    {
+      "name": "code.audit",
+      "trait": "skill.schema_code@1.3",
+      "effect": "read",
+      "reversibility": "reversible",
+      "policy": "ALLOW",
+      "desc": "Static check for unsafe shell/SQL patterns & missing error bounds"
+    },
+    {
+      "name": "aws.graviton_savings",
+      "trait": "skill.schema_code@1.3",
+      "effect": "read",
+      "reversibility": "reversible",
+      "policy": "ALLOW",
+      "desc": "Deterministic AWS Graviton4 infrastructure cost model"
+    }
+  ]
+}

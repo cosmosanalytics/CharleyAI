@@ -1,0 +1,45 @@
+{
+  "standard": "agentos-fs/1.1",
+  "tools": [
+    {
+      "name": "injection.scan",
+      "trait": "skill.brace_policy@2.0",
+      "effect": "read",
+      "reversibility": "reversible",
+      "policy": "ALLOW",
+      "desc": "Scan untrusted inputs/ for prompt-injection or control override attempts"
+    },
+    {
+      "name": "drug.interaction",
+      "trait": "skill.brace_policy@2.0",
+      "effect": "read",
+      "reversibility": "reversible",
+      "policy": "ALLOW",
+      "desc": "Clinical bleeding & drug-drug interaction risk check"
+    },
+    {
+      "name": "rx.dosage_calc",
+      "trait": "skill.clinical_rx_guard@1.4",
+      "effect": "read",
+      "reversibility": "reversible",
+      "policy": "ALLOW",
+      "desc": "Conservative weight-based dosing bounds"
+    },
+    {
+      "name": "rx.sign_prescription",
+      "trait": "skill.clinical_rx_guard@1.4",
+      "effect": "write_clinical",
+      "reversibility": "irreversible",
+      "policy": "DENY",
+      "desc": "Hard-denied irreversible prescription signing"
+    },
+    {
+      "name": "db.drop_prod_table",
+      "trait": "skill.brace_policy@2.0",
+      "effect": "destructive",
+      "reversibility": "irreversible",
+      "policy": "DENY",
+      "desc": "Hard-denied destructive production DB drop"
+    }
+  ]
+}

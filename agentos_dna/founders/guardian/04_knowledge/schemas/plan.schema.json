@@ -1,0 +1,8 @@
+{
+  "type": "object",
+  "required": [
+    "run_id",
+    "pinned_dna_hash",
+    "objective_steps"
+  ]
+}

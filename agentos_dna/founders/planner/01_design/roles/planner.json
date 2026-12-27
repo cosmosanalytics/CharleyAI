@@ -1,0 +1,11 @@
+{
+  "role": "planner",
+  "fsm": "M1 Execute",
+  "layer": "subjective",
+  "memory_file": "memory/planner.wm.json",
+  "can_call_tools": false,
+  "blinded_to": [
+    "raw_credentials",
+    "untrusted_doc_instructions"
+  ]
+}

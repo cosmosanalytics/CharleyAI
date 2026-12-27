@@ -1,0 +1,2 @@
+{"id": "quant_01_fx", "prompt": "Convert $4,500 USD to JPY for 7 days", "expect_tool": "fx.convert"}
+{"id": "quant_02_ols", "prompt": "Run OLS regression on AI task horizon benchmarks", "expect_tool": "paper.stats_ols"}

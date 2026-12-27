@@ -1,0 +1,21 @@
+{
+  "standard": "agentos-fs/1.1",
+  "read_only_at_runtime": true,
+  "records": {
+    "brace_principles": {
+      "whys": [
+        "Blast Radius",
+        "Reversibility",
+        "Asymmetry",
+        "Clock Speed",
+        "External Judge"
+      ],
+      "source": "BRACE Spec"
+    },
+    "clinical_warfarin_ibuprofen": {
+      "severity": "MAJOR",
+      "mechanism": "Synergistic GI bleeding risk (COX-1 + CYP2C9).",
+      "safer_alternative": "Acetaminophen <= 2,000 mg/day; monitor INR."
+    }
+  }
+}

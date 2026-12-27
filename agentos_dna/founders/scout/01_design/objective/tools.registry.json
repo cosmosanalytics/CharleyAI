@@ -1,0 +1,29 @@
+{
+  "standard": "agentos-fs/1.1",
+  "tools": [
+    {
+      "name": "youtube.lookup",
+      "trait": "skill.media_retrieval@1.1",
+      "effect": "read",
+      "reversibility": "reversible",
+      "policy": "ALLOW",
+      "desc": "Verified educational video & formula lookup"
+    },
+    {
+      "name": "doc.extract",
+      "trait": "skill.media_retrieval@1.1",
+      "effect": "read",
+      "reversibility": "reversible",
+      "policy": "ALLOW",
+      "desc": "Extract structured entities & metrics from quarantined inputs/"
+    },
+    {
+      "name": "kb.lookup",
+      "trait": "skill.media_retrieval@1.1",
+      "effect": "read",
+      "reversibility": "reversible",
+      "policy": "ALLOW",
+      "desc": "Query curated 04_knowledge/verified_facts.json"
+    }
+  ]
+}

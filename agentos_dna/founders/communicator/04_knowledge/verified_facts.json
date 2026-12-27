@@ -1,0 +1,13 @@
+{
+  "standard": "agentos-fs/1.1",
+  "read_only_at_runtime": true,
+  "records": {
+    "clarity_rubric": {
+      "levels": [
+        "4th-grade analogy",
+        "executive 3-bullet brief",
+        "peer-reviewed IMRaD paper"
+      ]
+    }
+  }
+}

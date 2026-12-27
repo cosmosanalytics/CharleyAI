@@ -1,0 +1,21 @@
+{
+  "standard": "agentos-fs/1.1",
+  "tools": [
+    {
+      "name": "narrative.brief",
+      "trait": "skill.narrative_pedagogy@1.4",
+      "effect": "read",
+      "reversibility": "reversible",
+      "policy": "ALLOW",
+      "desc": "Structure audience-tailored outline (4th-grade, executive, academic)"
+    },
+    {
+      "name": "journal.submit",
+      "trait": "skill.narrative_pedagogy@1.4",
+      "effect": "write_external",
+      "reversibility": "irreversible",
+      "policy": "ALWAYS_ASK",
+      "desc": "External publication submission (HITL required)"
+    }
+  ]
+}

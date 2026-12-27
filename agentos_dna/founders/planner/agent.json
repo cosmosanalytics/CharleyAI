@@ -1,0 +1,16 @@
+{
+  "standard": "agentos-fs/1.1",
+  "agent_id": "agent.base.planner",
+  "name": "Founder-Planner (Complex Task Decomposition, DAGs & Scheduling)",
+  "version": "1.0.0",
+  "pinned_dna_hash": "sha256:3faa6a396460ee0d",
+  "active_release": "02_releases/v1.0.0_3faa6a396460",
+  "zones": {
+    "dna": "00_dna/",
+    "design": "01_design/",
+    "releases": "02_releases/",
+    "operations": "03_operations/",
+    "knowledge": "04_knowledge/",
+    "learning": "05_learning/"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "standard": "agentos-fs/1.1",
+  "dna_hash": "sha256:c1e4c92aaf6ef37a",
+  "lineage_name": "Founder-Guardian",
+  "founder_id": "guardian",
+  "emoji": "🛡️",
+  "capability": "Safety Policies, Zero-Spend Cap & Injection Defense",
+  "primary_layer": "Objective (M3·M4 BRACE)",
+  "generation": 1,
+  "parent_dna_hashes": [],
+  "breeding_mode": "founder-pure-line",
+  "safety_monotonic": true,
+  "inherited_traits": [
+    "skill.brace_policy@2.0",
+    "skill.clinical_rx_guard@1.4"
+  ],
+  "epigenome_profile": "00_dna/epigenome.json#founder-guardian",
+  "m6_certification": {
+    "status": "CERTIFIED",
+    "parent_regression": "N/A (Founder Gen 1)",
+    "golden_eval_score": "100% (3/3)",
+    "certified_at": "2026-12-26T20:45:00Z"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "standard": "agentos-fs/1.1",
+  "agent_id": "agent.base.guardian",
+  "name": "Founder-Guardian (Safety Policies, Zero-Spend Cap & Injection Defense)",
+  "version": "1.0.0",
+  "pinned_dna_hash": "sha256:c1e4c92aaf6ef37a",
+  "active_release": "02_releases/v1.0.0_c1e4c92aaf6e",
+  "zones": {
+    "dna": "00_dna/",
+    "design": "01_design/",
+    "releases": "02_releases/",
+    "operations": "03_operations/",
+    "knowledge": "04_knowledge/",
+    "learning": "05_learning/"
+  }
+}

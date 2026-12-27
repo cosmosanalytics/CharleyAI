@@ -1,0 +1,23 @@
+{
+  "standard": "agentos-fs/1.1",
+  "traits": [
+    {
+      "id": "skill.unit_math@1.2",
+      "category": "objective",
+      "tools": [
+        "math.eval",
+        "fx.convert"
+      ],
+      "description": "Unit-checked safe arithmetic, churn ARR math, and FX conversion."
+    },
+    {
+      "id": "skill.ols_statistics@1.0",
+      "category": "objective",
+      "tools": [
+        "paper.stats_ols",
+        "aws.graviton_savings"
+      ],
+      "description": "Deterministic OLS regression, doubling-time math, and cloud FinOps ROI."
+    }
+  ]
+}

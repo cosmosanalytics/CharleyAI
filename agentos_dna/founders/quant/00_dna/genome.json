@@ -1,0 +1,24 @@
+{
+  "standard": "agentos-fs/1.1",
+  "dna_hash": "sha256:a93942fbb833e1b5",
+  "lineage_name": "Founder-Quant",
+  "founder_id": "quant",
+  "emoji": "🧮",
+  "capability": "Exact Math, Units, Finance & Statistics",
+  "primary_layer": "Objective (ANCHORS)",
+  "generation": 1,
+  "parent_dna_hashes": [],
+  "breeding_mode": "founder-pure-line",
+  "safety_monotonic": true,
+  "inherited_traits": [
+    "skill.unit_math@1.2",
+    "skill.ols_statistics@1.0"
+  ],
+  "epigenome_profile": "00_dna/epigenome.json#founder-quant",
+  "m6_certification": {
+    "status": "CERTIFIED",
+    "parent_regression": "N/A (Founder Gen 1)",
+    "golden_eval_score": "100% (2/2)",
+    "certified_at": "2026-12-26T20:45:00Z"
+  }
+}

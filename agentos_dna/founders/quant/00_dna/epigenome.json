@@ -1,0 +1,12 @@
+{
+  "standard": "agentos-fs/1.1",
+  "active_profile": "founder-quant",
+  "trait_switches": {
+    "skill.unit_math@1.2": true,
+    "skill.ols_statistics@1.0": true
+  },
+  "expression_tuning": {
+    "max_session_spend_usd": 500.0,
+    "require_hitl_above_usd": 250.0
+  }
+}

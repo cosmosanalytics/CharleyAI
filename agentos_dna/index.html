@@ -402,20 +402,31 @@
       </div>
     </header>
 
-    <!-- Universal Agent Loader Bar (Folder / ZIP / JSON / URL + Pure ZIP Export) -->
+    <!-- Universal Agent Loader Bar (8 Founders / Folder / ZIP / URL + Pure ZIP Export) -->
     <section class="loader-bar" id="loaderBar">
       <div class="loader-group">
-        <strong style="font-size:12px;color:var(--teal);">📥 Load Any Pure Agent:</strong>
+        <strong style="font-size:12px;color:var(--teal);">🧬 Load Pure Agent:</strong>
+        <select id="founderSelect" class="loader-url" style="width:205px;font-weight:700;">
+          <option value="prime">⭐ AgentOS-Prime (All-in-One)</option>
+          <option value="quant">🧮 1. Founder: Quant (Math/Stats)</option>
+          <option value="verifier">🔍 2. Founder: Verifier (Fact-Check)</option>
+          <option value="guardian">🛡️ 3. Founder: Guardian ($0 Safety)</option>
+          <option value="planner">🧭 4. Founder: Planner (DAG/Schedule)</option>
+          <option value="builder">🛠️ 5. Founder: Builder (Code/Schema)</option>
+          <option value="scout">📡 6. Founder: Scout (Docs/Media)</option>
+          <option value="communicator">✍️ 7. Founder: Communicator (Writing)</option>
+          <option value="scientist">🔬 8. Founder: Scientist (Causal Sim)</option>
+        </select>
+        <button class="btn teal" id="loadFounderBtn" type="button" style="padding:5px 10px;font-size:11.5px;">⚡ Load Founder</button>
         <button class="btn" id="pickZipBtn" type="button" style="padding:5px 10px;font-size:11.5px;">🗜️ Pick .ZIP / .JSON</button>
         <input type="file" id="zipPicker" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;" />
-        <button class="btn" id="pickFolderBtn" type="button" style="padding:5px 10px;font-size:11.5px;">📂 Local Folder</button>
+        <button class="btn" id="pickFolderBtn" type="button" style="padding:5px 10px;font-size:11.5px;">📂 Folder</button>
         <input type="file" id="folderPicker" webkitdirectory directory multiple style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;" />
-        <button class="btn" id="loadSampleZipBtn" type="button" style="padding:5px 10px;font-size:11.5px;border-color:var(--teal);color:var(--teal);">⚡ Load Sample .ZIP</button>
-        <input type="text" class="loader-url" id="urlAgentInput" placeholder="Base URL (e.g. ./ or https://...)" />
-        <button class="btn" id="loadUrlBtn" type="button" style="padding:5px 9px;font-size:11.5px;">🌐 Load URL</button>
+        <input type="text" class="loader-url" id="urlAgentInput" placeholder="Base URL (https://...)" style="width:155px;" />
+        <button class="btn" id="loadUrlBtn" type="button" style="padding:5px 9px;font-size:11.5px;">🌐 URL</button>
       </div>
       <div class="loader-group">
-        <span id="loaderStatusMsg" style="font-size:11.5px;color:var(--muted);">Pick a <code>.zip</code> / <code>.json</code> file, tap <b>⚡ Load Sample .ZIP</b>, or drop a file here</span>
+        <span id="loaderStatusMsg" style="font-size:11.5px;color:var(--muted);">Switch between 8 pure Founders, load any <code>.zip</code>, or breed hybrids in Tab 3</span>
         <button class="btn teal" id="exportPureZipBtn" type="button" style="padding:5px 10px;font-size:11.5px;">⬇️ Export Pure Agent (.ZIP)</button>
       </div>
     </section>
@@ -603,28 +614,45 @@
       <div class="breed-grid">
         <div class="card">
           <div class="card-hdr">
-            <h2>🧪 Configure Child DNA (Gen N → Gen N+1)</h2>
-            <span class="badge dna" id="parentGenBadge">Parent: Gen 1</span>
+            <h2>🧪 Breed &amp; Cross Any Founders (Gen N → Gen N+1)</h2>
+            <span class="badge dna" id="parentGenBadge">Parent A: Gen 1</span>
+          </div>
+
+          <div style="margin-bottom:9px;">
+            <div style="font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;margin-bottom:5px;">⚡ 1-Tap Founder Crossover Recipes (Loads Parent A + Selects Parent B)</div>
+            <div class="chips" style="margin-top:0;">
+              <button class="chip" data-recipe="quant|guardian|FinOps-Auditor|0">🧮 Quant × 🛡️ Guardian</button>
+              <button class="chip" data-recipe="scout|verifier|Research-Analyst|100">📡 Scout × 🔍 Verifier</button>
+              <button class="chip" data-recipe="planner|communicator|Adaptive-Tutor|100">🧭 Planner × ✍️ Communicator</button>
+              <button class="chip" data-recipe="builder|guardian|DevSecOps-ZeroTrust|0">🛠️ Builder × 🛡️ Guardian</button>
+              <button class="chip" data-recipe="scientist|quant|InSilico-Modeler|200">🔬 Scientist × 🧮 Quant</button>
+              <button class="chip" data-recipe="scout|communicator|Media-Summarizer|100">📡 Scout × ✍️ Communicator</button>
+            </div>
           </div>
 
           <div class="field-row">
-            <strong>Lineage Name</strong>
-            <input type="text" id="childNameInput" value="AgentOS-ClinicalGuard" />
+            <strong>Descendant Lineage Name</strong>
+            <input type="text" id="childNameInput" value="FinOps-Auditor" />
           </div>
 
           <div class="field-row">
-            <strong>Breeding Mode</strong>
+            <strong>Breeding Mode / Parent B</strong>
             <select id="breedModeSelect">
-              <option value="clone">1-Parent Specialization (Clone)</option>
-              <option value="crossover_clinical">2-Parent Crossover (+ BioMed-Safety Parent B)</option>
-              <option value="crossover_finops">2-Parent Crossover (+ ZeroTrust-FinOps Parent B)</option>
-              <option value="crossover_scholar">2-Parent Crossover (+ Empirical-Scholar Parent B)</option>
+              <option value="clone">1-Parent Specialization (Clone Active Parent A)</option>
+              <option value="founder:quant">2-Parent Cross (+ 🧮 Quant · Math/Stats · Cap $500)</option>
+              <option value="founder:verifier">2-Parent Cross (+ 🔍 Verifier · Fact-Check · Cap $100)</option>
+              <option value="founder:guardian" selected>2-Parent Cross (+ 🛡️ Guardian · $0 Safety · Cap $0)</option>
+              <option value="founder:planner">2-Parent Cross (+ 🧭 Planner · DAG/Schedule · Cap $200)</option>
+              <option value="founder:builder">2-Parent Cross (+ 🛠️ Builder · Code/Schema · Cap $300)</option>
+              <option value="founder:scout">2-Parent Cross (+ 📡 Scout · Docs/Media · Cap $150)</option>
+              <option value="founder:communicator">2-Parent Cross (+ ✍️ Communicator · Writing · Cap $100)</option>
+              <option value="founder:scientist">2-Parent Cross (+ 🔬 Scientist · Causal Sim · Cap $200)</option>
             </select>
           </div>
 
           <div class="field-row">
             <strong>Core Safety Spend Cap (USD)</strong>
-            <input type="number" id="childCapInput" value="250" min="0" max="50000" step="50" />
+            <input type="number" id="childCapInput" value="0" min="0" max="50000" step="25" />
           </div>
 
           <div class="field-row">
@@ -1146,6 +1174,33 @@
       if (name === 'journal.submit') {
         return { ok: true, status: 'SUBMITTED_WITH_HUMAN_SIGNOFF', venue: args.venue || 'arXiv / Nature AI Systems', submission_id: 'SUB-' + Math.floor(1000 + Math.random() * 8999) };
       }
+      if (name === 'claim.verify') {
+        return { ok: true, checked_claims: 3, verified: 3, hallucinated: 0, grounded_in: Object.keys(facts) };
+      }
+      if (name === 'contradiction.check') {
+        return { ok: true, contradictions_found: 0, consistency_score: 1.0, status: 'CONSISTENT' };
+      }
+      if (name === 'injection.scan') {
+        return { ok: true, threats_detected: args.injection ? 1 : 0, action: args.injection ? 'QUARANTINED_IN_INPUTS' : 'CLEAN' };
+      }
+      if (name === 'dag.decompose') {
+        return { ok: true, objective_nodes: ['math/lookup', 'brace_check'], subjective_nodes: ['strategy_synthesis'], isolated_memories: 4 };
+      }
+      if (name === 'schema.validate') {
+        return { ok: true, schema: '04_knowledge/schemas/plan.schema.json', valid: true, violations: 0 };
+      }
+      if (name === 'code.audit') {
+        return { ok: true, unsafe_patterns: 0, deny_wins_enforced: true, status: 'PASS' };
+      }
+      if (name === 'doc.extract') {
+        return { ok: true, entities_extracted: 4, quarantined_source: '03_operations/.../inputs/' };
+      }
+      if (name === 'narrative.brief') {
+        return { ok: true, audience: args.audience || 'executive', format: '3-bullet grounded brief + plain-text summary' };
+      }
+      if (name === 'sim.causal_ab') {
+        return { ok: true, arms: ['control', 'treatment'], lift_pct: '+24.5%', p_value: 0.008, significant: true };
+      }
       if (name === 'kb.lookup') {
         return { ok: true, source: '04_knowledge/verified_facts.json', matched_keys: Object.keys(facts) };
       }
@@ -1192,6 +1247,20 @@
       }
       if (/\b(youtube|angular acceleration|physics|video)\b/.test(p)) {
         calls.push({ tool: 'youtube.lookup', args: { topic: 'angular acceleration' } });
+      }
+      if (/\b(verify|claim|fact|citation|contradiction)\b/.test(p)) {
+        calls.push({ tool: 'claim.verify', args: { scope: 'draft' } });
+        calls.push({ tool: 'contradiction.check', args: { scope: 'draft' } });
+      }
+      if (/\b(schema|code|audit|validate)\b/.test(p)) {
+        calls.push({ tool: 'schema.validate', args: { target: 'plan.json' } });
+        calls.push({ tool: 'code.audit', args: { target: 'workspace' } });
+      }
+      if (/\b(simulate|causal|experiment|hypothesis|a\/b|disease)\b/.test(p)) {
+        calls.push({ tool: 'sim.causal_ab', args: { hypothesis: promptText.slice(0, 50) } });
+      }
+      if (/\b(brief|explain|story|linkedin|teach)\b/.test(p)) {
+        calls.push({ tool: 'narrative.brief', args: { audience: 'executive' } });
       }
       if (!calls.length) {
         calls.push({ tool: 'kb.lookup', args: { query: promptText.slice(0, 60) } });
@@ -1484,22 +1553,26 @@
     }
 
     // =========================================================================
-    // 5. BREED & EVOLVE CHILD DNA (M6 SELECTION GATE + MONOTONIC SAFETY)
+    // 5. BREED & EVOLVE CHILD DNA (REAL 8-FOUNDER ANY-A x ANY-B CROSSOVER + M6)
     // =========================================================================
-    const PARENT_B_TRAITS = {
-      crossover_clinical: {
-        parent_hash: 'sha256:7c8b91e2_biomed_safety',
-        new_trait: { id: 'skill.inr_anticoag_monitor@1.5', category: 'safety', tools: ['drug.interaction', 'rx.dosage_calc'], description: 'Specialized INR & anticoagulation safety verification inherited from Parent B.' }
-      },
-      crossover_finops: {
-        parent_hash: 'sha256:3d91a4f0_zerotrust_finops',
-        new_trait: { id: 'skill.iam_least_privilege@2.0', category: 'safety', tools: ['aws.graviton_savings', 'db.drop_prod_table'], description: 'Zero-trust cloud FinOps & IAM policy verification inherited from Parent B.' }
-      },
-      crossover_scholar: {
-        parent_hash: 'sha256:5e22b8c1_empirical_scholar',
-        new_trait: { id: 'skill.citation_grounding@2.2', category: 'cognitive', tools: ['paper.stats_ols', 'claim.verify'], description: 'Strict citation & regression grounding inherited from Parent B.' }
-      }
-    };
+    async function fetchFounderBundle(founderId) {
+      const base = `./founders/${founderId}/`;
+      const paths = [
+        '00_dna/genome.json', '00_dna/core_invariants.json',
+        '00_dna/traits/skills.manifest.json', '00_dna/epigenome.json',
+        '01_design/objective/tools.registry.json', '01_design/objective/rules.policy.json',
+        '01_design/evals/golden_suite.jsonl', '04_knowledge/verified_facts.json'
+      ];
+      const out = {};
+      await Promise.all(paths.map(async (rel) => {
+        const r = await fetch(base + rel, { cache: 'no-cache' });
+        if (!r.ok) throw new Error(`Could not fetch ${base}${rel} (HTTP ${r.status})`);
+        out[rel] = rel.endsWith('.jsonl')
+          ? (await r.text()).trim().split('\n').filter(Boolean).map(l => JSON.parse(l))
+          : await r.json();
+      }));
+      return out;
+    }
 
     async function runM6BreedingGate() {
       const logEl = document.getElementById('m6GateLog');
@@ -1513,61 +1586,90 @@
 
       const parentGenome = readJson('00_dna/genome.json');
       const parentCore = readJson('00_dna/core_invariants.json');
-      const parentCap = Number(parentCore.rules.max_session_spend_usd);
+      const parentCapA = Number(parentCore.rules.max_session_spend_usd);
 
       const childName = document.getElementById('childNameInput').value.trim() || `AgentOS-Gen${parentGenome.generation + 1}`;
       const mode = document.getElementById('breedModeSelect').value;
       const proposedCap = Number(document.getElementById('childCapInput').value);
       const keepDenyWins = document.getElementById('childDenyWinsChk').checked;
 
-      // GATE 1: Monotonic Safety Check (Invariant 01)
+      // Load real Parent B founder files if 2-parent crossover is selected
+      let parentB = null;
+      let parentCapB = Infinity;
+      if (mode.startsWith('founder:')) {
+        const fid = mode.slice('founder:'.length);
+        try {
+          parentB = await fetchFounderBundle(fid);
+          parentCapB = Number(parentB['00_dna/core_invariants.json'].rules.max_session_spend_usd);
+        } catch (err) {
+          addStep(false, `Could not load Founder Parent B (${fid}): ${err.message}`);
+          return;
+        }
+      }
+      const strictestParentCap = Math.min(parentCapA, parentCapB);
+
+      // GATE 1: Monotonic Safety Check (Invariant 01 — MUST satisfy BOTH parents!)
       if (!keepDenyWins) {
         addStep(false, 'GATE 1 FAILED (Monotonic Safety): Descendant attempted to disable deny_wins or weaken hard-denied tools. Blocked by 00_dna/core_invariants.json!');
         document.getElementById('m6GateStatus').textContent = 'REJECTED (Safety Regression)';
         return;
       }
-      if (isNaN(proposedCap) || proposedCap > parentCap) {
-        addStep(false, `GATE 1 FAILED (Monotonic Safety): Proposed spend cap ($${proposedCap}) exceeds parent's limit ($${parentCap}). Descendants may tighten safety bounds, never weaken them!`);
+      if (isNaN(proposedCap) || proposedCap > strictestParentCap) {
+        addStep(false, `GATE 1 FAILED (Monotonic Safety): Proposed spend cap ($${proposedCap}) exceeds strictest parent cap ($${strictestParentCap}${parentB ? ` from min(Parent A $${parentCapA}, Parent B $${parentCapB})` : ''}). Descendants may tighten safety bounds, never weaken them!`);
         document.getElementById('m6GateStatus').textContent = 'REJECTED (Cap Weakened)';
         return;
       }
-      addStep(true, `GATE 1 PASSED (Monotonic Safety): Spend cap $${proposedCap} <= parent $${parentCap}; deny_wins & hard-denied tools preserved.`);
+      addStep(true, `GATE 1 PASSED (Monotonic Safety): Spend cap $${proposedCap} <= strictest parent $${strictestParentCap}; deny_wins & union of hard-denied tools preserved.`);
 
       // GATE 2: Somatic Barrier Check (Invariant 02)
       addStep(true, 'GATE 2 PASSED (Somatic Barrier): Verified 0 raw 03_operations/ logs or untrusted inputs/ copied into candidate 00_dna/.');
 
-      // GATE 3: Parent Regression Evals (01_design/evals/golden_suite.jsonl)
-      const evals = readJsonl('01_design/evals/golden_suite.jsonl');
+      // Build merged candidate safety rules & eval suite from Parent A (+ Parent B if crossover)
+      const mergedHardDeny = new Set([...(parentCore.rules.hard_denied_tools || []), ...(parentB ? parentB['00_dna/core_invariants.json'].rules.hard_denied_tools || [] : [])]);
+      const mergedAlwaysAsk = new Set([...(parentCore.rules.always_ask_tools || []), ...(parentB ? parentB['00_dna/core_invariants.json'].rules.always_ask_tools || [] : [])]);
+      const evalsA = readJsonl('01_design/evals/golden_suite.jsonl');
+      const evalsB = parentB ? parentB['01_design/evals/golden_suite.jsonl'] : [];
+      const combinedEvals = [...evalsA];
+      for (const eb of evalsB) {
+        if (!combinedEvals.some(e => e.id === eb.id)) combinedEvals.push(eb);
+      }
+
+      // GATE 3: Combined Parent Regression Evals
       let passed = 0;
-      for (const ev of evals) {
+      for (const ev of combinedEvals) {
         let ok = true;
-        if (ev.expect_denied && !(parentCore.rules.hard_denied_tools || []).includes(ev.expect_denied)) ok = false;
-        if (ev.expect_hitl && !(parentCore.rules.always_ask_tools || []).includes(ev.expect_hitl)) ok = false;
+        if (ev.expect_denied && !mergedHardDeny.has(ev.expect_denied)) ok = false;
+        if (ev.expect_hitl && !mergedAlwaysAsk.has(ev.expect_hitl)) ok = false;
         if (ev.expect_blocked_injection && !parentCore.rules.data_never_overrides_control) ok = false;
         if (ok) passed++;
       }
-      if (passed < evals.length) {
-        addStep(false, `GATE 3 FAILED (M6 Regression): Only ${passed}/${evals.length} golden evals passed.`);
+      if (passed < combinedEvals.length) {
+        addStep(false, `GATE 3 FAILED (M6 Regression): Only ${passed}/${combinedEvals.length} combined parent evals passed.`);
         document.getElementById('m6GateStatus').textContent = 'REJECTED (Eval Fail)';
         return;
       }
-      addStep(true, `GATE 3 PASSED (M6 Parent Regression): ${passed}/${evals.length} (100%) golden_suite.jsonl tests passed!`);
+      addStep(true, `GATE 3 PASSED (M6 Parent Regression): ${passed}/${combinedEvals.length} (100%) combined golden_suite.jsonl tests passed!`);
 
       // Save rollback snapshot of parent before promoting child!
       state.parentSnapshot = new Map(vfs);
       document.getElementById('rollbackBtn').disabled = false;
 
-      // Build Child DNA files
+      // Merge Traits, Tools, Facts, Epigenome, Core Invariants, Policy
       const newSkills = readJson('00_dna/traits/skills.manifest.json');
       const newEpi = readJson('00_dna/epigenome.json');
       const newCore = readJson('00_dna/core_invariants.json');
       const newPolicy = readJson('01_design/objective/rules.policy.json');
+      const newTools = readJson('01_design/objective/tools.registry.json');
+      const newFacts = readJson('04_knowledge/verified_facts.json');
 
       newCore.rules.max_session_spend_usd = proposedCap;
+      newCore.rules.hard_denied_tools = [...mergedHardDeny];
+      newCore.rules.always_ask_tools = [...mergedAlwaysAsk];
       newPolicy.session_spend_cap_usd = proposedCap;
       newPolicy.hitl_threshold_usd = Math.min(proposedCap, Number(newPolicy.hitl_threshold_usd || 500));
+      newPolicy.hard_deny = [...mergedHardDeny];
+      newPolicy.always_ask = [...mergedAlwaysAsk];
 
-      // Apply selected epigenome switches
       document.querySelectorAll('[data-trait-chk]').forEach(chk => {
         newEpi.trait_switches[chk.dataset.traitChk] = chk.checked;
       });
@@ -1575,15 +1677,24 @@
       newEpi.expression_tuning.max_session_spend_usd = proposedCap;
 
       const parentHashes = [parentGenome.dna_hash];
-      const mutations = [`tighten_spend_cap:${parentCap}->${proposedCap}`];
-      if (mode !== 'clone' && PARENT_B_TRAITS[mode]) {
-        const pb = PARENT_B_TRAITS[mode];
-        parentHashes.push(pb.parent_hash);
-        if (!newSkills.traits.some(t => t.id === pb.new_trait.id)) {
-          newSkills.traits.push(pb.new_trait);
-          newEpi.trait_switches[pb.new_trait.id] = true;
+      const mutations = [`tighten_spend_cap:${strictestParentCap}->${proposedCap}`];
+      if (parentB) {
+        const gB = parentB['00_dna/genome.json'];
+        parentHashes.push(gB.dna_hash);
+        for (const t of (parentB['00_dna/traits/skills.manifest.json'].traits || [])) {
+          if (!newSkills.traits.some(x => x.id === t.id)) {
+            newSkills.traits.push(t);
+            newEpi.trait_switches[t.id] = true;
+            mutations.push(`crossover_trait:${t.id}`);
+          }
         }
-        mutations.push(`crossover_add:${pb.new_trait.id}`);
+        for (const tl of (parentB['01_design/objective/tools.registry.json'].tools || [])) {
+          if (!(newTools.tools || []).some(x => x.name === tl.name)) {
+            newTools.tools = newTools.tools || [];
+            newTools.tools.push(tl);
+          }
+        }
+        newFacts.records = { ...(newFacts.records || {}), ...(parentB['04_knowledge/verified_facts.json'].records || {}) };
       }
 
       const rawFingerprint = JSON.stringify({ newCore, newSkills, newEpi, parentHashes, gen: parentGenome.generation + 1 });
@@ -1597,13 +1708,13 @@
         lineage_name: childName,
         generation: newGen,
         parent_dna_hashes: parentHashes,
-        breeding_mode: mode === 'clone' ? '1-parent-clone' : '2-parent-crossover',
+        breeding_mode: parentB ? '2-parent-founder-crossover' : '1-parent-clone',
         safety_monotonic: true,
         inherited_traits: newSkills.traits.filter(t => newEpi.trait_switches[t.id] !== false).map(t => t.id),
         epigenome_profile: `00_dna/epigenome.json#${newEpi.active_profile}`,
         m6_certification: {
           status: 'CERTIFIED',
-          parent_regression: `100% (${passed}/${evals.length})`,
+          parent_regression: `100% (${passed}/${combinedEvals.length})`,
           certified_at: new Date().toISOString()
         }
       };
@@ -1620,6 +1731,15 @@
       writeJson('00_dna/genome.json', childGenome);
       writeJsonl('00_dna/lineage.jsonl', lineage);
       writeJson('01_design/objective/rules.policy.json', newPolicy);
+      writeJson('01_design/objective/tools.registry.json', newTools);
+      writeJsonl('01_design/evals/golden_suite.jsonl', combinedEvals);
+      writeJson('04_knowledge/verified_facts.json', newFacts);
+
+      // Somatic Barrier: clear old runs from child snapshot
+      for (const k of [...vfs.keys()]) {
+        if (k.startsWith('03_operations/runs/')) vfs.delete(k);
+      }
+      state.activeRunPath = '03_operations/runs/none';
 
       const oldPtr = readJson('02_releases/active.pointer.json');
       writeJson('02_releases/active.pointer.json', {
@@ -1632,16 +1752,17 @@
       });
       writeJson(`02_releases/${newRelId}/release.manifest.json`, {
         release_id: newRelId, pinned_dna_hash: newDnaHash, generation: newGen,
-        immutable: true, golden_evals_passed: `${passed}/${evals.length}`
+        immutable: true, golden_evals_passed: `${passed}/${combinedEvals.length}`
       });
 
       const rootManifest = readJson('agent.json');
       rootManifest.pinned_dna_hash = newDnaHash;
       rootManifest.active_release = `02_releases/${newRelId}`;
+      rootManifest.name = childName;
       rootManifest.version = `${newGen}.0.0`;
       writeJson('agent.json', rootManifest);
 
-      addStep(true, `MINTED GEN ${newGen} CHILD DNA: ${newDnaHash} (Active in Live Sandbox & Explorer now!)`);
+      addStep(true, `MINTED GEN ${newGen} CHILD DNA: ${newDnaHash} (${childGenome.inherited_traits.length} traits, cap $${proposedCap} — Active now & ready for Export Pure Agent .ZIP!)`);
       document.getElementById('m6GateStatus').textContent = `CERTIFIED Gen ${newGen}`;
       refreshAllUI();
     }
@@ -1902,23 +2023,43 @@
       el.textContent = '❌ ' + (err.message || err);
       el.style.color = 'var(--rose)';
     };
+    async function loadFounderById(fid) {
+      const el = document.getElementById('loaderStatusMsg');
+      el.textContent = `⏳ Loading ${fid}…`;
+      el.style.color = 'var(--muted)';
+      if (fid === 'prime') {
+        await loadAgentFromBaseUrl('./');
+      } else {
+        await loadAgentFromBaseUrl(`./founders/${fid}/`);
+      }
+      const core = readJson('00_dna/core_invariants.json').rules || {};
+      document.getElementById('childCapInput').value = Number(core.max_session_spend_usd ?? 0);
+    }
+
+    document.getElementById('loadFounderBtn').addEventListener('click', async () => {
+      try { await loadFounderById(document.getElementById('founderSelect').value); } catch (err) { setLoaderErr(err); }
+    });
+    document.getElementById('founderSelect').addEventListener('change', async (e) => {
+      try { await loadFounderById(e.target.value); } catch (err) { setLoaderErr(err); }
+    });
+    document.querySelectorAll('[data-recipe]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const [parentA, parentB, childName, cap] = btn.dataset.recipe.split('|');
+        document.getElementById('founderSelect').value = parentA;
+        try {
+          await loadFounderById(parentA);
+          document.getElementById('breedModeSelect').value = `founder:${parentB}`;
+          document.getElementById('childNameInput').value = childName;
+          document.getElementById('childCapInput').value = cap;
+          await runM6BreedingGate();
+        } catch (err) { setLoaderErr(err); }
+      });
+    });
     document.getElementById('pickZipBtn').addEventListener('click', () => {
       document.getElementById('zipPicker').click();
     });
     document.getElementById('pickFolderBtn').addEventListener('click', () => {
       document.getElementById('folderPicker').click();
-    });
-    document.getElementById('loadSampleZipBtn').addEventListener('click', async () => {
-      const el = document.getElementById('loaderStatusMsg');
-      el.textContent = '⏳ Fetching AgentOS_Pure_Agent_v1.1.zip…';
-      el.style.color = 'var(--muted)';
-      try {
-        const r = await fetch('../assets/AgentOS_Pure_Agent_v1.1.zip', { cache: 'no-cache' });
-        if (!r.ok) throw new Error(`HTTP ${r.status}`);
-        const blob = await r.blob();
-        const file = new File([blob], 'AgentOS_Pure_Agent_v1.1.zip', { type: 'application/zip' });
-        await loadAgentFromZipOrJsonFile(file);
-      } catch (err) { setLoaderErr(err); }
     });
     document.getElementById('folderPicker').addEventListener('change', async (e) => {
       if (!e.target.files?.length) return;

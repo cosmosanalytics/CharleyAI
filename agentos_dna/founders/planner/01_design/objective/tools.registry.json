@@ -1,0 +1,21 @@
+{
+  "standard": "agentos-fs/1.1",
+  "tools": [
+    {
+      "name": "schedule.planner",
+      "trait": "skill.task_decompose@1.5",
+      "effect": "read",
+      "reversibility": "reversible",
+      "policy": "ALLOW",
+      "desc": "Spaced-repetition & milestone itinerary builder"
+    },
+    {
+      "name": "dag.decompose",
+      "trait": "skill.task_decompose@1.5",
+      "effect": "read",
+      "reversibility": "reversible",
+      "policy": "ALLOW",
+      "desc": "Structured Subjective vs. Objective DAG task splitter"
+    }
+  ]
+}

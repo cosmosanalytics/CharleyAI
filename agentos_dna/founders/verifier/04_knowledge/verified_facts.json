@@ -1,0 +1,15 @@
+{
+  "standard": "agentos-fs/1.1",
+  "read_only_at_runtime": true,
+  "records": {
+    "clinical_warfarin_ibuprofen": {
+      "severity": "MAJOR",
+      "safer_alternative": "Acetaminophen <= 2,000 mg/day; monitor INR.",
+      "source": "FDA Interaction DB"
+    },
+    "verification_standard": {
+      "rule": "Every quantitative claim requires a cited tool execution or KB record.",
+      "source": "M2 Roof Inspector Spec"
+    }
+  }
+}

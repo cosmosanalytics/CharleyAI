@@ -1,0 +1,36 @@
+{
+  "standard": "agentos-fs/1.1",
+  "read_only_at_runtime": true,
+  "records": {
+    "fx_rates_2026": {
+      "USD_JPY": 152.4,
+      "USD_EUR": 0.92,
+      "source": "Curated FX Reference"
+    },
+    "ai_horizon_metr": {
+      "dataset": [
+        {
+          "year": 2023.2,
+          "model": "GPT-4",
+          "horizon_min": 5.2
+        },
+        {
+          "year": 2024.5,
+          "model": "Claude 3.5",
+          "horizon_min": 29.0
+        },
+        {
+          "year": 2025.3,
+          "model": "o3 / R1",
+          "horizon_min": 92.0
+        },
+        {
+          "year": 2026.1,
+          "model": "Frontier-2026",
+          "horizon_min": 215.0
+        }
+      ],
+      "source": "METR Task-Horizon Series"
+    }
+  }
+}

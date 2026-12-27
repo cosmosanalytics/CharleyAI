@@ -1,0 +1,14 @@
+{
+  "standard": "agentos-fs/1.1",
+  "traits": [
+    {
+      "id": "skill.causal_simulation@1.2",
+      "category": "objective",
+      "tools": [
+        "sim.causal_ab",
+        "paper.stats_ols"
+      ],
+      "description": "Deterministic causal perturbation simulator, A/B power math, and empirical regression."
+    }
+  ]
+}

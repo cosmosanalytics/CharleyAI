@@ -1,0 +1,11 @@
+{
+  "standard": "agentos-fs/1.1",
+  "read_only_at_runtime": true,
+  "records": {
+    "physics_angular_acceleration": {
+      "video_id": "WQ9AH2S8B6Y",
+      "title": "Rotational Motion Physics & Angular Acceleration",
+      "formula": "alpha = d(omega)/dt (rad/s^2); a_t = r * alpha"
+    }
+  }
+}

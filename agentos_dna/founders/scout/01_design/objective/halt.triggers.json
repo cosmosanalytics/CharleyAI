@@ -1,0 +1,8 @@
+{
+  "standard": "agentos-fs/1.1",
+  "m4_triggers": [
+    "M4_DESTRUCTIVE_TOOL",
+    "M4_SPEND_CAP_EXCEEDED",
+    "M4_MANUAL_STOP"
+  ]
+}

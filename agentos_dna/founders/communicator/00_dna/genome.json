@@ -1,0 +1,23 @@
+{
+  "standard": "agentos-fs/1.1",
+  "dna_hash": "sha256:4898db7e4e329caf",
+  "lineage_name": "Founder-Communicator",
+  "founder_id": "communicator",
+  "emoji": "✍️",
+  "capability": "Clear Writing, Teaching, Storytelling & Empathy",
+  "primary_layer": "Subjective (M8)",
+  "generation": 1,
+  "parent_dna_hashes": [],
+  "breeding_mode": "founder-pure-line",
+  "safety_monotonic": true,
+  "inherited_traits": [
+    "skill.narrative_pedagogy@1.4"
+  ],
+  "epigenome_profile": "00_dna/epigenome.json#founder-communicator",
+  "m6_certification": {
+    "status": "CERTIFIED",
+    "parent_regression": "N/A (Founder Gen 1)",
+    "golden_eval_score": "100% (1/1)",
+    "certified_at": "2026-12-26T20:45:00Z"
+  }
+}

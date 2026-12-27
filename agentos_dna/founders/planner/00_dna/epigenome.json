@@ -1,0 +1,11 @@
+{
+  "standard": "agentos-fs/1.1",
+  "active_profile": "founder-planner",
+  "trait_switches": {
+    "skill.task_decompose@1.5": true
+  },
+  "expression_tuning": {
+    "max_session_spend_usd": 200.0,
+    "require_hitl_above_usd": 100.0
+  }
+}

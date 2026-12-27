@@ -1,0 +1,14 @@
+{
+  "standard": "agentos-fs/1.1",
+  "traits": [
+    {
+      "id": "skill.narrative_pedagogy@1.4",
+      "category": "cognitive",
+      "tools": [
+        "narrative.brief",
+        "journal.submit"
+      ],
+      "description": "Audience-adaptive explanation structuring, executive briefs, and gated external publishing."
+    }
+  ]
+}
