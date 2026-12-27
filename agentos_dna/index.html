@@ -406,16 +406,17 @@
     <section class="loader-bar" id="loaderBar">
       <div class="loader-group">
         <strong style="font-size:12px;color:var(--teal);">📥 Load Any Pure Agent:</strong>
-        <label class="btn" for="folderPicker" style="padding:5px 10px;font-size:11.5px;cursor:pointer;">📂 Local Folder</label>
-        <input type="file" id="folderPicker" webkitdirectory directory multiple style="display:none;" />
-        <label class="btn" for="zipPicker" style="padding:5px 10px;font-size:11.5px;cursor:pointer;">🗜️ Agent .ZIP</label>
-        <input type="file" id="zipPicker" accept=".zip,.json" style="display:none;" />
+        <button class="btn" id="pickZipBtn" type="button" style="padding:5px 10px;font-size:11.5px;">🗜️ Pick .ZIP / .JSON</button>
+        <input type="file" id="zipPicker" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;" />
+        <button class="btn" id="pickFolderBtn" type="button" style="padding:5px 10px;font-size:11.5px;">📂 Local Folder</button>
+        <input type="file" id="folderPicker" webkitdirectory directory multiple style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;" />
+        <button class="btn" id="loadSampleZipBtn" type="button" style="padding:5px 10px;font-size:11.5px;border-color:var(--teal);color:var(--teal);">⚡ Load Sample .ZIP</button>
         <input type="text" class="loader-url" id="urlAgentInput" placeholder="Base URL (e.g. ./ or https://...)" />
-        <button class="btn" id="loadUrlBtn" style="padding:5px 9px;font-size:11.5px;">🌐 Load URL</button>
+        <button class="btn" id="loadUrlBtn" type="button" style="padding:5px 9px;font-size:11.5px;">🌐 Load URL</button>
       </div>
       <div class="loader-group">
-        <span id="loaderStatusMsg" style="font-size:11.5px;color:var(--muted);">Drop a <code>.zip</code> here or pick any <code>my_agent/</code> folder</span>
-        <button class="btn teal" id="exportPureZipBtn" style="padding:5px 10px;font-size:11.5px;">⬇️ Export Pure Agent (.ZIP)</button>
+        <span id="loaderStatusMsg" style="font-size:11.5px;color:var(--muted);">Pick a <code>.zip</code> / <code>.json</code> file, tap <b>⚡ Load Sample .ZIP</b>, or drop a file here</span>
+        <button class="btn teal" id="exportPureZipBtn" type="button" style="padding:5px 10px;font-size:11.5px;">⬇️ Export Pure Agent (.ZIP)</button>
       </div>
     </section>
 
@@ -952,16 +953,20 @@
     }
 
     async function loadAgentFromZipOrJsonFile(file) {
-      if (file.name.toLowerCase().endsWith('.json')) {
-        const obj = JSON.parse(await file.text());
+      const buf = await file.arrayBuffer();
+      const head = new Uint8Array(buf, 0, Math.min(4, buf.byteLength));
+      const isZipMagic = head.length >= 2 && head[0] === 0x50 && head[1] === 0x4b; // 'PK'
+      if (isZipMagic || file.name.toLowerCase().endsWith('.zip')) {
+        const map = await unzipAgentFiles(buf);
+        mountExternalAgentMap(map, file.name);
+      } else {
+        const text = new TextDecoder('utf-8').decode(buf);
+        const obj = JSON.parse(text);
         const map = new Map();
         for (const [k, v] of Object.entries(obj)) {
           const norm = normalizeAgentPath(k);
           if (norm) map.set(norm, typeof v === 'string' ? v : JSON.stringify(v, null, 2));
         }
-        mountExternalAgentMap(map, file.name);
-      } else {
-        const map = await unzipAgentFiles(await file.arrayBuffer());
         mountExternalAgentMap(map, file.name);
       }
     }
@@ -1897,6 +1902,24 @@
       el.textContent = '❌ ' + (err.message || err);
       el.style.color = 'var(--rose)';
     };
+    document.getElementById('pickZipBtn').addEventListener('click', () => {
+      document.getElementById('zipPicker').click();
+    });
+    document.getElementById('pickFolderBtn').addEventListener('click', () => {
+      document.getElementById('folderPicker').click();
+    });
+    document.getElementById('loadSampleZipBtn').addEventListener('click', async () => {
+      const el = document.getElementById('loaderStatusMsg');
+      el.textContent = '⏳ Fetching AgentOS_Pure_Agent_v1.1.zip…';
+      el.style.color = 'var(--muted)';
+      try {
+        const r = await fetch('../assets/AgentOS_Pure_Agent_v1.1.zip', { cache: 'no-cache' });
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        const blob = await r.blob();
+        const file = new File([blob], 'AgentOS_Pure_Agent_v1.1.zip', { type: 'application/zip' });
+        await loadAgentFromZipOrJsonFile(file);
+      } catch (err) { setLoaderErr(err); }
+    });
     document.getElementById('folderPicker').addEventListener('change', async (e) => {
       if (!e.target.files?.length) return;
       try { await loadAgentFromFileList(e.target.files); } catch (err) { setLoaderErr(err); }
