@@ -109,6 +109,41 @@
     .pill.ok { background: var(--emerald-soft); color: var(--emerald); border-color: transparent; }
     .pill.warn { background: var(--rose-soft); color: var(--rose); border-color: transparent; }
 
+    /* Universal Agent Loader Bar */
+    .loader-bar {
+      background: var(--surface);
+      border: 1.5px dashed var(--teal);
+      border-radius: 13px;
+      padding: 9px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: var(--shadow);
+      transition: background 0.15s;
+    }
+    .loader-bar.dragover {
+      background: var(--teal-soft);
+    }
+    .loader-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .loader-url {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 11.5px;
+      width: 190px;
+      max-width: 100%;
+    }
+
     /* Engine & Tabs Bar */
     .engine-bar {
       background: var(--surface);
@@ -355,8 +390,8 @@
       <div class="brand">
         <div class="brand-icon">🧬</div>
         <div>
-          <h1>AgentOS-DNA Studio · Live AgentOS-FS v1.1 Runtime</h1>
-          <p>This agent physically boots from its own <code>00_dna/</code>, <code>01_design/</code>, <code>02_releases/</code> &amp; <code>04_knowledge/</code> files and writes real <code>03_operations/</code> runs.</p>
+          <h1>AgentOS-DNA Player · Universal AgentOS-FS v1.1 Runtime</h1>
+          <p>Runtime-agnostic HTML player — load ANY pure HTML-free <code>AgentOS-FS v1.1</code> folder, <code>.zip</code>, or URL, execute runs, and export bred child agents.</p>
         </div>
       </div>
       <div class="top-badges">
@@ -366,6 +401,23 @@
         <button class="btn" id="themeBtn" style="padding:5px 10px;">☀ / 🌙</button>
       </div>
     </header>
+
+    <!-- Universal Agent Loader Bar (Folder / ZIP / JSON / URL + Pure ZIP Export) -->
+    <section class="loader-bar" id="loaderBar">
+      <div class="loader-group">
+        <strong style="font-size:12px;color:var(--teal);">📥 Load Any Pure Agent:</strong>
+        <label class="btn" for="folderPicker" style="padding:5px 10px;font-size:11.5px;cursor:pointer;">📂 Local Folder</label>
+        <input type="file" id="folderPicker" webkitdirectory directory multiple style="display:none;" />
+        <label class="btn" for="zipPicker" style="padding:5px 10px;font-size:11.5px;cursor:pointer;">🗜️ Agent .ZIP</label>
+        <input type="file" id="zipPicker" accept=".zip,.json" style="display:none;" />
+        <input type="text" class="loader-url" id="urlAgentInput" placeholder="Base URL (e.g. ./ or https://...)" />
+        <button class="btn" id="loadUrlBtn" style="padding:5px 9px;font-size:11.5px;">🌐 Load URL</button>
+      </div>
+      <div class="loader-group">
+        <span id="loaderStatusMsg" style="font-size:11.5px;color:var(--muted);">Drop a <code>.zip</code> here or pick any <code>my_agent/</code> folder</span>
+        <button class="btn teal" id="exportPureZipBtn" style="padding:5px 10px;font-size:11.5px;">⬇️ Export Pure Agent (.ZIP)</button>
+      </div>
+    </section>
 
     <!-- Engine Selector -->
     <section class="engine-bar">
@@ -721,6 +773,217 @@
     }
     function writeJsonl(path, rows) {
       vfs.set(path, rows.map(r => JSON.stringify(r)).join('\n') + '\n');
+    }
+
+    // =========================================================================
+    // 1B. ZERO-DEPENDENCY UNIVERSAL AGENT LOADER (FOLDER / ZIP / JSON / URL)
+    //     + PURE HTML-FREE .ZIP EXPORTER (COMPATIBLE WITH PYTHON CLI RUNNER)
+    // =========================================================================
+    const KNOWN_ZONES = ['agent.json', '00_dna/', '01_design/', '02_releases/', '03_operations/', '04_knowledge/', '05_learning/'];
+
+    function normalizeAgentPath(rawPath) {
+      const p = String(rawPath || '').replace(/\\/g, '/').replace(/^\/+/, '');
+      for (const z of KNOWN_ZONES) {
+        if (p === z || p.endsWith('/' + z)) return z;
+        const idx = p.indexOf('/' + z);
+        if (idx !== -1) return p.slice(idx + 1);
+        if (p.startsWith(z)) return p;
+      }
+      return null;
+    }
+
+    function mountExternalAgentMap(fileMap, sourceLabel) {
+      if (!fileMap.has('00_dna/genome.json') || !fileMap.has('00_dna/core_invariants.json')) {
+        throw new Error('Invalid AgentOS-FS v1.1 package: missing 00_dna/genome.json or 00_dna/core_invariants.json.');
+      }
+      vfs.clear();
+      for (const [k, v] of fileMap.entries()) {
+        if (k === 'index.html' || k.endsWith('.html')) continue; // keep agent strictly HTML-free
+        vfs.set(k, v);
+      }
+      // Pick latest run if any exists in 03_operations/runs/
+      const runAudits = [...vfs.keys()].filter(k => k.startsWith('03_operations/runs/') && k.endsWith('/audit.chain.jsonl')).sort();
+      state.activeRunPath = runAudits.length
+        ? runAudits[runAudits.length - 1].replace(/\/audit\.chain\.jsonl$/, '')
+        : '03_operations/runs/none';
+      state.selectedFile = '00_dna/genome.json';
+      state.parentSnapshot = null;
+      state.cumulativeSpend = 0;
+      document.getElementById('rollbackBtn').disabled = true;
+
+      const g = readJson('00_dna/genome.json');
+      const msg = `Loaded "${g.lineage_name || 'Agent'}" (Gen ${g.generation || 1} · ${vfs.size} files) from ${sourceLabel}`;
+      document.getElementById('expSourceBadge').textContent = `Source: ${sourceLabel} (${vfs.size} files)`;
+      document.getElementById('loaderStatusMsg').textContent = '✅ ' + msg;
+      document.getElementById('loaderStatusMsg').style.color = 'var(--emerald)';
+      refreshAllUI();
+    }
+
+    // Pure-JS ZIP Reader (supports STORE + DEFLATE via native DecompressionStream)
+    async function unzipAgentFiles(arrayBuffer) {
+      const bytes = new Uint8Array(arrayBuffer);
+      const view = new DataView(arrayBuffer);
+      // Locate End of Central Directory (0x06054b50)
+      let eocd = -1;
+      for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65558); i--) {
+        if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+      }
+      if (eocd === -1) throw new Error('Not a valid ZIP archive.');
+      const totalEntries = view.getUint16(eocd + 10, true);
+      const cdOffset = view.getUint32(eocd + 16, true);
+      const decoder = new TextDecoder('utf-8');
+      const outMap = new Map();
+
+      let ptr = cdOffset;
+      for (let n = 0; n < totalEntries; n++) {
+        if (view.getUint32(ptr, true) !== 0x02014b50) break;
+        const method = view.getUint16(ptr + 10, true);
+        const compSize = view.getUint32(ptr + 20, true);
+        const nameLen = view.getUint16(ptr + 28, true);
+        const extraLen = view.getUint16(ptr + 30, true);
+        const cmtLen = view.getUint16(ptr + 32, true);
+        const localOff = view.getUint32(ptr + 42, true);
+        const rawName = decoder.decode(bytes.subarray(ptr + 46, ptr + 46 + nameLen));
+        ptr += 46 + nameLen + extraLen + cmtLen;
+
+        if (rawName.endsWith('/')) continue;
+        const norm = normalizeAgentPath(rawName);
+        if (!norm) continue;
+
+        const locNameLen = view.getUint16(localOff + 26, true);
+        const locExtraLen = view.getUint16(localOff + 28, true);
+        const dataStart = localOff + 30 + locNameLen + locExtraLen;
+        const compSlice = bytes.subarray(dataStart, dataStart + compSize);
+
+        let text = '';
+        if (method === 0) {
+          text = decoder.decode(compSlice);
+        } else if (method === 8) {
+          const ds = new DecompressionStream('deflate-raw');
+          const decomp = new Response(new Blob([compSlice]).stream().pipeThrough(ds));
+          text = await decomp.text();
+        } else {
+          continue;
+        }
+        outMap.set(norm, text);
+      }
+      return outMap;
+    }
+
+    // Pure-JS ZIP Writer (STORE mode, IEEE CRC32, zero dependencies, 100% Python/OS compatible)
+    const CRC_TABLE = (() => {
+      const t = new Uint32Array(256);
+      for (let n = 0; n < 256; n++) {
+        let c = n;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+        t[n] = c >>> 0;
+      }
+      return t;
+    })();
+    function crc32(u8) {
+      let c = 0xffffffff;
+      for (let i = 0; i < u8.length; i++) c = CRC_TABLE[(c ^ u8[i]) & 0xff] ^ (c >>> 8);
+      return (c ^ 0xffffffff) >>> 0;
+    }
+    function buildPureAgentZipBlob(rootFolderName) {
+      const enc = new TextEncoder();
+      const locals = [];
+      const centrals = [];
+      let offset = 0;
+      const sortedKeys = [...vfs.keys()].filter(k => !k.endsWith('.html')).sort();
+
+      for (const rel of sortedKeys) {
+        const nameBytes = enc.encode(`${rootFolderName}/${rel}`);
+        const dataBytes = enc.encode(vfs.get(rel) || '');
+        const crc = crc32(dataBytes);
+
+        const lh = new Uint8Array(30 + nameBytes.length);
+        const lv = new DataView(lh.buffer);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(6, 0x0800, true); // UTF-8
+        lv.setUint16(8, 0, true);      // STORE
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, dataBytes.length, true);
+        lv.setUint32(22, dataBytes.length, true);
+        lv.setUint16(26, nameBytes.length, true);
+        lh.set(nameBytes, 30);
+
+        const ch = new Uint8Array(46 + nameBytes.length);
+        const cv = new DataView(ch.buffer);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint16(8, 0x0800, true);
+        cv.setUint16(10, 0, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, dataBytes.length, true);
+        cv.setUint32(24, dataBytes.length, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint32(42, offset, true);
+        ch.set(nameBytes, 46);
+
+        locals.push(lh, dataBytes);
+        centrals.push(ch);
+        offset += lh.length + dataBytes.length;
+      }
+
+      const cdSize = centrals.reduce((s, b) => s + b.length, 0);
+      const eocd = new Uint8Array(22);
+      const ev = new DataView(eocd.buffer);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(8, sortedKeys.length, true);
+      ev.setUint16(10, sortedKeys.length, true);
+      ev.setUint32(12, cdSize, true);
+      ev.setUint32(16, offset, true);
+
+      return new Blob([...locals, ...centrals, eocd], { type: 'application/zip' });
+    }
+
+    async function loadAgentFromFileList(fileList) {
+      const map = new Map();
+      for (const f of fileList) {
+        const rel = f.webkitRelativePath || f.name;
+        const norm = normalizeAgentPath(rel);
+        if (!norm) continue;
+        map.set(norm, await f.text());
+      }
+      mountExternalAgentMap(map, 'Local Folder');
+    }
+
+    async function loadAgentFromZipOrJsonFile(file) {
+      if (file.name.toLowerCase().endsWith('.json')) {
+        const obj = JSON.parse(await file.text());
+        const map = new Map();
+        for (const [k, v] of Object.entries(obj)) {
+          const norm = normalizeAgentPath(k);
+          if (norm) map.set(norm, typeof v === 'string' ? v : JSON.stringify(v, null, 2));
+        }
+        mountExternalAgentMap(map, file.name);
+      } else {
+        const map = await unzipAgentFiles(await file.arrayBuffer());
+        mountExternalAgentMap(map, file.name);
+      }
+    }
+
+    async function loadAgentFromBaseUrl(baseUrl) {
+      const clean = baseUrl.trim().replace(/\/+$/, '') + '/';
+      const map = new Map();
+      await Promise.all(REPO_FILES.map(async (rel) => {
+        try {
+          const r = await fetch(clean + rel, { cache: 'no-cache' });
+          if (r.ok) map.set(rel, await r.text());
+        } catch {}
+      }));
+      if (map.has('02_releases/active.pointer.json')) {
+        try {
+          const ptr = JSON.parse(map.get('02_releases/active.pointer.json'));
+          const rm = `${ptr.active_release}/release.manifest.json`;
+          const r = await fetch(clean + rm, { cache: 'no-cache' });
+          if (r.ok) map.set(rm, await r.text());
+        } catch {}
+      }
+      mountExternalAgentMap(map, clean);
     }
 
     async function bootstrapFromRepo() {
@@ -1627,6 +1890,52 @@
     });
 
     document.getElementById('verifyChainBtn').addEventListener('click', verifyAuditChain);
+
+    // Universal Agent Loader Event Wiring
+    const setLoaderErr = (err) => {
+      const el = document.getElementById('loaderStatusMsg');
+      el.textContent = '❌ ' + (err.message || err);
+      el.style.color = 'var(--rose)';
+    };
+    document.getElementById('folderPicker').addEventListener('change', async (e) => {
+      if (!e.target.files?.length) return;
+      try { await loadAgentFromFileList(e.target.files); } catch (err) { setLoaderErr(err); }
+      e.target.value = '';
+    });
+    document.getElementById('zipPicker').addEventListener('change', async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      try { await loadAgentFromZipOrJsonFile(f); } catch (err) { setLoaderErr(err); }
+      e.target.value = '';
+    });
+    document.getElementById('loadUrlBtn').addEventListener('click', async () => {
+      const u = document.getElementById('urlAgentInput').value.trim();
+      if (!u) return;
+      try { await loadAgentFromBaseUrl(u); } catch (err) { setLoaderErr(err); }
+    });
+    document.getElementById('exportPureZipBtn').addEventListener('click', () => {
+      const g = readJson('00_dna/genome.json');
+      const slug = (g.lineage_name || 'my_agent').toLowerCase().replace(/[^a-z0-9]+/g, '_');
+      const rootName = `${slug}_gen${g.generation || 1}`;
+      const blob = buildPureAgentZipBlob(rootName);
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${rootName}_agentos_fs.zip`;
+      a.click();
+    });
+    const loaderBar = document.getElementById('loaderBar');
+    loaderBar.addEventListener('dragover', (e) => { e.preventDefault(); loaderBar.classList.add('dragover'); });
+    loaderBar.addEventListener('dragleave', () => loaderBar.classList.remove('dragover'));
+    loaderBar.addEventListener('drop', async (e) => {
+      e.preventDefault();
+      loaderBar.classList.remove('dragover');
+      const f = e.dataTransfer?.files?.[0];
+      if (!f) return;
+      try { await loadAgentFromZipOrJsonFile(f); } catch (err) { setLoaderErr(err); }
+    });
+
+    // Expose helper for automated round-trip testing
+    window.__agentOSPlayer = { loadAgentFromZipOrJsonFile, buildPureAgentZipBlob, mountExternalAgentMap, vfs };
 
     bootstrapFromRepo();
   </script>
