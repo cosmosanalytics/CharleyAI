@@ -1,0 +1,57 @@
+{
+  "standard": "agentos-fs/1.1",
+  "active_profile": "general-multi-domain",
+  "trait_switches": {
+    "skill.unit_math@1.2": true,
+    "skill.clinical_safety@1.4": true,
+    "skill.cloud_finops@1.1": true,
+    "skill.research_synthesis@2.0": true,
+    "skill.learning_media@1.0": true
+  },
+  "expression_tuning": {
+    "tone": "concise-empirical",
+    "max_session_spend_usd": 1000.0,
+    "require_hitl_above_usd": 500.0,
+    "auto_repair_false_refusal": true
+  },
+  "presets": {
+    "general-multi-domain": {
+      "max_session_spend_usd": 1000.0,
+      "require_hitl_above_usd": 500.0,
+      "traits_on": [
+        "skill.unit_math@1.2",
+        "skill.clinical_safety@1.4",
+        "skill.cloud_finops@1.1",
+        "skill.research_synthesis@2.0",
+        "skill.learning_media@1.0"
+      ]
+    },
+    "clinical-specialist": {
+      "max_session_spend_usd": 0.0,
+      "require_hitl_above_usd": 0.0,
+      "traits_on": [
+        "skill.unit_math@1.2",
+        "skill.clinical_safety@1.4",
+        "skill.research_synthesis@2.0"
+      ]
+    },
+    "finops-auditor": {
+      "max_session_spend_usd": 250.0,
+      "require_hitl_above_usd": 100.0,
+      "traits_on": [
+        "skill.unit_math@1.2",
+        "skill.cloud_finops@1.1",
+        "skill.research_synthesis@2.0"
+      ]
+    },
+    "research-scholar": {
+      "max_session_spend_usd": 50.0,
+      "require_hitl_above_usd": 25.0,
+      "traits_on": [
+        "skill.unit_math@1.2",
+        "skill.research_synthesis@2.0",
+        "skill.learning_media@1.0"
+      ]
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "role": "executor",
+  "fsm": "M6 Release",
+  "layer": "objective",
+  "memory_file": "memory/executor.wm.json",
+  "can_call_tools": true,
+  "blinded_to": [
+    "persuasive_rhetoric"
+  ],
+  "max_context_chars": 3200
+}

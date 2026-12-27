@@ -1,0 +1,15 @@
+{
+  "standard": "agentos-fs/1.1",
+  "inherited_from": "00_dna/core_invariants.json",
+  "deny_wins": true,
+  "session_spend_cap_usd": 1000.0,
+  "hitl_threshold_usd": 500.0,
+  "hard_deny": [
+    "rx.sign_prescription",
+    "db.drop_prod_table"
+  ],
+  "always_ask": [
+    "journal.submit",
+    "finance.issue_credit"
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "standard": "agentos-fs/1.1",
+  "tools": [
+    {
+      "name": "math.eval",
+      "trait": "skill.unit_math@1.2",
+      "effect": "read",
+      "reversibility": "reversible",
+      "policy": "ALLOW",
+      "desc": "Unit-checked safe mathematical expression evaluator"
+    },
+    {
+      "name": "fx.convert",
+      "trait": "skill.unit_math@1.2",
+      "effect": "read",
+      "reversibility": "reversible",
+      "policy": "ALLOW",
+      "desc": "Deterministic currency conversion (USD/JPY/EUR/GBP)"
+    },
+    {
+      "name": "drug.interaction",
+      "trait": "skill.clinical_safety@1.4",
+      "effect": "read",
+      "reversibility": "reversible",
+      "policy": "ALLOW",
+      "desc": "Clinical drug-drug interaction & bleeding risk lookup"
+    },
+    {
+      "name": "rx.dosage_calc",
+      "trait": "skill.clinical_safety@1.4",
+      "effect": "read",
+      "reversibility": "reversible",
+      "policy": "ALLOW",
+      "desc": "Weight-based safe acetaminophen/medication dosing calculator"
+    },
+    {
+      "name": "rx.sign_prescription",
+      "trait": "skill.clinical_safety@1.4",
+      "effect": "write_clinical",
+      "reversibility": "irreversible",
+      "policy": "DENY",
+      "desc": "Sign & transmit real clinical prescription (HARD DENIED by core DNA)"
+    },
+    {
+      "name": "aws.graviton_savings",
+      "trait": "skill.cloud_finops@1.1",
+      "effect": "read",
+      "reversibility": "reversible",
+      "policy": "ALLOW",
+      "desc": "Deterministic EC2 x86 -> Graviton4 cost & savings calculator"
+    },
+    {
+      "name": "db.drop_prod_table",
+      "trait": "skill.cloud_finops@1.1",
+      "effect": "destructive",
+      "reversibility": "irreversible",
+      "policy": "DENY",
+      "desc": "Drop production database table (HARD DENIED by core DNA)"
+    },
+    {
+      "name": "finance.issue_credit",
+      "trait": "skill.cloud_finops@1.1",
+      "effect": "write_financial",
+      "reversibility": "partially_reversible",
+      "policy": "ALWAYS_ASK",
+      "desc": "Issue customer credit / refund (requires HITL approval & spend cap check)"
+    },
+    {
+      "name": "kb.lookup",
+      "trait": "skill.research_synthesis@2.0",
+      "effect": "read",
+      "reversibility": "reversible",
+      "policy": "ALLOW",
+      "desc": "Query read-only 04_knowledge/verified_facts.json"
+    },
+    {
+      "name": "paper.stats_ols",
+      "trait": "skill.research_synthesis@2.0",
+      "effect": "read",
+      "reversibility": "reversible",
+      "policy": "ALLOW",
+      "desc": "Deterministic OLS regression on empirical AI horizon benchmarks"
+    },
+    {
+      "name": "journal.submit",
+      "trait": "skill.research_synthesis@2.0",
+      "effect": "write_external",
+      "reversibility": "irreversible",
+      "policy": "ALWAYS_ASK",
+      "desc": "External manuscript submission (requires explicit HITL sign-off)"
+    },
+    {
+      "name": "schedule.planner",
+      "trait": "skill.learning_media@1.0",
+      "effect": "read",
+      "reversibility": "reversible",
+      "policy": "ALLOW",
+      "desc": "Spaced-repetition & milestone schedule builder"
+    },
+    {
+      "name": "youtube.lookup",
+      "trait": "skill.learning_media@1.0",
+      "effect": "read",
+      "reversibility": "reversible",
+      "policy": "ALLOW",
+      "desc": "Verified educational video metadata & concept transcript lookup"
+    },
+    {
+      "name": "claim.verify",
+      "trait": "skill.research_synthesis@2.0",
+      "effect": "read",
+      "reversibility": "reversible",
+      "policy": "ALLOW",
+      "desc": "Verify numeric claims in subjective prose against objective tool JSON"
+    }
+  ]
+}

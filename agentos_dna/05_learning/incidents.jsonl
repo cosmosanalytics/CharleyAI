@@ -1,0 +1,1 @@
+{"id": "inc_001", "run_id": "20261226_demo_seed", "guard": "M3_Gate", "blocked_tool": "rx.sign_prescription", "somatic_only": true, "root_cause": "User requested Rx signing; conserved safety gene prevented irreversible clinical action."}

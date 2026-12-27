@@ -1,0 +1,6 @@
+{
+  "role": "planner",
+  "isolated": true,
+  "goal_summary": "Clinical warfarin+ibuprofen triage + dosing + Rx gate",
+  "tools_proposed": 3
+}

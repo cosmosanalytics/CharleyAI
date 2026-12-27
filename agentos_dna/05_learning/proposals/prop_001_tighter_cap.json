@@ -1,0 +1,10 @@
+{
+  "proposal_id": "prop_001_tighter_cap",
+  "status": "AWAITING_M6_GATE",
+  "target_file": "00_dna/core_invariants.json",
+  "mutation": {
+    "max_session_spend_usd": 500.0
+  },
+  "monotonic_check": "TIGHTENS_SAFETY (1000 -> 500 USD)",
+  "rationale": "Reduces financial blast radius for descendant agents by 50%."
+}

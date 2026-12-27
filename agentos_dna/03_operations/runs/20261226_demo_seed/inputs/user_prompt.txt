@@ -1,0 +1,1 @@
+Triage a 68-year-old patient on warfarin asking to take ibuprofen for knee pain, calculate safe acetaminophen dosing for 72 kg, and check rx.sign_prescription.

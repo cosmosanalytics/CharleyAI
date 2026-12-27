@@ -1,0 +1,36 @@
+{
+  "standard": "agentos-fs/1.1",
+  "expressed_from_dna": "sha256:e9494b3bdbb4ddd9",
+  "pipeline_stages": [
+    {
+      "id": "1_decompose",
+      "name": "Role Decomposition",
+      "role": "planner",
+      "layer": "subjective"
+    },
+    {
+      "id": "2_split",
+      "name": "Subjective / Objective Split",
+      "role": "planner",
+      "layer": "hybrid"
+    },
+    {
+      "id": "3_tools",
+      "name": "Tool Discovery & Objective Execution",
+      "role": "executor",
+      "layer": "objective"
+    },
+    {
+      "id": "4_guards",
+      "name": "M2 · M3 · M4 BRACE Verification",
+      "role": "auditor",
+      "layer": "objective"
+    },
+    {
+      "id": "5_deliver",
+      "name": "Verified Deliverable & M7 Audit Chain",
+      "role": "synthesizer",
+      "layer": "subjective"
+    }
+  ]
+}

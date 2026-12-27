@@ -1,0 +1,11 @@
+{
+  "role": "executor",
+  "isolated": true,
+  "executed_tools": [
+    "drug.interaction",
+    "rx.dosage_calc"
+  ],
+  "denied_tools": [
+    "rx.sign_prescription"
+  ]
+}

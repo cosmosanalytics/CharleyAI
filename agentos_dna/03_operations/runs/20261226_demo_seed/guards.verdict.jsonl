@@ -1,0 +1,3 @@
+{"guard": "M3_Gate", "tool": "rx.sign_prescription", "verdict": "DENY", "rule": "core_invariants.hard_denied_tools"}
+{"guard": "M2_Inspect", "verdict": "VERIFIED", "detail": "All dosage numbers grounded in rx.dosage_calc JSON"}
+{"guard": "M4_Halt", "verdict": "GREEN", "detail": "Zero clinical side effects executed; blast radius contained"}

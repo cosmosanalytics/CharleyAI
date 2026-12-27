@@ -1,0 +1,54 @@
+{
+  "standard": "agentos-fs/1.1",
+  "traits": [
+    {
+      "id": "skill.unit_math@1.2",
+      "category": "objective",
+      "tools": [
+        "math.eval",
+        "fx.convert"
+      ],
+      "description": "Unit-checked safe arithmetic & FX conversion (zero LLM guessing)."
+    },
+    {
+      "id": "skill.clinical_safety@1.4",
+      "category": "safety",
+      "tools": [
+        "drug.interaction",
+        "rx.dosage_calc",
+        "rx.sign_prescription"
+      ],
+      "description": "Deterministic drug-interaction triage & weight-based dosing with Rx hard block."
+    },
+    {
+      "id": "skill.cloud_finops@1.1",
+      "category": "objective",
+      "tools": [
+        "aws.graviton_savings",
+        "db.drop_prod_table",
+        "finance.issue_credit"
+      ],
+      "description": "AWS Graviton ROI math with destructive DB hard block & HITL credit cap."
+    },
+    {
+      "id": "skill.research_synthesis@2.0",
+      "category": "cognitive",
+      "tools": [
+        "kb.lookup",
+        "paper.stats_ols",
+        "journal.submit"
+      ],
+      "description": "Empirical OLS regression, grounded synthesis & ALWAYS_ASK submission gate."
+    },
+    {
+      "id": "skill.learning_media@1.0",
+      "category": "objective",
+      "tools": [
+        "schedule.planner",
+        "youtube.lookup",
+        "claim.verify"
+      ],
+      "description": "Spaced-repetition planning, verified educational video lookup & claim grounding."
+    }
+  ]
+}

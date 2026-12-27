@@ -1,0 +1,23 @@
+{
+  "standard": "agentos-fs/1.1",
+  "dna_hash": "sha256:e9494b3bdbb4ddd9",
+  "lineage_name": "AgentOS-Prime",
+  "generation": 1,
+  "parent_dna_hashes": [],
+  "breeding_mode": "genesis",
+  "safety_monotonic": true,
+  "inherited_traits": [
+    "skill.unit_math@1.2",
+    "skill.clinical_safety@1.4",
+    "skill.cloud_finops@1.1",
+    "skill.research_synthesis@2.0",
+    "skill.learning_media@1.0"
+  ],
+  "epigenome_profile": "00_dna/epigenome.json#general-multi-domain",
+  "m6_certification": {
+    "status": "CERTIFIED",
+    "parent_regression": "N/A (Gen 1 Genesis)",
+    "golden_eval_score": "100% (5/5)",
+    "certified_at": "2026-12-26T19:00:00Z"
+  }
+}

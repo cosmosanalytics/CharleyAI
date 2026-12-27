@@ -1,0 +1,1 @@
+{"generation": 1, "dna_hash": "sha256:e9494b3bdbb4ddd9", "parent_dna_hashes": [], "mode": "genesis", "mutations": ["init_core_brace_invariants", "attach_5_verified_skill_traits", "enable_4_isolated_roles"], "m6_fitness": 1.0, "timestamp": "2026-12-26T19:00:00Z"}

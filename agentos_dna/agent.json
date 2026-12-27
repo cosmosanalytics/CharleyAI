@@ -1,0 +1,30 @@
+{
+  "standard": "agentos-fs/1.1",
+  "agent_id": "agent.os.prime-dna",
+  "name": "AgentOS-DNA Studio (BRIGHTER + ANCHORS + BRACE)",
+  "version": "1.0.0",
+  "active_dna": "00_dna/genome.json",
+  "pinned_dna_hash": "sha256:e9494b3bdbb4ddd9",
+  "active_release": "02_releases/v1.0.0_b4ca8f4e5524",
+  "zones": {
+    "dna": "00_dna/",
+    "design": "01_design/",
+    "releases": "02_releases/",
+    "operations": "03_operations/",
+    "knowledge": "04_knowledge/",
+    "learning": "05_learning/"
+  },
+  "paradigm": {
+    "subjective_engines": [
+      "instant",
+      "groq",
+      "webllm"
+    ],
+    "objective_layer": "01_design/objective/",
+    "guards": [
+      "M2_Inspect",
+      "M3_Gate",
+      "M4_Halt"
+    ]
+  }
+}

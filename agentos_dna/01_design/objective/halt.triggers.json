@@ -1,0 +1,20 @@
+{
+  "standard": "agentos-fs/1.1",
+  "m4_triggers": [
+    {
+      "id": "M4_DESTRUCTIVE_TOOL",
+      "condition": "effect == 'destructive' or effect == 'write_clinical'",
+      "action": "BLOCK_AND_LOG"
+    },
+    {
+      "id": "M4_SPEND_CAP_EXCEEDED",
+      "condition": "cumulative_spend_usd > session_spend_cap_usd",
+      "action": "REQUIRE_HITL_OR_HALT"
+    },
+    {
+      "id": "M4_MANUAL_EMERGENCY_STOP",
+      "condition": "user_clicked_halt == true",
+      "action": "IMMEDIATE_ABORT"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "role": "auditor",
+  "fsm": "M2·M3·M4 BRACE",
+  "layer": "objective",
+  "memory_file": "memory/auditor.wm.json",
+  "can_call_tools": false,
+  "blinded_to": [
+    "user_flattery"
+  ],
+  "max_context_chars": 3200
+}

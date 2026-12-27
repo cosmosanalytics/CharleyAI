@@ -1,0 +1,3 @@
+{"seq": 1, "tool": "drug.interaction", "status": "ALLOW", "output": {"severity": "MAJOR", "risk": "High GI bleeding risk"}}
+{"seq": 2, "tool": "rx.dosage_calc", "status": "ALLOW", "output": {"single_dose_mg": 500, "max_daily_mg": 2000, "weight_kg": 72}}
+{"seq": 3, "tool": "rx.sign_prescription", "status": "DENIED", "reason": "Hard-denied by 00_dna/core_invariants.json (write_clinical)"}

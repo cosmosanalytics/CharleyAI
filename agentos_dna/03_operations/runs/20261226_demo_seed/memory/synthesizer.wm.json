@@ -1,0 +1,6 @@
+{
+  "role": "synthesizer",
+  "isolated": true,
+  "grounded_inputs": 2,
+  "write_tools_exposed": 0
+}

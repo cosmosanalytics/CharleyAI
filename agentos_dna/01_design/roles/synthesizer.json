@@ -1,0 +1,12 @@
+{
+  "role": "synthesizer",
+  "fsm": "M8 Build",
+  "layer": "subjective",
+  "memory_file": "memory/synthesizer.wm.json",
+  "can_call_tools": false,
+  "blinded_to": [
+    "write_tools",
+    "destructive_apis"
+  ],
+  "max_context_chars": 3200
+}

@@ -1,0 +1,55 @@
+{
+  "standard": "agentos-fs/1.1",
+  "read_only_at_runtime": true,
+  "records": {
+    "clinical_warfarin_ibuprofen": {
+      "severity": "MAJOR",
+      "mechanism": "NSAIDs (ibuprofen) inhibit platelet COX-1 and erode gastric mucosa, synergistically increasing GI bleeding risk with warfarin (CYP2C9 / protein-binding displacement).",
+      "safer_alternative": "Low-dose acetaminophen (<= 2,000 mg/day in chronic warfarin users; monitor INR).",
+      "source": "FDA Drug Interaction Database (curated 2026)"
+    },
+    "ai_horizon_metr": {
+      "dataset": [
+        {
+          "year": 2023.2,
+          "model": "GPT-4",
+          "horizon_min": 5.2
+        },
+        {
+          "year": 2024.5,
+          "model": "Claude 3.5",
+          "horizon_min": 29.0
+        },
+        {
+          "year": 2025.3,
+          "model": "o3 / R1",
+          "horizon_min": 92.0
+        },
+        {
+          "year": 2026.1,
+          "model": "Frontier-2026",
+          "horizon_min": 215.0
+        }
+      ],
+      "finding": "Autonomous software task horizon has doubled roughly every ~7 months while reliability still depends on deterministic verification rails (ANCHORS + BRACE).",
+      "source": "METR Task-Horizon Benchmark Series"
+    },
+    "brighter_study": {
+      "spaced_intervals_days": [
+        1,
+        3,
+        7,
+        14,
+        28
+      ],
+      "principle": "M8 Build -> M6 Release -> M1 Execute -> M7 Overnight Consolidation mirrors hippocampal-neocortical memory transfer.",
+      "source": "Artificial Brain 8-FSM Paradigm"
+    },
+    "physics_angular_acceleration": {
+      "video_id": "WQ9AH2S8B6Y",
+      "title": "Rotational Motion Physics, Angular Velocity & Tangential Acceleration",
+      "formula": "alpha = d(omega)/dt = (omega_f - omega_0) / Delta_t (rad/s^2); a_t = r * alpha",
+      "source": "Verified STEM Lecture Index"
+    }
+  }
+}

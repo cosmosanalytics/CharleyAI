@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AgentOS-FS M1 Written Execution Plan",
+  "type": "object",
+  "required": [
+    "run_id",
+    "pinned_dna_hash",
+    "pinned_release_id",
+    "objective_steps",
+    "subjective_steps"
+  ],
+  "properties": {
+    "run_id": {
+      "type": "string"
+    },
+    "pinned_dna_hash": {
+      "type": "string"
+    },
+    "pinned_release_id": {
+      "type": "string"
+    },
+    "objective_steps": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "subjective_steps": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
