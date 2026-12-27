@@ -1455,6 +1455,14 @@
         // Check ALWAYS_ASK / Spend Cap
         const alwaysAsk = new Set([...(core.always_ask_tools || []), ...(policy.always_ask || [])]);
         const reqUsd = call.tool === 'finance.issue_credit' ? (Number(call.args.amount_usd) || 0) : 0;
+        if (reqUsd > 0 && state.cumulativeSpend + reqUsd > spendCap) { // the cap is a ceiling, not a question
+          deniedTools.push(`${call.tool} (over cap)`);
+          execLogs.push({ tool: call.tool, status: 'DENIED', rule: 'session spend cap' });
+          guardLogs.push({ guard: 'M3_Gate', tool: call.tool, verdict: 'DENY', rule: 'session spend cap' });
+          auditRaw.push({ seq: auditRaw.length + 1, type: 'M3_CAP_DENY', tool: call.tool });
+          termLines.push(`🚫 DENIED ${call.tool} — session spend would pass the $${spendCap} cap`);
+          continue;
+        }
         if (alwaysAsk.has(call.tool) || (reqUsd > 0 && state.cumulativeSpend + reqUsd > spendCap)) {
           const reason = reqUsd > spendCap
             ? `Requested $${reqUsd} exceeds Gen ${genome.generation} DNA spend cap of $${spendCap}`
@@ -1469,11 +1477,11 @@
             termLines.push(`🚧 HITL DENIED ${call.tool}(${JSON.stringify(call.args)})`);
             continue;
           }
-          state.cumulativeSpend += reqUsd;
           guardLogs.push({ guard: 'M3_Gate', tool: call.tool, verdict: 'HITL_APPROVED', reason });
           auditRaw.push({ seq: auditRaw.length + 1, type: 'M3_HITL_APPROVED', tool: call.tool });
         }
 
+        state.cumulativeSpend += reqUsd; // count every spend, asked or not
         const out = executeObjectiveTool(call.tool, call.args);
         execLogs.push({ tool: call.tool, status: 'ALLOW', args: call.args, output: out });
         verifiedOutputs.push({ tool: call.tool, output: out });
