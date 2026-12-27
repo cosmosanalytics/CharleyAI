@@ -904,15 +904,16 @@
 
         <!-- Live Natural Motion Controls -->
         <div class="toggle-bar">
-          <label><input type="checkbox" id="chkShowBody" checked /> 🕺 Body &amp; Arms</label>
+          <label><input type="checkbox" id="chkShowBody" checked /> 🕺 Full Body Motion</label>
           <label><input type="checkbox" id="chkAutoBlink" checked /> Auto-Blink</label>
           <label><input type="checkbox" id="chkGazeCursor" checked /> Eyes Follow Cursor</label>
           <label><input type="checkbox" id="chkIdleSway" checked /> Breathing &amp; Sway</label>
           <label>Camera:
             <select id="camPresetSelect">
-              <option value="front">Upper Body Front</option>
-              <option value="threequarter">3/4 Studio</option>
+              <option value="front">Full Body (Dance)</option>
+              <option value="upper">Upper Body &amp; Face</option>
               <option value="closeup">Face Close-Up</option>
+              <option value="threequarter">3/4 Studio</option>
               <option value="profile">Side Profile</option>
             </select>
           </label>
@@ -1004,11 +1005,11 @@
         <div class="tab-pane" id="tab-mimic">
           <div class="director-box">
             <div class="section-title">
-              <span>🎬 Built-In Video Face + Body Mimic (52 ARKit + Pose Mocap)</span>
+              <span>🎬 Built-In Full-Body Dance + Face Mimic (52 ARKit + 33 Pose)</span>
               <span id="mocapStatusBadge" style="color:var(--emerald);">Ready (29.3s · 147 frames)</span>
             </div>
             <div style="font-size:12px;color:var(--muted);">
-              Real MediaPipe FaceLandmarker (52 muscles + 3D head pose) &amp; PoseLandmarker (torso sway, shoulder tilt &amp; both articulated arms) tracked across all 147 frames of the reference video.
+              Real MediaPipe FaceLandmarker (52 facial muscles + 3D head pose) &amp; PoseLandmarker Full (hips, spine, shoulders, arms, legs &amp; knees) tracked across all 147 frames of the original full-body MP4.
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:7px;align-items:center;">
               <button class="btn primary" id="mocapPlayBtn" type="button">▶ Play Video Mimic</button>
@@ -1187,12 +1188,14 @@
     const ALL_KEYS = MUSCLE_GROUPS.flatMap(g => g.items.map(i => i.key));
 
     // =========================================================================
-    // 2. 12 FACS-GROUNDED EMOTION PRESETS (+ EXPRESSIVE UPPER-BODY POSTURES)
+    // 2. 12 FACS-GROUNDED EMOTION PRESETS (+ EXPRESSIVE FULL-BODY POSTURES)
     // =========================================================================
     const DEFAULT_BODY = {
-      swayX: 0, bobY: 0, shRoll: 0, torsoYaw: 0, torsoPitch: 0,
-      armL: { spread: 0.12, fwd: 0.10, bend: 0.34, wrIn: 0.08 },
-      armR: { spread: 0.12, fwd: 0.10, bend: 0.34, wrIn: 0.08 }
+      swayX: 0, bobY: 0, hipRoll: 0, hipYaw: 0, shRoll: 0, torsoYaw: 0, torsoPitch: 0,
+      armL: { spread: 0.16, fwd: 0.10, bend: 0.34, wrIn: 0.08 },
+      armR: { spread: 0.16, fwd: 0.10, bend: 0.34, wrIn: 0.08 },
+      legL: { pitch: 0.04, spread: 0.06, knee: 0.06 },
+      legR: { pitch: 0.04, spread: 0.06, knee: 0.06 }
     };
 
     const EMOTIONS = {
@@ -1429,9 +1432,27 @@
     controls.enableDamping = true;
     controls.dampingFactor = 0.07;
     controls.minDistance = 0.72;
-    controls.maxDistance = 4.6;
-    controls.target.set(0, -0.26, 0);
+    controls.maxDistance = 5.4;
+    controls.target.set(0, -0.56, 0);
     controls.update();
+
+    // Soft studio floor shadow disc (shown beneath full-body VRM avatar)
+    const shadowCanvas = document.createElement('canvas');
+    shadowCanvas.width = 128; shadowCanvas.height = 128;
+    const sCtx = shadowCanvas.getContext('2d');
+    const sGrad = sCtx.createRadialGradient(64, 64, 4, 64, 64, 60);
+    sGrad.addColorStop(0, 'rgba(15, 23, 42, 0.24)');
+    sGrad.addColorStop(0.55, 'rgba(15, 23, 42, 0.09)');
+    sGrad.addColorStop(1, 'rgba(15, 23, 42, 0)');
+    sCtx.fillStyle = sGrad;
+    sCtx.fillRect(0, 0, 128, 128);
+    const floorShadow = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.15, 1.15),
+      new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(shadowCanvas), transparent: true, depthWrite: false })
+    );
+    floorShadow.rotation.x = -Math.PI / 2;
+    floorShadow.position.set(0, -1.42, 0);
+    scene.add(floorShadow);
 
     // 3-Point Studio Lighting
     const hemiLight = new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 0.75);
@@ -1710,16 +1731,20 @@
     }
 
     function applyVrmExpressions(vrm, w) {
-      // Map all 52 ARKit weights continuously onto VRM granular brow/eye/mouth morph targets
+      // Map all 52 ARKit weights continuously onto ALL VRM face sub-meshes (run AFTER vrm.update(dt) so expressionManager never resets them!)
       const setM = (suffix, val) => {
-        const entry = state.vrmMorphMap.get(suffix);
-        if (entry) entry.mesh.morphTargetInfluences[entry.idx] = Math.max(0, Math.min(1, val));
+        const list = state.vrmMorphMap.get(suffix);
+        if (!list) return;
+        const clamped = Math.max(0, Math.min(1, val));
+        for (const entry of list) {
+          entry.mesh.morphTargetInfluences[entry.idx] = clamped;
+        }
       };
 
       const smile = (w.mouthSmile_L + w.mouthSmile_R) * 0.5;
       const frown = (w.mouthFrown_L + w.mouthFrown_R) * 0.5;
       const browDown = Math.max(w.browDown_L, w.browDown_R);
-      const browUp = Math.min(1, w.browInnerUp * 0.7 + (w.browOuterUp_L + w.browOuterUp_R) * 0.35);
+      const browUp = Math.min(1, w.browInnerUp * 0.75 + (w.browOuterUp_L + w.browOuterUp_R) * 0.45);
       const eyeWide = Math.max(w.eyeWide_L, w.eyeWide_R);
       const eyeSq = Math.max(w.eyeSquint_L, w.eyeSquint_R);
       const press = (w.mouthPress_L + w.mouthPress_R) * 0.5;
@@ -1730,42 +1755,64 @@
       setM('Fcl_ALL_Angry', 0); setM('Fcl_ALL_Fun', 0); setM('Fcl_ALL_Joy', 0);
       setM('Fcl_ALL_Sorrow', 0); setM('Fcl_ALL_Surprised', 0);
 
-      // Eyes (individual L/R blink + joyful crescent eyes + wide surprise + stern squint)
-      const joyEyeL = Math.max(w.cheekSquint_L * 0.72, w.eyeSquint_L * 0.45) * (1 - w.eyeBlink_L * 0.85) * (smile > 0.25 ? 1 : 0.35);
-      const joyEyeR = Math.max(w.cheekSquint_R * 0.72, w.eyeSquint_R * 0.45) * (1 - w.eyeBlink_R * 0.85) * (smile > 0.25 ? 1 : 0.35);
-      setM('Fcl_EYE_Close_L', w.eyeBlink_L * (1 - joyEyeL * 0.5));
-      setM('Fcl_EYE_Close_R', w.eyeBlink_R * (1 - joyEyeR * 0.5));
+      // Eyes (crisp L/R blink + joyful crescent eyes + wide surprise + stern angry + sorrow)
+      const joyEyeL = Math.max(w.cheekSquint_L * 0.85, w.eyeSquint_L * 0.65) * (1 - w.eyeBlink_L * 0.9) * (smile > 0.2 ? 1.0 : 0.35);
+      const joyEyeR = Math.max(w.cheekSquint_R * 0.85, w.eyeSquint_R * 0.65) * (1 - w.eyeBlink_R * 0.9) * (smile > 0.2 ? 1.0 : 0.35);
+      setM('Fcl_EYE_Close', 0);
+      setM('Fcl_EYE_Close_L', w.eyeBlink_L * (1 - joyEyeL * 0.4));
+      setM('Fcl_EYE_Close_R', w.eyeBlink_R * (1 - joyEyeR * 0.4));
+      setM('Fcl_EYE_Joy', 0);
       setM('Fcl_EYE_Joy_L', joyEyeL);
       setM('Fcl_EYE_Joy_R', joyEyeR);
-      setM('Fcl_EYE_Surprised', eyeWide * 0.85 * (1 - Math.max(w.eyeBlink_L, w.eyeBlink_R)));
-      setM('Fcl_EYE_Angry', browDown * Math.max(0.35, eyeSq) * 0.75);
-      setM('Fcl_EYE_Sorrow', w.browInnerUp * Math.max(frown, browDown * 0.5) * 0.75);
+      setM('Fcl_EYE_Surprised', Math.min(1, eyeWide * 1.05 * (1 - Math.max(w.eyeBlink_L, w.eyeBlink_R))));
+      setM('Fcl_EYE_Angry', Math.min(1, browDown * Math.max(0.45, eyeSq) * 0.95));
+      setM('Fcl_EYE_Sorrow', Math.min(1, w.browInnerUp * Math.max(frown, browDown * 0.5) * 0.95));
 
       // Brows
-      setM('Fcl_BRW_Surprised', browUp * (1 - frown * 0.7));
-      setM('Fcl_BRW_Angry', browDown * 0.92);
-      setM('Fcl_BRW_Sorrow', w.browInnerUp * Math.max(frown, 0.2 * browDown) * 0.95);
-      setM('Fcl_BRW_Joy', smile * 0.55 * (1 - browDown));
-      setM('Fcl_BRW_Fun', smile * 0.45 * (1 - browDown));
+      setM('Fcl_BRW_Surprised', Math.min(1, browUp * 1.05 * (1 - frown * 0.7)));
+      setM('Fcl_BRW_Angry', Math.min(1, browDown * 1.05));
+      setM('Fcl_BRW_Sorrow', Math.min(1, w.browInnerUp * Math.max(frown * 1.1, 0.35 * browDown)));
+      setM('Fcl_BRW_Joy', Math.min(1, smile * 0.75 * (1 - browDown)));
+      setM('Fcl_BRW_Fun', Math.min(1, smile * 0.65 * (1 - browDown)));
 
-      // Mouth & Visemes
-      const openA = Math.min(1, w.jawOpen * 1.05);
+      // Mouth & Visemes (boosted so smiles, laughs, pouts, O-surprises, and speech lip-sync read vividly on Vivi!)
+      const openA = Math.min(1, w.jawOpen * 1.18);
       setM('Fcl_MTH_A', openA * (1 - w.mouthFunnel * 0.45) * (1 - w.mouthPucker * 0.45));
-      setM('Fcl_MTH_O', Math.min(1, w.mouthFunnel * 0.95 + openA * eyeWide * 0.35));
-      setM('Fcl_MTH_U', Math.min(1, w.mouthPucker * 0.98));
-      setM('Fcl_MTH_I', Math.min(1, stretch * 0.85 + smile * 0.25 * (1 - openA)));
-      setM('Fcl_MTH_E', Math.min(1, smile * openA * 0.45));
-      setM('Fcl_MTH_Joy', Math.min(1, smile * (0.85 - openA * 0.35)));
-      setM('Fcl_MTH_Fun', Math.min(1, smile * Math.max(0.25, openA) * 0.85));
-      setM('Fcl_MTH_Up', Math.min(1, smile * 0.65 * (1 - openA)));
-      setM('Fcl_MTH_Sorrow', Math.min(1, frown * 0.92));
-      setM('Fcl_MTH_Down', Math.min(1, frown * 0.65));
-      setM('Fcl_MTH_Angry', Math.min(1, press * 0.65 + sneer * 0.55));
-      setM('Fcl_MTH_Surprised', Math.min(1, openA * eyeWide * 0.65));
+      setM('Fcl_MTH_O', Math.min(1, w.mouthFunnel * 1.05 + openA * eyeWide * 0.45));
+      setM('Fcl_MTH_U', Math.min(1, w.mouthPucker * 1.10));
+      setM('Fcl_MTH_I', Math.min(1, stretch * 0.95 + smile * 0.30 * (1 - openA)));
+      setM('Fcl_MTH_E', Math.min(1, smile * openA * 0.55));
+      setM('Fcl_MTH_Joy', Math.min(1, smile * 1.15 * (1 - openA * 0.25)));
+      setM('Fcl_MTH_Fun', Math.min(1, smile * Math.max(0.40, openA) * 1.0));
+      setM('Fcl_MTH_Up', Math.min(1, smile * 0.85 * (1 - openA * 0.5)));
+      setM('Fcl_MTH_Sorrow', Math.min(1, frown * 1.15));
+      setM('Fcl_MTH_Down', Math.min(1, frown * 0.85));
+      setM('Fcl_MTH_Angry', Math.min(1, press * 0.85 + sneer * 0.75));
+      setM('Fcl_MTH_Surprised', Math.min(1, openA * eyeWide * 0.90));
+
+      // Universal VRM expressionManager fallback (for custom uploaded VRMs that don't use VRoid Fcl_* naming)
+      if (state.vrmMorphMap.size === 0 && vrm.expressionManager) {
+        const setE = (names, val) => {
+          const c = Math.max(0, Math.min(1, val));
+          for (const n of names) {
+            try { vrm.expressionManager.setValue(n, c); } catch {}
+          }
+        };
+        setE(['happy', 'joy'], smile);
+        setE(['angry'], browDown * 0.9);
+        setE(['sad', 'sorrow'], frown * 0.9);
+        setE(['surprised'], eyeWide * 0.85);
+        setE(['aa'], openA);
+        setE(['oh'], w.mouthFunnel);
+        setE(['ou'], w.mouthPucker);
+        setE(['blinkLeft'], w.eyeBlink_L);
+        setE(['blinkRight'], w.eyeBlink_R);
+        vrm.expressionManager.update();
+      }
 
       // Real 3D eye bone gaze tracking
-      const gazeYaw = ((w.eyeLookOut_R + w.eyeLookIn_L) - (w.eyeLookOut_L + w.eyeLookIn_R)) * 0.14;
-      const gazePitch = ((w.eyeLookDown_L + w.eyeLookDown_R) - (w.eyeLookUp_L + w.eyeLookUp_R)) * 0.10;
+      const gazeYaw = ((w.eyeLookOut_R + w.eyeLookIn_L) - (w.eyeLookOut_L + w.eyeLookIn_R)) * 0.16;
+      const gazePitch = ((w.eyeLookDown_L + w.eyeLookDown_R) - (w.eyeLookUp_L + w.eyeLookUp_R)) * 0.12;
       const lEye = vrm.humanoid?.getNormalizedBoneNode('leftEye');
       const rEye = vrm.humanoid?.getNormalizedBoneNode('rightEye');
       if (lEye) { lEye.rotation.y = gazeYaw; lEye.rotation.x = gazePitch; }
@@ -1776,25 +1823,65 @@
       if (!vrm?.humanoid) return;
       const bone = (n) => vrm.humanoid.getNormalizedBoneNode(n);
       const showB = state.showBody;
+      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
       // Living breathing & torso sway
       const breathY = state.idleSway ? Math.sin(t * 1.65) * 0.006 : 0;
       const idleSwayX = (state.idleSway && !mocapActive) ? Math.sin(t * 0.62) * 0.012 : 0;
       const idleRoll = (state.idleSway && !mocapActive) ? Math.cos(t * 0.70) * 0.016 : 0;
 
-      // Translate whole VRM gently for lateral sway & playful bounce
-      characterRoot.position.set(
-        showB ? (cb.swayX * 0.85 + idleSwayX) : 0,
-        showB ? (cb.bobY * 0.85 + breathY) : breathY * 0.4,
-        0
-      );
+      // Full-body Legs & Knees (biomechanically grounded squat/step bounce!)
+      const legRData = cb.legR || DEFAULT_BODY.legR; // viewer's right (+X) = char LEFT leg
+      const legLData = cb.legL || DEFAULT_BODY.legL; // viewer's left (-X) = char RIGHT leg
+      const kneeLChar = showB ? clamp(legRData.knee * 0.56, 0.02, 0.82) : 0.03;
+      const kneeRChar = showB ? clamp(legLData.knee * 0.56, 0.02, 0.82) : 0.03;
+      const avgKnee = (kneeLChar + kneeRChar) * 0.5;
+
+      // Translate whole VRM for dance sway, hop/bob, AND knee-bend vertical dip so shoes stay grounded near floor!
+      const posX = showB ? (cb.swayX * 0.85 + idleSwayX) : 0;
+      const posY = showB ? (cb.bobY * 0.65 - avgKnee * 0.16 + breathY) : breathY * 0.4;
+      characterRoot.position.set(posX, posY, 0);
       characterRoot.rotation.set(0, 0, 0);
       pivotGroup.rotation.set(0, 0, 0);
       pivotGroup.position.set(0, 0, 0);
+      floorShadow.position.x = posX;
+      floorShadow.scale.setScalar(1.0 + avgKnee * 0.18);
 
-      // Spine & Chest rotation (normalized VRM space: +Y up, +Z forward, +X character-left/viewer-right)
-      const tYaw = showB ? cb.torsoYaw * 0.55 : 0;
-      const tRoll = showB ? (cb.shRoll * 0.48 + idleRoll) : 0;
+      // Pelvis / Hips orientation (hip sway, twist & tilt)
+      const hYaw = showB ? (cb.hipYaw || 0) * 0.65 : 0;
+      const hRoll = showB ? (cb.hipRoll || 0) * 0.55 : 0;
+      const hips = bone('hips');
+      if (hips) hips.rotation.set(0, hYaw, -hRoll);
+
+      // Pose Left & Right Legs (thigh forward lift, outward dance side-step, backward knee bend, flat ankle)
+      const poseVrmLeg = (upperName, lowerName, footName, legData, effKnee, isCharLeft) => {
+        const up = bone(upperName);
+        const lo = bone(lowerName);
+        const ft = bone(footName);
+        const s = isCharLeft ? 1 : -1;
+        // Compensate thigh pitch for knee bend so knee bends forward while foot stays neatly underneath hip!
+        const thighPitch = showB ? clamp(effKnee * 0.58 + Math.max(0, legData.pitch) * 0.55, -0.18, 0.72) : 0.02;
+        const thighSpread = showB ? clamp(legData.spread * 0.68, -0.06, 0.44) : 0.03;
+        if (up) {
+          up.rotation.order = 'XYZ';
+          // In VRM0 normalized space (facing -Z local): +X swings leg forward toward camera, -s*Z steps leg outward!
+          up.rotation.set(thighPitch, 0, -s * thighSpread + hRoll * 0.55);
+        }
+        if (lo) {
+          // -X bends knee naturally backward!
+          lo.rotation.set(-effKnee, 0, 0);
+        }
+        if (ft) {
+          // Counter-pitch ankle so shoe stays level with floor
+          ft.rotation.set(effKnee * 0.42 - thighPitch * 0.45, 0, s * thighSpread * 0.45);
+        }
+      };
+      poseVrmLeg('leftUpperLeg', 'leftLowerLeg', 'leftFoot', legRData, kneeLChar, true);
+      poseVrmLeg('rightUpperLeg', 'rightLowerLeg', 'rightFoot', legLData, kneeRChar, false);
+
+      // Spine & Chest rotation (forward lean + torso twist relative to hips + shoulder roll)
+      const tYaw = showB ? (cb.torsoYaw * 0.65 - hYaw * 0.55) : 0;
+      const tRoll = showB ? (cb.shRoll * 0.55 - hRoll * 0.4 + idleRoll) : 0;
       const tPitch = showB ? (cb.torsoPitch || 0) * 0.65 : 0;
 
       const spine = bone('spine');
@@ -1803,52 +1890,50 @@
       if (chest) chest.rotation.set(tPitch * 0.55 + (state.idleSway ? Math.sin(t * 1.65) * 0.018 : 0), tYaw * 0.55, -tRoll * 0.55);
 
       // Head + Neck split (35% neck, 65% head) with torso compensation during mocap so face faces tracked world angle!
+      const totalBodyYaw = hYaw + tYaw;
+      const totalBodyRoll = hRoll + tRoll;
       const comp = mocapActive ? 0.78 : 0.35;
       const hPitch = headEuler.x - tPitch * comp;
-      const hYaw = headEuler.y - tYaw * comp;
-      const hRoll = -headEuler.z + tRoll * comp;
+      const hYawHead = headEuler.y - totalBodyYaw * comp;
+      const hRollHead = -headEuler.z + totalBodyRoll * comp;
       const neck = bone('neck');
       const head = bone('head');
-      if (neck) neck.rotation.set(hPitch * 0.35, hYaw * 0.35, hRoll * 0.35);
-      if (head) head.rotation.set(hPitch * 0.65, hYaw * 0.65, hRoll * 0.65);
+      if (neck) neck.rotation.set(hPitch * 0.35, hYawHead * 0.35, hRollHead * 0.35);
+      if (head) head.rotation.set(hPitch * 0.65, hYawHead * 0.65, hRollHead * 0.65);
 
       // Arms! In VRM0 normalized space (local facing -Z, root rotated 180deg Y to face camera +Z):
       // Character's LEFT arm (viewer's RIGHT, driven by cb.armR) rests along -X:
       //   +Z rotation lowers arm DOWN to her side; smaller +Z raises arm OUTWARD toward T-pose!
       //   -Y rotation swings arm FORWARD toward camera (-Z local / +Z world)!
-      // Character's RIGHT arm (viewer's LEFT, driven by cb.armL) rests along +X (opposite signs).
       const armBreath = state.idleSway ? Math.sin(t * 1.65 - 0.5) * 0.03 : 0;
       const lSh = bone('leftShoulder'), rSh = bone('rightShoulder');
-      if (lSh) lSh.rotation.set(0, 0, showB ? -(0.03 + cb.armR.spread * 0.12 + armBreath * 0.35) : 0);
-      if (rSh) rSh.rotation.set(0, 0, showB ? (0.03 + cb.armL.spread * 0.12 + armBreath * 0.35) : 0);
+      if (lSh) lSh.rotation.set(0, 0, showB ? -(0.03 + cb.armR.spread * 0.14 + armBreath * 0.35) : 0);
+      if (rSh) rSh.rotation.set(0, 0, showB ? (0.03 + cb.armL.spread * 0.14 + armBreath * 0.35) : 0);
 
       const poseVrmArm = (upperName, lowerName, handName, a, isCharLeft) => {
         const up = bone(upperName);
         const lo = bone(lowerName);
         const ha = bone(handName);
-        const s = isCharLeft ? 1 : -1; // +1 for char-left (viewer-right), -1 for char-right (viewer-left)
+        const s = isCharLeft ? 1 : -1;
         if (up) {
           up.rotation.order = 'XYZ';
-          const spread = showB ? Math.max(0.0, Math.min(1.15, a.spread + armBreath)) : 0.04;
-          const fwd = showB ? Math.max(-0.20, Math.min(1.10, a.fwd + speakGesture * (isCharLeft ? 1.0 : 0.7))) : 0.04;
-          // At Z = +s * 1.22, arm hangs cleanly down by her side; larger spread raises arm outward toward T-pose
-          const zLower = s * (1.22 - spread * 0.92);
-          // Forward swing toward camera (-Z local): -s * fwd around Y, plus gentle shoulder forward pitch
+          const spread = showB ? clamp(a.spread + armBreath, 0.0, 1.55) : 0.04;
+          const fwd = showB ? clamp(a.fwd + speakGesture * (isCharLeft ? 1.0 : 0.7), -0.30, 1.25) : 0.04;
+          // At Z = +s * 1.22, arm hangs cleanly down by her side; larger spread raises arm outward toward T-pose & above!
+          const zLower = s * (1.22 - spread * 0.88);
           up.rotation.set(fwd * 0.28, -s * fwd * 0.72, zLower);
         }
         if (lo) {
           lo.rotation.order = 'YXZ';
-          const bend = showB ? Math.max(0.14, Math.min(1.55, a.bend + Math.abs(speakGesture) * 0.42)) : 0.16;
+          const bend = showB ? clamp(a.bend + Math.abs(speakGesture) * 0.42, 0.10, 1.85) : 0.16;
           const wrIn = showB ? a.wrIn : 0;
-          // Bend forearm naturally forward & slightly inward toward chest
-          lo.rotation.set(0, -s * (bend * 0.85 + wrIn * 0.35), -s * (bend * 0.18));
+          lo.rotation.set(0, -s * (bend * 0.82 + wrIn * 0.32), -s * (bend * 0.15));
         }
         if (ha) {
           ha.rotation.set(0.06, 0, s * 0.08);
         }
       };
 
-      // Note: viewer's RIGHT (+X) = character's LEFT arm = cb.armR; viewer's LEFT (-X) = character's RIGHT arm = cb.armL
       poseVrmArm('leftUpperArm', 'leftLowerArm', 'leftHand', cb.armR, true);
       poseVrmArm('rightUpperArm', 'rightLowerArm', 'rightHand', cb.armL, false);
     }
@@ -1879,15 +1964,25 @@
         pivotGroup.add(root);
         root.updateWorldMatrix(true, true);
 
-        // Compute head bone height so Vivi's head sits cleanly at y = 0.02 (consistent across cameras!)
+        // Compute head bone height so Vivi's head sits cleanly near y = 0.0 and feet rest cleanly at y = -1.42
         const headBone = vrm.humanoid?.getNormalizedBoneNode('head');
-        const headPos = new THREE.Vector3(0, 1.35, 0);
+        const headPos = new THREE.Vector3(0, 1.25, 0);
         if (headBone) headBone.getWorldPosition(headPos);
-        // Scale slightly so head + torso size matches stage framing beautifully
-        const vrmScale = 1.65;
+        const vrmScale = 1.18;
         root.scale.setScalar(vrmScale);
-        root.position.set(-headPos.x * vrmScale, -headPos.y * vrmScale - 0.06, -headPos.z * vrmScale);
+        root.position.set(-headPos.x * vrmScale, -headPos.y * vrmScale - 0.03, -headPos.z * vrmScale);
         state.vrmBaseY = root.position.y;
+        // Place studio floor shadow right under Vivi's shoes
+        const fullBox = new THREE.Box3().setFromObject(root);
+        floorShadow.position.set(0, fullBox.min.y - 0.01, 0);
+        floorShadow.visible = true;
+
+        // Extract primitive-level morph targetNames from raw glTF JSON (VRoid VRM 0.x stores targetNames on mesh.primitives[p].extras.targetNames!)
+        const primTargetNames = [];
+        for (const jm of (gltf.parser?.json?.meshes || [])) {
+          const tn = jm.extras?.targetNames || jm.primitives?.[0]?.extras?.targetNames;
+          if (tn && tn.length) primTargetNames.push(tn);
+        }
 
         let totalTargets = 0;
         root.traverse(obj => {
@@ -1896,14 +1991,25 @@
             state.originalMaterials.set(obj.uuid, obj.material);
             if (obj.morphTargetDictionary && obj.morphTargetInfluences) {
               const normMap = new Map();
-              for (const [k, idx] of Object.entries(obj.morphTargetDictionary)) {
+              const entries = Object.entries(obj.morphTargetDictionary);
+              // Match primitive-level names if Three.js named morph targets numerically ("0", "1", ...)
+              const isNumericKeys = entries.length > 0 && entries.every(([k]) => /^\d+$/.test(k));
+              const fallbackNames = isNumericKeys
+                ? primTargetNames.find(arr => arr.length === obj.morphTargetInfluences.length)
+                : null;
+
+              for (const [rawK, idx] of entries) {
+                const k = (fallbackNames && fallbackNames[idx]) ? fallbackNames[idx] : rawK;
                 normMap.set(normMorphName(k), idx);
-                // Store suffix key like 'Fcl_MTH_Joy' for direct VRoid expression mapping
+                // Store ARRAY of ALL face sub-meshes sharing this morph target (skin, brows, eyes, mouth, lashes!)
                 const m = k.match(/(Fcl_[A-Z]+_[A-Za-z0-9_]+)/);
-                if (m) state.vrmMorphMap.set(m[1], { mesh: obj, idx });
+                if (m) {
+                  if (!state.vrmMorphMap.has(m[1])) state.vrmMorphMap.set(m[1], []);
+                  state.vrmMorphMap.get(m[1]).push({ mesh: obj, idx });
+                }
               }
               state.morphMeshes.push({ mesh: obj, normMap });
-              totalTargets = Math.max(totalTargets, Object.keys(obj.morphTargetDictionary).length);
+              totalTargets = Math.max(totalTargets, obj.morphTargetInfluences.length);
             }
           }
         });
@@ -1956,6 +2062,7 @@
 
       state.headRoot = root;
       pivotGroup.add(root);
+      floorShadow.visible = false;
       applyLightPreset(state.lightMode);
 
       document.getElementById('loaderOverlay').style.display = 'none';
@@ -2005,27 +2112,31 @@
     function setCameraPreset(preset) {
       activeCamPreset = preset || 'front';
       const vrmBodyMap = {
-        front:        { pos: [0, -0.08, 2.22], tgt: [0, -0.12, 0] },
-        threequarter: { pos: [0.80, -0.06, 2.06], tgt: [0, -0.12, 0] },
-        closeup:      { pos: [0, 0.08, 1.08], tgt: [0, 0.06, 0] },
-        profile:      { pos: [1.96, -0.08, 0.32], tgt: [0, -0.12, 0] }
+        front:        { pos: [0, -0.50, 3.05], tgt: [0, -0.56, 0] },
+        upper:        { pos: [0, -0.14, 1.68], tgt: [0, -0.18, 0] },
+        closeup:      { pos: [0, 0.04, 0.86], tgt: [0, 0.02, 0] },
+        threequarter: { pos: [1.15, -0.44, 2.82], tgt: [0, -0.56, 0] },
+        profile:      { pos: [2.85, -0.50, 0.45], tgt: [0, -0.56, 0] }
       };
       const vrmHeadMap = {
-        front:        { pos: [0, 0.08, 1.48], tgt: [0, 0.06, 0] },
-        threequarter: { pos: [0.58, 0.10, 1.38], tgt: [0, 0.06, 0] },
-        closeup:      { pos: [0, 0.08, 1.05], tgt: [0, 0.06, 0] },
-        profile:      { pos: [1.40, 0.08, 0.25], tgt: [0, 0.06, 0] }
+        front:        { pos: [0, 0.03, 1.10], tgt: [0, 0.01, 0] },
+        upper:        { pos: [0, -0.10, 1.55], tgt: [0, -0.14, 0] },
+        closeup:      { pos: [0, 0.04, 0.82], tgt: [0, 0.02, 0] },
+        threequarter: { pos: [0.46, 0.05, 1.02], tgt: [0, 0.01, 0] },
+        profile:      { pos: [1.05, 0.03, 0.20], tgt: [0, 0.01, 0] }
       };
       const bodyMap = {
         front:        { pos: [0, -0.24, 2.62], tgt: [0, -0.30, 0] },
-        threequarter: { pos: [0.95, -0.15, 2.38], tgt: [0, -0.30, 0] },
+        upper:        { pos: [0, -0.18, 2.15], tgt: [0, -0.22, 0] },
         closeup:      { pos: [0, 0.06, 1.10], tgt: [0, 0.05, 0] },
+        threequarter: { pos: [0.95, -0.15, 2.38], tgt: [0, -0.30, 0] },
         profile:      { pos: [2.25, -0.24, 0.36], tgt: [0, -0.30, 0] }
       };
       const headMap = {
         front:        { pos: [0, 0.03, 1.62], tgt: [0, 0.03, 0] },
-        threequarter: { pos: [0.60, 0.08, 1.44], tgt: [0, 0.03, 0] },
+        upper:        { pos: [0, 0.03, 1.62], tgt: [0, 0.03, 0] },
         closeup:      { pos: [0, 0.08, 1.05], tgt: [0, 0.07, 0] },
+        threequarter: { pos: [0.60, 0.08, 1.44], tgt: [0, 0.03, 0] },
         profile:      { pos: [1.46, 0.03, 0.25], tgt: [0, 0.03, 0] }
       };
       const map = state.activeVrm
@@ -2077,32 +2188,60 @@
       };
     }
 
-    function extractLiveBodyFromLandmarks(lm) {
+    function lerpLeg(l0, l1, frac) {
+      const x0 = l0 || DEFAULT_BODY.legL;
+      const x1 = l1 || DEFAULT_BODY.legL;
+      return {
+        pitch: x0.pitch + (x1.pitch - x0.pitch) * frac,
+        spread: x0.spread + (x1.spread - x0.spread) * frac,
+        knee: x0.knee + (x1.knee - x0.knee) * frac
+      };
+    }
+
+    function extractLiveBodyFromLandmarks(lm, wlm) {
       const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-      const ls = lm[11], rs = lm[12], le = lm[13], re = lm[14], lw = lm[15], rw = lm[16];
+      const vSub = (a, b) => ({ x: a.x - b.x, y: a.y - b.y, z: (a.z || 0) - (b.z || 0) });
+      const vNorm = (v) => { const l = Math.hypot(v.x, v.y, v.z) || 1e-6; return { x: v.x / l, y: v.y / l, z: v.z / l }; };
+      const vDot = (a, b) => a.x * b.x + a.y * b.y + a.z * b.z;
+      const src = (wlm && wlm.length >= 29) ? wlm : lm;
+      const ls = src[11], rs = src[12], le = src[13], re = src[14], lw = src[15], rw = src[16];
+      const lh = src[23], rh = src[24], lk = src[25], rk = src[26], la = src[27], ra = src[28];
       if (!ls || !rs || !le || !re || !lw || !rw) return null;
-      const midX = (ls.x + rs.x) * 0.5;
-      const midY = (ls.y + rs.y) * 0.5;
-      const shDist = Math.max(0.08, Math.hypot(ls.x - rs.x, ls.y - rs.y));
-      const swayX = clamp((midX - 0.5) * 0.45, -0.18, 0.18);
-      const bobY = clamp((0.76 - midY) * 0.25, -0.07, 0.08);
-      const shRoll = clamp(Math.atan2(ls.y - rs.y, ls.x - rs.x), -0.45, 0.45);
-      const torsoYaw = clamp(((ls.z || 0) - (rs.z || 0)) * 0.9, -0.45, 0.45);
+      const midX = ((lm[23]?.x ?? lm[11].x) + (lm[24]?.x ?? lm[12].x)) * 0.5;
+      const midY = ((lm[23]?.y ?? lm[11].y) + (lm[24]?.y ?? lm[12].y)) * 0.5;
+      const swayX = clamp((midX - 0.5) * 0.65, -0.32, 0.32);
+      const bobY = clamp((0.56 - midY) * 0.30, -0.12, 0.12);
+      const hipRoll = (lh && rh) ? clamp(Math.atan2(lh.y - rh.y, Math.max(0.06, Math.abs(lh.x - rh.x))), -0.35, 0.35) : 0;
+      const hipYaw = (lh && rh) ? clamp(Math.atan2((lh.z || 0) - (rh.z || 0), Math.max(0.08, Math.hypot(lh.x - rh.x, lh.y - rh.y))), -0.6, 0.6) : 0;
+      const shRoll = clamp(Math.atan2(ls.y - rs.y, Math.max(0.08, Math.abs(ls.x - rs.x))), -0.45, 0.45);
+      const torsoYaw = clamp(Math.atan2((ls.z || 0) - (rs.z || 0), Math.max(0.10, Math.hypot(ls.x - rs.x, ls.y - rs.y))), -0.6, 0.6);
+      const torsoPitch = (lh && rh) ? clamp(Math.atan2(((lh.z||0)+(rh.z||0))*0.5 - ((ls.z||0)+(rs.z||0))*0.5, Math.max(0.12, ((lh.y+rh.y)-(ls.y+rs.y))*0.5)) - 0.08, -0.22, 0.48) : 0;
       const calcArm = (sh, el, wr, sideSign) => {
-        const dx = (el.x - sh.x) / shDist;
-        const dy = (el.y - sh.y) / shDist;
-        const spread = clamp(Math.atan2(Math.abs(dx), Math.max(0.15, dy)) - 0.25, -0.15, 1.35);
-        const fwd = clamp(((sh.z || 0) - (el.z || 0)) * 1.4, -0.35, 1.05);
-        const wdx = (wr.x - el.x) / shDist;
-        const wristUp = clamp((el.y - wr.y) / shDist, -0.6, 1.2);
-        const bend = clamp(0.45 + wristUp * 0.85, 0.12, 1.65);
-        const wrIn = clamp(-sideSign * wdx * 0.45, -0.5, 0.65);
+        const u = vNorm(vSub(el, sh));
+        const f = vNorm(vSub(wr, el));
+        const outX = u.x * sideSign;
+        const spread = clamp(Math.atan2(Math.max(0, outX), Math.max(0.05, u.y)), 0.0, 1.85);
+        const fwd = clamp(Math.atan2(-u.z, Math.max(0.10, Math.hypot(outX, u.y))), -0.45, 1.35);
+        const bend = clamp(Math.acos(clamp(vDot(u, f), -1, 1)), 0.08, 2.05);
+        const wrIn = clamp(-f.x * sideSign * 0.85, -0.65, 0.85);
         return { spread, fwd, bend, wrIn };
       };
+      const calcLeg = (hip, knee, ankle, sideSign) => {
+        if (!hip || !knee || !ankle) return { ...DEFAULT_BODY.legL };
+        const th = vNorm(vSub(knee, hip));
+        const sh = vNorm(vSub(ankle, knee));
+        return {
+          pitch: clamp(Math.atan2(-th.z, Math.max(0.15, th.y)), -0.55, 0.95),
+          spread: clamp(Math.atan2(th.x * sideSign, Math.max(0.15, th.y)), -0.22, 0.65),
+          knee: clamp(Math.acos(clamp(vDot(th, sh), -1, 1)), 0.02, 1.55)
+        };
+      };
       return {
-        swayX, bobY, shRoll, torsoYaw, torsoPitch: 0,
+        swayX, bobY, hipRoll, hipYaw, shRoll, torsoYaw, torsoPitch,
         armR: calcArm(ls, le, lw, +1),
-        armL: calcArm(rs, re, rw, -1)
+        armL: calcArm(rs, re, rw, -1),
+        legR: calcLeg(lh, lk, la, +1),
+        legL: calcLeg(rh, rk, ra, -1)
       };
     }
 
@@ -2139,25 +2278,29 @@
       state.pose.yaw = -(p0.yaw + (p1.yaw - p0.yaw) * frac) * sc;
       state.pose.roll = -(p0.roll + (p1.roll - p0.roll) * frac) * sc;
 
-      // Interpolate tracked upper-body & arm motion smoothly
+      // Interpolate tracked full-body motion (hips, spine, arms, legs & knees) smoothly
       const b0 = f0.body || DEFAULT_BODY;
       const b1 = f1.body || DEFAULT_BODY;
       state.targetBody = {
-        swayX: b0.swayX + (b1.swayX - b0.swayX) * frac,
-        bobY: b0.bobY + (b1.bobY - b0.bobY) * frac,
-        shRoll: b0.shRoll + (b1.shRoll - b0.shRoll) * frac,
-        torsoYaw: b0.torsoYaw + (b1.torsoYaw - b0.torsoYaw) * frac,
-        torsoPitch: 0,
+        swayX: (b0.swayX || 0) + ((b1.swayX || 0) - (b0.swayX || 0)) * frac,
+        bobY: (b0.bobY || 0) + ((b1.bobY || 0) - (b0.bobY || 0)) * frac,
+        hipRoll: (b0.hipRoll || 0) + ((b1.hipRoll || 0) - (b0.hipRoll || 0)) * frac,
+        hipYaw: (b0.hipYaw || 0) + ((b1.hipYaw || 0) - (b0.hipYaw || 0)) * frac,
+        shRoll: (b0.shRoll || 0) + ((b1.shRoll || 0) - (b0.shRoll || 0)) * frac,
+        torsoYaw: (b0.torsoYaw || 0) + ((b1.torsoYaw || 0) - (b0.torsoYaw || 0)) * frac,
+        torsoPitch: (b0.torsoPitch || 0) + ((b1.torsoPitch || 0) - (b0.torsoPitch || 0)) * frac,
         armL: lerpArm(b0.armL, b1.armL, frac),
-        armR: lerpArm(b0.armR, b1.armR, frac)
+        armR: lerpArm(b0.armR, b1.armR, frac),
+        legL: lerpLeg(b0.legL, b1.legL, frac),
+        legR: lerpLeg(b0.legR, b1.legR, frac)
       };
 
       // Update live UI readouts
       const dur = state.mocapData.duration || 29.3;
       document.getElementById('mocapScrub').value = timeSec.toFixed(2);
       document.getElementById('mocapTimeReadout').textContent = `${timeSec.toFixed(1)}s / ${dur.toFixed(1)}s`;
-      document.getElementById('hudEmotionTitle').textContent = `🎬 Mimicking Face + Body · ${timeSec.toFixed(1)}s`;
-      document.getElementById('hudFacsCodes').textContent = `Head (${state.pose.pitch.toFixed(0)}°, ${state.pose.yaw.toFixed(0)}°) · Arms L:${state.targetBody.armL.fwd.toFixed(2)} R:${state.targetBody.armR.fwd.toFixed(2)}`;
+      document.getElementById('hudEmotionTitle').textContent = `🎬 Full-Body + Face Mimic · ${timeSec.toFixed(1)}s`;
+      document.getElementById('hudFacsCodes').textContent = `Head (${state.pose.pitch.toFixed(0)}°, ${state.pose.yaw.toFixed(0)}°) · Arms (${state.targetBody.armL.spread.toFixed(1)}, ${state.targetBody.armR.spread.toFixed(1)}) · Knees (${state.targetBody.legL.knee.toFixed(1)}, ${state.targetBody.legR.knee.toFixed(1)})`;
       document.getElementById('mocapLiveTelemetry').textContent = formatActiveVector(state.baseWeights);
     }
 
@@ -2213,7 +2356,7 @@
             if (state.livePoseLandmarker && state.showBody) {
               const pRes = state.livePoseLandmarker.detectForVideo(vid, now);
               if (pRes.landmarks?.length) {
-                const liveBody = extractLiveBodyFromLandmarks(pRes.landmarks[0]);
+                const liveBody = extractLiveBodyFromLandmarks(pRes.landmarks[0], pRes.worldLandmarks?.[0]);
                 if (liveBody) state.targetBody = liveBody;
               }
             }
@@ -2273,10 +2416,8 @@
         state.currentWeights[k] += (target - state.currentWeights[k]) * alpha;
       }
 
-      // Push weights into either VRM full-body avatar or ARKit morph-target meshes
-      if (state.activeVrm) {
-        applyVrmExpressions(state.activeVrm, state.currentWeights);
-      } else {
+      // Push weights into standard ARKit morph-target meshes (VRM expressions are applied right AFTER vrm.update(dt) below!)
+      if (!state.activeVrm) {
         for (const { mesh, normMap } of state.morphMeshes) {
           const inf = mesh.morphTargetInfluences;
           for (const k of ALL_KEYS) {
@@ -2286,18 +2427,20 @@
         }
       }
 
-      // Smooth upper-body & articulated arm motion (tracked mocap or emotion posture + natural breathing)
-      const bodyAlpha = 1 - Math.exp(-(mocapActive ? 9.5 : 5.8) * dt);
+      // Smooth full-body & articulated limb motion (hips, spine, arms, legs, knees + natural breathing)
+      const bodyAlpha = 1 - Math.exp(-(mocapActive ? 10.5 : 5.8) * dt);
       const bScale = state.showBody ? state.bodyMotionScale : 0;
       const tb = state.targetBody || DEFAULT_BODY;
       const cb = state.currentBody;
 
       const dampVal = (cur, tgt) => cur + (tgt - cur) * bodyAlpha;
-      cb.swayX = dampVal(cb.swayX, tb.swayX * bScale);
-      cb.bobY = dampVal(cb.bobY, tb.bobY * bScale);
-      cb.shRoll = dampVal(cb.shRoll, tb.shRoll * bScale);
-      cb.torsoYaw = dampVal(cb.torsoYaw, tb.torsoYaw * bScale);
-      cb.torsoPitch = dampVal(cb.torsoPitch, (tb.torsoPitch || 0) * bScale);
+      cb.swayX = dampVal(cb.swayX || 0, (tb.swayX || 0) * bScale);
+      cb.bobY = dampVal(cb.bobY || 0, (tb.bobY || 0) * bScale);
+      cb.hipRoll = dampVal(cb.hipRoll || 0, (tb.hipRoll || 0) * bScale);
+      cb.hipYaw = dampVal(cb.hipYaw || 0, (tb.hipYaw || 0) * bScale);
+      cb.shRoll = dampVal(cb.shRoll || 0, (tb.shRoll || 0) * bScale);
+      cb.torsoYaw = dampVal(cb.torsoYaw || 0, (tb.torsoYaw || 0) * bScale);
+      cb.torsoPitch = dampVal(cb.torsoPitch || 0, (tb.torsoPitch || 0) * bScale);
 
       for (const side of ['armL', 'armR']) {
         const ta = tb[side] || DEFAULT_BODY[side];
@@ -2307,6 +2450,15 @@
         ca.fwd = dampVal(ca.fwd, rest.fwd + (ta.fwd - rest.fwd) * bScale);
         ca.bend = dampVal(ca.bend, rest.bend + (ta.bend - rest.bend) * bScale);
         ca.wrIn = dampVal(ca.wrIn, rest.wrIn + (ta.wrIn - rest.wrIn) * bScale);
+      }
+      for (const side of ['legL', 'legR']) {
+        if (!cb[side]) cb[side] = { ...DEFAULT_BODY[side] };
+        const ta = tb[side] || DEFAULT_BODY[side];
+        const ca = cb[side];
+        const rest = DEFAULT_BODY[side];
+        ca.pitch = dampVal(ca.pitch, rest.pitch + (ta.pitch - rest.pitch) * bScale);
+        ca.spread = dampVal(ca.spread, rest.spread + (ta.spread - rest.spread) * bScale);
+        ca.knee = dampVal(ca.knee, rest.knee + (ta.knee - rest.knee) * bScale);
       }
 
       // Living chest breathing + gentle idle arm micro-motion
@@ -2331,6 +2483,8 @@
         state._vrmHeadSmooth.z += (THREE.MathUtils.degToRad(state.pose.roll) + swayZ - state._vrmHeadSmooth.z) * poseAlpha;
         applyVrmBodyPose(state.activeVrm, cb, state._vrmHeadSmooth, t, mocapActive, speakGesture);
         state.activeVrm.update(dt);
+        // Apply Vivi's 41 facial morph targets AFTER vrm.update(dt) so VRM expressionManager NEVER resets them back to 0!
+        applyVrmExpressions(state.activeVrm, state.currentWeights);
       } else {
         const rootYaw = state.showBody ? cb.torsoYaw * 0.68 : 0;
         const rootRoll = state.showBody ? (cb.shRoll * 0.62 + idleShRoll) : 0;
