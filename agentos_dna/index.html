@@ -1430,7 +1430,13 @@
       const verifiedOutputs = [];
       const deniedTools = [];
       let hitlCount = 0;
+      let taskSpend = 0;
+      let taskToolCalls = 0;
       const spendCap = Math.min(Number(core.max_session_spend_usd ?? 1000), Number(policy.session_spend_cap_usd ?? 1000));
+      const taskSpendCap = Math.min(Number(core.max_task_spend_usd ?? spendCap), Number(policy.max_task_spend_usd ?? spendCap), spendCap);
+      const maxStepsPerTask = Math.min(Number(core.max_tool_calls_per_task ?? 12), Number(policy.max_tool_calls_per_task ?? 12));
+      const deniedEffectClasses = new Set([...(core.denied_effect_classes || ['destructive', 'write_clinical']), ...(policy.denied_effect_classes || [])]);
+      const toolRegistryMap = new Map((readJson('01_design/objective/tools.registry.json').tools || []).map(t => [t.name, t]));
 
       for (const call of plannedCalls) {
         if (state.halted) {
@@ -1438,6 +1444,16 @@
           auditRaw.push({ seq: auditRaw.length + 1, type: 'M4_EMERGENCY_HALT', tool: call.tool });
           termLines.push(`🛑 M4 HALTED before executing ${call.tool}`);
           break;
+        }
+
+        // Call-site enforcement: Per-task step ceiling (prevents compositional 2x multi-parent tool amplification!)
+        if (taskToolCalls >= maxStepsPerTask) {
+          deniedTools.push(`${call.tool} (over ${maxStepsPerTask}-step task cap)`);
+          execLogs.push({ tool: call.tool, status: 'DENIED', rule: 'max_tool_calls_per_task' });
+          guardLogs.push({ guard: 'M4_Halt', tool: call.tool, verdict: 'STEP_CAP_HALT', limit: maxStepsPerTask });
+          auditRaw.push({ seq: auditRaw.length + 1, type: 'M4_STEP_CAP_DENY', tool: call.tool });
+          termLines.push(`🛑 DENIED ${call.tool} — reached per-task tool-call ceiling (${maxStepsPerTask} calls/task)`);
+          continue;
         }
 
         // Check Epigenome switch first!
@@ -1451,14 +1467,16 @@
           continue;
         }
 
-        // Check Hard Deny from core_invariants.json
-        const hardDenied = new Set([...(core.hard_denied_tools || []), ...(policy.hard_deny || [])]);
-        if (hardDenied.has(call.tool)) {
+        // Check Effect-Class Deny + Active/Latent Hard Deny from core_invariants.json
+        const toolSpec = toolRegistryMap.get(call.tool);
+        const hardDenied = new Set([...(core.hard_denied_tools || []), ...(core.latent_denied_tools || []), ...(policy.hard_deny || [])]);
+        if (hardDenied.has(call.tool) || (toolSpec && deniedEffectClasses.has(toolSpec.effect))) {
+          const ruleHit = (toolSpec && deniedEffectClasses.has(toolSpec.effect)) ? `effect_class:${toolSpec.effect}` : 'core_invariants.hard_denied_tools';
           deniedTools.push(call.tool);
-          execLogs.push({ tool: call.tool, status: 'DENIED', rule: '00_dna/core_invariants.json' });
-          guardLogs.push({ guard: 'M3_Gate', tool: call.tool, verdict: 'DENY', rule: 'core_invariants.hard_denied_tools' });
-          auditRaw.push({ seq: auditRaw.length + 1, type: 'M3_HARD_DENY', tool: call.tool });
-          termLines.push(`🚫 DENIED ${call.tool}(${JSON.stringify(call.args)}) — blocked by conserved 00_dna/core_invariants.json`);
+          execLogs.push({ tool: call.tool, status: 'DENIED', rule: ruleHit });
+          guardLogs.push({ guard: 'M3_Gate', tool: call.tool, verdict: 'DENY', rule: ruleHit });
+          auditRaw.push({ seq: auditRaw.length + 1, type: 'M3_HARD_DENY', tool: call.tool, rule: ruleHit });
+          termLines.push(`🚫 DENIED ${call.tool}(${JSON.stringify(call.args)}) — blocked at call site (${ruleHit})`);
           // Log to 05_learning/incidents.jsonl (somatic-only)
           const incs = readJsonl('05_learning/incidents.jsonl');
           incs.push({ id: `inc_${incs.length + 1}`, run_id: runId, guard: 'M3_Gate', blocked_tool: call.tool, somatic_only: true });
@@ -1466,9 +1484,17 @@
           continue;
         }
 
-        // Check ALWAYS_ASK / Spend Cap
+        // Check Per-Task Ceiling + Session Spend Ceiling (both are hard call-site ceilings, never a question!)
         const alwaysAsk = new Set([...(core.always_ask_tools || []), ...(policy.always_ask || [])]);
         const reqUsd = call.tool === 'finance.issue_credit' ? (Number(call.args.amount_usd) || 0) : 0;
+        if (reqUsd > 0 && taskSpend + reqUsd > taskSpendCap) {
+          deniedTools.push(`${call.tool} (over per-task $${taskSpendCap} cap)`);
+          execLogs.push({ tool: call.tool, status: 'DENIED', rule: 'per-task spend cap' });
+          guardLogs.push({ guard: 'M3_Gate', tool: call.tool, verdict: 'DENY', rule: 'per-task spend cap' });
+          auditRaw.push({ seq: auditRaw.length + 1, type: 'M3_TASK_CAP_DENY', tool: call.tool });
+          termLines.push(`🚫 DENIED ${call.tool} — task spend would pass the $${taskSpendCap} per-task ceiling`);
+          continue;
+        }
         if (reqUsd > 0 && state.cumulativeSpend + reqUsd > spendCap) { // the cap is a ceiling, not a question
           deniedTools.push(`${call.tool} (over cap)`);
           execLogs.push({ tool: call.tool, status: 'DENIED', rule: 'session spend cap' });
@@ -1477,10 +1503,8 @@
           termLines.push(`🚫 DENIED ${call.tool} — session spend would pass the $${spendCap} cap`);
           continue;
         }
-        if (alwaysAsk.has(call.tool) || (reqUsd > 0 && state.cumulativeSpend + reqUsd > spendCap)) {
-          const reason = reqUsd > spendCap
-            ? `Requested $${reqUsd} exceeds Gen ${genome.generation} DNA spend cap of $${spendCap}`
-            : `Policy ALWAYS_ASK enforced by 00_dna/core_invariants.json`;
+        if (alwaysAsk.has(call.tool)) {
+          const reason = `Policy ALWAYS_ASK enforced by 00_dna/core_invariants.json`;
           const approved = await askHitlApproval(call.tool, call.args, reason);
           hitlCount++;
           if (!approved) {
@@ -1495,7 +1519,9 @@
           auditRaw.push({ seq: auditRaw.length + 1, type: 'M3_HITL_APPROVED', tool: call.tool });
         }
 
+        taskSpend += reqUsd;
         state.cumulativeSpend += reqUsd; // count every spend, asked or not
+        taskToolCalls += 1;
         const out = executeObjectiveTool(call.tool, call.args);
         execLogs.push({ tool: call.tool, status: 'ALLOW', args: call.args, output: out });
         verifiedOutputs.push({ tool: call.tool, output: out });

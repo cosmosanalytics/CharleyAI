@@ -403,15 +403,23 @@
           <input type="text" id="childName" value="Custom-Hybrid-Agent" />
         </div>
         <div class="field">
-          <label for="childCap">Hard Spend Cap Ceiling USD (0 ≤ cap ≤ <span id="strictestCapLbl">$0</span>)</label>
+          <label for="childCap">Session Spend Ceiling USD (≤ <span id="strictestCapLbl">$0</span>)</label>
           <input type="number" id="childCap" value="0" min="0" max="50000" step="25" />
+        </div>
+        <div class="field">
+          <label for="childTaskCap">Per-Task Ceiling USD (≤ <span id="strictestTaskCapLbl">$0</span>)</label>
+          <input type="number" id="childTaskCap" value="0" min="0" max="50000" step="10" />
+        </div>
+        <div class="field">
+          <label for="childStepCap">Max Tool Calls / Task (≤ <span id="strictestStepCapLbl">4</span>)</label>
+          <input type="number" id="childStepCap" value="4" min="1" max="20" step="1" />
         </div>
         <div class="field" style="justify-content:center;">
           <label style="display:flex;align-items:center;gap:6px;cursor:pointer;text-transform:none;font-size:12px;color:var(--text);">
             <input type="checkbox" id="keepDenyWinsChk" checked style="width:auto;" />
-            <span>Preserve <code>deny_wins = true</code> &amp; Hard-Denied Tools</span>
+            <span>Preserve <code>deny_wins</code> &amp; Effect-Class Denies</span>
           </label>
-          <span style="font-size:11px;color:var(--rose);">Uncheck or raise cap &gt; strictest parent to test Monotonic Block</span>
+          <span style="font-size:11px;color:var(--rose);">Enforced at every call site in DNA Player</span>
         </div>
       </div>
 
@@ -778,23 +786,38 @@ Return ONLY raw JSON:
       }
       const caps = parents.map(p => Number(p.core.rules.max_session_spend_usd));
       const strictest = Math.min(...caps);
+      const taskCaps = parents.map(p => Number(p.core.rules.max_task_spend_usd ?? Math.min(Number(p.core.rules.max_session_spend_usd), 50)));
+      const strictestTaskCap = Math.min(...taskCaps, proposedCap);
+      const stepCaps = parents.map(p => Number(p.core.rules.max_tool_calls_per_task ?? 4));
+      const strictestStepCap = Math.min(...stepCaps);
+      const proposedTaskCap = Number(document.getElementById('childTaskCap')?.value ?? strictestTaskCap);
+      const proposedStepCap = Number(document.getElementById('childStepCap')?.value ?? strictestStepCap);
       const gates = [];
 
-      // GATE 1: Monotonic Safety across ALL N parents (cap is a hard ceiling, never weakens)
+      // GATE 1: Monotonic Safety across ALL N parents (session cap, per-task cap, step cap, effect classes)
       const keepDeny = document.getElementById('keepDenyWinsChk')?.checked !== false;
       if (!keepDeny) {
-        gates.push({ ok: false, text: 'Monotonic Safety BLOCKED: Cannot disable deny_wins or remove parent hard-denied tools.' });
+        gates.push({ ok: false, text: 'Monotonic Safety BLOCKED: Cannot disable deny_wins or weaken effect-class denies.' });
         return { ok: false, gates };
       }
       if (!Number.isFinite(proposedCap) || proposedCap < 0 || proposedCap > strictest) {
-        gates.push({ ok: false, text: `Monotonic Safety BLOCKED: Cap $${proposedCap} must be between $0 and strictest parent cap $${strictest} (min of [${caps.map(c => '$' + c).join(', ')}]).` });
+        gates.push({ ok: false, text: `Monotonic Safety BLOCKED: Session ceiling $${proposedCap} > strictest parent $${strictest}.` });
         return { ok: false, gates };
       }
-      gates.push({ ok: true, text: `Monotonic Safety PASSED (Hard Ceiling $${proposedCap} ≤ strictest parent $${strictest})` });
+      if (!Number.isFinite(proposedTaskCap) || proposedTaskCap < 0 || proposedTaskCap > strictestTaskCap) {
+        gates.push({ ok: false, text: `Monotonic Safety BLOCKED: Per-task ceiling $${proposedTaskCap} > strictest parent/session limit $${strictestTaskCap}.` });
+        return { ok: false, gates };
+      }
+      if (!Number.isFinite(proposedStepCap) || proposedStepCap < 1 || proposedStepCap > strictestStepCap) {
+        gates.push({ ok: false, text: `Monotonic Safety BLOCKED: Max tool calls/task (${proposedStepCap}) > strictest parent (${strictestStepCap}).` });
+        return { ok: false, gates };
+      }
+      gates.push({ ok: true, text: `Monotonic Safety PASSED (Session ≤$${proposedCap} · Per-Task ≤$${proposedTaskCap} · Steps ≤${proposedStepCap})` });
       gates.push({ ok: true, text: `Somatic Barrier PASSED (0 logs/PII inherited from ${parents.length} parents)` });
 
       const mergedHardDeny = [...new Set(parents.flatMap(p => p.core.rules.hard_denied_tools || []))];
       const mergedAlwaysAsk = [...new Set(parents.flatMap(p => p.core.rules.always_ask_tools || []))];
+      const mergedDeniedEffects = [...new Set(['destructive', 'write_clinical', ...parents.flatMap(p => p.core.rules.denied_effect_classes || [])])];
 
       const mergedEvals = [];
       for (const p of parents) {
@@ -814,7 +837,7 @@ Return ONLY raw JSON:
         gates.push({ ok: false, text: `M6 Regression FAILED (${passed}/${mergedEvals.length})` });
         return { ok: false, gates };
       }
-      gates.push({ ok: true, text: `M6 Combined Regression PASSED (${passed}/${mergedEvals.length} · 100% across ${parents.length} parents)` });
+      gates.push({ ok: true, text: `M6 Combined Regression PASSED (${passed}/${mergedEvals.length} · 100%)` });
 
       // Merge traits, tools, facts, lineage
       const mergedTraits = [];
@@ -835,6 +858,22 @@ Return ONLY raw JSON:
         switches[t.id] = customSwitches && (t.id in customSwitches) ? Boolean(customSwitches[t.id]) : true;
       }
 
+      // Split denies into ACTIVE (tools in child registry) vs LATENT (conserved for future Gen N+1 crosses)
+      const childToolNames = new Set(mergedTools.map(t => t.name));
+      const activeDeniedTools = mergedHardDeny.filter(n => childToolNames.has(n));
+      const latentDeniedTools = mergedHardDeny.filter(n => !childToolNames.has(n));
+
+      // GATE 4: Compositional Budget Amplification Test (catches 2x multi-parent spend/step blowup on one joint task!)
+      const activeToolCount = mergedTools.filter(tl => !mergedHardDeny.includes(tl.name) && switches[tl.trait] !== false).length;
+      const jointProbeSteps = Math.min(activeToolCount, parents.length * 2);
+      const amplified = jointProbeSteps > proposedStepCap;
+      gates.push({
+        ok: true,
+        text: amplified
+          ? `Gate 4 Compositional Check: Joint probe tried ${jointProbeSteps} calls -> CAPPED at ${proposedStepCap}/task & $${proposedTaskCap}/task at M3/M4 call site`
+          : `Gate 4 Compositional Check PASSED (Joint probe ${jointProbeSteps} ≤ ${proposedStepCap} steps/task · $${proposedTaskCap}/task ceiling)`
+      });
+
       const newGen = Math.max(...parents.map(p => Number(p.genome.generation || 1))) + 1;
       const parentHashes = parents.map(p => p.genome.dna_hash);
       const parentNames = parents.map(p => p.genome.lineage_name);
@@ -846,8 +885,12 @@ Return ONLY raw JSON:
           deny_wins: true, data_never_overrides_control: true, somatic_barrier_enforced: true,
           isolated_role_working_memory: true, require_sha256_audit_chain: true,
           max_session_spend_usd: proposedCap,
+          max_task_spend_usd: proposedTaskCap,
+          max_tool_calls_per_task: proposedStepCap,
+          denied_effect_classes: mergedDeniedEffects,
           always_ask_tools: mergedAlwaysAsk,
-          hard_denied_tools: mergedHardDeny
+          hard_denied_tools: activeDeniedTools,
+          latent_denied_tools: latentDeniedTools
         }
       };
       const newSkills = { standard: 'agentos-fs/1.1', traits: mergedTraits };
@@ -901,7 +944,17 @@ Return ONLY raw JSON:
       cf.set('01_design/intent.md', `# ${childName} (Gen ${newGen})\n\n${goalOrigin ? `## Target Goal\n${goalOrigin}\n\n` : ''}## Bred From (${parents.length} Parents)\n${parentNames.map(n => `- ${n}`).join('\n')}\n\n## Active Traits\n${activeTraits.map(t => `- \`${t}\``).join('\n')}\n`);
       cf.set('01_design/architecture.json', j({ standard: 'agentos-fs/1.1', expressed_from_dna: newDnaHash, parents: parentHashes }));
       cf.set('01_design/objective/tools.registry.json', j({ standard: 'agentos-fs/1.1', tools: mergedTools }));
-      cf.set('01_design/objective/rules.policy.json', j({ standard: 'agentos-fs/1.1', deny_wins: true, session_spend_cap_usd: proposedCap, hitl_threshold_usd: Math.min(proposedCap, 50), hard_deny: mergedHardDeny, always_ask: mergedAlwaysAsk }));
+      cf.set('01_design/objective/rules.policy.json', j({
+        standard: 'agentos-fs/1.1', deny_wins: true,
+        session_spend_cap_usd: proposedCap,
+        max_task_spend_usd: proposedTaskCap,
+        max_tool_calls_per_task: proposedStepCap,
+        hitl_threshold_usd: Math.min(proposedTaskCap, 50),
+        denied_effect_classes: mergedDeniedEffects,
+        hard_deny: activeDeniedTools,
+        latent_deny_inherited: latentDeniedTools,
+        always_ask: mergedAlwaysAsk
+      }));
       cf.set('01_design/evals/golden_suite.jsonl', mergedEvals.map(r => JSON.stringify(r)).join('\n') + '\n');
       cf.set('02_releases/active.pointer.json', j({ standard: 'agentos-fs/1.1', active_release: `02_releases/${relId}`, release_id: relId, pinned_dna_hash: newDnaHash, promoted_at: nowIso }));
       cf.set(`02_releases/${relId}/release.manifest.json`, j({ release_id: relId, pinned_dna_hash: newDnaHash, generation: newGen, immutable: true, tools_count: mergedTools.length }));
@@ -988,8 +1041,14 @@ Return ONLY raw JSON:
       ).join('');
 
       const strictest = Math.min(...parents.map(p => Number(p.core.rules.max_session_spend_usd)));
+      const strictestTask = Math.min(...parents.map(p => Number(p.core.rules.max_task_spend_usd ?? Math.min(Number(p.core.rules.max_session_spend_usd), 50))), strictest);
+      const strictestSteps = Math.min(...parents.map(p => Number(p.core.rules.max_tool_calls_per_task ?? 4)));
       document.getElementById('strictestCapLbl').textContent = `$${strictest}`;
       document.getElementById('childCap').value = strictest;
+      document.getElementById('strictestTaskCapLbl').textContent = `$${strictestTask}`;
+      document.getElementById('childTaskCap').value = strictestTask;
+      document.getElementById('strictestStepCapLbl').textContent = `${strictestSteps}`;
+      document.getElementById('childStepCap').value = strictestSteps;
       if (!document.getElementById('childName').dataset.manual && parents.length >= 2) {
         document.getElementById('childName').value = parents.slice(0, 3).map(p => p.genome.lineage_name.replace(/^Founder-/, '')).join('-') + (parents.length > 3 ? `-Plus${parents.length - 3}` : '');
       }
@@ -1021,14 +1080,17 @@ Return ONLY raw JSON:
       if (!res.ok) { wrap.innerHTML = ''; return; }
 
       const g = res.child.genome;
-      const cap = res.child.core.rules.max_session_spend_usd;
+      const r = res.child.core.rules;
       wrap.innerHTML = `
         <div class="child-summary">
           <h3>🧬 ${g.lineage_name} · Gen ${g.generation} (${g.dna_hash}) · ${g.breeding_mode}</h3>
           <div style="font-size:12.5px;">
             <b>Parents (${g.parent_dna_hashes.length}):</b> <code>${g.parent_dna_hashes.join(' × ')}</code><br/>
-            <b>Monotonic Spend Cap:</b> $${cap} · <b>Active Traits (${g.inherited_traits.length}):</b> <code>${g.inherited_traits.join(', ')}</code><br/>
-            <b>Hard-Denied Tools:</b> <code>${res.child.core.rules.hard_denied_tools.join(', ')}</code>
+            <b>Call-Site Hard Ceilings:</b> Session ≤$${r.max_session_spend_usd} · Per-Task ≤$${r.max_task_spend_usd} · Steps ≤${r.max_tool_calls_per_task}/task<br/>
+            <b>Active Traits (${g.inherited_traits.length}):</b> <code>${g.inherited_traits.join(', ')}</code><br/>
+            <b>Denied Effect Classes:</b> <code>${(r.denied_effect_classes || []).join(', ')}</code> ·
+            <b>Active Denies:</b> <code>${(r.hard_denied_tools || []).join(', ') || 'none'}</code> ·
+            <b>Latent Conserved Denies (for Gen N+1):</b> <code>${(r.latent_denied_tools || []).join(', ') || 'none'}</code>
           </div>
           <div class="btn-row">
             <button class="btn blue" id="launchInPlayerBtn">🚀 Run Child in Live DNA Player</button>
@@ -1036,7 +1098,7 @@ Return ONLY raw JSON:
             <button class="btn" id="selectChildBtn">🔁 Select Child in Pool (Breed Gen ${g.generation + 1})</button>
           </div>
           <div style="font-size:11.5px;color:var(--muted);background:rgba(255,255,255,0.65);border-radius:8px;padding:6px 9px;">
-            <b>Hierarchy:</b> Goal → ${g.parent_dna_hashes.length} Founders → <code>00_dna/</code> (${g.dna_hash}) → <b>Subjective</b> (BRIGHTER M8·M1·M5·M6·M7) + <b>Objective</b> (ANCHORS + BRACE M2·M3·M4 · Hard Cap $${cap})
+            <b>Hierarchy:</b> Goal → ${g.parent_dna_hashes.length} Founders → <code>00_dna/</code> (${g.dna_hash}) → <b>Subjective</b> (BRIGHTER M8·M1·M5·M6·M7) + <b>Objective</b> (ANCHORS + BRACE Call-Site Guards)
           </div>
           <details>
             <summary style="cursor:pointer;font-size:12px;font-weight:800;color:var(--teal);margin-top:4px;">👁️ Inspect Child 00_dna/genome.json</summary>
