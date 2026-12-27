@@ -8,7 +8,8 @@
     {
       "imports": {
         "three": "https://cdn.jsdelivr.net/npm/three@0.168.0/build/three.module.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/"
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.168.0/examples/jsm/",
+        "@pixiv/three-vrm": "https://cdn.jsdelivr.net/npm/@pixiv/three-vrm@3.1.5/lib/three-vrm.module.min.js"
       }
     }
   </script>
@@ -276,7 +277,7 @@
     }
     @media (max-width: 640px) {
       .stage-card { padding: 9px; }
-      .viewport-wrap { height: 340px; }
+      .viewport-wrap { height: 375px; }
     }
     #threeCanvas {
       width: 100%;
@@ -810,8 +811,8 @@
       <div class="brand">
         <div class="brand-icon">🎭</div>
         <div>
-          <h1>Emote3D Lab · Interactive 3D Human Face &amp; FACS Emotion Studio</h1>
-          <p>Real-time 52 ARKit Blendshapes + Ekman FACS Action Units · AI Text-to-Emotion Director (WebLLM / Groq LPU / Instant)</p>
+          <h1>Emote3D Lab · Interactive 3D Face, Body Motion &amp; FACS Studio</h1>
+          <p>Real-time 52 ARKit Blendshapes + Articulated Upper Body &amp; Arm Mocap · AI Text-to-Emotion Director (WebLLM / Groq LPU / Instant)</p>
         </div>
       </div>
       <div class="status-pills">
@@ -871,11 +872,11 @@
           </div>
         </div>
 
-        <!-- Clean Lighting, Face Shape & Camera Reset Strip (never covers face on mobile) -->
+        <!-- Clean Avatar Switcher, Lighting & Camera Reset Strip (never covers face on mobile) -->
         <div class="light-strip">
           <div class="hud-controls">
-            <button class="hud-mini active" data-shape="child" title="Rounder toddler cheeks, shorter soft jaw &amp; warm porcelain tone matching the MP4">👧 Child Shape (MP4)</button>
-            <button class="hud-mini" data-shape="adult" title="Original adult facecap.glb proportions">🗿 Adult Original</button>
+            <button class="hud-mini active" data-avatar="vivi" title="CC0 stylized child avatar with bangs, twin buns, full rigged humanoid body &amp; hair physics">👧 Child Avatar (Vivi)</button>
+            <button class="hud-mini" data-avatar="facecap" title="Pristine 52-ARKit realistic studio head + articulated bust">🗿 Studio Head (52 ARKit)</button>
           </div>
           <div class="hud-controls">
             <button class="hud-mini active" data-light="studio">Studio Soft</button>
@@ -895,22 +896,23 @@
             <button class="btn" id="snapBtn">📸 Snapshot PNG</button>
           </div>
           <div class="toolbar-group">
-            <label class="btn" for="glbUploadInput" title="Load any Ready Player Me, Avaturn, or Blender .glb with ARKit blendshapes">📂 Upload .GLB</label>
-            <input type="file" id="glbUploadInput" accept=".glb,.gltf" style="display:none;" />
+            <label class="btn" for="glbUploadInput" title="Load any VRM, Ready Player Me, Avaturn, or Blender .glb/.vrm avatar">📂 Upload .VRM/.GLB</label>
+            <input type="file" id="glbUploadInput" accept=".glb,.gltf,.vrm" style="display:none;" />
             <button class="btn rose" id="resetFaceBtn">↺ Reset Face</button>
           </div>
         </div>
 
         <!-- Live Natural Motion Controls -->
         <div class="toggle-bar">
+          <label><input type="checkbox" id="chkShowBody" checked /> 🕺 Body &amp; Arms</label>
           <label><input type="checkbox" id="chkAutoBlink" checked /> Auto-Blink</label>
           <label><input type="checkbox" id="chkGazeCursor" checked /> Eyes Follow Cursor</label>
-          <label><input type="checkbox" id="chkIdleSway" checked /> Natural Breathing &amp; Sway</label>
+          <label><input type="checkbox" id="chkIdleSway" checked /> Breathing &amp; Sway</label>
           <label>Camera:
             <select id="camPresetSelect">
-              <option value="front">Front Portrait</option>
+              <option value="front">Upper Body Front</option>
               <option value="threequarter">3/4 Studio</option>
-              <option value="closeup">Eyes &amp; Brow Close-Up</option>
+              <option value="closeup">Face Close-Up</option>
               <option value="profile">Side Profile</option>
             </select>
           </label>
@@ -1002,11 +1004,11 @@
         <div class="tab-pane" id="tab-mimic">
           <div class="director-box">
             <div class="section-title">
-              <span>🎬 Built-In Video Expression Mimic (Tracked 52 ARKit Mocap)</span>
+              <span>🎬 Built-In Video Face + Body Mimic (52 ARKit + Pose Mocap)</span>
               <span id="mocapStatusBadge" style="color:var(--emerald);">Ready (29.3s · 147 frames)</span>
             </div>
             <div style="font-size:12px;color:var(--muted);">
-              Real MediaPipe FaceLandmarker 52-blendshape + 3D head-pose trajectory extracted from the reference face video (blinks, curious tilts, shy side glances, pouts, and beaming smiles).
+              Real MediaPipe FaceLandmarker (52 muscles + 3D head pose) &amp; PoseLandmarker (torso sway, shoulder tilt &amp; both articulated arms) tracked across all 147 frames of the reference video.
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:7px;align-items:center;">
               <button class="btn primary" id="mocapPlayBtn" type="button">▶ Play Video Mimic</button>
@@ -1026,6 +1028,10 @@
                 <div class="slider-head"><span>Head Pose Scale</span><span class="slider-val" id="valPoseScale">85%</span></div>
                 <input type="range" id="rngPoseScale" min="0" max="130" value="85" />
               </div>
+              <div class="slider-item" style="grid-column: span 2;">
+                <div class="slider-head"><span>Body &amp; Arm Motion Scale</span><span class="slider-val" id="valBodyScale">100%</span></div>
+                <input type="range" id="rngBodyScale" min="0" max="150" value="100" />
+              </div>
             </div>
             <div class="ai-result-card">
               <div class="ai-result-row">
@@ -1041,7 +1047,7 @@
               <span id="mpLiveBadge" style="color:var(--purple);">MediaPipe WASM</span>
             </div>
             <div style="font-size:12px;color:var(--muted);">
-              Runs Google MediaPipe <code>FaceLandmarker</code> 100% locally in your browser to mirror any face video or live camera onto the 3D head in real time.
+              Runs Google MediaPipe <code>FaceLandmarker</code> + <code>PoseLandmarker</code> 100% locally in your browser to mirror facial expressions, head pose, shoulders, and arms from any video or live webcam in real time.
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:7px;">
               <button class="btn emerald" id="pickLiveVidBtn" type="button">📂 Load Any Face Video (.MP4)</button>
@@ -1098,6 +1104,7 @@
     import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
     import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
     import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+    import { VRMLoaderPlugin, VRMUtils } from '@pixiv/three-vrm';
 
     // =========================================================================
     // 1. CANONICAL 52 ARKIT BLENDSHAPES + EKMAN FACS ACTION UNIT CATALOG
@@ -1180,18 +1187,26 @@
     const ALL_KEYS = MUSCLE_GROUPS.flatMap(g => g.items.map(i => i.key));
 
     // =========================================================================
-    // 2. 12 FACS-GROUNDED EMOTION PRESETS
+    // 2. 12 FACS-GROUNDED EMOTION PRESETS (+ EXPRESSIVE UPPER-BODY POSTURES)
     // =========================================================================
+    const DEFAULT_BODY = {
+      swayX: 0, bobY: 0, shRoll: 0, torsoYaw: 0, torsoPitch: 0,
+      armL: { spread: 0.12, fwd: 0.10, bend: 0.34, wrIn: 0.08 },
+      armR: { spread: 0.12, fwd: 0.10, bend: 0.34, wrIn: 0.08 }
+    };
+
     const EMOTIONS = {
       neutral: {
         name: 'Neutral', emoji: '😐', facs: 'Baseline resting face',
         pose: { pitch: 0, yaw: 0, roll: 0 },
+        body: { swayX: 0, bobY: 0, shRoll: 0, torsoYaw: 0, torsoPitch: 0, armL: { spread: 0.12, fwd: 0.10, bend: 0.34, wrIn: 0.08 }, armR: { spread: 0.12, fwd: 0.10, bend: 0.34, wrIn: 0.08 } },
         sampleLine: 'Hello! I am in a calm, neutral resting state ready to express any emotion.',
         weights: {}
       },
       joy: {
         name: 'Joy (Duchenne)', emoji: '😄', facs: 'AU6 + AU12 + AU25',
         pose: { pitch: -3, yaw: 4, roll: 3 },
+        body: { swayX: 0.015, bobY: 0.02, shRoll: 0.04, torsoYaw: 0.05, torsoPitch: -0.02, armL: { spread: 0.36, fwd: 0.44, bend: 0.68, wrIn: 0.10 }, armR: { spread: 0.40, fwd: 0.48, bend: 0.72, wrIn: 0.10 } },
         sampleLine: 'That is wonderful news! A true Duchenne smile engages both the cheeks and eyes.',
         weights: {
           mouthSmile_L: 0.88, mouthSmile_R: 0.88,
@@ -1204,6 +1219,7 @@
       laugh: {
         name: 'Laughing', emoji: '😂', facs: 'AU6 + AU12 + AU26',
         pose: { pitch: -8, yaw: -3, roll: 5 },
+        body: { swayX: -0.015, bobY: 0.028, shRoll: -0.07, torsoYaw: -0.04, torsoPitch: -0.05, armL: { spread: 0.56, fwd: 0.58, bend: 0.86, wrIn: 0.16 }, armR: { spread: 0.54, fwd: 0.54, bend: 0.84, wrIn: 0.16 } },
         sampleLine: 'Ha ha ha! Oh, that was genuinely hilarious!',
         weights: {
           mouthSmile_L: 0.96, mouthSmile_R: 0.96,
@@ -1216,6 +1232,7 @@
       surprise: {
         name: 'Surprise', emoji: '😮', facs: 'AU1 + AU2 + AU5 + AU26',
         pose: { pitch: -5, yaw: 0, roll: 0 },
+        body: { swayX: 0, bobY: 0.032, shRoll: 0.02, torsoYaw: 0, torsoPitch: -0.07, armL: { spread: 0.68, fwd: 0.65, bend: 0.96, wrIn: -0.08 }, armR: { spread: 0.68, fwd: 0.65, bend: 0.96, wrIn: -0.08 } },
         sampleLine: 'Whoa! Wait a second—I did not see that coming at all!',
         weights: {
           browInnerUp: 0.95, browOuterUp_L: 0.85, browOuterUp_R: 0.85,
@@ -1226,6 +1243,7 @@
       sadness: {
         name: 'Sadness', emoji: '😢', facs: 'AU1 + AU4 + AU15 + AU17',
         pose: { pitch: 9, yaw: -5, roll: -5 },
+        body: { swayX: -0.01, bobY: -0.034, shRoll: -0.06, torsoYaw: -0.06, torsoPitch: 0.08, armL: { spread: -0.04, fwd: 0.12, bend: 0.26, wrIn: 0.22 }, armR: { spread: -0.04, fwd: 0.12, bend: 0.26, wrIn: 0.22 } },
         sampleLine: 'I really wish things had turned out differently for everyone.',
         weights: {
           browInnerUp: 0.88, browDown_L: 0.36, browDown_R: 0.36,
@@ -1238,6 +1256,7 @@
       anger: {
         name: 'Anger', emoji: '😠', facs: 'AU4 + AU5 + AU7 + AU23',
         pose: { pitch: 7, yaw: 0, roll: -2 },
+        body: { swayX: 0, bobY: 0.01, shRoll: -0.02, torsoYaw: 0, torsoPitch: 0.07, armL: { spread: 0.32, fwd: 0.38, bend: 0.78, wrIn: 0.16 }, armR: { spread: 0.32, fwd: 0.38, bend: 0.78, wrIn: 0.16 } },
         sampleLine: 'Stop right there. That boundary was crossed and it is not acceptable.',
         weights: {
           browDown_L: 0.96, browDown_R: 0.96,
@@ -1251,6 +1270,7 @@
       fear: {
         name: 'Fear', emoji: '😨', facs: 'AU1 + AU2 + AU4 + AU5 + AU20',
         pose: { pitch: -2, yaw: 6, roll: -4 },
+        body: { swayX: -0.02, bobY: -0.015, shRoll: -0.05, torsoYaw: 0.10, torsoPitch: -0.04, armL: { spread: 0.16, fwd: 0.82, bend: 1.22, wrIn: 0.32 }, armR: { spread: 0.16, fwd: 0.82, bend: 1.22, wrIn: 0.32 } },
         sampleLine: 'Hold on—did you just hear that noise behind us?',
         weights: {
           browInnerUp: 0.92, browOuterUp_L: 0.42, browOuterUp_R: 0.42,
@@ -1263,6 +1283,7 @@
       disgust: {
         name: 'Disgust', emoji: '🤢', facs: 'AU9 + AU10 + AU15',
         pose: { pitch: -4, yaw: -10, roll: 5 },
+        body: { swayX: -0.03, bobY: -0.01, shRoll: 0.08, torsoYaw: -0.16, torsoPitch: -0.04, armL: { spread: 0.38, fwd: 0.62, bend: 0.72, wrIn: -0.06 }, armR: { spread: 0.10, fwd: 0.16, bend: 0.35, wrIn: 0.12 } },
         sampleLine: 'Ugh, that smells terrible—please take it away.',
         weights: {
           noseSneer_L: 0.94, noseSneer_R: 0.94,
@@ -1276,6 +1297,7 @@
       skeptical: {
         name: 'Skeptical', emoji: '🤨', facs: 'AU2_R + AU4_L + AU14',
         pose: { pitch: 2, yaw: -9, roll: 7 },
+        body: { swayX: 0.015, bobY: 0, shRoll: 0.09, torsoYaw: -0.12, torsoPitch: 0.02, armL: { spread: 0.06, fwd: 0.48, bend: 1.02, wrIn: 0.36 }, armR: { spread: 0.14, fwd: 0.22, bend: 0.46, wrIn: 0.14 } },
         sampleLine: 'Hmm… are you completely sure those numbers actually add up?',
         weights: {
           browDown_L: 0.72, browOuterUp_R: 0.86, browInnerUp: 0.22,
@@ -1287,6 +1309,7 @@
       wink: {
         name: 'Playful Wink', emoji: '😉', facs: 'AU45_L + AU6_L + AU12',
         pose: { pitch: -2, yaw: 7, roll: -8 },
+        body: { swayX: 0.025, bobY: 0.015, shRoll: -0.09, torsoYaw: 0.10, torsoPitch: -0.02, armL: { spread: 0.14, fwd: 0.22, bend: 0.42, wrIn: 0.08 }, armR: { spread: 0.62, fwd: 0.58, bend: 0.98, wrIn: -0.06 } },
         sampleLine: 'Do not worry—I have a clever trick up my sleeve.',
         weights: {
           eyeBlink_L: 0.98, cheekSquint_L: 0.75, browDown_L: 0.24,
@@ -1298,6 +1321,7 @@
       contempt: {
         name: 'Smirk / Contempt', emoji: '😏', facs: 'AU12_R + AU14_R',
         pose: { pitch: -3, yaw: -11, roll: -5 },
+        body: { swayX: -0.02, bobY: 0, shRoll: -0.07, torsoYaw: -0.16, torsoPitch: -0.02, armL: { spread: 0.10, fwd: 0.28, bend: 0.58, wrIn: 0.28 }, armR: { spread: 0.12, fwd: 0.24, bend: 0.52, wrIn: 0.24 } },
         sampleLine: 'Oh, really? You think that is going to work?',
         weights: {
           mouthSmile_R: 0.72, mouthDimple_R: 0.78, mouthRight: 0.38,
@@ -1309,6 +1333,7 @@
       thinking: {
         name: 'Deep Thought', emoji: '🤔', facs: 'AU4 + AU17 + AU24 + GazeUp',
         pose: { pitch: -6, yaw: 12, roll: 6 },
+        body: { swayX: 0.01, bobY: 0, shRoll: 0.07, torsoYaw: 0.14, torsoPitch: 0.03, armL: { spread: 0.08, fwd: 0.30, bend: 0.68, wrIn: 0.26 }, armR: { spread: 0.10, fwd: 0.90, bend: 1.38, wrIn: 0.44 } },
         sampleLine: 'Let me think through the first principles of this architecture.',
         weights: {
           browDown_L: 0.44, browDown_R: 0.35, browInnerUp: 0.26,
@@ -1346,23 +1371,27 @@
       mocapTime: 0,
       mocapGain: 1.35,
       mocapPoseScale: 0.85,
+      bodyMotionScale: 1.0,
+      showBody: true,
+      targetBody: JSON.parse(JSON.stringify(DEFAULT_BODY)),
+      currentBody: JSON.parse(JSON.stringify(DEFAULT_BODY)),
+      bodyRig: null,
       liveTracking: false,
       liveLandmarker: null,
+      livePoseLandmarker: null,
       liveStream: null,
       webllmEngine: null,
       webllmLoaded: false,
       morphMeshes: [],
+      vrmMorphMap: new Map(),
+      activeVrm: null,
+      vrmBaseY: 0,
+      avatarType: 'vivi',
+      avatarCache: {},
       headRoot: null,
       headMesh: null,
-      origHeadPos: null,
-      headBox: null,
-      eyeNodes: [],
-      hairGroup: null,
-      faceShape: 'child',
       originalMaterials: new Map(),
       clayMaterial: new THREE.MeshStandardMaterial({ color: 0xe6ddd5, roughness: 0.62, metalness: 0.04 }),
-      childSkinMaterial: null,
-      childEyeMaterial: null,
       lightMode: 'studio',
       beats: [
         { emotion: 'neutral', duration: 2.6, text: 'Let us walk through a live emotional sequence using fifty-two facial muscles.' },
@@ -1400,8 +1429,8 @@
     controls.enableDamping = true;
     controls.dampingFactor = 0.07;
     controls.minDistance = 0.72;
-    controls.maxDistance = 3.2;
-    controls.target.set(0, 0.02, 0);
+    controls.maxDistance = 4.6;
+    controls.target.set(0, -0.26, 0);
     controls.update();
 
     // 3-Point Studio Lighting
@@ -1414,8 +1443,172 @@
     rimLight.position.set(0.2, 1.5, -2.2);
     scene.add(hemiLight, keyLight, fillLight, rimLight);
 
+    const characterRoot = new THREE.Group();
+    scene.add(characterRoot);
     const pivotGroup = new THREE.Group();
-    scene.add(pivotGroup);
+    characterRoot.add(pivotGroup);
+
+    // =========================================================================
+    // 4B. SMOOTH ARTICULATED 3D UPPER BODY RIG (NECK + TORSO + SHOULDERS + ARMS)
+    // =========================================================================
+    function buildBodyRig() {
+      const group = new THREE.Group();
+
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xffe9de, roughness: 0.56, metalness: 0.02 });
+      const cardiganMat = new THREE.MeshStandardMaterial({ color: 0xdca028, roughness: 0.82, metalness: 0.02 });
+      const cuffMat = new THREE.MeshStandardMaterial({ color: 0xc2881d, roughness: 0.86, metalness: 0.02 });
+      const shirtMat = new THREE.MeshStandardMaterial({ color: 0xfbf6ea, roughness: 0.76, metalness: 0.01 });
+      const buttonMat = new THREE.MeshStandardMaterial({ color: 0xf4e3b8, roughness: 0.45, metalness: 0.05 });
+
+      // 1. Smooth tapered neck bridging facecap base seamlessly into collar (zero gap)
+      const neckGeo = new THREE.CylinderGeometry(0.104, 0.134, 0.36, 32);
+      const neckMesh = new THREE.Mesh(neckGeo, skinMat);
+      neckMesh.position.set(0, -0.29, -0.045);
+      group.add(neckMesh);
+
+      // 2. Smooth Lathe-sculpted upper torso / cardigan body
+      const torsoPts = [
+        new THREE.Vector2(0.001, -1.08),
+        new THREE.Vector2(0.215, -1.07),
+        new THREE.Vector2(0.242, -0.96),
+        new THREE.Vector2(0.252, -0.80),
+        new THREE.Vector2(0.272, -0.62),
+        new THREE.Vector2(0.292, -0.50),
+        new THREE.Vector2(0.245, -0.445),
+        new THREE.Vector2(0.158, -0.432),
+        new THREE.Vector2(0.125, -0.455)
+      ];
+      const torsoGeo = new THREE.LatheGeometry(torsoPts, 40);
+      const torsoMesh = new THREE.Mesh(torsoGeo, cardiganMat);
+      torsoMesh.scale.set(1.0, 1.0, 0.68);
+      torsoMesh.position.set(0, 0, -0.025);
+      group.add(torsoMesh);
+
+      // 3. Soft cream inner crewneck shirt & front chest inset (matches toddler's outfit in MP4)
+      const collarMesh = new THREE.Mesh(new THREE.TorusGeometry(0.145, 0.030, 18, 36), shirtMat);
+      collarMesh.rotation.x = Math.PI / 2 + 0.12;
+      collarMesh.position.set(0, -0.445, -0.018);
+      group.add(collarMesh);
+
+      const insetGeo = new THREE.CapsuleGeometry(0.088, 0.44, 14, 24);
+      const insetMesh = new THREE.Mesh(insetGeo, shirtMat);
+      insetMesh.scale.set(1.05, 1.0, 0.46);
+      insetMesh.position.set(0, -0.74, 0.132);
+      group.add(insetMesh);
+
+      // Subtle cardigan placket buttons
+      const buttonMeshes = [];
+      for (let i = 0; i < 3; i++) {
+        const btn = new THREE.Mesh(new THREE.SphereGeometry(0.013, 14, 12), buttonMat);
+        btn.scale.set(1, 1, 0.55);
+        btn.position.set(0.072, -0.59 - i * 0.135, 0.168 - i * 0.006);
+        group.add(btn);
+        buttonMeshes.push(btn);
+      }
+
+      // 4. Articulated Left (-X viewer) & Right (+X viewer) Arms
+      const makeArm = (sideSign) => {
+        // sideSign: -1 for viewer's left (armL), +1 for viewer's right (armR)
+        const shoulderPivot = new THREE.Group();
+        shoulderPivot.position.set(sideSign * 0.285, -0.515, -0.02);
+
+        const shCap = new THREE.Mesh(new THREE.SphereGeometry(0.086, 24, 18), cardiganMat);
+        shoulderPivot.add(shCap);
+
+        const upperArm = new THREE.Mesh(new THREE.CapsuleGeometry(0.066, 0.19, 14, 24), cardiganMat);
+        upperArm.position.set(0, -0.145, 0);
+        shoulderPivot.add(upperArm);
+
+        const elbowPivot = new THREE.Group();
+        elbowPivot.position.set(0, -0.285, 0);
+        shoulderPivot.add(elbowPivot);
+
+        const elCap = new THREE.Mesh(new THREE.SphereGeometry(0.064, 20, 16), cardiganMat);
+        elbowPivot.add(elCap);
+
+        const forearm = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.175, 14, 24), cardiganMat);
+        forearm.position.set(0, -0.13, 0);
+        elbowPivot.add(forearm);
+
+        const cuff = new THREE.Mesh(new THREE.TorusGeometry(0.054, 0.015, 12, 24), cuffMat);
+        cuff.rotation.x = Math.PI / 2;
+        cuff.position.set(0, -0.232, 0);
+        elbowPivot.add(cuff);
+
+        const hand = new THREE.Mesh(new THREE.SphereGeometry(0.052, 20, 16), skinMat);
+        hand.scale.set(0.92, 1.18, 0.62);
+        hand.position.set(0, -0.292, 0.008);
+        elbowPivot.add(hand);
+
+        const thumb = new THREE.Mesh(new THREE.CapsuleGeometry(0.016, 0.032, 10, 14), skinMat);
+        thumb.position.set(-sideSign * 0.042, -0.275, 0.022);
+        thumb.rotation.z = sideSign * 0.55;
+        thumb.rotation.x = -0.25;
+        elbowPivot.add(thumb);
+
+        group.add(shoulderPivot);
+        return {
+          shoulderPivot,
+          elbowPivot,
+          sleeveMeshes: [shCap, upperArm, elCap, forearm],
+          cuffMesh: cuff,
+          skinMeshes: [hand, thumb]
+        };
+      };
+
+      const armL = makeArm(-1); // viewer's left (-X)
+      const armR = makeArm(+1); // viewer's right (+X)
+
+      characterRoot.add(group);
+      return {
+        group,
+        torsoMesh,
+        collarMesh,
+        insetMesh,
+        buttonMeshes,
+        neckMesh,
+        armL,
+        armR,
+        mats: { skinMat, cardiganMat, cuffMat, shirtMat, buttonMat }
+      };
+    }
+
+    state.bodyRig = buildBodyRig();
+
+    function updateBodyMaterials() {
+      if (!state.bodyRig) return;
+      const rig = state.bodyRig;
+      // Hide procedural bust whenever a full-body VRM avatar is active (VRM has its own real rigged humanoid body!)
+      if (state.activeVrm) {
+        rig.group.visible = false;
+        return;
+      }
+      const isClay = state.lightMode === 'clay';
+      rig.mats.skinMat.color.setHex(0xdad4ce);
+      rig.mats.cardiganMat.color.setHex(0x475569);
+      rig.mats.cuffMat.color.setHex(0x334155);
+      rig.mats.shirtMat.color.setHex(0xe2e8f0);
+      rig.mats.buttonMat.color.setHex(0x64748b);
+      rig.group.scale.set(1.04, 1.0, 1.0);
+      rig.group.position.set(0, 0.045, 0);
+
+      const skinM = isClay ? state.clayMaterial : rig.mats.skinMat;
+      const cardM = isClay ? state.clayMaterial : rig.mats.cardiganMat;
+      const cuffM = isClay ? state.clayMaterial : rig.mats.cuffMat;
+      const shirtM = isClay ? state.clayMaterial : rig.mats.shirtMat;
+
+      rig.neckMesh.material = skinM;
+      rig.torsoMesh.material = cardM;
+      rig.collarMesh.material = shirtM;
+      rig.insetMesh.visible = false;
+      rig.buttonMeshes.forEach(b => { b.visible = false; });
+      for (const arm of [rig.armL, rig.armR]) {
+        arm.sleeveMeshes.forEach(m => m.material = cardM);
+        arm.cuffMesh.material = cuffM;
+        arm.skinMeshes.forEach(m => m.material = skinM);
+      }
+      rig.group.visible = state.showBody;
+    }
 
     function applyLightPreset(mode) {
       state.lightMode = mode;
@@ -1450,14 +1643,13 @@
           if (obj.isMesh && state.originalMaterials.has(obj.uuid)) {
             if (mode === 'clay') {
               obj.material = state.clayMaterial;
-            } else if (state.faceShape === 'child' && obj === state.headMesh && state.childSkinMaterial) {
-              obj.material = state.childSkinMaterial;
             } else {
               obj.material = state.originalMaterials.get(obj.uuid);
             }
           }
         });
       }
+      updateBodyMaterials();
     }
 
     let activeCamPreset = 'front';
@@ -1497,103 +1689,241 @@
     const gltfLoader = new GLTFLoader();
     gltfLoader.setKTX2Loader(ktx2Loader);
     gltfLoader.setMeshoptDecoder(MeshoptDecoder);
+    gltfLoader.register((parser) => new VRMLoaderPlugin(parser));
 
-    function createChildSkinMaterial(origMat) {
-      const mat = origMat ? origMat.clone() : new THREE.MeshStandardMaterial();
-      mat.color = new THREE.Color(0xffe9de);
-      mat.roughness = 0.58;
-      mat.metalness = 0.02;
-      return mat;
+    function setVrmRelaxedFingers(vrm) {
+      if (!vrm?.humanoid) return;
+      const curl = (boneName, zRad) => {
+        const b = vrm.humanoid.getNormalizedBoneNode(boneName);
+        if (b) b.rotation.z = zRad;
+      };
+      for (const f of ['Index', 'Middle', 'Ring', 'Little']) {
+        curl(`left${f}Proximal`, -0.26);
+        curl(`left${f}Intermediate`, -0.34);
+        curl(`right${f}Proximal`, 0.26);
+        curl(`right${f}Intermediate`, 0.34);
+      }
+      const lt = vrm.humanoid.getNormalizedBoneNode('leftThumbProximal');
+      if (lt) { lt.rotation.y = -0.35; lt.rotation.z = -0.15; }
+      const rt = vrm.humanoid.getNormalizedBoneNode('rightThumbProximal');
+      if (rt) { rt.rotation.y = 0.35; rt.rotation.z = 0.15; }
     }
 
-    function applyFaceShape(shape) {
-      state.faceShape = shape;
-      document.querySelectorAll('[data-shape]').forEach(b => b.classList.toggle('active', b.dataset.shape === shape));
-      if (!state.headRoot || !state.headMesh || !state.origHeadPos) return;
+    function applyVrmExpressions(vrm, w) {
+      // Map all 52 ARKit weights continuously onto VRM granular brow/eye/mouth morph targets
+      const setM = (suffix, val) => {
+        const entry = state.vrmMorphMap.get(suffix);
+        if (entry) entry.mesh.morphTargetInfluences[entry.idx] = Math.max(0, Math.min(1, val));
+      };
 
-      const isChild = shape === 'child';
-      // 1. Restore pristine adult vertices & artist normals first
-      const posAttr = state.headMesh.geometry.attributes.position;
-      posAttr.array.set(state.origHeadPos);
+      const smile = (w.mouthSmile_L + w.mouthSmile_R) * 0.5;
+      const frown = (w.mouthFrown_L + w.mouthFrown_R) * 0.5;
+      const browDown = Math.max(w.browDown_L, w.browDown_R);
+      const browUp = Math.min(1, w.browInnerUp * 0.7 + (w.browOuterUp_L + w.browOuterUp_R) * 0.35);
+      const eyeWide = Math.max(w.eyeWide_L, w.eyeWide_R);
+      const eyeSq = Math.max(w.eyeSquint_L, w.eyeSquint_R);
+      const press = (w.mouthPress_L + w.mouthPress_R) * 0.5;
+      const sneer = (w.noseSneer_L + w.noseSneer_R) * 0.5;
+      const stretch = (w.mouthStretch_L + w.mouthStretch_R) * 0.5;
 
-      // 2. Apply smooth, quantized-safe 3D child facial proportions (cheeks, soft chin, smaller button nose)
-      //    while upgrading normals to Float32 so shading stays 100% glass-smooth!
-      if (isChild && state.headBox) {
-        state.headRoot.updateWorldMatrix(true, true);
-        const toPivot = new THREE.Matrix4().copy(pivotGroup.matrixWorld).invert().multiply(state.headMesh.matrixWorld);
-        const toLocal = new THREE.Matrix4().copy(toPivot).invert();
+      // Clear compound ALL morphs so granular Brow + Eye + Mouth morphs blend cleanly without double-deforming
+      setM('Fcl_ALL_Angry', 0); setM('Fcl_ALL_Fun', 0); setM('Fcl_ALL_Joy', 0);
+      setM('Fcl_ALL_Sorrow', 0); setM('Fcl_ALL_Surprised', 0);
 
-        const size = new THREE.Vector3();
-        const ctr = new THREE.Vector3();
-        state.headBox.getSize(size);
-        state.headBox.getCenter(ctr);
+      // Eyes (individual L/R blink + joyful crescent eyes + wide surprise + stern squint)
+      const joyEyeL = Math.max(w.cheekSquint_L * 0.72, w.eyeSquint_L * 0.45) * (1 - w.eyeBlink_L * 0.85) * (smile > 0.25 ? 1 : 0.35);
+      const joyEyeR = Math.max(w.cheekSquint_R * 0.72, w.eyeSquint_R * 0.45) * (1 - w.eyeBlink_R * 0.85) * (smile > 0.25 ? 1 : 0.35);
+      setM('Fcl_EYE_Close_L', w.eyeBlink_L * (1 - joyEyeL * 0.5));
+      setM('Fcl_EYE_Close_R', w.eyeBlink_R * (1 - joyEyeR * 0.5));
+      setM('Fcl_EYE_Joy_L', joyEyeL);
+      setM('Fcl_EYE_Joy_R', joyEyeR);
+      setM('Fcl_EYE_Surprised', eyeWide * 0.85 * (1 - Math.max(w.eyeBlink_L, w.eyeBlink_R)));
+      setM('Fcl_EYE_Angry', browDown * Math.max(0.35, eyeSq) * 0.75);
+      setM('Fcl_EYE_Sorrow', w.browInnerUp * Math.max(frown, browDown * 0.5) * 0.75);
 
-        const v = new THREE.Vector3();
-        for (let i = 0; i < posAttr.count; i++) {
-          v.fromBufferAttribute(posAttr, i).applyMatrix4(toPivot);
-          const nx = (v.x - ctr.x) / size.x;
-          const ny = (v.y - ctr.y) / size.y;
-          const nz = (v.z - ctr.z) / size.z;
+      // Brows
+      setM('Fcl_BRW_Surprised', browUp * (1 - frown * 0.7));
+      setM('Fcl_BRW_Angry', browDown * 0.92);
+      setM('Fcl_BRW_Sorrow', w.browInnerUp * Math.max(frown, 0.2 * browDown) * 0.95);
+      setM('Fcl_BRW_Joy', smile * 0.55 * (1 - browDown));
+      setM('Fcl_BRW_Fun', smile * 0.45 * (1 - browDown));
 
-          // (a) Soft fuller toddler cheeks (smooth Gaussian puff on lower cheeks)
-          const cheekL = Math.exp(-(((nx + 0.24) / 0.17) ** 2 + ((ny + 0.14) / 0.17) ** 2)) * (nz > -0.05 ? 1 : 0);
-          const cheekR = Math.exp(-(((nx - 0.24) / 0.17) ** 2 + ((ny + 0.14) / 0.17) ** 2)) * (nz > -0.05 ? 1 : 0);
-          const cheekW = Math.min(1, cheekL + cheekR);
-          v.x += Math.sign(nx) * cheekW * size.x * 0.055;
-          v.z += cheekW * size.z * 0.042;
+      // Mouth & Visemes
+      const openA = Math.min(1, w.jawOpen * 1.05);
+      setM('Fcl_MTH_A', openA * (1 - w.mouthFunnel * 0.45) * (1 - w.mouthPucker * 0.45));
+      setM('Fcl_MTH_O', Math.min(1, w.mouthFunnel * 0.95 + openA * eyeWide * 0.35));
+      setM('Fcl_MTH_U', Math.min(1, w.mouthPucker * 0.98));
+      setM('Fcl_MTH_I', Math.min(1, stretch * 0.85 + smile * 0.25 * (1 - openA)));
+      setM('Fcl_MTH_E', Math.min(1, smile * openA * 0.45));
+      setM('Fcl_MTH_Joy', Math.min(1, smile * (0.85 - openA * 0.35)));
+      setM('Fcl_MTH_Fun', Math.min(1, smile * Math.max(0.25, openA) * 0.85));
+      setM('Fcl_MTH_Up', Math.min(1, smile * 0.65 * (1 - openA)));
+      setM('Fcl_MTH_Sorrow', Math.min(1, frown * 0.92));
+      setM('Fcl_MTH_Down', Math.min(1, frown * 0.65));
+      setM('Fcl_MTH_Angry', Math.min(1, press * 0.65 + sneer * 0.55));
+      setM('Fcl_MTH_Surprised', Math.min(1, openA * eyeWide * 0.65));
 
-          // (b) Shorter, rounder, softer chin & lower jaw
-          if (ny < -0.17) {
-            const chinF = Math.min(1, (-0.17 - ny) / 0.33);
-            v.y += chinF * chinF * size.y * 0.062;
-            v.z -= chinF * size.z * 0.028 * Math.exp(-((nx / 0.24) ** 2));
-          }
+      // Real 3D eye bone gaze tracking
+      const gazeYaw = ((w.eyeLookOut_R + w.eyeLookIn_L) - (w.eyeLookOut_L + w.eyeLookIn_R)) * 0.14;
+      const gazePitch = ((w.eyeLookDown_L + w.eyeLookDown_R) - (w.eyeLookUp_L + w.eyeLookUp_R)) * 0.10;
+      const lEye = vrm.humanoid?.getNormalizedBoneNode('leftEye');
+      const rEye = vrm.humanoid?.getNormalizedBoneNode('rightEye');
+      if (lEye) { lEye.rotation.y = gazeYaw; lEye.rotation.x = gazePitch; }
+      if (rEye) { rEye.rotation.y = gazeYaw; rEye.rotation.x = gazePitch; }
+    }
 
-          // (c) Smaller, softer button nose
-          if (nz > 0.22) {
-            const noseW = Math.exp(-((nx / 0.10) ** 2 + ((ny + 0.02) / 0.13) ** 2));
-            v.z -= noseW * size.z * 0.055;
-            v.y += noseW * size.y * 0.010;
-          }
+    function applyVrmBodyPose(vrm, cb, headEuler, t, mocapActive, speakGesture) {
+      if (!vrm?.humanoid) return;
+      const bone = (n) => vrm.humanoid.getNormalizedBoneNode(n);
+      const showB = state.showBody;
 
-          // (d) Slightly fuller cute rounded forehead
-          if (ny > 0.14 && nz > 0.05) {
-            const fW = Math.exp(-((nx / 0.35) ** 2 + ((ny - 0.28) / 0.18) ** 2));
-            v.z += fW * size.z * 0.024;
-          }
+      // Living breathing & torso sway
+      const breathY = state.idleSway ? Math.sin(t * 1.65) * 0.006 : 0;
+      const idleSwayX = (state.idleSway && !mocapActive) ? Math.sin(t * 0.62) * 0.012 : 0;
+      const idleRoll = (state.idleSway && !mocapActive) ? Math.cos(t * 0.70) * 0.016 : 0;
 
-          v.applyMatrix4(toLocal);
-          posAttr.setXYZ(i, Math.round(v.x), Math.round(v.y), Math.round(v.z));
+      // Translate whole VRM gently for lateral sway & playful bounce
+      characterRoot.position.set(
+        showB ? (cb.swayX * 0.85 + idleSwayX) : 0,
+        showB ? (cb.bobY * 0.85 + breathY) : breathY * 0.4,
+        0
+      );
+      characterRoot.rotation.set(0, 0, 0);
+      pivotGroup.rotation.set(0, 0, 0);
+      pivotGroup.position.set(0, 0, 0);
+
+      // Spine & Chest rotation (normalized VRM space: +Y up, +Z forward, +X character-left/viewer-right)
+      const tYaw = showB ? cb.torsoYaw * 0.55 : 0;
+      const tRoll = showB ? (cb.shRoll * 0.48 + idleRoll) : 0;
+      const tPitch = showB ? (cb.torsoPitch || 0) * 0.65 : 0;
+
+      const spine = bone('spine');
+      const chest = bone('chest') || bone('upperChest');
+      if (spine) spine.rotation.set(tPitch * 0.45, tYaw * 0.45, -tRoll * 0.45);
+      if (chest) chest.rotation.set(tPitch * 0.55 + (state.idleSway ? Math.sin(t * 1.65) * 0.018 : 0), tYaw * 0.55, -tRoll * 0.55);
+
+      // Head + Neck split (35% neck, 65% head) with torso compensation during mocap so face faces tracked world angle!
+      const comp = mocapActive ? 0.78 : 0.35;
+      const hPitch = headEuler.x - tPitch * comp;
+      const hYaw = headEuler.y - tYaw * comp;
+      const hRoll = -headEuler.z + tRoll * comp;
+      const neck = bone('neck');
+      const head = bone('head');
+      if (neck) neck.rotation.set(hPitch * 0.35, hYaw * 0.35, hRoll * 0.35);
+      if (head) head.rotation.set(hPitch * 0.65, hYaw * 0.65, hRoll * 0.65);
+
+      // Arms! In VRM0 normalized space (local facing -Z, root rotated 180deg Y to face camera +Z):
+      // Character's LEFT arm (viewer's RIGHT, driven by cb.armR) rests along -X:
+      //   +Z rotation lowers arm DOWN to her side; smaller +Z raises arm OUTWARD toward T-pose!
+      //   -Y rotation swings arm FORWARD toward camera (-Z local / +Z world)!
+      // Character's RIGHT arm (viewer's LEFT, driven by cb.armL) rests along +X (opposite signs).
+      const armBreath = state.idleSway ? Math.sin(t * 1.65 - 0.5) * 0.03 : 0;
+      const lSh = bone('leftShoulder'), rSh = bone('rightShoulder');
+      if (lSh) lSh.rotation.set(0, 0, showB ? -(0.03 + cb.armR.spread * 0.12 + armBreath * 0.35) : 0);
+      if (rSh) rSh.rotation.set(0, 0, showB ? (0.03 + cb.armL.spread * 0.12 + armBreath * 0.35) : 0);
+
+      const poseVrmArm = (upperName, lowerName, handName, a, isCharLeft) => {
+        const up = bone(upperName);
+        const lo = bone(lowerName);
+        const ha = bone(handName);
+        const s = isCharLeft ? 1 : -1; // +1 for char-left (viewer-right), -1 for char-right (viewer-left)
+        if (up) {
+          up.rotation.order = 'XYZ';
+          const spread = showB ? Math.max(0.0, Math.min(1.15, a.spread + armBreath)) : 0.04;
+          const fwd = showB ? Math.max(-0.20, Math.min(1.10, a.fwd + speakGesture * (isCharLeft ? 1.0 : 0.7))) : 0.04;
+          // At Z = +s * 1.22, arm hangs cleanly down by her side; larger spread raises arm outward toward T-pose
+          const zLower = s * (1.22 - spread * 0.92);
+          // Forward swing toward camera (-Z local): -s * fwd around Y, plus gentle shoulder forward pitch
+          up.rotation.set(fwd * 0.28, -s * fwd * 0.72, zLower);
         }
-        // Replace quantized Int8 normal buffer with full Float32 normals so shading is glass-smooth!
-        if (!(state.headMesh.geometry.attributes.normal?.array instanceof Float32Array)) {
-          state.headMesh.geometry.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(posAttr.count * 3), 3));
+        if (lo) {
+          lo.rotation.order = 'YXZ';
+          const bend = showB ? Math.max(0.14, Math.min(1.55, a.bend + Math.abs(speakGesture) * 0.42)) : 0.16;
+          const wrIn = showB ? a.wrIn : 0;
+          // Bend forearm naturally forward & slightly inward toward chest
+          lo.rotation.set(0, -s * (bend * 0.85 + wrIn * 0.35), -s * (bend * 0.18));
         }
-        state.headMesh.geometry.computeVertexNormals();
-      } else if (state.origHeadNorm) {
-        state.headMesh.geometry.setAttribute('normal', state.origHeadNorm.clone());
-      }
-      posAttr.needsUpdate = true;
+        if (ha) {
+          ha.rotation.set(0.06, 0, s * 0.08);
+        }
+      };
 
-      // 3. Rounder child head silhouette (scales skin, eyes & teeth together with zero clipping)
-      pivotGroup.scale.set(isChild ? 1.09 : 1.0, isChild ? 0.87 : 1.0, isChild ? 1.02 : 1.0);
-
-      applyLightPreset(state.lightMode);
+      // Note: viewer's RIGHT (+X) = character's LEFT arm = cb.armR; viewer's LEFT (-X) = character's RIGHT arm = cb.armL
+      poseVrmArm('leftUpperArm', 'leftLowerArm', 'leftHand', cb.armR, true);
+      poseVrmArm('rightUpperArm', 'rightLowerArm', 'rightHand', cb.armL, false);
     }
 
     function mountLoadedGltf(gltf, label) {
       while (pivotGroup.children.length) pivotGroup.remove(pivotGroup.children[0]);
       state.morphMeshes = [];
+      state.vrmMorphMap.clear();
+      state.activeVrm = null;
       state.headMesh = null;
-      state.origHeadPos = null;
-      state.origHeadNorm = null;
-      state.eyeNodes = [];
-      state.hairGroup = null;
       state.originalMaterials.clear();
       pivotGroup.scale.set(1, 1, 1);
+      pivotGroup.position.set(0, 0, 0);
+      pivotGroup.rotation.set(0, 0, 0);
+      characterRoot.position.set(0, 0, 0);
+      characterRoot.rotation.set(0, 0, 0);
 
+      const vrm = gltf.userData?.vrm;
+      if (vrm) {
+        // Real full-body VRM character (e.g. CC0 Vivi.vrm or any user-uploaded .vrm)!
+        if (!vrm._rotatedVrm0) {
+          VRMUtils.rotateVRM0(vrm);
+          vrm._rotatedVrm0 = true;
+        }
+        const root = vrm.scene;
+        root.scale.setScalar(1);
+        root.position.set(0, 0, 0);
+        pivotGroup.add(root);
+        root.updateWorldMatrix(true, true);
+
+        // Compute head bone height so Vivi's head sits cleanly at y = 0.02 (consistent across cameras!)
+        const headBone = vrm.humanoid?.getNormalizedBoneNode('head');
+        const headPos = new THREE.Vector3(0, 1.35, 0);
+        if (headBone) headBone.getWorldPosition(headPos);
+        // Scale slightly so head + torso size matches stage framing beautifully
+        const vrmScale = 1.65;
+        root.scale.setScalar(vrmScale);
+        root.position.set(-headPos.x * vrmScale, -headPos.y * vrmScale - 0.06, -headPos.z * vrmScale);
+        state.vrmBaseY = root.position.y;
+
+        let totalTargets = 0;
+        root.traverse(obj => {
+          if (obj.isMesh) {
+            obj.frustumCulled = false;
+            state.originalMaterials.set(obj.uuid, obj.material);
+            if (obj.morphTargetDictionary && obj.morphTargetInfluences) {
+              const normMap = new Map();
+              for (const [k, idx] of Object.entries(obj.morphTargetDictionary)) {
+                normMap.set(normMorphName(k), idx);
+                // Store suffix key like 'Fcl_MTH_Joy' for direct VRoid expression mapping
+                const m = k.match(/(Fcl_[A-Z]+_[A-Za-z0-9_]+)/);
+                if (m) state.vrmMorphMap.set(m[1], { mesh: obj, idx });
+              }
+              state.morphMeshes.push({ mesh: obj, normMap });
+              totalTargets = Math.max(totalTargets, Object.keys(obj.morphTargetDictionary).length);
+            }
+          }
+        });
+
+        setVrmRelaxedFingers(vrm);
+        state.activeVrm = vrm;
+        state.headRoot = root;
+
+        applyLightPreset(state.lightMode);
+        document.getElementById('loaderOverlay').style.display = 'none';
+        document.getElementById('modelStatusPill').textContent = `✅ ${label} Loaded`;
+        document.getElementById('blendCountPill').textContent = `${totalTargets} Morphs · Full Rig`;
+        setCameraPreset(activeCamPreset);
+        return;
+      }
+
+      // Standard ARKit GLB head (e.g. pristine facecap.glb or custom .glb upload)
       const root = gltf.scene;
-      // Normalize scale & center head nicely in frame
+      root.scale.setScalar(1);
+      root.position.set(0, 0, 0);
       const box = new THREE.Box3().setFromObject(root);
       const size = new THREE.Vector3();
       const center = new THREE.Vector3();
@@ -1619,11 +1949,6 @@
             if (cnt >= totalTargets) {
               totalTargets = cnt;
               state.headMesh = obj;
-              state.origHeadPos = new Float32Array(obj.geometry.attributes.position.array);
-              if (obj.geometry.attributes.normal) {
-                state.origHeadNorm = obj.geometry.attributes.normal.clone();
-              }
-              state.childSkinMaterial = createChildSkinMaterial(obj.material);
             }
           }
         }
@@ -1631,36 +1956,47 @@
 
       state.headRoot = root;
       pivotGroup.add(root);
-      pivotGroup.updateWorldMatrix(true, true);
-      state.headBox = new THREE.Box3().setFromObject(root);
-
-      applyFaceShape(state.faceShape);
+      applyLightPreset(state.lightMode);
 
       document.getElementById('loaderOverlay').style.display = 'none';
       document.getElementById('modelStatusPill').textContent = `✅ ${label} Loaded`;
       document.getElementById('blendCountPill').textContent = `${totalTargets} Blendshapes Active`;
-      setCameraPreset('front');
+      setCameraPreset(activeCamPreset);
     }
 
-    async function loadDefaultHead() {
+    async function loadAvatar(avatarKey) {
+      state.avatarType = avatarKey;
+      document.querySelectorAll('[data-avatar]').forEach(b => b.classList.toggle('active', b.dataset.avatar === avatarKey));
+      if (state.avatarCache[avatarKey]) {
+        mountLoadedGltf(state.avatarCache[avatarKey].gltf, state.avatarCache[avatarKey].label);
+        return;
+      }
       const overlay = document.getElementById('loaderOverlay');
       const txt = document.getElementById('loaderText');
       overlay.style.display = 'flex';
-      const urls = [
-        { url: './assets/models/facecap.glb', label: 'facecap.glb (Local)' },
-        { url: 'https://cdn.jsdelivr.net/gh/mrdoob/three.js@r168/examples/models/gltf/facecap.glb', label: 'facecap.glb (CDN)' }
-      ];
+      const catalogs = {
+        vivi: [
+          { url: './assets/models/vivi.vrm', label: 'Vivi Child Avatar (CC0 VRM)' },
+          { url: 'https://cdn.jsdelivr.net/gh/madjin/vrm-samples@master/vroid/beta/Vivi.vrm', label: 'Vivi Child Avatar (CDN)' }
+        ],
+        facecap: [
+          { url: './assets/models/facecap.glb', label: 'facecap.glb (52 ARKit)' },
+          { url: 'https://cdn.jsdelivr.net/gh/mrdoob/three.js@r168/examples/models/gltf/facecap.glb', label: 'facecap.glb (CDN)' }
+        ]
+      };
+      const urls = catalogs[avatarKey] || catalogs.vivi;
       for (const item of urls) {
         try {
-          txt.textContent = `Loading 3D Human Head (${item.label})…`;
+          txt.textContent = `Loading ${item.label}…`;
           const gltf = await gltfLoader.loadAsync(item.url);
-          mountLoadedGltf(gltf, 'facecap.glb');
+          state.avatarCache[avatarKey] = { gltf, label: item.label };
+          mountLoadedGltf(gltf, item.label);
           return;
         } catch (err) {
-          console.warn('GLB load fallback triggered for', item.url, err);
+          console.warn('Avatar load fallback triggered for', item.url, err);
         }
       }
-      txt.innerHTML = 'Could not fetch <code>facecap.glb</code>. Use <b>📂 Upload .GLB</b> to load any ARKit-rigged 3D face.';
+      txt.innerHTML = 'Could not load 3D avatar. Use <b>📂 Upload .VRM/.GLB</b> to load any rigged character.';
     }
 
     // =========================================================================
@@ -1668,16 +2004,37 @@
     // =========================================================================
     function setCameraPreset(preset) {
       activeCamPreset = preset || 'front';
-      const map = {
+      const vrmBodyMap = {
+        front:        { pos: [0, -0.08, 2.22], tgt: [0, -0.12, 0] },
+        threequarter: { pos: [0.80, -0.06, 2.06], tgt: [0, -0.12, 0] },
+        closeup:      { pos: [0, 0.08, 1.08], tgt: [0, 0.06, 0] },
+        profile:      { pos: [1.96, -0.08, 0.32], tgt: [0, -0.12, 0] }
+      };
+      const vrmHeadMap = {
+        front:        { pos: [0, 0.08, 1.48], tgt: [0, 0.06, 0] },
+        threequarter: { pos: [0.58, 0.10, 1.38], tgt: [0, 0.06, 0] },
+        closeup:      { pos: [0, 0.08, 1.05], tgt: [0, 0.06, 0] },
+        profile:      { pos: [1.40, 0.08, 0.25], tgt: [0, 0.06, 0] }
+      };
+      const bodyMap = {
+        front:        { pos: [0, -0.24, 2.62], tgt: [0, -0.30, 0] },
+        threequarter: { pos: [0.95, -0.15, 2.38], tgt: [0, -0.30, 0] },
+        closeup:      { pos: [0, 0.06, 1.10], tgt: [0, 0.05, 0] },
+        profile:      { pos: [2.25, -0.24, 0.36], tgt: [0, -0.30, 0] }
+      };
+      const headMap = {
         front:        { pos: [0, 0.03, 1.62], tgt: [0, 0.03, 0] },
         threequarter: { pos: [0.60, 0.08, 1.44], tgt: [0, 0.03, 0] },
         closeup:      { pos: [0, 0.08, 1.05], tgt: [0, 0.07, 0] },
         profile:      { pos: [1.46, 0.03, 0.25], tgt: [0, 0.03, 0] }
       };
+      const map = state.activeVrm
+        ? (state.showBody ? vrmBodyMap : vrmHeadMap)
+        : (state.showBody ? bodyMap : headMap);
       const cfg = map[activeCamPreset] || map.front;
-      // Pull camera back automatically on narrow/portrait mobile viewports so entire head always fits
+      // Pull camera back automatically on narrow/portrait mobile viewports so entire head + body always fit
       const aspect = camera.aspect || 1;
-      const zoomOut = aspect < 1.15 ? (1.15 / Math.max(0.55, aspect)) : 1.0;
+      const zoomOut = aspect < 1.12 ? (1.12 / Math.max(0.55, aspect)) : 1.0;
       camera.position.set(cfg.pos[0] * zoomOut, cfg.pos[1], cfg.pos[2] * zoomOut);
       controls.target.set(...cfg.tgt);
       controls.update();
@@ -1708,6 +2065,46 @@
     const clock = new THREE.Clock();
     // Canonical lookup from normalized MediaPipe name (e.g. mouthSmileLeft) -> ALL_KEYS entry (mouthSmile_L)
     const NORM_TO_CANONICAL = new Map(ALL_KEYS.map(k => [normMorphName(k), k]));
+
+    function lerpArm(a0, a1, frac) {
+      const x0 = a0 || DEFAULT_BODY.armL;
+      const x1 = a1 || DEFAULT_BODY.armL;
+      return {
+        spread: x0.spread + (x1.spread - x0.spread) * frac,
+        fwd: x0.fwd + (x1.fwd - x0.fwd) * frac,
+        bend: x0.bend + (x1.bend - x0.bend) * frac,
+        wrIn: x0.wrIn + (x1.wrIn - x0.wrIn) * frac
+      };
+    }
+
+    function extractLiveBodyFromLandmarks(lm) {
+      const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+      const ls = lm[11], rs = lm[12], le = lm[13], re = lm[14], lw = lm[15], rw = lm[16];
+      if (!ls || !rs || !le || !re || !lw || !rw) return null;
+      const midX = (ls.x + rs.x) * 0.5;
+      const midY = (ls.y + rs.y) * 0.5;
+      const shDist = Math.max(0.08, Math.hypot(ls.x - rs.x, ls.y - rs.y));
+      const swayX = clamp((midX - 0.5) * 0.45, -0.18, 0.18);
+      const bobY = clamp((0.76 - midY) * 0.25, -0.07, 0.08);
+      const shRoll = clamp(Math.atan2(ls.y - rs.y, ls.x - rs.x), -0.45, 0.45);
+      const torsoYaw = clamp(((ls.z || 0) - (rs.z || 0)) * 0.9, -0.45, 0.45);
+      const calcArm = (sh, el, wr, sideSign) => {
+        const dx = (el.x - sh.x) / shDist;
+        const dy = (el.y - sh.y) / shDist;
+        const spread = clamp(Math.atan2(Math.abs(dx), Math.max(0.15, dy)) - 0.25, -0.15, 1.35);
+        const fwd = clamp(((sh.z || 0) - (el.z || 0)) * 1.4, -0.35, 1.05);
+        const wdx = (wr.x - el.x) / shDist;
+        const wristUp = clamp((el.y - wr.y) / shDist, -0.6, 1.2);
+        const bend = clamp(0.45 + wristUp * 0.85, 0.12, 1.65);
+        const wrIn = clamp(-sideSign * wdx * 0.45, -0.5, 0.65);
+        return { spread, fwd, bend, wrIn };
+      };
+      return {
+        swayX, bobY, shRoll, torsoYaw, torsoPitch: 0,
+        armR: calcArm(ls, le, lw, +1),
+        armL: calcArm(rs, re, rw, -1)
+      };
+    }
 
     function applyMocapFrameAt(timeSec) {
       if (!state.mocapData || !state.mocapData.frames?.length) return;
@@ -1742,12 +2139,25 @@
       state.pose.yaw = -(p0.yaw + (p1.yaw - p0.yaw) * frac) * sc;
       state.pose.roll = -(p0.roll + (p1.roll - p0.roll) * frac) * sc;
 
+      // Interpolate tracked upper-body & arm motion smoothly
+      const b0 = f0.body || DEFAULT_BODY;
+      const b1 = f1.body || DEFAULT_BODY;
+      state.targetBody = {
+        swayX: b0.swayX + (b1.swayX - b0.swayX) * frac,
+        bobY: b0.bobY + (b1.bobY - b0.bobY) * frac,
+        shRoll: b0.shRoll + (b1.shRoll - b0.shRoll) * frac,
+        torsoYaw: b0.torsoYaw + (b1.torsoYaw - b0.torsoYaw) * frac,
+        torsoPitch: 0,
+        armL: lerpArm(b0.armL, b1.armL, frac),
+        armR: lerpArm(b0.armR, b1.armR, frac)
+      };
+
       // Update live UI readouts
       const dur = state.mocapData.duration || 29.3;
       document.getElementById('mocapScrub').value = timeSec.toFixed(2);
       document.getElementById('mocapTimeReadout').textContent = `${timeSec.toFixed(1)}s / ${dur.toFixed(1)}s`;
-      document.getElementById('hudEmotionTitle').textContent = `🎬 Mimicking Video · ${timeSec.toFixed(1)}s`;
-      document.getElementById('hudFacsCodes').textContent = `Pitch ${state.pose.pitch.toFixed(0)}° · Yaw ${state.pose.yaw.toFixed(0)}° · Roll ${state.pose.roll.toFixed(0)}°`;
+      document.getElementById('hudEmotionTitle').textContent = `🎬 Mimicking Face + Body · ${timeSec.toFixed(1)}s`;
+      document.getElementById('hudFacsCodes').textContent = `Head (${state.pose.pitch.toFixed(0)}°, ${state.pose.yaw.toFixed(0)}°) · Arms L:${state.targetBody.armL.fwd.toFixed(2)} R:${state.targetBody.armR.fwd.toFixed(2)}`;
       document.getElementById('mocapLiveTelemetry').textContent = formatActiveVector(state.baseWeights);
     }
 
@@ -1796,9 +2206,16 @@
                 state.pose.yaw = -ry * sc;
                 state.pose.roll = -rz * sc;
               }
-              document.getElementById('hudEmotionTitle').textContent = '🎥 Live Face Mirror Active';
+              document.getElementById('hudEmotionTitle').textContent = '🎥 Live Face + Body Mirror';
               document.getElementById('hudFacsCodes').textContent = `Pitch ${state.pose.pitch.toFixed(0)}° · Yaw ${state.pose.yaw.toFixed(0)}° · Roll ${state.pose.roll.toFixed(0)}°`;
               document.getElementById('mocapLiveTelemetry').textContent = formatActiveVector(state.baseWeights);
+            }
+            if (state.livePoseLandmarker && state.showBody) {
+              const pRes = state.livePoseLandmarker.detectForVideo(vid, now);
+              if (pRes.landmarks?.length) {
+                const liveBody = extractLiveBodyFromLandmarks(pRes.landmarks[0]);
+                if (liveBody) state.targetBody = liveBody;
+              }
             }
           } catch {}
         }
@@ -1856,16 +2273,49 @@
         state.currentWeights[k] += (target - state.currentWeights[k]) * alpha;
       }
 
-      // Push weights into all morph-target meshes
-      for (const { mesh, normMap } of state.morphMeshes) {
-        const inf = mesh.morphTargetInfluences;
-        for (const k of ALL_KEYS) {
-          const idx = normMap.get(normMorphName(k));
-          if (idx !== undefined) inf[idx] = state.currentWeights[k];
+      // Push weights into either VRM full-body avatar or ARKit morph-target meshes
+      if (state.activeVrm) {
+        applyVrmExpressions(state.activeVrm, state.currentWeights);
+      } else {
+        for (const { mesh, normMap } of state.morphMeshes) {
+          const inf = mesh.morphTargetInfluences;
+          for (const k of ALL_KEYS) {
+            const idx = normMap.get(normMorphName(k));
+            if (idx !== undefined) inf[idx] = state.currentWeights[k];
+          }
         }
       }
 
-      // Smooth head pose + idle breathing/sway + subtle gaze follow
+      // Smooth upper-body & articulated arm motion (tracked mocap or emotion posture + natural breathing)
+      const bodyAlpha = 1 - Math.exp(-(mocapActive ? 9.5 : 5.8) * dt);
+      const bScale = state.showBody ? state.bodyMotionScale : 0;
+      const tb = state.targetBody || DEFAULT_BODY;
+      const cb = state.currentBody;
+
+      const dampVal = (cur, tgt) => cur + (tgt - cur) * bodyAlpha;
+      cb.swayX = dampVal(cb.swayX, tb.swayX * bScale);
+      cb.bobY = dampVal(cb.bobY, tb.bobY * bScale);
+      cb.shRoll = dampVal(cb.shRoll, tb.shRoll * bScale);
+      cb.torsoYaw = dampVal(cb.torsoYaw, tb.torsoYaw * bScale);
+      cb.torsoPitch = dampVal(cb.torsoPitch, (tb.torsoPitch || 0) * bScale);
+
+      for (const side of ['armL', 'armR']) {
+        const ta = tb[side] || DEFAULT_BODY[side];
+        const ca = cb[side];
+        const rest = DEFAULT_BODY[side];
+        ca.spread = dampVal(ca.spread, rest.spread + (ta.spread - rest.spread) * bScale);
+        ca.fwd = dampVal(ca.fwd, rest.fwd + (ta.fwd - rest.fwd) * bScale);
+        ca.bend = dampVal(ca.bend, rest.bend + (ta.bend - rest.bend) * bScale);
+        ca.wrIn = dampVal(ca.wrIn, rest.wrIn + (ta.wrIn - rest.wrIn) * bScale);
+      }
+
+      // Living chest breathing + gentle idle arm micro-motion
+      const breathY = state.idleSway ? Math.sin(t * 1.65) * 0.0085 : 0;
+      const idleBodySwayX = (state.idleSway && !mocapActive) ? Math.sin(t * 0.62) * 0.012 : 0;
+      const idleShRoll = (state.idleSway && !mocapActive) ? Math.cos(t * 0.70) * 0.018 : 0;
+      const speakGesture = state.speaking ? Math.sin(t * 4.4) * 0.14 : 0;
+
+      // Smooth head pose Euler targets
       const swayX = (state.idleSway && !mocapActive) ? Math.sin(t * 1.15) * 0.022 : 0;
       const swayY = (state.idleSway && !mocapActive) ? Math.sin(t * 0.72) * 0.03 : 0;
       const swayZ = (state.idleSway && !mocapActive) ? Math.cos(t * 0.65) * 0.014 : 0;
@@ -1873,15 +2323,52 @@
       const gazeHeadY = (state.gazeCursor && !mocapActive) ? state.pointer.x * 0.14 : 0;
       const gazeHeadX = (state.gazeCursor && !mocapActive) ? state.pointer.y * 0.09 : 0;
 
-      const tgtRotX = THREE.MathUtils.degToRad(state.pose.pitch) + swayX + gazeHeadX + speakNod;
-      const tgtRotY = THREE.MathUtils.degToRad(state.pose.yaw) + swayY + gazeHeadY;
-      const tgtRotZ = THREE.MathUtils.degToRad(state.pose.roll) + swayZ;
+      if (state.activeVrm) {
+        const poseAlpha = 1 - Math.exp(-(mocapActive ? 10.5 : 6.5) * dt);
+        if (!state._vrmHeadSmooth) state._vrmHeadSmooth = { x: 0, y: 0, z: 0 };
+        state._vrmHeadSmooth.x += (THREE.MathUtils.degToRad(state.pose.pitch) + swayX + gazeHeadX + speakNod - state._vrmHeadSmooth.x) * poseAlpha;
+        state._vrmHeadSmooth.y += (THREE.MathUtils.degToRad(state.pose.yaw) + swayY + gazeHeadY - state._vrmHeadSmooth.y) * poseAlpha;
+        state._vrmHeadSmooth.z += (THREE.MathUtils.degToRad(state.pose.roll) + swayZ - state._vrmHeadSmooth.z) * poseAlpha;
+        applyVrmBodyPose(state.activeVrm, cb, state._vrmHeadSmooth, t, mocapActive, speakGesture);
+        state.activeVrm.update(dt);
+      } else {
+        const rootYaw = state.showBody ? cb.torsoYaw * 0.68 : 0;
+        const rootRoll = state.showBody ? (cb.shRoll * 0.62 + idleShRoll) : 0;
+        const rootPitch = state.showBody ? cb.torsoPitch : 0;
 
-      const poseAlpha = 1 - Math.exp(-(mocapActive ? 10.5 : 6.5) * dt);
-      pivotGroup.rotation.x += (tgtRotX - pivotGroup.rotation.x) * poseAlpha;
-      pivotGroup.rotation.y += (tgtRotY - pivotGroup.rotation.y) * poseAlpha;
-      pivotGroup.rotation.z += (tgtRotZ - pivotGroup.rotation.z) * poseAlpha;
-      pivotGroup.position.y = state.idleSway ? Math.sin(t * 1.4) * 0.0045 : 0;
+        if (state.showBody) {
+          characterRoot.position.set(cb.swayX + idleBodySwayX, cb.bobY + breathY, 0);
+          characterRoot.rotation.set(rootPitch, rootYaw, rootRoll);
+        } else {
+          characterRoot.position.set(0, breathY * 0.55, 0);
+          characterRoot.rotation.set(0, 0, 0);
+        }
+
+        // Apply articulated Left (-X) & Right (+X) Shoulder + Elbow rotations on Studio bust
+        if (state.bodyRig && state.showBody) {
+          const armBreath = state.idleSway ? Math.sin(t * 1.65 - 0.5) * 0.032 : 0;
+          const applyArmPose = (armRig, a, sideSign) => {
+            const effSpread = Math.max(0.06, 0.18 + a.spread + armBreath);
+            const effFwd = a.fwd + speakGesture * (sideSign > 0 ? 1.0 : 0.7);
+            const effBend = Math.max(0.12, a.bend + Math.abs(speakGesture) * 0.6);
+            armRig.shoulderPivot.rotation.set(-effFwd, 0, sideSign * effSpread);
+            armRig.elbowPivot.rotation.set(-effBend, 0, -sideSign * a.wrIn);
+          };
+          applyArmPose(state.bodyRig.armL, cb.armL, -1);
+          applyArmPose(state.bodyRig.armR, cb.armR, +1);
+        }
+
+        const comp = mocapActive ? 0.85 : 0.45;
+        const tgtRotX = THREE.MathUtils.degToRad(state.pose.pitch) + swayX + gazeHeadX + speakNod - rootPitch * comp;
+        const tgtRotY = THREE.MathUtils.degToRad(state.pose.yaw) + swayY + gazeHeadY - rootYaw * comp;
+        const tgtRotZ = THREE.MathUtils.degToRad(state.pose.roll) + swayZ - rootRoll * comp;
+
+        const poseAlpha = 1 - Math.exp(-(mocapActive ? 10.5 : 6.5) * dt);
+        pivotGroup.rotation.x += (tgtRotX - pivotGroup.rotation.x) * poseAlpha;
+        pivotGroup.rotation.y += (tgtRotY - pivotGroup.rotation.y) * poseAlpha;
+        pivotGroup.rotation.z += (tgtRotZ - pivotGroup.rotation.z) * poseAlpha;
+        pivotGroup.position.y = 0;
+      }
 
       controls.update();
       renderer.render(scene, camera);
@@ -1946,6 +2433,7 @@
         }
       }
       state.pose = opts.pose ? { ...opts.pose } : { ...emo.pose };
+      state.targetBody = JSON.parse(JSON.stringify(emo.body || DEFAULT_BODY));
 
       document.querySelectorAll('.emo-btn').forEach(b => b.classList.toggle('active', b.dataset.emo === key));
       document.getElementById('hudEmotionTitle').textContent = `${emo.emoji} ${opts.title || emo.name} · ${Math.round(state.intensity * 100)}%`;
@@ -2341,7 +2829,7 @@ Output raw JSON only, no markdown fences.`;
     async function ensureLiveLandmarker() {
       if (state.liveLandmarker) return state.liveLandmarker;
       const b = document.getElementById('mpLiveBadge');
-      b.textContent = '⏳ Loading MediaPipe FaceLandmarker…';
+      b.textContent = '⏳ Loading MediaPipe Face + Pose…';
       const mp = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
       const vision = await mp.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
       for (const delegate of ['GPU', 'CPU']) {
@@ -2356,7 +2844,17 @@ Output raw JSON only, no markdown fences.`;
             outputFaceBlendshapes: true,
             outputFacialTransformationMatrixes: true
           });
-          b.textContent = `✅ MediaPipe Live Ready (${delegate})`;
+          try {
+            state.livePoseLandmarker = await mp.PoseLandmarker.createFromOptions(vision, {
+              baseOptions: {
+                modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',
+                delegate
+              },
+              runningMode: 'VIDEO',
+              numPoses: 1
+            });
+          } catch {}
+          b.textContent = `✅ MediaPipe Face${state.livePoseLandmarker ? ' + Body' : ''} Ready (${delegate})`;
           return state.liveLandmarker;
         } catch {}
       }
@@ -2397,6 +2895,10 @@ Output raw JSON only, no markdown fences.`;
       state.mocapPoseScale = Number(e.target.value) / 100;
       document.getElementById('valPoseScale').textContent = `${e.target.value}%`;
       if (state.mocapData) applyMocapFrameAt(state.mocapTime);
+    });
+    document.getElementById('rngBodyScale').addEventListener('input', (e) => {
+      state.bodyMotionScale = Number(e.target.value) / 100;
+      document.getElementById('valBodyScale').textContent = `${e.target.value}%`;
     });
 
     document.getElementById('pickLiveVidBtn').addEventListener('click', () => document.getElementById('liveVidInput').click());
@@ -2499,9 +3001,9 @@ Output raw JSON only, no markdown fences.`;
       });
     });
 
-    // Face Shape, Lighting & Camera
-    document.querySelectorAll('[data-shape]').forEach(btn => {
-      btn.addEventListener('click', () => applyFaceShape(btn.dataset.shape));
+    // Avatar Switcher, Lighting & Camera
+    document.querySelectorAll('[data-avatar]').forEach(btn => {
+      btn.addEventListener('click', () => loadAvatar(btn.dataset.avatar));
     });
     document.querySelectorAll('[data-light]').forEach(btn => {
       btn.addEventListener('click', () => applyLightPreset(btn.dataset.light));
@@ -2556,6 +3058,11 @@ Output raw JSON only, no markdown fences.`;
     });
 
     // Checkboxes
+    document.getElementById('chkShowBody').addEventListener('change', (e) => {
+      state.showBody = e.target.checked;
+      updateBodyMaterials();
+      setCameraPreset(activeCamPreset);
+    });
     document.getElementById('chkAutoBlink').addEventListener('change', e => state.autoBlink = e.target.checked);
     document.getElementById('chkGazeCursor').addEventListener('change', e => state.gazeCursor = e.target.checked);
     document.getElementById('chkIdleSway').addEventListener('change', e => state.idleSway = e.target.checked);
@@ -2634,14 +3141,14 @@ Output raw JSON only, no markdown fences.`;
       a.click();
     });
 
-    // Initialize UI & Load 3D Head
+    // Initialize UI & Load 3D Child Avatar (Vivi VRM)
     buildEmotionGrid();
     buildMuscleSliders();
     renderSequencer();
     applyEmotionPreset('joy', {
-      interpretation: 'Loaded with a genuine Duchenne Smile (AU6 cheek raiser + AU12 lip corner puller). Try any preset or type a line above!'
+      interpretation: 'Loaded Vivi (CC0 Child Avatar with full rigged body & hair physics) in a cheerful Duchenne Smile! Click 🎬 Mimic Video to see full face + arm motion.'
     });
-    loadDefaultHead();
+    loadAvatar('vivi');
   </script>
 </body>
 </html>
