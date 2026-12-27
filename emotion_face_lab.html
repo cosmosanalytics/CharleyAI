@@ -885,8 +885,9 @@
         <!-- Stage Action Toolbar -->
         <div class="stage-toolbar">
           <div class="toolbar-group">
-            <button class="btn primary" id="speakBtn">🗣️ Speak &amp; Lip-Sync</button>
-            <button class="btn emerald" id="reelBtn">🎭 Emotion Morph Reel</button>
+            <button class="btn primary" id="mimicQuickBtn">🎬 Mimic Video (29.3s)</button>
+            <button class="btn emerald" id="speakBtn">🗣️ Speak &amp; Lip-Sync</button>
+            <button class="btn" id="reelBtn">🎭 Emotion Reel</button>
             <button class="btn" id="snapBtn">📸 Snapshot PNG</button>
           </div>
           <div class="toolbar-group">
@@ -915,9 +916,10 @@
       <!-- Right Control Panel -->
       <section class="panel-card">
         <div class="tabs">
-          <button class="tab-btn active" data-tab="director">🎭 Emotions &amp; AI Director</button>
-          <button class="tab-btn" data-tab="muscles">🎛️ 52 ARKit Muscles (FACS)</button>
-          <button class="tab-btn" data-tab="sequencer">🎬 Emotion Script Sequencer</button>
+          <button class="tab-btn active" data-tab="director">🎭 Emotions &amp; AI</button>
+          <button class="tab-btn" data-tab="mimic">🎥 Video / Webcam Mimic</button>
+          <button class="tab-btn" data-tab="muscles">🎛️ 52 Muscles</button>
+          <button class="tab-btn" data-tab="sequencer">🎬 Sequencer</button>
         </div>
 
         <!-- TAB 1: Emotions & AI Director -->
@@ -992,7 +994,64 @@
           </div>
         </div>
 
-        <!-- TAB 2: 52 ARKit Muscles (FACS) -->
+        <!-- TAB 2: VIDEO / WEBCAM MIMIC (BUILT-IN 29.3s MOCAP + LIVE MEDIAPIPE) -->
+        <div class="tab-pane" id="tab-mimic">
+          <div class="director-box">
+            <div class="section-title">
+              <span>🎬 Built-In Video Expression Mimic (Tracked 52 ARKit Mocap)</span>
+              <span id="mocapStatusBadge" style="color:var(--emerald);">Ready (29.3s · 147 frames)</span>
+            </div>
+            <div style="font-size:12px;color:var(--muted);">
+              Real MediaPipe FaceLandmarker 52-blendshape + 3D head-pose trajectory extracted from the reference face video (blinks, curious tilts, shy side glances, pouts, and beaming smiles).
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:7px;align-items:center;">
+              <button class="btn primary" id="mocapPlayBtn" type="button">▶ Play Video Mimic</button>
+              <button class="btn rose" id="mocapStopBtn" type="button">⏹ Stop</button>
+              <label style="font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
+                <input type="checkbox" id="mocapLoopChk" checked /> Loop
+              </label>
+              <span id="mocapTimeReadout" style="margin-left:auto;font-family:ui-monospace,monospace;font-size:12px;font-weight:800;color:var(--accent);">0.0s / 29.3s</span>
+            </div>
+            <input type="range" id="mocapScrub" min="0" max="29.3" step="0.05" value="0" />
+            <div class="slider-grid">
+              <div class="slider-item">
+                <div class="slider-head"><span>Expression Gain</span><span class="slider-val" id="valMocapGain">1.35×</span></div>
+                <input type="range" id="rngMocapGain" min="50" max="220" value="135" />
+              </div>
+              <div class="slider-item">
+                <div class="slider-head"><span>Head Pose Scale</span><span class="slider-val" id="valPoseScale">85%</span></div>
+                <input type="range" id="rngPoseScale" min="0" max="130" value="85" />
+              </div>
+            </div>
+            <div class="ai-result-card">
+              <div class="ai-result-row">
+                <span class="tag obj">LIVE TRACKED MUSCLES</span>
+                <span class="code-pills" id="mocapLiveTelemetry">Press ▶ Play Video Mimic to stream all 52 tracked ARKit muscles + 3D head pose.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="director-box">
+            <div class="section-title">
+              <span>🎥 Mimic ANY Local Video (.MP4) or Live Webcam</span>
+              <span id="mpLiveBadge" style="color:var(--purple);">MediaPipe WASM</span>
+            </div>
+            <div style="font-size:12px;color:var(--muted);">
+              Runs Google MediaPipe <code>FaceLandmarker</code> 100% locally in your browser to mirror any face video or live camera onto the 3D head in real time.
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:7px;">
+              <button class="btn emerald" id="pickLiveVidBtn" type="button">📂 Load Any Face Video (.MP4)</button>
+              <input type="file" id="liveVidInput" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;" />
+              <button class="btn" id="startWebcamBtn" type="button">📷 Start Webcam Mirror</button>
+              <button class="btn rose" id="stopLiveTrackBtn" type="button" style="display:none;">⏹ Stop Live Tracking</button>
+            </div>
+            <div id="liveVideoWrap" style="display:none;margin-top:6px;">
+              <video id="liveSourceVideo" playsinline muted controls style="width:100%;max-height:220px;border-radius:10px;background:#0f172a;object-fit:contain;"></video>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: 52 ARKit Muscles (FACS) -->
         <div class="tab-pane" id="tab-muscles">
           <div class="muscle-toolbar">
             <input type="search" id="muscleSearch" placeholder="Filter 52 blendshapes (e.g. smile, brow, AU12, jaw)…" />
@@ -1278,6 +1337,14 @@
       speakStart: 0,
       reelActive: false,
       seqActive: false,
+      mocapData: null,
+      mocapPlaying: false,
+      mocapTime: 0,
+      mocapGain: 1.35,
+      mocapPoseScale: 0.85,
+      liveTracking: false,
+      liveLandmarker: null,
+      liveStream: null,
       webllmEngine: null,
       webllmLoaded: false,
       morphMeshes: [],
@@ -1520,13 +1587,106 @@
     }
 
     const clock = new THREE.Clock();
+    // Canonical lookup from normalized MediaPipe name (e.g. mouthSmileLeft) -> ALL_KEYS entry (mouthSmile_L)
+    const NORM_TO_CANONICAL = new Map(ALL_KEYS.map(k => [normMorphName(k), k]));
+
+    function applyMocapFrameAt(timeSec) {
+      if (!state.mocapData || !state.mocapData.frames?.length) return;
+      const frames = state.mocapData.frames;
+      const fps = state.mocapData.fps || 5;
+      const idxFloat = Math.max(0, Math.min(frames.length - 1, timeSec * fps));
+      const i0 = Math.floor(idxFloat);
+      const i1 = Math.min(frames.length - 1, i0 + 1);
+      const frac = idxFloat - i0;
+      const f0 = frames[i0];
+      const f1 = frames[i1];
+
+      // Interpolate all 52 ARKit blendshapes smoothly between 5 FPS tracked keyframes
+      for (const k of ALL_KEYS) state.baseWeights[k] = 0;
+      const allMpKeys = new Set([...Object.keys(f0.bs || {}), ...Object.keys(f1.bs || {})]);
+      for (const mpK of allMpKeys) {
+        const canon = NORM_TO_CANONICAL.get(normMorphName(mpK));
+        if (!canon) continue;
+        const v0 = (f0.bs && f0.bs[mpK]) || 0;
+        const v1 = (f1.bs && f1.bs[mpK]) || 0;
+        const interp = v0 + (v1 - v0) * frac;
+        // Apply expression gain (keep blinks crisp without over-clipping)
+        const gain = canon.startsWith('eyeBlink') ? Math.max(1.0, state.mocapGain * 0.95) : state.mocapGain;
+        state.baseWeights[canon] = Math.max(0, Math.min(1, interp * gain));
+      }
+
+      // Interpolate 3D head pose smoothly
+      const p0 = f0.pose || { pitch: 0, yaw: 0, roll: 0 };
+      const p1 = f1.pose || { pitch: 0, yaw: 0, roll: 0 };
+      const sc = state.mocapPoseScale;
+      state.pose.pitch = (p0.pitch + (p1.pitch - p0.pitch) * frac) * sc;
+      state.pose.yaw = -(p0.yaw + (p1.yaw - p0.yaw) * frac) * sc;
+      state.pose.roll = -(p0.roll + (p1.roll - p0.roll) * frac) * sc;
+
+      // Update live UI readouts
+      const dur = state.mocapData.duration || 29.3;
+      document.getElementById('mocapScrub').value = timeSec.toFixed(2);
+      document.getElementById('mocapTimeReadout').textContent = `${timeSec.toFixed(1)}s / ${dur.toFixed(1)}s`;
+      document.getElementById('hudEmotionTitle').textContent = `🎬 Mimicking Video · ${timeSec.toFixed(1)}s`;
+      document.getElementById('hudFacsCodes').textContent = `Pitch ${state.pose.pitch.toFixed(0)}° · Yaw ${state.pose.yaw.toFixed(0)}° · Roll ${state.pose.roll.toFixed(0)}°`;
+      document.getElementById('mocapLiveTelemetry').textContent = formatActiveVector(state.baseWeights);
+    }
+
     function animate() {
       requestAnimationFrame(animate);
       const dt = Math.min(clock.getDelta(), 0.05);
       const now = performance.now();
       const t = now * 0.001;
 
-      const blinkW = computeBlinkWeight(now);
+      // Advance built-in 29.3s mocap playback if active
+      if (state.mocapPlaying && state.mocapData) {
+        state.mocapTime += dt;
+        const dur = state.mocapData.duration || 29.3;
+        if (state.mocapTime >= dur) {
+          if (document.getElementById('mocapLoopChk').checked) state.mocapTime = 0;
+          else {
+            state.mocapTime = dur;
+            state.mocapPlaying = false;
+            document.getElementById('mocapPlayBtn').textContent = '▶ Play Video Mimic';
+            document.getElementById('mimicQuickBtn').textContent = '🎬 Mimic Video (29.3s)';
+          }
+        }
+        applyMocapFrameAt(state.mocapTime);
+      }
+
+      // Advance live MediaPipe Video / Webcam frame tracking if active
+      if (state.liveTracking && state.liveLandmarker) {
+        const vid = document.getElementById('liveSourceVideo');
+        if (vid && vid.readyState >= 2 && !vid.paused && vid.videoWidth > 0) {
+          try {
+            const res = state.liveLandmarker.detectForVideo(vid, now);
+            if (res.faceBlendshapes?.length) {
+              for (const k of ALL_KEYS) state.baseWeights[k] = 0;
+              for (const c of res.faceBlendshapes[0].categories) {
+                const canon = NORM_TO_CANONICAL.get(normMorphName(c.categoryName));
+                if (canon) state.baseWeights[canon] = Math.min(1, c.score * state.mocapGain);
+              }
+              if (res.facialTransformationMatrixes?.length) {
+                const m = res.facialTransformationMatrixes[0].data;
+                const sy = Math.sqrt(m[0] * m[0] + m[4] * m[4]);
+                const rx = sy > 1e-6 ? Math.atan2(m[9], m[10]) : Math.atan2(-m[6], m[5]);
+                const ry = Math.atan2(-m[8], sy);
+                const rz = sy > 1e-6 ? Math.atan2(m[4], m[0]) : 0;
+                const sc = state.mocapPoseScale * (180 / Math.PI);
+                state.pose.pitch = rx * sc;
+                state.pose.yaw = -ry * sc;
+                state.pose.roll = -rz * sc;
+              }
+              document.getElementById('hudEmotionTitle').textContent = '🎥 Live Face Mirror Active';
+              document.getElementById('hudFacsCodes').textContent = `Pitch ${state.pose.pitch.toFixed(0)}° · Yaw ${state.pose.yaw.toFixed(0)}° · Roll ${state.pose.roll.toFixed(0)}°`;
+              document.getElementById('mocapLiveTelemetry').textContent = formatActiveVector(state.baseWeights);
+            }
+          } catch {}
+        }
+      }
+
+      const mocapActive = state.mocapPlaying || state.liveTracking;
+      const blinkW = mocapActive ? 0 : computeBlinkWeight(now);
 
       // Speaking lip-sync envelope
       let lipJaw = 0, lipFunnel = 0, lipPucker = 0, lipStretch = 0;
@@ -1539,9 +1699,9 @@
         lipStretch = Math.max(0, Math.sin(st * 0.85 + 2.2) * 0.18 * env);
       }
 
-      // Cursor gaze weights
+      // Cursor gaze weights (disabled while mimicking a video so tracked eye gaze stays true!)
       let gazeUp = 0, gazeDown = 0, gazeLeft = 0, gazeRight = 0;
-      if (state.gazeCursor) {
+      if (state.gazeCursor && !mocapActive) {
         gazeRight = Math.max(0, state.pointer.x) * 0.55;
         gazeLeft = Math.max(0, -state.pointer.x) * 0.55;
         gazeUp = Math.max(0, -state.pointer.y) * 0.42;
@@ -1549,12 +1709,13 @@
       }
 
       // Smoothly interpolate all 52 blendshapes
-      const alpha = 1 - Math.exp(-state.speed * dt);
+      const effSpeed = mocapActive ? Math.max(14, state.speed * 1.6) : state.speed;
+      const alpha = 1 - Math.exp(-effSpeed * dt);
       for (const k of ALL_KEYS) {
-        let target = (state.baseWeights[k] || 0) * state.intensity;
+        let target = (state.baseWeights[k] || 0) * (mocapActive ? 1.0 : state.intensity);
 
-        // Subtle organic asymmetry on paired R muscles when asymmetry > 0
-        if (state.asymmetry > 0 && k.endsWith('_R') && target > 0.05) {
+        // Subtle organic asymmetry on paired R muscles when asymmetry > 0 (skip during mocap since video already has real human asymmetry)
+        if (!mocapActive && state.asymmetry > 0 && k.endsWith('_R') && target > 0.05) {
           target *= (1 - state.asymmetry * 0.35);
         }
 
@@ -1586,18 +1747,18 @@
       }
 
       // Smooth head pose + idle breathing/sway + subtle gaze follow
-      const swayX = state.idleSway ? Math.sin(t * 1.15) * 0.022 : 0;
-      const swayY = state.idleSway ? Math.sin(t * 0.72) * 0.03 : 0;
-      const swayZ = state.idleSway ? Math.cos(t * 0.65) * 0.014 : 0;
+      const swayX = (state.idleSway && !mocapActive) ? Math.sin(t * 1.15) * 0.022 : 0;
+      const swayY = (state.idleSway && !mocapActive) ? Math.sin(t * 0.72) * 0.03 : 0;
+      const swayZ = (state.idleSway && !mocapActive) ? Math.cos(t * 0.65) * 0.014 : 0;
       const speakNod = state.speaking ? Math.sin(t * 5.2) * 0.032 : 0;
-      const gazeHeadY = state.gazeCursor ? state.pointer.x * 0.14 : 0;
-      const gazeHeadX = state.gazeCursor ? state.pointer.y * 0.09 : 0;
+      const gazeHeadY = (state.gazeCursor && !mocapActive) ? state.pointer.x * 0.14 : 0;
+      const gazeHeadX = (state.gazeCursor && !mocapActive) ? state.pointer.y * 0.09 : 0;
 
       const tgtRotX = THREE.MathUtils.degToRad(state.pose.pitch) + swayX + gazeHeadX + speakNod;
       const tgtRotY = THREE.MathUtils.degToRad(state.pose.yaw) + swayY + gazeHeadY;
       const tgtRotZ = THREE.MathUtils.degToRad(state.pose.roll) + swayZ;
 
-      const poseAlpha = 1 - Math.exp(-6.5 * dt);
+      const poseAlpha = 1 - Math.exp(-(mocapActive ? 10.5 : 6.5) * dt);
       pivotGroup.rotation.x += (tgtRotX - pivotGroup.rotation.x) * poseAlpha;
       pivotGroup.rotation.y += (tgtRotY - pivotGroup.rotation.y) * poseAlpha;
       pivotGroup.rotation.z += (tgtRotZ - pivotGroup.rotation.z) * poseAlpha;
@@ -2019,6 +2180,149 @@ Output raw JSON only, no markdown fences.`;
     }
 
     // =========================================================================
+    // 10B. BUILT-IN 29.3s VIDEO MOCAP LOADER + LIVE MEDIAPIPE VIDEO/WEBCAM
+    // =========================================================================
+    async function ensureBuiltInMocapLoaded() {
+      if (state.mocapData) return state.mocapData;
+      const badge = document.getElementById('mocapStatusBadge');
+      badge.textContent = '⏳ Loading mocap JSON…';
+      const r = await fetch('./assets/mocap/face_video_mocap.json', { cache: 'no-cache' });
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      state.mocapData = await r.json();
+      document.getElementById('mocapScrub').max = state.mocapData.duration || 29.3;
+      badge.textContent = `✅ Loaded (${state.mocapData.duration}s · ${state.mocapData.total_frames} frames)`;
+      return state.mocapData;
+    }
+
+    async function toggleMocapPlay(switchToTab = false) {
+      if (switchToTab) {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === 'mimic'));
+        document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === 'tab-mimic'));
+      }
+      stopLiveTracking();
+      if (state.mocapPlaying) {
+        state.mocapPlaying = false;
+        document.getElementById('mocapPlayBtn').textContent = '▶ Play Video Mimic';
+        document.getElementById('mimicQuickBtn').textContent = '🎬 Mimic Video (29.3s)';
+        return;
+      }
+      try {
+        await ensureBuiltInMocapLoaded();
+        if (state.mocapTime >= (state.mocapData.duration || 29.3)) state.mocapTime = 0;
+        state.reelActive = false;
+        state.seqActive = false;
+        state.mocapPlaying = true;
+        document.getElementById('mocapPlayBtn').textContent = '⏸ Pause Video Mimic';
+        document.getElementById('mimicQuickBtn').textContent = '⏸ Pause Video Mimic';
+      } catch (err) {
+        document.getElementById('mocapStatusBadge').textContent = `❌ ${err.message}`;
+      }
+    }
+
+    async function ensureLiveLandmarker() {
+      if (state.liveLandmarker) return state.liveLandmarker;
+      const b = document.getElementById('mpLiveBadge');
+      b.textContent = '⏳ Loading MediaPipe FaceLandmarker…';
+      const mp = await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
+      const vision = await mp.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+      for (const delegate of ['GPU', 'CPU']) {
+        try {
+          state.liveLandmarker = await mp.FaceLandmarker.createFromOptions(vision, {
+            baseOptions: {
+              modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task',
+              delegate
+            },
+            runningMode: 'VIDEO',
+            numFaces: 1,
+            outputFaceBlendshapes: true,
+            outputFacialTransformationMatrixes: true
+          });
+          b.textContent = `✅ MediaPipe Live Ready (${delegate})`;
+          return state.liveLandmarker;
+        } catch {}
+      }
+      throw new Error('Could not initialize MediaPipe FaceLandmarker.');
+    }
+
+    function stopLiveTracking() {
+      state.liveTracking = false;
+      const vid = document.getElementById('liveSourceVideo');
+      if (vid) { vid.pause(); vid.srcObject = null; }
+      if (state.liveStream) {
+        state.liveStream.getTracks().forEach(t => t.stop());
+        state.liveStream = null;
+      }
+      document.getElementById('stopLiveTrackBtn').style.display = 'none';
+    }
+
+    document.getElementById('mimicQuickBtn').addEventListener('click', () => toggleMocapPlay(true));
+    document.getElementById('mocapPlayBtn').addEventListener('click', () => toggleMocapPlay(false));
+    document.getElementById('mocapStopBtn').addEventListener('click', () => {
+      state.mocapPlaying = false;
+      state.mocapTime = 0;
+      document.getElementById('mocapPlayBtn').textContent = '▶ Play Video Mimic';
+      document.getElementById('mimicQuickBtn').textContent = '🎬 Mimic Video (29.3s)';
+      applyEmotionPreset('neutral');
+    });
+    document.getElementById('mocapScrub').addEventListener('input', async (e) => {
+      await ensureBuiltInMocapLoaded();
+      state.mocapTime = Number(e.target.value);
+      applyMocapFrameAt(state.mocapTime);
+    });
+    document.getElementById('rngMocapGain').addEventListener('input', (e) => {
+      state.mocapGain = Number(e.target.value) / 100;
+      document.getElementById('valMocapGain').textContent = `${state.mocapGain.toFixed(2)}×`;
+      if (state.mocapData) applyMocapFrameAt(state.mocapTime);
+    });
+    document.getElementById('rngPoseScale').addEventListener('input', (e) => {
+      state.mocapPoseScale = Number(e.target.value) / 100;
+      document.getElementById('valPoseScale').textContent = `${e.target.value}%`;
+      if (state.mocapData) applyMocapFrameAt(state.mocapTime);
+    });
+
+    document.getElementById('pickLiveVidBtn').addEventListener('click', () => document.getElementById('liveVidInput').click());
+    document.getElementById('liveVidInput').addEventListener('change', async (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      state.mocapPlaying = false;
+      stopLiveTracking();
+      try {
+        await ensureLiveLandmarker();
+        const vid = document.getElementById('liveSourceVideo');
+        vid.src = URL.createObjectURL(f);
+        vid.loop = true;
+        document.getElementById('liveVideoWrap').style.display = 'block';
+        document.getElementById('stopLiveTrackBtn').style.display = 'inline-flex';
+        await vid.play();
+        state.liveTracking = true;
+      } catch (err) {
+        document.getElementById('mpLiveBadge').textContent = `❌ ${err.message}`;
+      }
+      e.target.value = '';
+    });
+
+    document.getElementById('startWebcamBtn').addEventListener('click', async () => {
+      state.mocapPlaying = false;
+      stopLiveTracking();
+      try {
+        await ensureLiveLandmarker();
+        state.liveStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: 640, height: 480 } });
+        const vid = document.getElementById('liveSourceVideo');
+        vid.srcObject = state.liveStream;
+        document.getElementById('liveVideoWrap').style.display = 'block';
+        document.getElementById('stopLiveTrackBtn').style.display = 'inline-flex';
+        await vid.play();
+        state.liveTracking = true;
+      } catch (err) {
+        document.getElementById('mpLiveBadge').textContent = `❌ Camera error: ${err.message}`;
+      }
+    });
+    document.getElementById('stopLiveTrackBtn').addEventListener('click', stopLiveTracking);
+
+    // Preload built-in 29.3s mocap JSON quietly on startup
+    ensureBuiltInMocapLoaded().catch(() => {});
+
+    // =========================================================================
     // 11. EVENT WIRING
     // =========================================================================
     document.getElementById('themeBtn').addEventListener('click', () => {
@@ -2102,6 +2406,10 @@ Output raw JSON only, no markdown fences.`;
     document.getElementById('resetFaceBtn').addEventListener('click', () => {
       state.reelActive = false;
       state.seqActive = false;
+      state.mocapPlaying = false;
+      stopLiveTracking();
+      document.getElementById('mocapPlayBtn').textContent = '▶ Play Video Mimic';
+      document.getElementById('mimicQuickBtn').textContent = '🎬 Mimic Video (29.3s)';
       stopSpeaking();
       state.intensity = 1.0;
       document.getElementById('rngIntensity').value = 100;
