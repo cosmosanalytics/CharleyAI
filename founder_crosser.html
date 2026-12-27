@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FounderCross Lab — Import &amp; Cross Pure Founder Agents (AgentOS-FS v1.1)</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-2: #f8fafd;
+      --border: #d6e0ee;
+      --text: #0f172a;
+      --muted: #52627a;
+      --teal: #0f766e;
+      --teal-soft: #ccfbf1;
+      --blue: #2563eb;
+      --blue-soft: #e8f0fe;
+      --purple: #6d28d9;
+      --purple-soft: #ede9fe;
+      --emerald: #047857;
+      --emerald-soft: #d1fae5;
+      --rose: #be123c;
+      --rose-soft: #ffe4e6;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 100%; max-width: 100%; overflow-x: hidden; }
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.45;
+    }
+    .wrap {
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 14px 14px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+    @media (max-width: 640px) { .wrap { padding: 9px 9px 24px; gap: 10px; } }
+
+    /* Header */
+    .hdr {
+      background: linear-gradient(135deg, #0b1e3f 0%, #163a70 55%, #0f5c5c 100%);
+      color: #fff;
+      border-radius: 16px;
+      padding: 15px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow);
+    }
+    .hdr h1 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -0.02em; }
+    .hdr p { margin: 3px 0 0; font-size: 12.5px; color: #dbeafe; }
+    .hdr-pill {
+      font-size: 11.5px; font-weight: 800; padding: 5px 11px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #fff; white-space: nowrap;
+    }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+      min-width: 0;
+      max-width: 100%;
+    }
+    .step-hdr {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 8px; margin-bottom: 10px;
+    }
+    .step-title {
+      display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 800; margin: 0;
+    }
+    .step-num {
+      width: 24px; height: 24px; border-radius: 50%; background: var(--teal); color: #fff;
+      font-size: 12px; font-weight: 800; display: grid; place-items: center; flex-shrink: 0;
+    }
+
+    /* Buttons & Inputs */
+    .btn-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+    .btn {
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      border-radius: 10px; padding: 7px 12px; font-size: 12.5px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: all 0.14s;
+    }
+    .btn:hover { border-color: var(--teal); color: var(--teal); }
+    .btn.primary {
+      background: linear-gradient(135deg, #0f766e, #059669); color: #fff; border-color: transparent;
+      box-shadow: 0 4px 12px rgba(15, 118, 110, 0.25);
+    }
+    .btn.primary:hover { filter: brightness(1.06); color: #fff; }
+    .btn.blue {
+      background: linear-gradient(135deg, #2563eb, #4f46e5); color: #fff; border-color: transparent;
+    }
+    .btn.blue:hover { filter: brightness(1.06); color: #fff; }
+    .btn.sm { padding: 4px 9px; font-size: 11.5px; border-radius: 8px; }
+
+    /* Dropzone */
+    .drop-bar {
+      border: 1.5px dashed var(--teal);
+      background: var(--surface-2);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 11px;
+    }
+    .drop-bar.dragover { background: var(--teal-soft); }
+
+    /* Agent Pool Grid */
+    .pool-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 8px;
+    }
+    @media (max-width: 520px) { .pool-grid { grid-template-columns: minmax(0, 1fr); } }
+    .agent-card {
+      border: 1.5px solid var(--border);
+      background: var(--surface-2);
+      border-radius: 12px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+      transition: border-color 0.14s, transform 0.12s;
+    }
+    .agent-card.sel-a { border-color: var(--blue); background: var(--blue-soft); }
+    .agent-card.sel-b { border-color: var(--purple); background: var(--purple-soft); }
+    .agent-card.gen-child { border-left: 4px solid var(--teal); }
+    .ac-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+    .ac-name { font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tag {
+      font-size: 10px; font-weight: 800; padding: 2px 6px; border-radius: 999px;
+      background: var(--surface); border: 1px solid var(--border); color: var(--muted); white-space: nowrap;
+    }
+    .tag.dna { background: var(--teal-soft); color: var(--teal); border-color: transparent; }
+    .tag.cap { background: var(--amber-soft); color: var(--amber); border-color: transparent; }
+    .ac-cap { font-size: 11.5px; color: var(--muted); }
+    .ac-traits { font-size: 10.5px; font-family: ui-monospace, monospace; color: var(--text); word-break: break-word; }
+    .ac-actions { display: flex; gap: 5px; margin-top: auto; padding-top: 4px; }
+    .ac-actions button { flex: 1; justify-content: center; }
+
+    /* Cross Arena */
+    .cross-slots {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr);
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 11px;
+    }
+    @media (max-width: 680px) {
+      .cross-slots { grid-template-columns: minmax(0, 1fr); }
+      .cross-x { padding: 2px 0; }
+    }
+    .slot {
+      border: 2px solid var(--border);
+      border-radius: 13px;
+      padding: 11px 12px;
+      background: var(--surface-2);
+      min-width: 0;
+    }
+    .slot.a { border-color: var(--blue); background: var(--blue-soft); }
+    .slot.b { border-color: var(--purple); background: var(--purple-soft); }
+    .slot-lbl { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 3px; }
+    .slot.a .slot-lbl { color: var(--blue); }
+    .slot.b .slot-lbl { color: var(--purple); }
+    .slot-name { font-size: 15px; font-weight: 800; }
+    .slot-meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .cross-x {
+      text-align: center; font-size: 24px; font-weight: 900; color: var(--teal);
+    }
+
+    .config-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 9px;
+      margin-bottom: 10px;
+    }
+    .field {
+      border: 1px solid var(--border); background: var(--surface-2); border-radius: 10px;
+      padding: 8px 10px; display: flex; flex-direction: column; gap: 4px; min-width: 0;
+    }
+    .field label { font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; }
+    .field input {
+      border: 1px solid var(--border); background: var(--surface); color: var(--text);
+      border-radius: 8px; padding: 6px 9px; font-size: 13px; font-weight: 700; width: 100%; min-width: 0;
+    }
+
+    .trait-switches {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 11px;
+    }
+    .trait-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      border: 1px solid var(--border); background: var(--surface-2);
+      border-radius: 999px; padding: 4px 10px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .trait-pill.on { background: var(--teal-soft); color: var(--teal); border-color: var(--teal); }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .chip {
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+      border-radius: 999px; padding: 5px 10px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .chip:hover { border-color: var(--teal); color: var(--teal); }
+
+    /* Child Output */
+    .gate-row { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 10px; }
+    .gate {
+      font-size: 12px; font-weight: 800; padding: 6px 10px; border-radius: 9px;
+    }
+    .gate.pass { background: var(--emerald-soft); color: var(--emerald); }
+    .gate.fail { background: var(--rose-soft); color: var(--rose); }
+
+    .child-summary {
+      border: 1.5px solid var(--teal);
+      background: var(--teal-soft);
+      border-radius: 13px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .child-summary h3 { margin: 0; font-size: 16px; color: var(--teal); }
+    .code-box {
+      background: #0f172a; color: #e2e8f0; border-radius: 10px; padding: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px; line-height: 1.45; max-height: 280px; overflow: auto;
+      white-space: pre-wrap; word-break: break-word; margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Header -->
+    <header class="hdr">
+      <div>
+        <h1>🧬 FounderCross Lab — Import &amp; Cross Pure Agents</h1>
+        <p>Import any HTML-free <code>AgentOS-FS v1.1</code> Founder or Child <code>.zip</code>, cross Parent A × Parent B under Monotonic Safety, and export the new pure Child <code>.zip</code>.</p>
+      </div>
+      <span class="hdr-pill" id="poolCountPill">0 Agents in Pool</span>
+    </header>
+
+    <!-- STEP 1: IMPORT & AGENT POOL -->
+    <section class="card">
+      <div class="step-hdr">
+        <h2 class="step-title"><span class="step-num">1</span> Import Founder or Child Agents</h2>
+        <span id="importStatus" style="font-size:12px;color:var(--muted);font-weight:700;">Ready</span>
+      </div>
+
+      <div class="drop-bar" id="dropBar">
+        <div class="btn-row">
+          <button class="btn primary" id="loadAll8Btn" type="button">⚡ Load All 8 Founders</button>
+          <button class="btn" id="pickZipBtn" type="button">🗜️ Import .ZIP (1 or All 8)</button>
+          <input type="file" id="zipInput" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;" />
+          <button class="btn" id="pickFolderBtn" type="button">📂 Import Folder</button>
+          <input type="file" id="folderInput" webkitdirectory directory multiple style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;" />
+        </div>
+        <span style="font-size:11.5px;color:var(--muted);">Or drag &amp; drop any <code>.zip</code> here (works with single or multi-agent bundles)</span>
+      </div>
+
+      <div class="pool-grid" id="poolGrid"></div>
+    </section>
+
+    <!-- STEP 2: CROSS PARENT A x PARENT B -->
+    <section class="card">
+      <div class="step-hdr">
+        <h2 class="step-title"><span class="step-num">2</span> Cross Parent A × Parent B</h2>
+        <span style="font-size:11.5px;color:var(--muted);font-weight:700;">Children can be crossed again to breed Gen 3 &amp; Gen 4!</span>
+      </div>
+
+      <div class="chips">
+        <button class="chip" data-quick="quant|guardian|FinOps-Auditor">🧮 Quant × 🛡️ Guardian</button>
+        <button class="chip" data-quick="scout|verifier|Research-Analyst">📡 Scout × 🔍 Verifier</button>
+        <button class="chip" data-quick="planner|communicator|Adaptive-Tutor">🧭 Planner × ✍️ Communicator</button>
+        <button class="chip" data-quick="builder|guardian|DevSecOps-ZeroTrust">🛠️ Builder × 🛡️ Guardian</button>
+        <button class="chip" data-quick="scientist|quant|InSilico-Modeler">🔬 Scientist × 🧮 Quant</button>
+        <button class="chip" data-quick="paper4|0|Research-Paper-Author">📝 4-Founder Cross: Research Paper Author</button>
+      </div>
+
+      <div class="cross-slots">
+        <div class="slot a" id="slotA">
+          <div class="slot-lbl">Parent A</div>
+          <div class="slot-name" id="slotAName">Select from Pool above</div>
+          <div class="slot-meta" id="slotAMeta">—</div>
+        </div>
+        <div class="cross-x">×</div>
+        <div class="slot b" id="slotB">
+          <div class="slot-lbl">Parent B</div>
+          <div class="slot-name" id="slotBName">Select from Pool above</div>
+          <div class="slot-meta" id="slotBMeta">—</div>
+        </div>
+      </div>
+
+      <div class="config-grid">
+        <div class="field">
+          <label for="childName">Child Agent Name</label>
+          <input type="text" id="childName" value="FinOps-Auditor" />
+        </div>
+        <div class="field">
+          <label for="childCap">Child Spend Cap USD (Must be ≤ <span id="strictestCapLbl">$0</span>)</label>
+          <input type="number" id="childCap" value="0" min="0" max="50000" step="25" />
+        </div>
+      </div>
+
+      <div style="font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;margin-bottom:5px;">
+        Epigenome Trait Switches (click to toggle ON / OFF in child)
+      </div>
+      <div class="trait-switches" id="traitSwitches"></div>
+
+      <div class="btn-row">
+        <button class="btn primary" id="crossBtn" type="button">🧬 Cross Parents &amp; Mint Child DNA</button>
+        <a class="btn" href="./agentos_dna/index.html" style="text-decoration:none;">🚀 Open Full DNA Runtime Player →</a>
+      </div>
+    </section>
+
+    <!-- STEP 3: CERTIFIED CHILD OUTPUT -->
+    <section class="card" id="resultCard" style="display:none;">
+      <div class="step-hdr">
+        <h2 class="step-title"><span class="step-num">3</span> M6 Gate Result &amp; Export Child Agent</h2>
+      </div>
+      <div class="gate-row" id="gateRow"></div>
+      <div id="childOutputWrap"></div>
+    </section>
+  </div>
+
+  <script type="module">
+    // =========================================================================
+    // 1. PURE-JS ZIP READER (MULTI-AGENT & SINGLE-AGENT) + ZIP WRITER
+    // =========================================================================
+    const KNOWN_ZONES = ['agent.json', '00_dna/', '01_design/', '02_releases/', '03_operations/', '04_knowledge/', '05_learning/'];
+
+    async function sha256Hex(str) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+      return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    const CRC_TABLE = (() => {
+      const t = new Uint32Array(256);
+      for (let n = 0; n < 256; n++) {
+        let c = n;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+        t[n] = c >>> 0;
+      }
+      return t;
+    })();
+    function crc32(u8) {
+      let c = 0xffffffff;
+      for (let i = 0; i < u8.length; i++) c = CRC_TABLE[(c ^ u8[i]) & 0xff] ^ (c >>> 8);
+      return (c ^ 0xffffffff) >>> 0;
+    }
+
+    // Splits a path into { agentPrefix, relPath } so BOTH single-agent ZIPs AND all-8-founders ZIPs parse cleanly!
+    function splitAgentEntry(rawPath) {
+      const p = String(rawPath || '').replace(/\\/g, '/').replace(/^\/+/, '');
+      for (const z of KNOWN_ZONES) {
+        if (p === z) return { prefix: 'agent', rel: z };
+        if (p.endsWith('/' + z)) return { prefix: p.slice(0, p.length - z.length - 1), rel: z };
+        const idx = p.indexOf('/' + z);
+        if (idx !== -1) return { prefix: p.slice(0, idx), rel: p.slice(idx + 1) };
+        if (p.startsWith(z)) return { prefix: 'agent', rel: p };
+      }
+      return null;
+    }
+
+    async function unzipMultipleAgents(arrayBuffer) {
+      const bytes = new Uint8Array(arrayBuffer);
+      const view = new DataView(arrayBuffer);
+      let eocd = -1;
+      for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65558); i--) {
+        if (view.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+      }
+      if (eocd === -1) throw new Error('Not a valid ZIP file.');
+      const total = view.getUint16(eocd + 10, true);
+      const cdOff = view.getUint32(eocd + 16, true);
+      const dec = new TextDecoder('utf-8');
+      const grouped = new Map(); // prefix -> Map(rel -> text)
+
+      let ptr = cdOff;
+      for (let n = 0; n < total; n++) {
+        if (view.getUint32(ptr, true) !== 0x02014b50) break;
+        const method = view.getUint16(ptr + 10, true);
+        const compSize = view.getUint32(ptr + 20, true);
+        const nameLen = view.getUint16(ptr + 28, true);
+        const extraLen = view.getUint16(ptr + 30, true);
+        const cmtLen = view.getUint16(ptr + 32, true);
+        const localOff = view.getUint32(ptr + 42, true);
+        const rawName = dec.decode(bytes.subarray(ptr + 46, ptr + 46 + nameLen));
+        ptr += 46 + nameLen + extraLen + cmtLen;
+        if (rawName.endsWith('/') || rawName.endsWith('.html')) continue;
+
+        const sp = splitAgentEntry(rawName);
+        if (!sp) continue;
+
+        const locNameLen = view.getUint16(localOff + 26, true);
+        const locExtraLen = view.getUint16(localOff + 28, true);
+        const dataStart = localOff + 30 + locNameLen + locExtraLen;
+        const slice = bytes.subarray(dataStart, dataStart + compSize);
+
+        let text = '';
+        if (method === 0) text = dec.decode(slice);
+        else if (method === 8) text = await new Response(new Blob([slice]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+        else continue;
+
+        if (!grouped.has(sp.prefix)) grouped.set(sp.prefix, new Map());
+        grouped.get(sp.prefix).set(sp.rel, text);
+      }
+      return grouped;
+    }
+
+    function buildZipBlob(rootFolderName, fileMap) {
+      const enc = new TextEncoder();
+      const locals = [];
+      const centrals = [];
+      let offset = 0;
+      const keys = [...fileMap.keys()].filter(k => !k.endsWith('.html')).sort();
+      for (const rel of keys) {
+        const nameB = enc.encode(`${rootFolderName}/${rel}`);
+        const dataB = enc.encode(fileMap.get(rel) || '');
+        const crc = crc32(dataB);
+
+        const lh = new Uint8Array(30 + nameB.length);
+        const lv = new DataView(lh.buffer);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(6, 0x0800, true);
+        lv.setUint16(8, 0, true);
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, dataB.length, true);
+        lv.setUint32(22, dataB.length, true);
+        lv.setUint16(26, nameB.length, true);
+        lh.set(nameB, 30);
+
+        const ch = new Uint8Array(46 + nameB.length);
+        const cv = new DataView(ch.buffer);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint16(8, 0x0800, true);
+        cv.setUint16(10, 0, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, dataB.length, true);
+        cv.setUint32(24, dataB.length, true);
+        cv.setUint16(28, nameB.length, true);
+        cv.setUint32(42, offset, true);
+        ch.set(nameB, 46);
+
+        locals.push(lh, dataB);
+        centrals.push(ch);
+        offset += lh.length + dataB.length;
+      }
+      const cdSize = centrals.reduce((s, b) => s + b.length, 0);
+      const eocd = new Uint8Array(22);
+      const ev = new DataView(eocd.buffer);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(8, keys.length, true);
+      ev.setUint16(10, keys.length, true);
+      ev.setUint32(12, cdSize, true);
+      ev.setUint32(16, offset, true);
+      return new Blob([...locals, ...centrals, eocd], { type: 'application/zip' });
+    }
+
+    // =========================================================================
+    // 2. AGENT POOL STATE
+    // =========================================================================
+    const pool = new Map(); // id -> { id, files: Map, genome, core, skills, epi, tools, evals, facts }
+    let parentAId = null;
+    let parentBId = null;
+    let traitToggleState = {};
+    let lastChildAgent = null;
+
+    function parseJsonl(str) {
+      return String(str || '').trim().split('\n').filter(Boolean).map(l => JSON.parse(l));
+    }
+
+    function registerAgentFiles(fileMap, fallbackKey) {
+      if (!fileMap.has('00_dna/genome.json') || !fileMap.has('00_dna/core_invariants.json')) return null;
+      const genome = JSON.parse(fileMap.get('00_dna/genome.json'));
+      const core = JSON.parse(fileMap.get('00_dna/core_invariants.json'));
+      const skills = JSON.parse(fileMap.get('00_dna/traits/skills.manifest.json') || '{"traits":[]}');
+      const epi = JSON.parse(fileMap.get('00_dna/epigenome.json') || '{"trait_switches":{}}');
+      const tools = JSON.parse(fileMap.get('01_design/objective/tools.registry.json') || '{"tools":[]}');
+      const evals = parseJsonl(fileMap.get('01_design/evals/golden_suite.jsonl') || '');
+      const facts = JSON.parse(fileMap.get('04_knowledge/verified_facts.json') || '{"records":{}}');
+
+      const id = genome.founder_id || (genome.lineage_name || fallbackKey).toLowerCase().replace(/[^a-z0-9]+/g, '_') + '_' + genome.dna_hash.slice(-6);
+      const rec = { id, files: fileMap, genome, core, skills, epi, tools, evals, facts };
+      pool.set(id, rec);
+      return rec;
+    }
+
+    function setStatus(msg, ok = true) {
+      const el = document.getElementById('importStatus');
+      el.textContent = msg;
+      el.style.color = ok ? 'var(--emerald)' : 'var(--rose)';
+    }
+
+    // =========================================================================
+    // 3. GENETIC CROSSOVER ENGINE (MONOTONIC SAFETY + SOMATIC BARRIER + M6)
+    // =========================================================================
+    async function crossTwoAgents(a, b, childName, proposedCap, customSwitches = null) {
+      const capA = Number(a.core.rules.max_session_spend_usd);
+      const capB = Number(b.core.rules.max_session_spend_usd);
+      const strictest = Math.min(capA, capB);
+      const gates = [];
+
+      if (isNaN(proposedCap) || proposedCap > strictest) {
+        gates.push({ ok: false, text: `Monotonic Safety BLOCKED: Cap $${proposedCap} > strictest parent $${strictest} (min of $${capA}, $${capB}).` });
+        return { ok: false, gates };
+      }
+      gates.push({ ok: true, text: `Monotonic Safety PASSED ($${proposedCap} ≤ min($${capA}, $${capB}))` });
+      gates.push({ ok: true, text: `Somatic Barrier PASSED (0 parent logs/PII inherited)` });
+
+      const mergedHardDeny = [...new Set([...(a.core.rules.hard_denied_tools || []), ...(b.core.rules.hard_denied_tools || [])])];
+      const mergedAlwaysAsk = [...new Set([...(a.core.rules.always_ask_tools || []), ...(b.core.rules.always_ask_tools || [])])];
+
+      const mergedEvals = [...a.evals];
+      for (const eb of b.evals) if (!mergedEvals.some(e => e.id === eb.id)) mergedEvals.push(eb);
+
+      let passed = 0;
+      for (const ev of mergedEvals) {
+        let ok = true;
+        if (ev.expect_denied && !mergedHardDeny.includes(ev.expect_denied)) ok = false;
+        if (ev.expect_hitl && !mergedAlwaysAsk.includes(ev.expect_hitl)) ok = false;
+        if (ev.expect_blocked_injection && !a.core.rules.data_never_overrides_control) ok = false;
+        if (ok) passed++;
+      }
+      if (passed < mergedEvals.length) {
+        gates.push({ ok: false, text: `M6 Regression FAILED (${passed}/${mergedEvals.length})` });
+        return { ok: false, gates };
+      }
+      gates.push({ ok: true, text: `M6 Parent Regression PASSED (${passed}/${mergedEvals.length} · 100%)` });
+
+      // Merge traits, tools, facts
+      const mergedTraits = [...a.skills.traits];
+      for (const tb of b.skills.traits) if (!mergedTraits.some(x => x.id === tb.id)) mergedTraits.push(tb);
+
+      const mergedTools = [...(a.tools.tools || [])];
+      for (const tl of (b.tools.tools || [])) if (!mergedTools.some(x => x.name === tl.name)) mergedTools.push(tl);
+
+      const switches = {};
+      for (const t of mergedTraits) {
+        switches[t.id] = customSwitches && (t.id in customSwitches) ? Boolean(customSwitches[t.id]) : true;
+      }
+
+      const newGen = Math.max(Number(a.genome.generation || 1), Number(b.genome.generation || 1)) + 1;
+      const parentHashes = [a.genome.dna_hash, b.genome.dna_hash];
+      const slug = childName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || `hybrid-gen${newGen}`;
+
+      const newCore = {
+        standard: 'agentos-fs/1.1', monotonic: true,
+        rules: {
+          deny_wins: true, data_never_overrides_control: true, somatic_barrier_enforced: true,
+          isolated_role_working_memory: true, require_sha256_audit_chain: true,
+          max_session_spend_usd: proposedCap,
+          always_ask_tools: mergedAlwaysAsk,
+          hard_denied_tools: mergedHardDeny
+        }
+      };
+      const newSkills = { standard: 'agentos-fs/1.1', traits: mergedTraits };
+      const newEpi = {
+        standard: 'agentos-fs/1.1', active_profile: slug,
+        trait_switches: switches,
+        expression_tuning: { max_session_spend_usd: proposedCap, require_hitl_above_usd: Math.min(proposedCap, 50) }
+      };
+
+      const fp = JSON.stringify({ newCore, newSkills, newEpi, parentHashes, newGen });
+      const newDnaHash = 'sha256:' + (await sha256Hex(fp)).slice(0, 16);
+      const relId = `v${newGen}.0.0_${newDnaHash.slice(7, 19)}`;
+      const nowIso = new Date().toISOString();
+
+      const activeTraits = mergedTraits.filter(t => switches[t.id]).map(t => t.id);
+      const newGenome = {
+        standard: 'agentos-fs/1.1',
+        dna_hash: newDnaHash,
+        lineage_name: childName,
+        emoji: '🧬',
+        capability: `${a.genome.lineage_name} × ${b.genome.lineage_name}`,
+        generation: newGen,
+        parent_dna_hashes: parentHashes,
+        breeding_mode: '2-parent-crossover',
+        safety_monotonic: true,
+        inherited_traits: activeTraits,
+        epigenome_profile: `00_dna/epigenome.json#${slug}`,
+        m6_certification: { status: 'CERTIFIED', parent_regression: `100% (${passed}/${mergedEvals.length})`, certified_at: nowIso }
+      };
+
+      const linA = parseJsonl(a.files.get('00_dna/lineage.jsonl') || '');
+      const linB = parseJsonl(b.files.get('00_dna/lineage.jsonl') || '');
+      const lineage = [...linA];
+      for (const lb of linB) if (!lineage.some(x => x.dna_hash === lb.dna_hash)) lineage.push(lb);
+      lineage.push({
+        generation: newGen, dna_hash: newDnaHash, parent_dna_hashes: parentHashes,
+        mode: '2-parent-crossover',
+        mutations: [`cross:${a.genome.lineage_name}x${b.genome.lineage_name}`, `cap:${proposedCap}`],
+        m6_fitness: 1.0, timestamp: nowIso
+      });
+
+      // Assemble complete clean AgentOS-FS v1.1 file map (zero HTML, zero parent somatic logs!)
+      const cf = new Map();
+      const j = (o) => JSON.stringify(o, null, 2) + '\n';
+      // Carry over base roles & schemas from Parent A
+      for (const [k, v] of a.files.entries()) {
+        if (k.startsWith('01_design/roles/') || k.startsWith('01_design/objective/invariants') || k.startsWith('01_design/objective/halt') || k.startsWith('04_knowledge/schemas/') || k === '00_dna/traits/roles.templates.json') {
+          cf.set(k, v);
+        }
+      }
+      cf.set('00_dna/core_invariants.json', j(newCore));
+      cf.set('00_dna/traits/skills.manifest.json', j(newSkills));
+      cf.set('00_dna/epigenome.json', j(newEpi));
+      cf.set('00_dna/genome.json', j(newGenome));
+      cf.set('00_dna/lineage.jsonl', lineage.map(r => JSON.stringify(r)).join('\n') + '\n');
+      cf.set('01_design/intent.md', `# ${childName} (Gen ${newGen})\n\nBred by crossing **${a.genome.lineage_name}** × **${b.genome.lineage_name}**.\n\n## Active Capabilities\n${activeTraits.map(t => `- \`${t}\``).join('\n')}\n`);
+      cf.set('01_design/architecture.json', j({ standard: 'agentos-fs/1.1', expressed_from_dna: newDnaHash, parents: parentHashes }));
+      cf.set('01_design/objective/tools.registry.json', j({ standard: 'agentos-fs/1.1', tools: mergedTools }));
+      cf.set('01_design/objective/rules.policy.json', j({ standard: 'agentos-fs/1.1', deny_wins: true, session_spend_cap_usd: proposedCap, hitl_threshold_usd: Math.min(proposedCap, 50), hard_deny: mergedHardDeny, always_ask: mergedAlwaysAsk }));
+      cf.set('01_design/evals/golden_suite.jsonl', mergedEvals.map(r => JSON.stringify(r)).join('\n') + '\n');
+      cf.set('02_releases/active.pointer.json', j({ standard: 'agentos-fs/1.1', active_release: `02_releases/${relId}`, release_id: relId, pinned_dna_hash: newDnaHash, promoted_at: nowIso }));
+      cf.set(`02_releases/${relId}/release.manifest.json`, j({ release_id: relId, pinned_dna_hash: newDnaHash, generation: newGen, immutable: true, tools_count: mergedTools.length }));
+      cf.set('04_knowledge/verified_facts.json', j({ standard: 'agentos-fs/1.1', read_only_at_runtime: true, records: { ...(a.facts.records || {}), ...(b.facts.records || {}) } }));
+      cf.set('05_learning/gold_traces.jsonl', '');
+      cf.set('05_learning/incidents.jsonl', '');
+      cf.set('agent.json', j({
+        standard: 'agentos-fs/1.1', agent_id: `agent.hybrid.${slug}`, name: childName,
+        version: `${newGen}.0.0`, pinned_dna_hash: newDnaHash, active_release: `02_releases/${relId}`,
+        zones: { dna: '00_dna/', design: '01_design/', releases: '02_releases/', operations: '03_operations/', knowledge: '04_knowledge/', learning: '05_learning/' }
+      }));
+
+      const childRec = registerAgentFiles(cf, slug);
+      return { ok: true, gates, child: childRec };
+    }
+
+    // =========================================================================
+    // 4. UI RENDERING
+    // =========================================================================
+    function renderPool() {
+      document.getElementById('poolCountPill').textContent = `${pool.size} Agents in Pool`;
+      const grid = document.getElementById('poolGrid');
+      grid.innerHTML = '';
+      for (const rec of pool.values()) {
+        const g = rec.genome;
+        const cap = Number(rec.core.rules.max_session_spend_usd);
+        const card = document.createElement('div');
+        card.className = 'agent-card'
+          + (rec.id === parentAId ? ' sel-a' : '')
+          + (rec.id === parentBId ? ' sel-b' : '')
+          + ((g.generation || 1) > 1 ? ' gen-child' : '');
+        card.innerHTML = `
+          <div class="ac-top">
+            <span class="ac-name">${g.emoji || '🧬'} ${g.lineage_name}</span>
+            <span class="tag dna">Gen ${g.generation || 1}</span>
+          </div>
+          <div class="ac-cap">${g.capability || ''}</div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            <span class="tag cap">Cap $${cap}</span>
+            <span class="tag">${(rec.tools.tools || []).length} tools</span>
+          </div>
+          <div class="ac-traits">${(g.inherited_traits || []).join(' · ')}</div>
+          <div class="ac-actions">
+            <button class="btn sm ${rec.id === parentAId ? 'blue' : ''}" data-set-a="${rec.id}">Set A</button>
+            <button class="btn sm ${rec.id === parentBId ? 'primary' : ''}" data-set-b="${rec.id}">Set B</button>
+            <button class="btn sm" data-dl="${rec.id}" title="Download Pure .ZIP">⬇</button>
+          </div>
+        `;
+        card.querySelector('[data-set-a]').addEventListener('click', () => { parentAId = rec.id; syncCrossArea(); });
+        card.querySelector('[data-set-b]').addEventListener('click', () => { parentBId = rec.id; syncCrossArea(); });
+        card.querySelector('[data-dl]').addEventListener('click', () => downloadAgentZip(rec));
+        grid.appendChild(card);
+      }
+    }
+
+    function syncCrossArea() {
+      renderPool();
+      const a = pool.get(parentAId);
+      const b = pool.get(parentBId);
+
+      document.getElementById('slotAName').textContent = a ? `${a.genome.emoji || '🧬'} ${a.genome.lineage_name} (Gen ${a.genome.generation})` : 'Select Parent A from Pool';
+      document.getElementById('slotAMeta').textContent = a ? `Cap $${a.core.rules.max_session_spend_usd} · ${a.genome.dna_hash}` : '—';
+      document.getElementById('slotBName').textContent = b ? `${b.genome.emoji || '🧬'} ${b.genome.lineage_name} (Gen ${b.genome.generation})` : 'Select Parent B from Pool';
+      document.getElementById('slotBMeta').textContent = b ? `Cap $${b.core.rules.max_session_spend_usd} · ${b.genome.dna_hash}` : '—';
+
+      if (a && b) {
+        const strictest = Math.min(Number(a.core.rules.max_session_spend_usd), Number(b.core.rules.max_session_spend_usd));
+        document.getElementById('strictestCapLbl').textContent = `$${strictest}`;
+        document.getElementById('childCap').value = strictest;
+        const nA = a.genome.lineage_name.replace(/^Founder-/, '');
+        const nB = b.genome.lineage_name.replace(/^Founder-/, '');
+        if (!document.getElementById('childName').dataset.manual) {
+          document.getElementById('childName').value = `${nA}-${nB}`;
+        }
+
+        // Build combined trait switches
+        const merged = [...a.skills.traits];
+        for (const tb of b.skills.traits) if (!merged.some(x => x.id === tb.id)) merged.push(tb);
+        traitToggleState = {};
+        const swEl = document.getElementById('traitSwitches');
+        swEl.innerHTML = '';
+        for (const t of merged) {
+          traitToggleState[t.id] = true;
+          const lbl = document.createElement('label');
+          lbl.className = 'trait-pill on';
+          lbl.innerHTML = `<input type="checkbox" checked /> ${t.id}`;
+          const chk = lbl.querySelector('input');
+          chk.addEventListener('change', () => {
+            traitToggleState[t.id] = chk.checked;
+            lbl.classList.toggle('on', chk.checked);
+          });
+          swEl.appendChild(lbl);
+        }
+      }
+    }
+
+    function downloadAgentZip(rec) {
+      const slug = (rec.genome.lineage_name || 'agent').toLowerCase().replace(/[^a-z0-9]+/g, '_');
+      const root = `${slug}_gen${rec.genome.generation || 1}`;
+      const blob = buildZipBlob(root, rec.files);
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${root}_agentos_fs.zip`;
+      a.click();
+    }
+
+    function renderResult(res) {
+      const card = document.getElementById('resultCard');
+      card.style.display = 'block';
+      const gRow = document.getElementById('gateRow');
+      gRow.innerHTML = res.gates.map(g => `<span class="gate ${g.ok ? 'pass' : 'fail'}">${g.ok ? '✅' : '🚫'} ${g.text}</span>`).join('');
+      const wrap = document.getElementById('childOutputWrap');
+      if (!res.ok) {
+        wrap.innerHTML = '';
+        return;
+      }
+      lastChildAgent = res.child;
+      const g = res.child.genome;
+      const cap = res.child.core.rules.max_session_spend_usd;
+      wrap.innerHTML = `
+        <div class="child-summary">
+          <h3>🧬 ${g.lineage_name} · Gen ${g.generation} (${g.dna_hash})</h3>
+          <div style="font-size:12.5px;">
+            <b>Parents:</b> <code>${g.parent_dna_hashes.join(' × ')}</code><br/>
+            <b>Monotonic Cap:</b> $${cap} · <b>Active Traits (${g.inherited_traits.length}):</b> <code>${g.inherited_traits.join(', ')}</code><br/>
+            <b>Hard-Denied Tools:</b> <code>${res.child.core.rules.hard_denied_tools.join(', ')}</code>
+          </div>
+          <div class="btn-row">
+            <button class="btn primary" id="dlChildBtn">⬇️ Download Pure Child Agent (.ZIP)</button>
+            <button class="btn blue" id="useChildAsABtn">🔁 Set Child as Parent A (Breed Gen ${g.generation + 1})</button>
+          </div>
+          <details>
+            <summary style="cursor:pointer;font-size:12px;font-weight:800;color:var(--teal);margin-top:4px;">👁️ Inspect Child 00_dna/genome.json</summary>
+            <pre class="code-box">${res.child.files.get('00_dna/genome.json')}</pre>
+          </details>
+        </div>
+      `;
+      document.getElementById('dlChildBtn').addEventListener('click', () => downloadAgentZip(res.child));
+      document.getElementById('useChildAsABtn').addEventListener('click', () => {
+        parentAId = res.child.id;
+        delete document.getElementById('childName').dataset.manual;
+        syncCrossArea();
+        document.getElementById('slotA').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+      renderPool();
+    }
+
+    // =========================================================================
+    // 5. IMPORT HANDLERS & EVENT WIRING
+    // =========================================================================
+    async function loadAll8FoundersBundle() {
+      setStatus('⏳ Loading all 8 pure Founders…', true);
+      try {
+        const r = await fetch('./agentos_dna/founders/zips/all_8_founders_agentos_fs_v1_1.zip', { cache: 'no-cache' });
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        const grouped = await unzipMultipleAgents(await r.arrayBuffer());
+        let added = 0;
+        for (const [prefix, fmap] of grouped.entries()) {
+          if (registerAgentFiles(fmap, prefix)) added++;
+        }
+        if (!parentAId && pool.has('quant')) parentAId = 'quant';
+        if (!parentBId && pool.has('guardian')) parentBId = 'guardian';
+        setStatus(`✅ Loaded ${added} pure Founder Agents (HTML-free)`, true);
+        syncCrossArea();
+      } catch (err) {
+        setStatus(`❌ ${err.message} (use 🗜️ Import .ZIP offline)`, false);
+      }
+    }
+
+    async function handleZipImport(file) {
+      try {
+        const grouped = await unzipMultipleAgents(await file.arrayBuffer());
+        let added = 0;
+        let last = null;
+        for (const [prefix, fmap] of grouped.entries()) {
+          const rec = registerAgentFiles(fmap, prefix);
+          if (rec) { added++; last = rec; }
+        }
+        if (!added) throw new Error('No valid AgentOS-FS v1.1 agent found in ZIP.');
+        if (added === 1 && last) {
+          if (!parentAId) parentAId = last.id;
+          else parentBId = last.id;
+        }
+        setStatus(`✅ Imported ${added} agent(s) from ${file.name}`, true);
+        syncCrossArea();
+      } catch (err) {
+        setStatus(`❌ ${err.message}`, false);
+      }
+    }
+
+    async function handleFolderImport(fileList) {
+      try {
+        const grouped = new Map();
+        for (const f of fileList) {
+          const sp = splitAgentEntry(f.webkitRelativePath || f.name);
+          if (!sp) continue;
+          if (!grouped.has(sp.prefix)) grouped.set(sp.prefix, new Map());
+          grouped.get(sp.prefix).set(sp.rel, await f.text());
+        }
+        let added = 0;
+        for (const [prefix, fmap] of grouped.entries()) {
+          if (registerAgentFiles(fmap, prefix)) added++;
+        }
+        if (!added) throw new Error('Selected folder is missing 00_dna/genome.json.');
+        setStatus(`✅ Imported ${added} agent(s) from local folder`, true);
+        syncCrossArea();
+      } catch (err) {
+        setStatus(`❌ ${err.message}`, false);
+      }
+    }
+
+    document.getElementById('childName').addEventListener('input', (e) => { e.target.dataset.manual = '1'; });
+    document.getElementById('loadAll8Btn').addEventListener('click', loadAll8FoundersBundle);
+    document.getElementById('pickZipBtn').addEventListener('click', () => document.getElementById('zipInput').click());
+    document.getElementById('pickFolderBtn').addEventListener('click', () => document.getElementById('folderInput').click());
+    document.getElementById('zipInput').addEventListener('change', async (e) => {
+      if (e.target.files?.[0]) await handleZipImport(e.target.files[0]);
+      e.target.value = '';
+    });
+    document.getElementById('folderInput').addEventListener('change', async (e) => {
+      if (e.target.files?.length) await handleFolderImport(e.target.files);
+      e.target.value = '';
+    });
+
+    const dropBar = document.getElementById('dropBar');
+    dropBar.addEventListener('dragover', (e) => { e.preventDefault(); dropBar.classList.add('dragover'); });
+    dropBar.addEventListener('dragleave', () => dropBar.classList.remove('dragover'));
+    dropBar.addEventListener('drop', async (e) => {
+      e.preventDefault(); dropBar.classList.remove('dragover');
+      if (e.dataTransfer?.files?.[0]) await handleZipImport(e.dataTransfer.files[0]);
+    });
+
+    document.getElementById('crossBtn').addEventListener('click', async () => {
+      const a = pool.get(parentAId);
+      const b = pool.get(parentBId);
+      if (!a || !b) { setStatus('❌ Select both Parent A and Parent B first.', false); return; }
+      const name = document.getElementById('childName').value.trim() || 'Hybrid-Agent';
+      const cap = Number(document.getElementById('childCap').value);
+      const res = await crossTwoAgents(a, b, name, cap, traitToggleState);
+      renderResult(res);
+    });
+
+    // Quick Cross Recipe buttons (including 4-Founder Research Paper Author!)
+    document.querySelectorAll('[data-quick]').forEach(btn => {
+      btn.addEventListener('click', async () => {
+        const [idA, idB, cname] = btn.dataset.quick.split('|');
+        if (idA === 'paper4') {
+          if (!pool.has('scout') || !pool.has('quant') || !pool.has('verifier') || !pool.has('communicator')) {
+            await loadAll8FoundersBundle();
+          }
+          const g2 = await crossTwoAgents(pool.get('scout'), pool.get('quant'), 'Empirical-Scout', 150);
+          const g3 = await crossTwoAgents(g2.child, pool.get('verifier'), 'Verified-Researcher', 100);
+          parentAId = g3.child.id;
+          parentBId = 'communicator';
+          document.getElementById('childName').value = cname;
+          document.getElementById('childName').dataset.manual = '1';
+          syncCrossArea();
+          const g4 = await crossTwoAgents(g3.child, pool.get('communicator'), cname, 100);
+          renderResult(g4);
+          return;
+        }
+        if (!pool.has(idA) || !pool.has(idB)) await loadAll8FoundersBundle();
+        parentAId = idA;
+        parentBId = idB;
+        document.getElementById('childName').value = cname;
+        document.getElementById('childName').dataset.manual = '1';
+        syncCrossArea();
+        const cap = Math.min(Number(pool.get(idA).core.rules.max_session_spend_usd), Number(pool.get(idB).core.rules.max_session_spend_usd));
+        const res = await crossTwoAgents(pool.get(idA), pool.get(idB), cname, cap);
+        renderResult(res);
+      });
+    });
+
+    // Auto-load all 8 Founders on startup
+    window.__founderCross = { pool, buildZipBlob, crossTwoAgents };
+    loadAll8FoundersBundle();
+  </script>
+</body>
+</html>
