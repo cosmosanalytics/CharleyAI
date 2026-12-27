@@ -1020,6 +1020,20 @@
     }
 
     async function bootstrapFromRepo() {
+      // Support 1-click handoff from FounderCross Lab (?handoff=1)
+      try {
+        const qs = new URLSearchParams(window.location.search);
+        if (qs.get('handoff') === '1') {
+          const raw = localStorage.getItem('agentos_dna_handoff');
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            const map = new Map(Object.entries(parsed.files || {}));
+            mountExternalAgentMap(map, parsed.source || 'FounderCross Lab');
+            return;
+          }
+        }
+      } catch (e) { console.warn('Handoff load skipped:', e); }
+
       let fetched = 0;
       await Promise.all(REPO_FILES.map(async (rel) => {
         try {

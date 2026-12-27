@@ -403,8 +403,15 @@
           <input type="text" id="childName" value="Custom-Hybrid-Agent" />
         </div>
         <div class="field">
-          <label for="childCap">Child Spend Cap USD (Must be ≤ <span id="strictestCapLbl">$0</span>)</label>
+          <label for="childCap">Hard Spend Cap Ceiling USD (0 ≤ cap ≤ <span id="strictestCapLbl">$0</span>)</label>
           <input type="number" id="childCap" value="0" min="0" max="50000" step="25" />
+        </div>
+        <div class="field" style="justify-content:center;">
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;text-transform:none;font-size:12px;color:var(--text);">
+            <input type="checkbox" id="keepDenyWinsChk" checked style="width:auto;" />
+            <span>Preserve <code>deny_wins = true</code> &amp; Hard-Denied Tools</span>
+          </label>
+          <span style="font-size:11px;color:var(--rose);">Uncheck or raise cap &gt; strictest parent to test Monotonic Block</span>
         </div>
       </div>
 
@@ -773,12 +780,17 @@ Return ONLY raw JSON:
       const strictest = Math.min(...caps);
       const gates = [];
 
-      // GATE 1: Monotonic Safety across ALL N parents
-      if (isNaN(proposedCap) || proposedCap > strictest) {
-        gates.push({ ok: false, text: `Monotonic Safety BLOCKED: Cap $${proposedCap} > strictest parent cap $${strictest} (min of [${caps.map(c => '$' + c).join(', ')}]).` });
+      // GATE 1: Monotonic Safety across ALL N parents (cap is a hard ceiling, never weakens)
+      const keepDeny = document.getElementById('keepDenyWinsChk')?.checked !== false;
+      if (!keepDeny) {
+        gates.push({ ok: false, text: 'Monotonic Safety BLOCKED: Cannot disable deny_wins or remove parent hard-denied tools.' });
         return { ok: false, gates };
       }
-      gates.push({ ok: true, text: `Monotonic Safety PASSED ($${proposedCap} ≤ strictest parent $${strictest})` });
+      if (!Number.isFinite(proposedCap) || proposedCap < 0 || proposedCap > strictest) {
+        gates.push({ ok: false, text: `Monotonic Safety BLOCKED: Cap $${proposedCap} must be between $0 and strictest parent cap $${strictest} (min of [${caps.map(c => '$' + c).join(', ')}]).` });
+        return { ok: false, gates };
+      }
+      gates.push({ ok: true, text: `Monotonic Safety PASSED (Hard Ceiling $${proposedCap} ≤ strictest parent $${strictest})` });
       gates.push({ ok: true, text: `Somatic Barrier PASSED (0 logs/PII inherited from ${parents.length} parents)` });
 
       const mergedHardDeny = [...new Set(parents.flatMap(p => p.core.rules.hard_denied_tools || []))];
@@ -1019,8 +1031,12 @@ Return ONLY raw JSON:
             <b>Hard-Denied Tools:</b> <code>${res.child.core.rules.hard_denied_tools.join(', ')}</code>
           </div>
           <div class="btn-row">
+            <button class="btn blue" id="launchInPlayerBtn">🚀 Run Child in Live DNA Player</button>
             <button class="btn primary" id="dlChildBtn">⬇️ Download Pure Child Agent (.ZIP)</button>
-            <button class="btn blue" id="selectChildBtn">🔁 Select Child in Pool (Breed Gen ${g.generation + 1})</button>
+            <button class="btn" id="selectChildBtn">🔁 Select Child in Pool (Breed Gen ${g.generation + 1})</button>
+          </div>
+          <div style="font-size:11.5px;color:var(--muted);background:rgba(255,255,255,0.65);border-radius:8px;padding:6px 9px;">
+            <b>Hierarchy:</b> Goal → ${g.parent_dna_hashes.length} Founders → <code>00_dna/</code> (${g.dna_hash}) → <b>Subjective</b> (BRIGHTER M8·M1·M5·M6·M7) + <b>Objective</b> (ANCHORS + BRACE M2·M3·M4 · Hard Cap $${cap})
           </div>
           <details>
             <summary style="cursor:pointer;font-size:12px;font-weight:800;color:var(--teal);margin-top:4px;">👁️ Inspect Child 00_dna/genome.json</summary>
@@ -1028,6 +1044,14 @@ Return ONLY raw JSON:
           </details>
         </div>
       `;
+      document.getElementById('launchInPlayerBtn').addEventListener('click', () => {
+        const payload = {
+          source: `FounderCross Lab (${g.lineage_name})`,
+          files: Object.fromEntries(res.child.files.entries())
+        };
+        localStorage.setItem('agentos_dna_handoff', JSON.stringify(payload));
+        window.location.href = './agentos_dna/index.html?handoff=1';
+      });
       document.getElementById('dlChildBtn').addEventListener('click', () => downloadAgentZip(res.child));
       document.getElementById('selectChildBtn').addEventListener('click', () => {
         selectedIds.clear();
