@@ -1196,7 +1196,7 @@
     // 2. 12 FACS-GROUNDED EMOTION PRESETS (+ EXPRESSIVE FULL-BODY POSTURES)
     // =========================================================================
     const DEFAULT_BODY = {
-      swayX: 0, bobY: 0, hipRoll: 0, hipYaw: 0, shRoll: 0, torsoYaw: 0, torsoPitch: 0,
+      swayX: 0, bobY: 0, rootYaw: 0, hipRoll: 0, hipYaw: 0, shRoll: 0, torsoYaw: 0, torsoPitch: 0,
       armL: { spread: 0.16, fwd: 0.10, bend: 0.34, wrIn: 0.08 },
       armR: { spread: 0.16, fwd: 0.10, bend: 0.34, wrIn: 0.08 },
       legL: { pitch: 0.04, spread: 0.06, knee: 0.06 },
@@ -1844,11 +1844,12 @@
       const kneeRChar = showB ? clamp(legLData.knee * 0.56, 0.02, 0.82) : 0.03;
       const avgKnee = (kneeLChar + kneeRChar) * 0.5;
 
-      // Translate whole VRM for dance sway, hop/bob, AND knee-bend vertical dip so shoes stay grounded near floor!
+      // Translate & spin whole VRM for full 360-degree princess twirls, dance sway, hop/bob & knee-bend vertical dip!
       const posX = showB ? (cb.swayX * 0.85 + idleSwayX) : 0;
       const posY = showB ? (cb.bobY * 0.65 - avgKnee * 0.16 + breathY) : breathY * 0.4;
+      const fullSpinYaw = showB ? (cb.rootYaw || 0) : 0;
       characterRoot.position.set(posX, posY, 0);
-      characterRoot.rotation.set(0, 0, 0);
+      characterRoot.rotation.set(0, fullSpinYaw, 0);
       pivotGroup.rotation.set(0, 0, 0);
       pivotGroup.position.set(0, 0, 0);
       floorShadow.position.x = posX;
@@ -1896,13 +1897,14 @@
       if (spine) spine.rotation.set(tPitch * 0.45, tYaw * 0.45, -tRoll * 0.45);
       if (chest) chest.rotation.set(tPitch * 0.55 + (state.idleSway ? Math.sin(t * 1.65) * 0.018 : 0), tYaw * 0.55, -tRoll * 0.55);
 
-      // Head + Neck split (35% neck, 65% head) with torso compensation during mocap so face faces tracked world angle!
+      // Head + Neck split (35% neck, 65% head). When spinning past 90deg away from camera, relax local head yaw so head spins cleanly with shoulders!
+      const frontness = Math.max(0, Math.cos(fullSpinYaw));
       const totalBodyYaw = hYaw + tYaw;
       const totalBodyRoll = hRoll + tRoll;
       const comp = mocapActive ? 0.78 : 0.35;
-      const hPitch = headEuler.x - tPitch * comp;
-      const hYawHead = headEuler.y - totalBodyYaw * comp;
-      const hRollHead = -headEuler.z + totalBodyRoll * comp;
+      const hPitch = headEuler.x * (0.35 + 0.65 * frontness) - tPitch * comp;
+      const hYawHead = (headEuler.y - totalBodyYaw * comp) * frontness;
+      const hRollHead = (-headEuler.z + totalBodyRoll * comp) * (0.3 + 0.7 * frontness);
       const neck = bone('neck');
       const head = bone('head');
       if (neck) neck.rotation.set(hPitch * 0.35, hYawHead * 0.35, hRollHead * 0.35);
@@ -2285,12 +2287,13 @@
       state.pose.yaw = -(p0.yaw + (p1.yaw - p0.yaw) * frac) * sc;
       state.pose.roll = -(p0.roll + (p1.roll - p0.roll) * frac) * sc;
 
-      // Interpolate tracked full-body motion (hips, spine, arms, legs & knees) smoothly
+      // Interpolate tracked full-body motion (including unwrapped 360-degree rootYaw, hips, spine, arms, legs & knees) smoothly
       const b0 = f0.body || DEFAULT_BODY;
       const b1 = f1.body || DEFAULT_BODY;
       state.targetBody = {
         swayX: (b0.swayX || 0) + ((b1.swayX || 0) - (b0.swayX || 0)) * frac,
         bobY: (b0.bobY || 0) + ((b1.bobY || 0) - (b0.bobY || 0)) * frac,
+        rootYaw: (b0.rootYaw || 0) + ((b1.rootYaw || 0) - (b0.rootYaw || 0)) * frac,
         hipRoll: (b0.hipRoll || 0) + ((b1.hipRoll || 0) - (b0.hipRoll || 0)) * frac,
         hipYaw: (b0.hipYaw || 0) + ((b1.hipYaw || 0) - (b0.hipYaw || 0)) * frac,
         shRoll: (b0.shRoll || 0) + ((b1.shRoll || 0) - (b0.shRoll || 0)) * frac,
@@ -2305,10 +2308,12 @@
       // Update live UI readouts
       const dur = state.mocapData.duration || 29.3;
       const activeEp = EPISODES.find(e => e.id === state.activeEpisodeId) || EPISODES[0];
+      const spinDeg = Math.round(Math.abs((state.targetBody.rootYaw || 0) * 180 / Math.PI)) % 360;
+      const spinTxt = Math.abs(state.targetBody.rootYaw || 0) > 0.35 ? ` · Spin ${spinDeg}°` : '';
       document.getElementById('mocapScrub').value = timeSec.toFixed(2);
       document.getElementById('mocapTimeReadout').textContent = `${timeSec.toFixed(1)}s / ${dur.toFixed(1)}s`;
       document.getElementById('hudEmotionTitle').textContent = `${activeEp.emoji} ${activeEp.short} · ${timeSec.toFixed(1)}s`;
-      document.getElementById('hudFacsCodes').textContent = `Head (${state.pose.pitch.toFixed(0)}°, ${state.pose.yaw.toFixed(0)}°) · Arms (${state.targetBody.armL.spread.toFixed(1)}, ${state.targetBody.armR.spread.toFixed(1)}) · Knees (${state.targetBody.legL.knee.toFixed(1)}, ${state.targetBody.legR.knee.toFixed(1)})`;
+      document.getElementById('hudFacsCodes').textContent = `Head (${state.pose.pitch.toFixed(0)}°, ${state.pose.yaw.toFixed(0)}°)${spinTxt} · Arms (${state.targetBody.armL.spread.toFixed(1)}, ${state.targetBody.armR.spread.toFixed(1)})`;
       document.getElementById('mocapLiveTelemetry').textContent = formatActiveVector(state.baseWeights);
     }
 
@@ -2458,6 +2463,14 @@
       const dampVal = (cur, tgt) => cur + (tgt - cur) * bodyAlpha;
       cb.swayX = dampVal(cb.swayX || 0, (tb.swayX || 0) * bScale);
       cb.bobY = dampVal(cb.bobY || 0, (tb.bobY || 0) * bScale);
+      // Full 360-degree rootYaw (snap cleanly mod 2*PI on huge scrub/loop jumps so looping never unwinds spins backward!)
+      const tgtRootYaw = (tb.rootYaw || 0) * bScale;
+      if (Math.abs(tgtRootYaw - (cb.rootYaw || 0)) > Math.PI * 1.45) {
+        cb.rootYaw = tgtRootYaw;
+      } else {
+        const spinAlpha = 1 - Math.exp(-(mocapActive ? 14.0 : 6.0) * dt);
+        cb.rootYaw = (cb.rootYaw || 0) + (tgtRootYaw - (cb.rootYaw || 0)) * spinAlpha;
+      }
       cb.hipRoll = dampVal(cb.hipRoll || 0, (tb.hipRoll || 0) * bScale);
       cb.hipYaw = dampVal(cb.hipYaw || 0, (tb.hipYaw || 0) * bScale);
       cb.shRoll = dampVal(cb.shRoll || 0, (tb.shRoll || 0) * bScale);
@@ -3055,6 +3068,7 @@ Output raw JSON only, no markdown fences.`;
         const ep = EPISODES.find(e => e.id === epId) || EPISODES[0];
         await loadEpisodeMocap(ep.id);
         state.mocapTime = 0;
+        state.currentBody.rootYaw = 0;
         // Adjust camera automatically to match episode framing (Full Body for Ep1/Ep2, Upper Body & Face for Ep3)
         if (state.activeVrm && state.showBody && ep.camera) {
           document.getElementById('camPresetSelect').value = ep.camera;
