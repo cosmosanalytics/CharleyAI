@@ -890,7 +890,7 @@
         <!-- Stage Action Toolbar -->
         <div class="stage-toolbar">
           <div class="toolbar-group">
-            <button class="btn primary" id="mimicQuickBtn">🎬 Mimic Video (29.3s)</button>
+            <button class="btn primary" id="mimicQuickBtn">🎬 Play Ep 1–3 (66.3s)</button>
             <button class="btn emerald" id="speakBtn">🗣️ Speak &amp; Lip-Sync</button>
             <button class="btn" id="reelBtn">🎭 Emotion Reel</button>
             <button class="btn" id="snapBtn">📸 Snapshot PNG</button>
@@ -1001,20 +1001,25 @@
           </div>
         </div>
 
-        <!-- TAB 2: VIDEO / WEBCAM MIMIC (BUILT-IN 29.3s MOCAP + LIVE MEDIAPIPE) -->
+        <!-- TAB 2: VIDEO / WEBCAM MIMIC (3 BUILT-IN EPISODES + LIVE MEDIAPIPE) -->
         <div class="tab-pane" id="tab-mimic">
           <div class="director-box">
             <div class="section-title">
-              <span>🎬 Built-In Full-Body Dance + Face Mimic (52 ARKit + 33 Pose)</span>
-              <span id="mocapStatusBadge" style="color:var(--emerald);">Ready (29.3s · 147 frames)</span>
+              <span>🎬 Built-In 3-Episode Full-Body + Face Mimic</span>
+              <span id="mocapStatusBadge" style="color:var(--emerald);">Ready (3 Episodes · 66.3s)</span>
             </div>
             <div style="font-size:12px;color:var(--muted);">
-              Real MediaPipe FaceLandmarker (52 facial muscles + 3D head pose) &amp; PoseLandmarker Full (hips, spine, shoulders, arms, legs &amp; knees) tracked across all 147 frames of the original full-body MP4.
+              Real MediaPipe FaceLandmarker (52 muscles + 3D head pose) &amp; PoseLandmarker Full (hips, spine, shoulders, arms, legs &amp; knees) across 3 tracked dance episodes. Click any episode to switch and play!
             </div>
+            <div id="episodePickerGrid" class="emotion-grid" style="margin:2px 0 4px;"></div>
             <div style="display:flex;flex-wrap:wrap;gap:7px;align-items:center;">
-              <button class="btn primary" id="mocapPlayBtn" type="button">▶ Play Video Mimic</button>
+              <button class="btn primary" id="mocapPlayBtn" type="button">▶ Play Episode</button>
+              <button class="btn emerald" id="mocapPlayAllBtn" type="button">🔁 Play All 3</button>
               <button class="btn rose" id="mocapStopBtn" type="button">⏹ Stop</button>
-              <label style="font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
+              <label style="font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
+                <input type="checkbox" id="mocapAutoNextChk" checked /> Auto-Next
+              </label>
+              <label style="font-size:11.5px;font-weight:700;display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
                 <input type="checkbox" id="mocapLoopChk" checked /> Loop
               </label>
               <span id="mocapTimeReadout" style="margin-left:auto;font-family:ui-monospace,monospace;font-size:12px;font-weight:800;color:var(--accent);">0.0s / 29.3s</span>
@@ -1370,6 +1375,8 @@
       reelActive: false,
       seqActive: false,
       mocapData: null,
+      mocapCache: {},
+      activeEpisodeId: 'ep1',
       mocapPlaying: false,
       mocapTime: 0,
       mocapGain: 1.35,
@@ -1917,10 +1924,10 @@
         const s = isCharLeft ? 1 : -1;
         if (up) {
           up.rotation.order = 'XYZ';
-          const spread = showB ? clamp(a.spread + armBreath, 0.0, 1.55) : 0.04;
-          const fwd = showB ? clamp(a.fwd + speakGesture * (isCharLeft ? 1.0 : 0.7), -0.30, 1.25) : 0.04;
-          // At Z = +s * 1.22, arm hangs cleanly down by her side; larger spread raises arm outward toward T-pose & above!
-          const zLower = s * (1.22 - spread * 0.88);
+          const spread = showB ? clamp(a.spread + armBreath, 0.0, 2.25) : 0.04;
+          const fwd = showB ? clamp(a.fwd + speakGesture * (isCharLeft ? 1.0 : 0.7), -0.35, 1.30) : 0.04;
+          // At Z = +s * 1.22, arm hangs cleanly down by her side; larger spread raises arm outward through T-pose & high overhead ballet reaches!
+          const zLower = s * (1.22 - spread * 0.90);
           up.rotation.set(fwd * 0.28, -s * fwd * 0.72, zLower);
         }
         if (lo) {
@@ -2297,9 +2304,10 @@
 
       // Update live UI readouts
       const dur = state.mocapData.duration || 29.3;
+      const activeEp = EPISODES.find(e => e.id === state.activeEpisodeId) || EPISODES[0];
       document.getElementById('mocapScrub').value = timeSec.toFixed(2);
       document.getElementById('mocapTimeReadout').textContent = `${timeSec.toFixed(1)}s / ${dur.toFixed(1)}s`;
-      document.getElementById('hudEmotionTitle').textContent = `🎬 Full-Body + Face Mimic · ${timeSec.toFixed(1)}s`;
+      document.getElementById('hudEmotionTitle').textContent = `${activeEp.emoji} ${activeEp.short} · ${timeSec.toFixed(1)}s`;
       document.getElementById('hudFacsCodes').textContent = `Head (${state.pose.pitch.toFixed(0)}°, ${state.pose.yaw.toFixed(0)}°) · Arms (${state.targetBody.armL.spread.toFixed(1)}, ${state.targetBody.armR.spread.toFixed(1)}) · Knees (${state.targetBody.legL.knee.toFixed(1)}, ${state.targetBody.legR.knee.toFixed(1)})`;
       document.getElementById('mocapLiveTelemetry').textContent = formatActiveVector(state.baseWeights);
     }
@@ -2310,17 +2318,31 @@
       const now = performance.now();
       const t = now * 0.001;
 
-      // Advance built-in 29.3s mocap playback if active
+      // Advance built-in multi-episode mocap playback if active
       if (state.mocapPlaying && state.mocapData) {
         state.mocapTime += dt;
         const dur = state.mocapData.duration || 29.3;
         if (state.mocapTime >= dur) {
-          if (document.getElementById('mocapLoopChk').checked) state.mocapTime = 0;
-          else {
+          const autoNext = document.getElementById('mocapAutoNextChk')?.checked;
+          const loop = document.getElementById('mocapLoopChk')?.checked;
+          if (autoNext) {
+            const curIdx = EPISODES.findIndex(e => e.id === state.activeEpisodeId);
+            const nextIdx = (curIdx + 1) % EPISODES.length;
+            if (nextIdx === 0 && !loop) {
+              state.mocapTime = dur;
+              state.mocapPlaying = false;
+              syncMocapPlayButtons();
+            } else {
+              state.mocapTime = 0;
+              selectEpisode(EPISODES[nextIdx].id, true);
+              return;
+            }
+          } else if (loop) {
+            state.mocapTime = 0;
+          } else {
             state.mocapTime = dur;
             state.mocapPlaying = false;
-            document.getElementById('mocapPlayBtn').textContent = '▶ Play Video Mimic';
-            document.getElementById('mimicQuickBtn').textContent = '🎬 Mimic Video (29.3s)';
+            syncMocapPlayButtons();
           }
         }
         applyMocapFrameAt(state.mocapTime);
@@ -2941,18 +2963,113 @@ Output raw JSON only, no markdown fences.`;
     }
 
     // =========================================================================
-    // 10B. BUILT-IN 29.3s VIDEO MOCAP LOADER + LIVE MEDIAPIPE VIDEO/WEBCAM
+    // 10B. BUILT-IN 3-EPISODE VIDEO MOCAP LOADER + LIVE MEDIAPIPE VIDEO/WEBCAM
     // =========================================================================
+    const EPISODES = [
+      {
+        id: 'ep1',
+        short: 'Ep 1 · Plaza Bounce',
+        title: 'Episode 1 · Plaza Bounce Dance',
+        emoji: '💃',
+        duration: 29.3,
+        camera: 'front',
+        desc: 'Full-body bouncy knee-steps, wide arms & smiles',
+        url: './assets/mocap/face_video_mocap.json'
+      },
+      {
+        id: 'ep2',
+        short: 'Ep 2 · Princess Twirl',
+        title: 'Episode 2 · Princess Twirl & Ballet',
+        emoji: '🩰',
+        duration: 20.6,
+        camera: 'front',
+        desc: 'Overhead ballet arm reaches, spin & curtsy',
+        url: './assets/mocap/episode_2_mocap.json'
+      },
+      {
+        id: 'ep3',
+        short: 'Ep 3 · Sunhat Gestures',
+        title: 'Episode 3 · Sunhat Hand-Gesture Dance',
+        emoji: '👒',
+        duration: 16.4,
+        camera: 'upper',
+        desc: 'Playful peeks, waving hands & beaming grins',
+        url: './assets/mocap/episode_3_mocap.json'
+      }
+    ];
+
+    function syncMocapPlayButtons() {
+      const ep = EPISODES.find(e => e.id === state.activeEpisodeId) || EPISODES[0];
+      document.getElementById('mocapPlayBtn').textContent = state.mocapPlaying ? `⏸ Pause ${ep.short}` : `▶ Play ${ep.short}`;
+      document.getElementById('mimicQuickBtn').textContent = state.mocapPlaying ? `⏸ Pause (${ep.short})` : '🎬 Play Ep 1–3 (66.3s)';
+      document.querySelectorAll('.ep-card-btn').forEach(b => b.classList.toggle('active', b.dataset.ep === state.activeEpisodeId));
+    }
+
+    function buildEpisodePicker() {
+      const grid = document.getElementById('episodePickerGrid');
+      if (!grid) return;
+      grid.innerHTML = '';
+      for (const ep of EPISODES) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'emo-btn ep-card-btn' + (ep.id === state.activeEpisodeId ? ' active' : '');
+        btn.dataset.ep = ep.id;
+        btn.innerHTML = `
+          <span class="emo-top"><span>${ep.emoji}</span><span>${ep.short}</span></span>
+          <span class="emo-facs">${ep.duration.toFixed(1)}s · ${ep.camera === 'upper' ? 'Upper + Face' : 'Full Body'}</span>
+        `;
+        btn.title = ep.desc;
+        btn.addEventListener('click', () => selectEpisode(ep.id, true));
+        grid.appendChild(btn);
+      }
+    }
+
+    async function loadEpisodeMocap(epId) {
+      const ep = EPISODES.find(e => e.id === epId) || EPISODES[0];
+      const badge = document.getElementById('mocapStatusBadge');
+      if (!state.mocapCache[ep.id]) {
+        badge.textContent = `⏳ Loading ${ep.short}…`;
+        const r = await fetch(ep.url, { cache: 'no-cache' });
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        state.mocapCache[ep.id] = await r.json();
+      }
+      state.activeEpisodeId = ep.id;
+      state.mocapData = state.mocapCache[ep.id];
+      const dur = state.mocapData.duration || ep.duration;
+      document.getElementById('mocapScrub').max = dur;
+      document.getElementById('mocapScrub').value = 0;
+      document.getElementById('mocapTimeReadout').textContent = `0.0s / ${dur.toFixed(1)}s`;
+      badge.textContent = `✅ ${ep.short} (${dur.toFixed(1)}s · ${state.mocapData.total_frames} frames)`;
+      syncMocapPlayButtons();
+      return state.mocapData;
+    }
+
     async function ensureBuiltInMocapLoaded() {
       if (state.mocapData) return state.mocapData;
-      const badge = document.getElementById('mocapStatusBadge');
-      badge.textContent = '⏳ Loading mocap JSON…';
-      const r = await fetch('./assets/mocap/face_video_mocap.json', { cache: 'no-cache' });
-      if (!r.ok) throw new Error(`HTTP ${r.status}`);
-      state.mocapData = await r.json();
-      document.getElementById('mocapScrub').max = state.mocapData.duration || 29.3;
-      badge.textContent = `✅ Loaded (${state.mocapData.duration}s · ${state.mocapData.total_frames} frames)`;
-      return state.mocapData;
+      return loadEpisodeMocap(state.activeEpisodeId || 'ep1');
+    }
+
+    async function selectEpisode(epId, autoPlay = true) {
+      stopLiveTracking();
+      try {
+        const ep = EPISODES.find(e => e.id === epId) || EPISODES[0];
+        await loadEpisodeMocap(ep.id);
+        state.mocapTime = 0;
+        // Adjust camera automatically to match episode framing (Full Body for Ep1/Ep2, Upper Body & Face for Ep3)
+        if (state.activeVrm && state.showBody && ep.camera) {
+          document.getElementById('camPresetSelect').value = ep.camera;
+          setCameraPreset(ep.camera);
+        }
+        applyMocapFrameAt(0);
+        if (autoPlay) {
+          state.reelActive = false;
+          state.seqActive = false;
+          state.mocapPlaying = true;
+        }
+        syncMocapPlayButtons();
+      } catch (err) {
+        document.getElementById('mocapStatusBadge').textContent = `❌ ${err.message}`;
+      }
     }
 
     async function toggleMocapPlay(switchToTab = false) {
@@ -2963,8 +3080,7 @@ Output raw JSON only, no markdown fences.`;
       stopLiveTracking();
       if (state.mocapPlaying) {
         state.mocapPlaying = false;
-        document.getElementById('mocapPlayBtn').textContent = '▶ Play Video Mimic';
-        document.getElementById('mimicQuickBtn').textContent = '🎬 Mimic Video (29.3s)';
+        syncMocapPlayButtons();
         return;
       }
       try {
@@ -2973,8 +3089,7 @@ Output raw JSON only, no markdown fences.`;
         state.reelActive = false;
         state.seqActive = false;
         state.mocapPlaying = true;
-        document.getElementById('mocapPlayBtn').textContent = '⏸ Pause Video Mimic';
-        document.getElementById('mimicQuickBtn').textContent = '⏸ Pause Video Mimic';
+        syncMocapPlayButtons();
       } catch (err) {
         document.getElementById('mocapStatusBadge').textContent = `❌ ${err.message}`;
       }
@@ -3028,11 +3143,15 @@ Output raw JSON only, no markdown fences.`;
 
     document.getElementById('mimicQuickBtn').addEventListener('click', () => toggleMocapPlay(true));
     document.getElementById('mocapPlayBtn').addEventListener('click', () => toggleMocapPlay(false));
+    document.getElementById('mocapPlayAllBtn').addEventListener('click', () => {
+      document.getElementById('mocapAutoNextChk').checked = true;
+      document.getElementById('mocapLoopChk').checked = true;
+      selectEpisode('ep1', true);
+    });
     document.getElementById('mocapStopBtn').addEventListener('click', () => {
       state.mocapPlaying = false;
       state.mocapTime = 0;
-      document.getElementById('mocapPlayBtn').textContent = '▶ Play Video Mimic';
-      document.getElementById('mimicQuickBtn').textContent = '🎬 Mimic Video (29.3s)';
+      syncMocapPlayButtons();
       applyEmotionPreset('neutral');
     });
     document.getElementById('mocapScrub').addEventListener('input', async (e) => {
@@ -3094,7 +3213,8 @@ Output raw JSON only, no markdown fences.`;
     });
     document.getElementById('stopLiveTrackBtn').addEventListener('click', stopLiveTracking);
 
-    // Preload built-in 29.3s mocap JSON quietly on startup
+    // Build 3-episode selector & preload Ep 1 mocap JSON quietly on startup
+    buildEpisodePicker();
     ensureBuiltInMocapLoaded().catch(() => {});
 
     // =========================================================================
@@ -3186,8 +3306,7 @@ Output raw JSON only, no markdown fences.`;
       state.seqActive = false;
       state.mocapPlaying = false;
       stopLiveTracking();
-      document.getElementById('mocapPlayBtn').textContent = '▶ Play Video Mimic';
-      document.getElementById('mimicQuickBtn').textContent = '🎬 Mimic Video (29.3s)';
+      syncMocapPlayButtons();
       stopSpeaking();
       state.intensity = 1.0;
       document.getElementById('rngIntensity').value = 100;
