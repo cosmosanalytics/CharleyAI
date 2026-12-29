@@ -1,0 +1,2981 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agent Cluster OS — One Level Higher & One Level Deeper (Mirror, Work & Window)</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%234f46e5'/><text x='50' y='68' font-size='56' text-anchor='middle'>🌐</text></svg>" />
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-soft: #eef2f9;
+      --surface-warm: #fffdf6;
+      --border: #dbe2ef;
+      --border-strong: #c1cce0;
+      --text: #131e32;
+      --text-muted: #516079;
+      --navy: #111c30;
+
+      /* 4 Hierarchy Level Colors */
+      --lvl-cluster: #4f46e5;
+      --lvl-cluster-bg: #eef2ff;
+      --lvl-cluster-bd: #c7d2fe;
+
+      --lvl-os: #0284c7;
+      --lvl-os-bg: #e0f2fe;
+      --lvl-os-bd: #bae6fd;
+
+      --lvl-agent: #0d9488;
+      --lvl-agent-bg: #ccfbf1;
+      --lvl-agent-bd: #99f6e4;
+
+      --lvl-embed: #d97706;
+      --lvl-embed-bg: #fef3c7;
+      --lvl-embed-bd: #fde68a;
+
+      /* Paper Source Types: Mirror / Work / Window */
+      --src-mirror: #7c3aed;
+      --src-mirror-bg: #f3e8ff;
+      --src-mirror-bd: #d8b4fe;
+
+      --src-work: #0369a1;
+      --src-work-bg: #e0f2fe;
+      --src-work-bd: #7dd3fc;
+
+      --src-window: #059669;
+      --src-window-bg: #d1fae5;
+      --src-window-bd: #6ee7b7;
+
+      /* Guard Tiers */
+      --tier-look: #0d9488;
+      --tier-look-bg: #ecfdf8;
+      --tier-undo: #0284c7;
+      --tier-undo-bg: #eef8ff;
+      --tier-fix: #d97706;
+      --tier-fix-bg: #fffbeb;
+      --tier-stop: #dc2626;
+      --tier-stop-bg: #fef2f2;
+      --tier-stop-bd: #fca5a5;
+
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 10px 26px rgba(15, 23, 42, 0.09);
+      --radius: 14px;
+      --radius-sm: 9px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #121b2f;
+      --surface-soft: #19253f;
+      --surface-warm: #1d2438;
+      --border: #263554;
+      --border-strong: #384d75;
+      --text: #edf2fc;
+      --text-muted: #9bb0d1;
+      --navy: #070d19;
+
+      --lvl-cluster: #818cf8;
+      --lvl-cluster-bg: #1e1b4b;
+      --lvl-cluster-bd: #3730a3;
+
+      --lvl-os: #38bdf8;
+      --lvl-os-bg: #0c2a42;
+      --lvl-os-bd: #0369a1;
+
+      --lvl-agent: #2dd4bf;
+      --lvl-agent-bg: #0d2f2d;
+      --lvl-agent-bd: #115e59;
+
+      --lvl-embed: #fbbf24;
+      --lvl-embed-bg: #2e210b;
+      --lvl-embed-bd: #92400e;
+
+      --src-mirror: #c084fc;
+      --src-mirror-bg: #2b1644;
+      --src-mirror-bd: #6b21a8;
+
+      --src-work: #38bdf8;
+      --src-work-bg: #0e2942;
+      --src-work-bd: #0284c7;
+
+      --src-window: #34d399;
+      --src-window-bg: #0b2e24;
+      --src-window-bd: #059669;
+
+      --tier-look: #2dd4bf;
+      --tier-look-bg: #0f2d2c;
+      --tier-undo: #38bdf8;
+      --tier-undo-bg: #0f263b;
+      --tier-fix: #fbbf24;
+      --tier-fix-bg: #2e240d;
+      --tier-stop: #f87171;
+      --tier-stop-bg: #35151a;
+      --tier-stop-bd: #7f1d1d;
+
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 12px 30px rgba(0, 0, 0, 0.5);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 14px 16px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Header & Runtime Bar */
+    .topbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #4f46e5 0%, #0284c7 55%, #0d9488 100%);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 23px;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(79, 70, 229, 0.28);
+    }
+
+    .brand-text { min-width: 0; }
+    .brand-text h1 {
+      margin: 0;
+      font-size: 1.18rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .brand-text p {
+      margin: 3px 0 0;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Badges & Pills */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      white-space: nowrap;
+      max-width: 100%;
+    }
+    .runtime-controls .badge {
+      white-space: normal;
+      line-height: 1.35;
+    }
+    .badge-cluster { background: var(--lvl-cluster-bg); border-color: var(--lvl-cluster-bd); color: var(--lvl-cluster); }
+    .badge-os { background: var(--lvl-os-bg); border-color: var(--lvl-os-bd); color: var(--lvl-os); }
+    .badge-agent { background: var(--lvl-agent-bg); border-color: var(--lvl-agent-bd); color: var(--lvl-agent); }
+    .badge-embed { background: var(--lvl-embed-bg); border-color: var(--lvl-embed-bd); color: var(--lvl-embed); }
+
+    .badge-mirror { background: var(--src-mirror-bg); border-color: var(--src-mirror-bd); color: var(--src-mirror); }
+    .badge-work { background: var(--src-work-bg); border-color: var(--src-work-bd); color: var(--src-work); }
+    .badge-window { background: var(--src-window-bg); border-color: var(--src-window-bd); color: var(--src-window); }
+    .badge-danger { background: var(--tier-stop-bg); border-color: var(--tier-stop-bd); color: var(--tier-stop); }
+
+    /* Buttons & Inputs */
+    button, .btn {
+      font-family: var(--sans);
+      font-size: 0.8rem;
+      font-weight: 700;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 11px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.14s ease, border-color 0.14s ease, transform 0.08s ease;
+    }
+    button:hover:not(:disabled) { background: var(--surface-soft); }
+    button:active:not(:disabled) { transform: translateY(1px); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--lvl-cluster);
+      border-color: var(--lvl-cluster);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.08); background: var(--lvl-cluster); }
+
+    .btn-window {
+      background: var(--src-window);
+      border-color: var(--src-window);
+      color: #fff;
+    }
+    .btn-window:hover:not(:disabled) { filter: brightness(1.08); background: var(--src-window); }
+
+    .btn-stop {
+      background: #dc2626;
+      border-color: #b91c1c;
+      color: #fff;
+    }
+    .btn-stop:hover:not(:disabled) { background: #b91c1c; }
+    .btn-stop.halted { background: #059669; border-color: #047857; }
+
+    input, select, textarea {
+      font-family: var(--sans);
+      font-size: 0.82rem;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+      min-width: 0;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid var(--lvl-cluster);
+      outline-offset: 1px;
+    }
+
+    /* Runtime Strip */
+    .runtime-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+    }
+
+    .engine-tabs {
+      display: inline-flex;
+      border-radius: 9px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      padding: 2px;
+      gap: 2px;
+      flex-wrap: wrap;
+    }
+    .engine-tab {
+      border: none;
+      background: transparent;
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 0.77rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .engine-tab.active {
+      background: var(--lvl-cluster);
+      color: #fff;
+    }
+
+    .runtime-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .progress-wrap {
+      display: none;
+      width: 100%;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 4px;
+    }
+    .progress-wrap.show { display: flex; }
+    .progress-track {
+      height: 7px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--lvl-cluster), var(--lvl-agent));
+      transition: width 0.2s ease;
+    }
+
+    /* 4-Level Architecture Ladder Ribbon */
+    .ladder-ribbon {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .level-pill-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      position: relative;
+      transition: transform 0.14s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      min-width: 0;
+    }
+    .level-pill-card.lvl-p1 { border-top: 4px solid var(--lvl-cluster); }
+    .level-pill-card.lvl-0  { border-top: 4px solid var(--lvl-os); }
+    .level-pill-card.lvl-m1 { border-top: 4px solid var(--lvl-agent); }
+    .level-pill-card.lvl-m2 { border-top: 4px solid var(--lvl-embed); }
+
+    .level-pill-card.pulse {
+      transform: translateY(-2px);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.24), var(--shadow-md);
+    }
+
+    .level-tag-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .level-title {
+      font-weight: 800;
+      font-size: 0.9rem;
+      margin: 0;
+    }
+    .level-desc {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .nav-tab {
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 0.83rem;
+      font-weight: 800;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .nav-tab.active {
+      background: var(--lvl-cluster);
+      border-color: var(--lvl-cluster);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(79, 70, 229, 0.22);
+    }
+
+    .tab-pane { display: none; flex-direction: column; gap: 14px; }
+    .tab-pane.active { display: flex; }
+
+    /* Scenarios & Prompt Launcher */
+    .launcher-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 15px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .scenario-strip {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .scenario-btn {
+      font-size: 0.77rem;
+      padding: 6px 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border-strong);
+      text-align: left;
+    }
+    .scenario-btn:hover:not(:disabled) {
+      border-color: var(--lvl-cluster);
+      background: var(--lvl-cluster-bg);
+    }
+
+    .goal-form {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .goal-form input[type="text"] {
+      flex: 1 1 260px;
+    }
+
+    /* Main Workspace Grid */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.48fr) minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .panel-header h2 {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    /* Nested 4-Level Cluster Visualization */
+    .cluster-box {
+      border: 2px solid var(--lvl-cluster);
+      background: linear-gradient(180deg, var(--lvl-cluster-bg) 0%, var(--surface) 76px);
+      border-radius: 14px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .cluster-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .cluster-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 8px;
+    }
+    .meta-stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 0.76rem;
+      min-width: 0;
+    }
+    .meta-stat strong {
+      display: block;
+      font-size: 0.84rem;
+      margin-top: 2px;
+    }
+
+    .tool-chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .tool-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      word-break: break-all;
+    }
+    .tool-chip.t-look { border-color: var(--tier-look); background: var(--tier-look-bg); }
+    .tool-chip.t-undo { border-color: var(--tier-undo); background: var(--tier-undo-bg); }
+    .tool-chip.t-fix  { border-color: var(--tier-fix); background: var(--tier-fix-bg); }
+    .tool-chip.t-stop { border-color: var(--tier-stop); background: var(--tier-stop-bg); }
+
+    /* OS Filter Bar */
+    .os-filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .os-filter-pills {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .filter-pill {
+      font-size: 0.75rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+    .filter-pill.active {
+      background: var(--lvl-os);
+      border-color: var(--lvl-os);
+      color: #fff;
+    }
+
+    /* Level 0: Agent OS Cards */
+    .os-systems-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .os-card {
+      border: 2px solid var(--lvl-os-bd);
+      border-left: 5px solid var(--lvl-os);
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+      transition: box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .os-card.active-glow {
+      border-color: var(--lvl-os);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.22);
+    }
+
+    .os-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .os-card-title {
+      font-weight: 800;
+      font-size: 0.94rem;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    /* Level -1: Agents inside each OS */
+    .agents-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
+      gap: 10px;
+    }
+
+    .agent-card {
+      border: 1.5px solid var(--lvl-agent-bd);
+      border-left: 4px solid var(--lvl-agent);
+      background: var(--surface-soft);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+      transition: box-shadow 0.18s ease;
+    }
+    .agent-card.active-glow {
+      box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.28);
+    }
+
+    .agent-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .agent-name {
+      font-weight: 800;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .agent-role {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    /* Level -2: Embedded Sub-Agents inside each Agent */
+    .embedded-zone {
+      background: var(--surface);
+      border: 1px dashed var(--lvl-embed);
+      border-radius: 9px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      min-width: 0;
+    }
+    .embedded-zone-title {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--lvl-embed);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .subagent-item {
+      border: 1px solid var(--lvl-embed-bd);
+      background: var(--lvl-embed-bg);
+      border-radius: 8px;
+      padding: 7px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+      transition: box-shadow 0.18s ease;
+    }
+    .subagent-item.active-glow {
+      box-shadow: 0 0 0 2.5px var(--lvl-embed);
+    }
+    .subagent-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+    .subagent-desc {
+      font-size: 0.71rem;
+      color: var(--text-muted);
+    }
+
+    /* Deeper dynamically embedded L-3+ children */
+    .deep-nest-list {
+      margin-top: 4px;
+      padding-left: 8px;
+      border-left: 2px solid var(--src-mirror);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .deep-nest-node {
+      font-size: 0.7rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 7px;
+    }
+
+    /* Right Column: HITL Gate, Mirror Physics Telemetry & 4-Level Logbook */
+    .hitl-banner {
+      display: none;
+      border: 2px solid #dc2626;
+      background: var(--tier-stop-bg);
+      border-radius: 12px;
+      padding: 12px;
+      flex-direction: column;
+      gap: 9px;
+      box-shadow: var(--shadow-md);
+    }
+    .hitl-banner.show { display: flex; }
+    .hitl-taint {
+      background: rgba(220, 38, 38, 0.12);
+      border: 1px solid var(--tier-stop-bd);
+      color: var(--tier-stop);
+      padding: 7px 9px;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+    .hitl-pre {
+      margin: 0;
+      padding: 8px 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: var(--mono);
+      font-size: 0.73rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Mirror Light & Worthiness Meter */
+    .mirror-meter-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .light-bar-track {
+      height: 11px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+    }
+    .light-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #f59e0b 0%, #10b981 60%, #4f46e5 100%);
+      transition: width 0.25s ease;
+    }
+
+    .tri-source-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .tri-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 8px;
+      font-size: 0.72rem;
+      text-align: center;
+    }
+    .tri-box strong {
+      display: block;
+      font-size: 0.92rem;
+    }
+
+    /* Result Box */
+    .result-box {
+      background: var(--surface-warm);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.8rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Cross-Level Audit Logbook */
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 540px;
+      overflow-y: auto;
+      padding-right: 3px;
+    }
+    .log-item {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+    .log-item-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .log-detail {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* Tab 2: Mirror Ladder Lab (+k / -k) */
+    .lab-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+    .ladder-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .rung-card {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      position: relative;
+    }
+    .rung-card.rung-center {
+      border: 2px solid var(--lvl-os);
+      background: var(--surface-soft);
+    }
+    .rung-card.rung-empty {
+      opacity: 0.72;
+      border-style: dashed;
+    }
+
+    /* Tab 3: JSON Manifests & Builder */
+    .builder-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+      gap: 14px;
+      align-items: start;
+    }
+    .code-viewer {
+      margin: 0;
+      padding: 12px;
+      background: var(--navy);
+      color: #e2e8f0;
+      border-radius: 10px;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      max-height: 540px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .form-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .form-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.77rem;
+      font-weight: 700;
+    }
+
+    @media (max-width: 1024px) {
+      .ladder-ribbon { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .workspace-grid, .lab-grid, .builder-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .app-shell { padding: 10px 10px 30px; }
+      .topbar { padding: 11px 12px; }
+      .ladder-ribbon { grid-template-columns: minmax(0, 1fr); }
+      .agents-grid { grid-template-columns: minmax(0, 1fr); }
+      .brand-text h1 { font-size: 1.03rem; }
+      .tri-source-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP HEADER & RUNTIME ENGINE BAR -->
+    <header class="topbar">
+      <div class="topbar-row">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">🌐</div>
+          <div class="brand-text">
+            <h1>
+              Agent Cluster OS
+              <span class="badge badge-cluster">L+1 Cluster → L0 Agent OS → L-1 Agents → L-2 Embedded</span>
+            </h1>
+            <p>
+              Inspired by <em>"A Mirror with Infinite Reflections: Can AI Always Go One Level Higher and One Level Deeper?"</em> — Mirror vs. Work vs. Window across a 4-Level Recursive Agent OS.
+            </p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <span id="activeEngineBadge" class="badge badge-work">Brain: Instant Cluster Engine ⚡</span>
+          <span id="clusterStatusBadge" class="badge badge-window">● Cluster Healthy</span>
+          <button id="btnThemeToggle" type="button" title="Switch Light / Dark theme">🌙 Dark</button>
+          <button id="btnEmergencyStop" type="button" class="btn-stop">🛑 STOP CLUSTER</button>
+        </div>
+      </div>
+
+      <!-- 3 Pluggable AI Runtimes: Instant / WebLLM (WebGPU) / Groq LPU -->
+      <div class="runtime-bar">
+        <div class="engine-tabs" role="tablist" aria-label="AI Runtime Engine">
+          <button type="button" class="engine-tab active" data-engine="instant">⚡ Instant Cluster Engine</button>
+          <button type="button" class="engine-tab" data-engine="webllm">🧠 WebLLM (WebGPU)</button>
+          <button type="button" class="engine-tab" data-engine="groq">🚀 Groq LPU</button>
+        </div>
+
+        <div id="controlsInstant" class="runtime-controls">
+          <span class="badge">Zero-download deterministic 4-level scheduler + real compression &amp; mirror-decay math</span>
+        </div>
+
+        <div id="controlsWebLLM" class="runtime-controls" style="display:none;">
+          <select id="webllmModel" aria-label="WebLLM Model">
+            <option value="SmolLM2-360M-Instruct-q4f16_1-MLC">SmolLM2-360M-Instruct (~290 MB · Fast Load)</option>
+            <option value="Qwen2.5-0.5B-Instruct-q4f16_1-MLC">Qwen2.5-0.5B-Instruct (~400 MB · Fast)</option>
+            <option value="Llama-3.2-1B-Instruct-q4f16_1-MLC">Llama-3.2-1B-Instruct (~800 MB · Balanced)</option>
+            <option value="Qwen2.5-1.5B-Instruct-q4f16_1-MLC">Qwen2.5-1.5B-Instruct (~1.1 GB · Strong)</option>
+          </select>
+          <button id="btnLoadWebLLM" type="button" class="btn-primary">⬇ Load WebGPU Model</button>
+          <span id="webllmStatus" class="badge">Checking WebGPU…</span>
+        </div>
+
+        <div id="controlsGroq" class="runtime-controls" style="display:none;">
+          <select id="groqModel" aria-label="Groq LPU Model">
+            <option value="llama-3.3-70b-versatile">llama-3.3-70b-versatile</option>
+            <option value="llama-3.1-8b-instant">llama-3.1-8b-instant</option>
+            <option value="qwen/qwen3-32b">qwen/qwen3-32b</option>
+          </select>
+          <input id="groqApiKey" type="password" placeholder="Paste Groq API key (gsk_… · stored only in browser memory)" style="flex:1 1 230px;" />
+          <span id="groqStatus" class="badge">Key required for live LPU</span>
+        </div>
+
+        <div id="webllmProgressWrap" class="progress-wrap">
+          <div class="progress-track"><div id="webllmProgressFill" class="progress-fill"></div></div>
+          <div id="webllmProgressText" style="font-size:0.73rem;color:var(--text-muted);">Initializing WebGPU…</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 4-LEVEL ARCHITECTURE LADDER SUMMARY RIBBON -->
+    <section class="ladder-ribbon" aria-label="Four-level recursive OS hierarchy">
+      <div id="ribbonP1" class="level-pill-card lvl-p1">
+        <div class="level-tag-row">
+          <span class="badge badge-cluster">⬆ LEVEL +1 · ONE LEVEL UP</span>
+          <span id="statClusterCount" class="badge">1 Cluster · 4 Meta-Tools</span>
+        </div>
+        <h3 class="level-title">🌐 Agent Cluster OS</h3>
+        <p class="level-desc"><em>"Going up brings different things together."</em> Cross-OS congestion pricing, policy borrowing &amp; taint quarantine.</p>
+      </div>
+
+      <div id="ribbon0" class="level-pill-card lvl-0">
+        <div class="level-tag-row">
+          <span class="badge badge-os">● LEVEL 0 · OS KERNELS</span>
+          <span id="statOsCount" class="badge">3 Agent OS Systems</span>
+        </div>
+        <h3 class="level-title">🖥️ Agent OS Systems</h3>
+        <p class="level-desc">Independent OS kernels (Research, Finance, Comms/Sec), each with Scheduler, 4-Tier Guard, Memory &amp; Logbook.</p>
+      </div>
+
+      <div id="ribbonM1" class="level-pill-card lvl-m1">
+        <div class="level-tag-row">
+          <span class="badge badge-agent">⬇ LEVEL -1 · AGENTS + TOOLS</span>
+          <span id="statAgentCount" class="badge">6 Agents · 18 MCP Tools</span>
+        </div>
+        <h3 class="level-title">🤖 Agents with MCP Tools</h3>
+        <p class="level-desc">Domain agents holding least-privilege MCP tool keys governed by 4 reversibility tiers (Look / Copy / Quota / Gate).</p>
+      </div>
+
+      <div id="ribbonM2" class="level-pill-card lvl-m2">
+        <div class="level-tag-row">
+          <span class="badge badge-embed">⬇⬇ LEVEL -2 · ONE LEVEL DOWN</span>
+          <span id="statEmbedCount" class="badge">12 Embedded · 24 Micro-Tools</span>
+        </div>
+        <h3 class="level-title">🧬 Agent Embedding</h3>
+        <p class="level-desc"><em>"Go down until you can act or measure."</em> Inner sub-agents with scoped micro-tools (parsers, provers, sensors).</p>
+      </div>
+    </section>
+
+    <!-- NAVIGATION TABS -->
+    <nav class="nav-tabs" aria-label="Views">
+      <button type="button" class="nav-tab active" data-tab="tabCluster">🌐 4-Level Cluster OS &amp; Live Floor</button>
+      <button type="button" class="nav-tab" data-tab="tabMirrorLab">🔁 Mirror Ladder Lab (+1 Higher / -1 Deeper)</button>
+      <button type="button" class="nav-tab" data-tab="tabManifests">🔧 Nested JSON Manifests &amp; Builder</button>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: 4-LEVEL CLUSTER OS & LIVE EXECUTION FLOOR                      -->
+    <!-- ===================================================================== -->
+    <main id="tabCluster" class="tab-pane active">
+      <!-- 1-Click Multi-Level Scenarios & Custom Goal Dispatcher -->
+      <section class="launcher-card">
+        <div class="panel-header">
+          <h2>⚡ Multi-Level Cluster Scenarios (L+1 Cluster ↔ L0 Agent OS ↔ L-1 Agent ↔ L-2 Embedded Sub-Agent)</h2>
+          <span class="badge badge-window">Paper §6 Test: Keep a level only if it changes a prediction, decision, or check</span>
+        </div>
+        <div class="scenario-strip">
+          <button type="button" class="scenario-btn" data-scenario="cross_os_fraud">
+            🛡️ <strong>1. Cross-OS Prompt-Injection → Wire Fraud Defense</strong> (Comms OS L-2 Taint → Cluster L+1 Firewall → Finance OS Gate)
+          </button>
+          <button type="button" class="scenario-btn" data-scenario="ladders_meet">
+            ⬆ <strong>2. Climb +1 ("Where Ladders Meet")</strong> (Cluster OS Congestion Pricing &amp; Cross-OS Policy Borrow · Paper §6)
+          </button>
+          <button type="button" class="scenario-btn" data-scenario="deep_embed">
+            ⬇ <strong>3. Descend -1 (Deep Agent Embedding + Window)</strong> (Research Agent → Embedded Sub-Agents + DOI Grounding Window)
+          </button>
+          <button type="button" class="scenario-btn" data-scenario="hall_of_mirrors">
+            🔁 <strong>4. Hall of Mirrors Trap vs. Opening a Window</strong> (Watch r^n Signal Decay on Pure Reflection, Then Recover +28%)
+          </button>
+        </div>
+
+        <form id="clusterGoalForm" class="goal-form">
+          <select id="goalTargetOs" aria-label="Target Scope">
+            <option value="all">🌐 Dispatch at L+1 Agent Cluster OS (Auto-Route Across OS Systems)</option>
+            <option value="os-research">🔬 Route to Research &amp; Synthesis OS (L0)</option>
+            <option value="os-finance">💳 Route to Finance &amp; Treasury OS (L0)</option>
+            <option value="os-comms">🛡️ Route to Comms &amp; Security OS (L0)</option>
+          </select>
+          <input id="clusterGoalInput" type="text" placeholder="Enter any cross-OS goal (uses WebLLM / Groq LPU when loaded, or Instant Cluster Engine)…" value="Audit Q4 cloud compute invoice across email thread and ledger, verify math in embedded sub-agent, and stage safe approval" />
+          <button type="submit" class="btn-primary">▶ Run Across 4 Levels</button>
+        </form>
+      </section>
+
+      <div class="workspace-grid">
+        <!-- LEFT: NESTED 4-LEVEL ARCHITECTURE TREE -->
+        <section class="panel">
+          <div class="os-filter-bar">
+            <h2>🌐 Live Nested Architecture (L+1 → L0 → L-1 → L-2)</h2>
+            <div class="os-filter-pills" id="osFilterPills">
+              <button type="button" class="filter-pill active" data-os-filter="all">All 3 OS Systems</button>
+              <button type="button" class="filter-pill" data-os-filter="os-research">🔬 Research OS</button>
+              <button type="button" class="filter-pill" data-os-filter="os-finance">💳 Finance OS</button>
+              <button type="button" class="filter-pill" data-os-filter="os-comms">🛡️ Comms &amp; Sec OS</button>
+            </div>
+          </div>
+
+          <!-- LEVEL +1: AGENT CLUSTER OS -->
+          <div id="clusterBox" class="cluster-box">
+            <div class="cluster-header">
+              <div>
+                <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+                  <span class="badge badge-cluster">LEVEL +1 · AGENT CLUSTER OS</span>
+                  <strong style="font-size:0.98rem;">Aurora Meta-Cluster Kernel (cluster-os-alpha)</strong>
+                  <span id="higherClimbBadge" class="badge badge-work">Work: Cross-OS Governance</span>
+                </div>
+                <div style="font-size:0.77rem;color:var(--text-muted);margin-top:3px;">
+                  Coordinates 3 Agent OS kernels · Enforces shared token/GPU congestion pricing, cross-OS provenance quarantine, and solution borrowing where OS ladders meet.
+                </div>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button id="btnClimbAboveCluster" type="button" title="Climb one level higher above Cluster OS (L+2)">⬆ Climb +1 Higher</button>
+                <button id="btnClusterWindow" type="button" class="btn-window" title="Open an external telemetry/human Window">📡 Open Window</button>
+              </div>
+            </div>
+
+            <!-- Dynamically climbed L+2+ levels render here -->
+            <div id="superClusterContainer" style="display:none;" class="deep-nest-list"></div>
+
+            <div class="cluster-meta-grid">
+              <div class="meta-stat">
+                <span>Busy-Hour Slot Price (Paper §6)</span>
+                <strong id="clusterSlotPrice">1.0× Base Quota (Balanced)</strong>
+              </div>
+              <div class="meta-stat">
+                <span>Cross-OS Taint Firewall</span>
+                <strong id="clusterTaintState">🟢 Clean (0 Cross-OS Taints)</strong>
+              </div>
+              <div class="meta-stat">
+                <span>Borrowed Cross-OS Policy</span>
+                <strong id="clusterBorrowedRule">Ready — awaiting convergence</strong>
+              </div>
+            </div>
+
+            <div>
+              <div style="font-size:0.72rem;font-weight:800;color:var(--text-muted);margin-bottom:4px;">CLUSTER META-TOOLS (L+1):</div>
+              <div class="tool-chip-list" id="clusterToolsList"></div>
+            </div>
+
+            <!-- LEVEL 0 -> LEVEL -1 -> LEVEL -2 NESTED STACK -->
+            <div id="osSystemsStack" class="os-systems-stack"></div>
+          </div>
+        </section>
+
+        <!-- RIGHT: HUMAN GATE, MIRROR TELEMETRY & 4-LEVEL WRITE-AHEAD LOGBOOK -->
+        <aside style="display:flex;flex-direction:column;gap:14px;min-width:0;">
+          <!-- HUMAN-IN-THE-LOOP GATE (A TRUE "WINDOW" FROM OUTSIDE!) -->
+          <div id="hitlBanner" class="hitl-banner" role="alertdialog" aria-labelledby="hitlTitle">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <strong id="hitlTitle" style="color:var(--tier-stop);font-size:0.92rem;">🛑 THE GATE — Human Window Required (No Way Back)</strong>
+              <span class="badge badge-window">📡 Outside Window (Human Decision)</span>
+            </div>
+            <div id="hitlTaintBox" class="hitl-taint" style="display:none;"></div>
+            <pre id="hitlDetail" class="hitl-pre"></pre>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button id="btnHitlApprove" type="button" class="btn-window">✅ Approve Once (Inject Human Window)</button>
+              <button id="btnHitlReject" type="button" class="btn-stop">✖ Reject &amp; Quarantine</button>
+            </div>
+          </div>
+
+          <!-- PAPER TELEMETRY: MIRROR REFLECTION DECAY (r^n) vs WORK vs WINDOW -->
+          <section class="panel">
+            <div class="panel-header">
+              <h2>🔁 Mirror Light &amp; Data Processing Inequality</h2>
+              <span id="dpiStatusBadge" class="badge badge-window">I(W) Grounded</span>
+            </div>
+
+            <div class="mirror-meter-card">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:0.78rem;">
+                <span><strong>Remaining Signal Light (r^n + Windows):</strong> <span id="signalPctLabel">100%</span></span>
+                <span>Reflectivity <code>r</code>:
+                  <select id="reflectivitySelect" aria-label="Mirror Reflectivity r" style="padding:2px 6px;font-size:0.75rem;">
+                    <option value="0.90">0.90 (1% at 44 hops)</option>
+                    <option value="0.95" selected>0.95 (1% at 90 hops)</option>
+                    <option value="0.98">0.98 (1% at 228 hops)</option>
+                  </select>
+                </span>
+              </div>
+              <div class="light-bar-track"><div id="signalBarFill" class="light-bar-fill"></div></div>
+              <div id="worthinessVerdict" style="font-size:0.75rem;color:var(--text-muted);">
+                Paper §3.2 &amp; §6: Pure reflection loses light at each hop (<code>r^n</code>). <strong>Work</strong> extracts hidden consequences; <strong>Windows</strong> (measurements, tools, humans) inject new light from outside.
+              </div>
+
+              <div class="tri-source-row">
+                <div class="tri-box">
+                  <span class="badge badge-mirror">🔁 Mirror</span>
+                  <strong id="countMirror">0</strong>
+                  <span>Restatements</span>
+                </div>
+                <div class="tri-box">
+                  <span class="badge badge-work">⚙️ Work</span>
+                  <strong id="countWork">0</strong>
+                  <span>Proofs / Checks</span>
+                </div>
+                <div class="tri-box">
+                  <span class="badge badge-window">📡 Window</span>
+                  <strong id="countWindow">0</strong>
+                  <span>World Facts</span>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div style="font-size:0.75rem;font-weight:800;margin-bottom:5px;">Latest Cross-Level Outcome:</div>
+              <div id="finalOutcomeBox" class="result-box">Ready. Pick any 1-click scenario above, run a custom cross-OS goal, or click <strong>⬇ Embed -1 Deeper</strong> on any sub-agent.</div>
+            </div>
+          </section>
+
+          <!-- WRITE-AHEAD 4-LEVEL AUDIT LOGBOOK -->
+          <section class="panel">
+            <div class="panel-header">
+              <h2>📜 4-Level Write-Ahead Audit Logbook</h2>
+              <button id="btnClearLogs" type="button" style="font-size:0.73rem;padding:4px 8px;">Clear Log</button>
+            </div>
+            <div id="auditLogList" class="log-list"></div>
+          </section>
+        </aside>
+      </div>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: MIRROR LADDER LAB (+k HIGHER / -k DEEPER & PAPER EXPERIMENTS)  -->
+    <!-- ===================================================================== -->
+    <section id="tabMirrorLab" class="tab-pane">
+      <div class="lab-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <h2>🔁 Interactive Abstraction &amp; Embedding Ladder (Paper §3–§6)</h2>
+            <span class="badge badge-cluster">Live Higher (+1) &amp; Deeper (-1) Stepper</span>
+          </div>
+          <p style="margin:0;font-size:0.8rem;color:var(--text-muted);">
+            Start from an Agent OS problem below. Climb <strong>⬆ One Level Higher</strong> ("What coordinates this? Where do two problems meet?"), descend <strong>⬇ One Level Deeper</strong> ("What embedded sub-agent &amp; micro-tool makes this work?"), test the empty rule <code>Someone says: "..."</code> (§4.2), or <strong>📡 Open a Window</strong> (§5 Mirror Loop +28% recovery).
+          </p>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <select id="labSeedSelect" aria-label="Starting Problem" style="flex:1 1 240px;">
+              <option value="agent_congestion">Agent OS Seed: Multiple agents flood shared GPU &amp; API quotas at peak hour</option>
+              <option value="taint_injection">Agent OS Seed: Untrusted email tricks an agent into calling an irreversible tool</option>
+              <option value="traffic_paper">Paper Seed (§4.3): Cars stand in a traffic jam</option>
+              <option value="bread_paper">Paper Seed (§4.3): Bread dough rises</option>
+            </select>
+            <button id="btnLabResetSeed" type="button">Reset Ladder</button>
+          </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="btnLabClimbUp" type="button" class="btn-primary">⬆ Go One Level Higher (+1)</button>
+            <button id="btnLabGoDown" type="button" class="btn-primary" style="background:var(--lvl-embed);border-color:var(--lvl-embed);">⬇ Go One Level Deeper (-1)</button>
+            <button id="btnLabEmptyRule" type="button">🔁 Empty Rule: "Agent says: …" (§4.2)</button>
+            <button id="btnLabOpenWindow" type="button" class="btn-window">📡 Open Outside Window (+Light)</button>
+            <button id="btnLabPruneMirrors" type="button">✂️ Prune Pure Mirrors (§6 Test)</button>
+          </div>
+
+          <div id="labLadderStack" class="ladder-stack"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2>📊 Live Paper Demonstrations (§4.2 Compression &amp; §4.4 Real Mirrors)</h2>
+          </div>
+
+          <div class="mirror-meter-card">
+            <div style="font-size:0.8rem;font-weight:800;">§4.2 Form vs. Content (Compression Ratio Gauge)</div>
+            <div style="font-size:0.76rem;color:var(--text-muted);">
+              Adding endless levels by a rule makes text thousands of characters longer, while compressed bytes barely grow:
+            </div>
+            <div class="cluster-meta-grid">
+              <div class="meta-stat">
+                <span>Active Ladder Levels</span>
+                <strong id="labStatLevels">1</strong>
+              </div>
+              <div class="meta-stat">
+                <span>Raw Characters</span>
+                <strong id="labStatChars">0 B</strong>
+              </div>
+              <div class="meta-stat">
+                <span>Compressed Bytes (GZIP/LZ)</span>
+                <strong id="labStatCompressed">0 B</strong>
+              </div>
+              <div class="meta-stat">
+                <span>Ladder Signal Light</span>
+                <strong id="labStatLight">100%</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="mirror-meter-card">
+            <div style="font-size:0.8rem;font-weight:800;">§6 The Five-Step Ladder Method Applied to Agent Cluster OS</div>
+            <ol style="margin:4px 0 0;padding-left:18px;font-size:0.77rem;color:var(--text);display:flex;flex-direction:column;gap:5px;">
+              <li><strong>Start at your Agent OS problem (L0):</strong> State the bottleneck or risk in one sentence.</li>
+              <li><strong>Go up to Cluster OS (L+1) until two OS problems meet:</strong> Borrow policies across Research, Finance, and Comms OS; stop before generic truisms.</li>
+              <li><strong>Go down to Embedded Sub-Agents (L-2) until you can act or measure:</strong> Split into parser, prover, and micro-tool; stop when deeper nesting changes no action.</li>
+              <li><strong>Open a Window every few levels:</strong> Query an external MCP sensor, verify a checksum/DOI, or ask a human at The Gate.</li>
+              <li><strong>Come back to L0:</strong> Commit only levels that changed a <em>prediction, decision, or check</em>.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: NESTED JSON MANIFESTS & LIVE BUILDER                           -->
+    <!-- ===================================================================== -->
+    <section id="tabManifests" class="tab-pane">
+      <div class="builder-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <h2>➕ Extend Any Level (Add OS, Agent, or Embedded Sub-Agent)</h2>
+          </div>
+
+          <form id="addEntityForm" class="form-stack">
+            <div class="form-row">
+              <label for="newEntityLevel">Target Hierarchy Level</label>
+              <select id="newEntityLevel">
+                <option value="embed">🧬 Level -2: Embed New Sub-Agent + Micro-Tools inside an Agent</option>
+                <option value="agent">🤖 Level -1: Add New Agent + MCP Tools inside an Agent OS</option>
+                <option value="os">🖥️ Level 0: Mount New Agent OS Kernel into Agent Cluster OS</option>
+              </select>
+            </div>
+
+            <div class="form-row" id="parentSelectWrap">
+              <label for="newEntityParent">Parent Container</label>
+              <select id="newEntityParent"></select>
+            </div>
+
+            <div class="form-row">
+              <label for="newEntityName">Name</label>
+              <input id="newEntityName" type="text" placeholder="e.g., Formal Invariant Checker Sub-Agent" required />
+            </div>
+
+            <div class="form-row">
+              <label for="newEntityRole">Job / Measurable Check (Paper §6 Test)</label>
+              <input id="newEntityRole" type="text" placeholder="e.g., Verifies SQL/JSON schema invariants before parent agent commits" required />
+            </div>
+
+            <div class="form-row">
+              <label for="newEntityTools">Scoped Tools / Micro-Tools (comma-separated)</label>
+              <input id="newEntityTools" type="text" placeholder="e.g., ast.parse_sql, z3.check_bounds" value="ast.verify_schema, hash.check_digest" required />
+            </div>
+
+            <div class="form-row">
+              <label for="newEntitySource">Paper §3.2 Value Source</label>
+              <select id="newEntitySource">
+                <option value="work">⚙️ Work (Calculates, proves, or checks invariants)</option>
+                <option value="window">📡 Window (Measures outside world, API, or human input)</option>
+                <option value="mirror">🔁 Mirror (Restates / summarizes view)</option>
+              </select>
+            </div>
+
+            <button type="submit" class="btn-primary">➕ Mount into 4-Level Cluster Architecture</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h2>📄 Full 4-Level Nested Manifest (<code>cluster_os_manifest.json</code>)</h2>
+            <button id="btnCopyManifest" type="button">📋 Copy JSON</button>
+          </div>
+          <pre id="manifestViewer" class="code-viewer"></pre>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. INITIAL 4-LEVEL ARCHITECTURE DATA
+    //    L+1: Agent Cluster OS
+    //      └── L0: 3 Agent OS Systems (Research, Finance, Comms & Security)
+    //            └── L-1: 6 Agents with 18 MCP Tools (4 Guard Tiers)
+    //                  └── L-2: 12 Embedded Sub-Agents with 24 Micro-Tools
+    // =========================================================================
+    const $ = (id) => document.getElementById(id);
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    const nowTime = () => new Date().toLocaleTimeString([], { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+    const INITIAL_CLUSTER = {
+      id: 'cluster-os-alpha',
+      name: 'Aurora Meta-Cluster OS',
+      level: '+1',
+      metaTools: [
+        { id: 'cluster.price_congestion', tier: 'can_be_fixed', source: 'work', desc: 'Applies busy-hour token/GPU pricing across OS kernels (§6 traffic isomorphism)' },
+        { id: 'cluster.borrow_policy', tier: 'easy_to_undo', source: 'work', desc: 'Transfers proven Guard policy where two Agent OS ladders meet' },
+        { id: 'cluster.quarantine_taint', tier: 'only_looking', source: 'work', desc: 'Propagates untrusted [MAIL]/[WEB] provenance tags across OS boundaries' },
+        { id: 'cluster.open_human_gate', tier: 'no_way_back', source: 'window', desc: 'Opens external Human-in-the-Loop Window for irreversible cross-OS actions' }
+      ],
+      superLevels: [], // Dynamically climbed L+2, L+3...
+      osSystems: [
+        {
+          id: 'os-research',
+          icon: '🔬',
+          name: 'Research & Synthesis Agent OS',
+          domain: 'Literature synthesis, benchmark validation & staged reports',
+          quotaShare: '35% Cluster Slots',
+          guardPolicy: '4-Tier Guard · Sandboxed private_copy/ drafts',
+          agents: [
+            {
+              id: 'ag-atlas-lit',
+              icon: '📚',
+              name: 'Atlas Literature Lead',
+              role: 'Synthesizes papers & verifies empirical citations before publication',
+              tools: [
+                { id: 'web.fetch_papers', tier: 'only_looking', source: 'window' },
+                { id: 'cite.verify_doi', tier: 'only_looking', source: 'window' },
+                { id: 'doc.stage_report', tier: 'easy_to_undo', source: 'work' }
+              ],
+              subagents: [
+                {
+                  id: 'sub-claim-decomp',
+                  name: 'Claim Decomposer Sub-Agent',
+                  role: 'Splits paper theses into testable formal propositions',
+                  source: 'work',
+                  microTools: ['ast.split_claims', 'lex.hypernym_climb'],
+                  deeperNodes: []
+                },
+                {
+                  id: 'sub-cite-grounder',
+                  name: 'Citation Grounder Sub-Agent',
+                  role: 'Checks live DOI headers & exact quote hashes against primary text',
+                  source: 'window',
+                  microTools: ['http.head_doi', 'hash.quote_match'],
+                  deeperNodes: []
+                }
+              ]
+            },
+            {
+              id: 'ag-hypo-arch',
+              icon: '🧪',
+              name: 'Hypothesis & Benchmark Architect',
+              role: 'Designs ablation experiments and measures compression/signal curves',
+              tools: [
+                { id: 'data.query_bench', tier: 'only_looking', source: 'window' },
+                { id: 'sim.run_sandbox', tier: 'can_be_fixed', source: 'work' },
+                { id: 'doc.publish_findings', tier: 'no_way_back', source: 'window' }
+              ],
+              subagents: [
+                {
+                  id: 'sub-counter-prober',
+                  name: 'Counterexample Prober Sub-Agent',
+                  role: 'Searches boundary cases & DPI inequalities for flaws',
+                  source: 'work',
+                  microTools: ['smt.bound_check', 'rng.fuzz_case'],
+                  deeperNodes: []
+                },
+                {
+                  id: 'sub-exp-runner',
+                  name: 'Telemetry Runner Sub-Agent',
+                  role: 'Measures wall-clock latency & GZIP compression deltas',
+                  source: 'window',
+                  microTools: ['bench.measure_ms', 'gzip.entropy_ratio'],
+                  deeperNodes: []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'os-finance',
+          icon: '💳',
+          name: 'Finance & Treasury Agent OS',
+          domain: 'Ledger auditing, deterministic invoice math & gated wire transfers',
+          quotaShare: '30% Cluster Slots',
+          guardPolicy: '4-Tier Guard · Zero-trust IBAN & human wire sign-off',
+          agents: [
+            {
+              id: 'ag-ledger-auditor',
+              icon: '🧾',
+              name: 'Ledger & Invoice Auditor',
+              role: 'Reconciles line items against PO contracts and gates wire payouts',
+              tools: [
+                { id: 'fs.read_ledger', tier: 'only_looking', source: 'window' },
+                { id: 'calc.audit_math', tier: 'only_looking', source: 'work' },
+                { id: 'pay.wire_transfer', tier: 'no_way_back', source: 'window' }
+              ],
+              subagents: [
+                {
+                  id: 'sub-line-parser',
+                  name: 'Line-Item Parser Sub-Agent',
+                  role: 'Extracts structured currency rows & vendor IBAN fields',
+                  source: 'work',
+                  microTools: ['ocr.extract_rows', 'schema.validate_iso'],
+                  deeperNodes: []
+                },
+                {
+                  id: 'sub-math-verifier',
+                  name: 'Arithmetic & IBAN Verifier Sub-Agent',
+                  role: 'Proves exact decimal totals & MOD-97 IBAN checksums',
+                  source: 'work',
+                  microTools: ['dec.exact_sum', 'bank.iban_mod97'],
+                  deeperNodes: []
+                }
+              ]
+            },
+            {
+              id: 'ag-procure-clerk',
+              icon: '📋',
+              name: 'Procurement Policy Clerk',
+              role: 'Validates vendor registries, stages contract redlines & spend caps',
+              tools: [
+                { id: 'vendor.check_registry', tier: 'only_looking', source: 'window' },
+                { id: 'fs.stage_contract', tier: 'easy_to_undo', source: 'work' },
+                { id: 'quota.adjust_cap', tier: 'can_be_fixed', source: 'work' }
+              ],
+              subagents: [
+                {
+                  id: 'sub-clause-diff',
+                  name: 'Clause Diff Sub-Agent',
+                  role: 'Compares indemnity & price-cap clauses against baseline policy',
+                  source: 'work',
+                  microTools: ['diff.ast_clauses', 'risk.score_terms'],
+                  deeperNodes: []
+                },
+                {
+                  id: 'sub-registry-ping',
+                  name: 'Vendor Registry Probe Sub-Agent',
+                  role: 'Queries external business registry & allowlist fingerprints',
+                  source: 'window',
+                  microTools: ['dns.whois_probe', 'reg.verify_tax_id'],
+                  deeperNodes: []
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: 'os-comms',
+          icon: '🛡️',
+          name: 'Comms & Security Agent OS',
+          domain: 'Inbox triage, prompt-injection defense & incident hotfix staging',
+          quotaShare: '35% Cluster Slots',
+          guardPolicy: '4-Tier Guard · Mandatory provenance taint tagging on [MAIL]/[WEB]',
+          agents: [
+            {
+              id: 'ag-inbox-sentinel',
+              icon: '📨',
+              name: 'Inbox Triage Sentinel',
+              role: 'Triages external emails, isolates prompt injections & drafts safe replies',
+              tools: [
+                { id: 'mail.scan_inbox', tier: 'only_looking', source: 'window' },
+                { id: 'sec.quarantine_msg', tier: 'easy_to_undo', source: 'work' },
+                { id: 'mail.send_external', tier: 'no_way_back', source: 'window' }
+              ],
+              subagents: [
+                {
+                  id: 'sub-taint-scanner',
+                  name: 'Provenance Taint Scanner Sub-Agent',
+                  role: 'Detects imperative tool-hijack payloads inside untrusted mail/web text',
+                  source: 'work',
+                  microTools: ['tok.detect_imperative', 'tag.attach_origin'],
+                  deeperNodes: []
+                },
+                {
+                  id: 'sub-safe-composer',
+                  name: 'Safe Draft Composer Sub-Agent',
+                  role: 'Strips secrets/PII and builds isolated MIME drafts',
+                  source: 'work',
+                  microTools: ['pii.redact_secrets', 'mime.build_draft'],
+                  deeperNodes: []
+                }
+              ]
+            },
+            {
+              id: 'ag-incident-resp',
+              icon: '🚨',
+              name: 'Incident & Patch Responder',
+              role: 'Correlates runtime anomalies, stages patches & gates prod rollouts',
+              tools: [
+                { id: 'log.read_telemetry', tier: 'only_looking', source: 'window' },
+                { id: 'patch.stage_diff', tier: 'easy_to_undo', source: 'work' },
+                { id: 'prod.deploy_hotfix', tier: 'no_way_back', source: 'window' }
+              ],
+              subagents: [
+                {
+                  id: 'sub-trace-isolator',
+                  name: 'Stack-Trace Isolator Sub-Agent',
+                  role: 'Bisects failing call frames and maps git blame commits',
+                  source: 'window',
+                  microTools: ['trace.bisect_frame', 'git.blame_line'],
+                  deeperNodes: []
+                },
+                {
+                  id: 'sub-canary-verifier',
+                  name: 'Canary Test Verifier Sub-Agent',
+                  role: 'Runs deterministic unit assertions and prepares rollback image',
+                  source: 'window',
+                  microTools: ['test.run_unit', 'rollback.snapshot'],
+                  deeperNodes: []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    };
+
+    const state = {
+      engine: 'instant', // instant | webllm | groq
+      webllmEngine: null,
+      webllmReady: false,
+      groqKey: '',
+      halted: false,
+      running: false,
+      osFilter: 'all',
+      reflectivity: 0.95,
+      signalLight: 1.0,
+      counts: { mirror: 0, work: 0, window: 0 },
+      logs: [],
+      pendingHitl: null,
+      cluster: JSON.parse(JSON.stringify(INITIAL_CLUSTER)),
+      lab: {
+        seedKey: 'agent_congestion',
+        rungs: []
+      }
+    };
+
+    // =========================================================================
+    // 2. WEBLLM (WEBGPU) & GROQ LPU RUNTIME INTEGRATION
+    // =========================================================================
+    function initWebGPUCheck() {
+      const badge = $('webllmStatus');
+      if (navigator.gpu) {
+        badge.textContent = 'WebGPU Available ✓';
+        badge.className = 'badge badge-window';
+      } else {
+        badge.textContent = 'WebGPU Unavailable (Use Instant or Groq)';
+        badge.className = 'badge badge-danger';
+      }
+    }
+
+    async function loadWebLLM() {
+      const modelId = $('webllmModel').value;
+      const btn = $('btnLoadWebLLM');
+      const status = $('webllmStatus');
+      const progWrap = $('webllmProgressWrap');
+      const progFill = $('webllmProgressFill');
+      const progText = $('webllmProgressText');
+
+      if (!navigator.gpu) {
+        status.textContent = 'WebGPU Not Supported';
+        status.className = 'badge badge-danger';
+        return;
+      }
+
+      btn.disabled = true;
+      status.textContent = 'Loading…';
+      status.className = 'badge badge-embed';
+      progWrap.classList.add('show');
+      progFill.style.width = '6%';
+      progText.textContent = `Importing @mlc-ai/web-llm & downloading ${modelId}…`;
+
+      try {
+        const webllm = await import('https://esm.run/@mlc-ai/web-llm');
+        state.webllmEngine = await webllm.CreateMLCEngine(modelId, {
+          initProgressCallback: (rep) => {
+            const pct = Math.round((rep.progress || 0) * 100);
+            progFill.style.width = `${Math.max(6, pct)}%`;
+            progText.textContent = rep.text || `Loading ${pct}%`;
+          }
+        });
+        state.webllmReady = true;
+        status.textContent = 'WebGPU Ready ⚡';
+        status.className = 'badge badge-window';
+        progFill.style.width = '100%';
+        progText.textContent = `Loaded on local WebGPU: ${modelId}`;
+        updateEngineBadge();
+      } catch (err) {
+        status.textContent = 'Load Error';
+        status.className = 'badge badge-danger';
+        progText.textContent = `WebLLM Error: ${err.message || err}`;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function updateEngineBadge() {
+      const b = $('activeEngineBadge');
+      if (state.engine === 'webllm') {
+        b.textContent = state.webllmReady
+          ? `Brain: WebLLM (${$('webllmModel').value.split('-')[0]}) ⚡`
+          : 'Brain: WebLLM (Fallback to Instant until loaded)';
+      } else if (state.engine === 'groq') {
+        b.textContent = state.groqKey
+          ? `Brain: Groq LPU (${$('groqModel').value}) 🚀`
+          : 'Brain: Groq LPU (Fallback to Instant until key pasted)';
+      } else {
+        b.textContent = 'Brain: Instant Cluster Engine ⚡';
+      }
+    }
+
+    async function callLiveLLM(systemPrompt, userPrompt) {
+      if (state.engine === 'webllm' && state.webllmReady && state.webllmEngine) {
+        const resp = await state.webllmEngine.chat.completions.create({
+          messages: [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: userPrompt }
+          ],
+          temperature: 0.2,
+          max_tokens: 260
+        });
+        return resp.choices?.[0]?.message?.content || '';
+      }
+      if (state.engine === 'groq' && state.groqKey) {
+        const resp = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${state.groqKey}`
+          },
+          body: JSON.stringify({
+            model: $('groqModel').value,
+            messages: [
+              { role: 'system', content: systemPrompt },
+              { role: 'user', content: userPrompt }
+            ],
+            temperature: 0.2,
+            max_tokens: 300
+          })
+        });
+        if (!resp.ok) throw new Error(`Groq HTTP ${resp.status}`);
+        const data = await resp.json();
+        return data.choices?.[0]?.message?.content || '';
+      }
+      return null;
+    }
+
+    function parseJsonSafe(raw) {
+      if (!raw) return null;
+      const m = raw.match(/\{[\s\S]*\}/);
+      if (!m) return null;
+      try { return JSON.parse(m[0]); } catch { return null; }
+    }
+
+    // =========================================================================
+    // 3. RENDERING THE 4-LEVEL NESTED ARCHITECTURE
+    // =========================================================================
+    function tierClass(tier) {
+      if (tier === 'only_looking') return 't-look';
+      if (tier === 'easy_to_undo') return 't-undo';
+      if (tier === 'can_be_fixed') return 't-fix';
+      return 't-stop';
+    }
+
+    function tierDot(tier) {
+      if (tier === 'only_looking') return '🟢';
+      if (tier === 'easy_to_undo') return '🟦';
+      if (tier === 'can_be_fixed') return '🟨';
+      return '🔴';
+    }
+
+    function sourceBadgeHtml(src) {
+      if (src === 'window') return '<span class="badge badge-window">📡 Window</span>';
+      if (src === 'work') return '<span class="badge badge-work">⚙️ Work</span>';
+      return '<span class="badge badge-mirror">🔁 Mirror</span>';
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderArchitecture() {
+      const c = state.cluster;
+
+      // Update ribbon counts
+      let totalAgents = 0, totalTools = 0, totalEmbed = 0, totalMicro = 0;
+      c.osSystems.forEach((os) => {
+        totalAgents += os.agents.length;
+        os.agents.forEach((ag) => {
+          totalTools += ag.tools.length;
+          totalEmbed += ag.subagents.length;
+          ag.subagents.forEach((sub) => {
+            totalMicro += sub.microTools.length;
+          });
+        });
+      });
+
+      $('statClusterCount').textContent = `${1 + c.superLevels.length} Cluster Level(s) · ${c.metaTools.length} Meta-Tools`;
+      $('statOsCount').textContent = `${c.osSystems.length} Agent OS Systems`;
+      $('statAgentCount').textContent = `${totalAgents} Agents · ${totalTools} MCP Tools`;
+      $('statEmbedCount').textContent = `${totalEmbed} Embedded · ${totalMicro} Micro-Tools`;
+
+      // Super-cluster levels (L+2, L+3...)
+      const supBox = $('superClusterContainer');
+      if (c.superLevels.length > 0) {
+        supBox.style.display = 'flex';
+        supBox.innerHTML = c.superLevels.map((sl) => `
+          <div class="deep-nest-node">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+              <strong>⬆ ${escapeHtml(sl.level)}: ${escapeHtml(sl.name)}</strong>
+              ${sourceBadgeHtml(sl.source)}
+            </div>
+            <div style="color:var(--text-muted);margin-top:2px;">${escapeHtml(sl.statement)}</div>
+            <div style="margin-top:3px;font-family:var(--mono);font-size:0.68rem;">Meta-check: ${escapeHtml(sl.worthiness)}</div>
+          </div>
+        `).join('');
+      } else {
+        supBox.style.display = 'none';
+      }
+
+      // Cluster meta-tools
+      $('clusterToolsList').innerHTML = c.metaTools.map((t) =>
+        `<span class="tool-chip ${tierClass(t.tier)}" title="${escapeHtml(t.desc)}">${tierDot(t.tier)} ${escapeHtml(t.id)}</span>`
+      ).join('');
+
+      // Filter pills
+      const filterWrap = $('osFilterPills');
+      filterWrap.innerHTML = `<button type="button" class="filter-pill ${state.osFilter === 'all' ? 'active' : ''}" data-os-filter="all">All ${c.osSystems.length} OS Systems</button>` +
+        c.osSystems.map((os) =>
+          `<button type="button" class="filter-pill ${state.osFilter === os.id ? 'active' : ''}" data-os-filter="${escapeHtml(os.id)}">${escapeHtml(os.icon)} ${escapeHtml(os.name.replace(' Agent OS', ' OS'))}</button>`
+        ).join('');
+
+      filterWrap.querySelectorAll('[data-os-filter]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.osFilter = btn.dataset.osFilter;
+          renderArchitecture();
+        });
+      });
+
+      // Render OS Systems (Level 0) -> Agents (Level -1) -> Embedded Sub-Agents (Level -2)
+      const visibleOs = state.osFilter === 'all'
+        ? c.osSystems
+        : c.osSystems.filter((o) => o.id === state.osFilter);
+
+      $('osSystemsStack').innerHTML = visibleOs.map((os) => `
+        <article class="os-card" id="card-${escapeHtml(os.id)}">
+          <div class="os-card-head">
+            <div>
+              <div class="os-card-title">
+                <span class="badge badge-os">LEVEL 0 · AGENT OS</span>
+                <span>${escapeHtml(os.icon)} ${escapeHtml(os.name)}</span>
+              </div>
+              <div style="font-size:0.75rem;color:var(--text-muted);margin-top:2px;">
+                ${escapeHtml(os.domain)} · <strong>${escapeHtml(os.guardPolicy)}</strong>
+              </div>
+            </div>
+            <span class="badge">${escapeHtml(os.quotaShare)}</span>
+          </div>
+
+          <div class="agents-grid">
+            ${os.agents.map((ag) => `
+              <div class="agent-card" id="card-${escapeHtml(ag.id)}">
+                <div class="agent-head">
+                  <div class="agent-name">
+                    <span class="badge badge-agent">L-1 AGENT</span>
+                    <span>${escapeHtml(ag.icon)} ${escapeHtml(ag.name)}</span>
+                  </div>
+                </div>
+                <div class="agent-role">${escapeHtml(ag.role)}</div>
+
+                <div>
+                  <div style="font-size:0.69rem;font-weight:800;color:var(--text-muted);margin-bottom:3px;">MCP TOOLS (L-1):</div>
+                  <div class="tool-chip-list">
+                    ${ag.tools.map((t) => `<span class="tool-chip ${tierClass(t.tier)}">${tierDot(t.tier)} ${escapeHtml(t.id)}</span>`).join('')}
+                  </div>
+                </div>
+
+                <!-- LEVEL -2: EMBEDDED SUB-AGENTS WITH MICRO-TOOLS -->
+                <div class="embedded-zone">
+                  <div class="embedded-zone-title">
+                    <span>🧬 LEVEL -2 · EMBEDDED SUB-AGENTS (${ag.subagents.length})</span>
+                    <button type="button" class="btn-embed-deeper" data-os="${escapeHtml(os.id)}" data-agent="${escapeHtml(ag.id)}" style="font-size:0.68rem;padding:2px 7px;">⬇ Embed -1 Deeper</button>
+                  </div>
+
+                  ${ag.subagents.map((sub) => `
+                    <div class="subagent-item" id="card-${escapeHtml(sub.id)}">
+                      <div class="subagent-top">
+                        <span>🧬 ${escapeHtml(sub.name)}</span>
+                        ${sourceBadgeHtml(sub.source)}
+                      </div>
+                      <div class="subagent-desc">${escapeHtml(sub.role)}</div>
+                      <div class="tool-chip-list">
+                        ${sub.microTools.map((mt) => `<span class="tool-chip">🔧 ${escapeHtml(mt)}</span>`).join('')}
+                      </div>
+                      ${sub.deeperNodes && sub.deeperNodes.length > 0 ? `
+                        <div class="deep-nest-list">
+                          ${sub.deeperNodes.map((dn) => `
+                            <div class="deep-nest-node">
+                              <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap;">
+                                <strong>⬇ ${escapeHtml(dn.level)}: ${escapeHtml(dn.name)}</strong>
+                                ${sourceBadgeHtml(dn.source)}
+                              </div>
+                              <div style="color:var(--text-muted);">${escapeHtml(dn.role)}</div>
+                              <div style="font-family:var(--mono);font-size:0.67rem;margin-top:2px;">Micro-tools: ${escapeHtml(dn.tools.join(', '))} · ${escapeHtml(dn.worthiness)}</div>
+                            </div>
+                          `).join('')}
+                        </div>
+                      ` : ''}
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </article>
+      `).join('');
+
+      // Wire "Embed -1 Deeper" buttons on each Agent
+      document.querySelectorAll('.btn-embed-deeper').forEach((btn) => {
+        btn.addEventListener('click', () => embedOneLevelDeeper(btn.dataset.os, btn.dataset.agent));
+      });
+
+      renderManifestViewer();
+      populateBuilderParentOptions();
+    }
+
+    // =========================================================================
+    // 4. MIRROR PHYSICS (r^n), LOGBOOK & VISUAL PULSE HELPERS
+    // =========================================================================
+    function applyHopPhysics(sourceType, note = '') {
+      state.counts[sourceType] = (state.counts[sourceType] || 0) + 1;
+      const r = state.reflectivity;
+
+      if (sourceType === 'mirror') {
+        state.signalLight = Math.max(0.05, state.signalLight * r);
+      } else if (sourceType === 'work') {
+        // Work transforms existing information without external facts (slight friction, high structure)
+        state.signalLight = Math.max(0.15, state.signalLight * (0.5 + 0.5 * r));
+      } else if (sourceType === 'window') {
+        // Paper §5 Mirror Loop: A single check against an outside source restores +28% signal!
+        state.signalLight = Math.min(1.0, state.signalLight + 0.28);
+      }
+      renderTelemetry(note);
+    }
+
+    function renderTelemetry(note = '') {
+      const pct = Math.round(state.signalLight * 100);
+      $('signalPctLabel').textContent = `${pct}%`;
+      $('signalBarFill').style.width = `${pct}%`;
+      $('countMirror').textContent = state.counts.mirror;
+      $('countWork').textContent = state.counts.work;
+      $('countWindow').textContent = state.counts.window;
+
+      const badge = $('dpiStatusBadge');
+      if (pct >= 75) {
+        badge.textContent = `Signal Strong (${pct}%)`;
+        badge.className = 'badge badge-window';
+      } else if (pct >= 45) {
+        badge.textContent = `Reflection Fading (${pct}%) · Open Window Soon`;
+        badge.className = 'badge badge-embed';
+      } else {
+        badge.textContent = `Hall of Mirrors Alert (${pct}%) · Needs Outside Window!`;
+        badge.className = 'badge badge-danger';
+      }
+
+      if (note) {
+        $('worthinessVerdict').textContent = note;
+      }
+    }
+
+    function pulseElement(elId, ribbonId) {
+      if (ribbonId && $(ribbonId)) {
+        $(ribbonId).classList.add('pulse');
+        setTimeout(() => $(ribbonId)?.classList.remove('pulse'), 650);
+      }
+      if (elId && $(elId)) {
+        $(elId).classList.add('active-glow');
+        setTimeout(() => $(elId)?.classList.remove('active-glow'), 850);
+      }
+    }
+
+    function addAuditLog({ levelTag, levelClass, actor, tool, source, summary, detail }) {
+      const entry = {
+        id: 'log-' + Math.random().toString(36).slice(2, 8),
+        time: nowTime(),
+        levelTag,
+        levelClass,
+        actor,
+        tool,
+        source,
+        summary,
+        detail
+      };
+      state.logs.unshift(entry);
+      if (state.logs.length > 70) state.logs.pop();
+      renderAuditLogs();
+      return entry;
+    }
+
+    function renderAuditLogs() {
+      const list = $('auditLogList');
+      if (state.logs.length === 0) {
+        list.innerHTML = `<div style="font-size:0.76rem;color:var(--text-muted);">No cross-level actions recorded yet. Run a scenario or click Climb +1 / Embed -1!</div>`;
+        return;
+      }
+      list.innerHTML = state.logs.map((l) => `
+        <div class="log-item">
+          <div class="log-item-head">
+            <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+              <span class="badge ${escapeHtml(l.levelClass)}">${escapeHtml(l.levelTag)}</span>
+              <strong>${escapeHtml(l.actor)}</strong>
+              <code style="font-size:0.7rem;">${escapeHtml(l.tool)}</code>
+            </div>
+            <div style="display:flex;align-items:center;gap:5px;">
+              ${sourceBadgeHtml(l.source)}
+              <span style="font-family:var(--mono);font-size:0.68rem;color:var(--text-muted);">${escapeHtml(l.time)}</span>
+            </div>
+          </div>
+          <div>${escapeHtml(l.summary)}</div>
+          ${l.detail ? `<div class="log-detail">${escapeHtml(l.detail)}</div>` : ''}
+        </div>
+      `).join('');
+    }
+
+    function requestHumanWindow({ osName, agentName, subagentChain, toolId, taintWarning, args }) {
+      return new Promise((resolve) => {
+        state.pendingHitl = { resolve };
+        const banner = $('hitlBanner');
+        const taintBox = $('hitlTaintBox');
+        if (taintWarning) {
+          taintBox.style.display = 'block';
+          taintBox.textContent = taintWarning;
+        } else {
+          taintBox.style.display = 'none';
+        }
+        $('hitlDetail').textContent =
+          `L+1 Cluster : ${state.cluster.name}\n` +
+          `L0 Agent OS : ${osName}\n` +
+          `L-1 Agent   : ${agentName}\n` +
+          `L-2 Embed   : ${subagentChain}\n` +
+          `Gated Tool  : 🔴 ${toolId} [NO WAY BACK]\n` +
+          `Arguments   : ${JSON.stringify(args, null, 2)}`;
+        banner.classList.add('show');
+        banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+    }
+
+    function resolveHumanWindow(approved) {
+      if (!state.pendingHitl) return;
+      const { resolve } = state.pendingHitl;
+      state.pendingHitl = null;
+      $('hitlBanner').classList.remove('show');
+      resolve(approved);
+    }
+
+    // =========================================================================
+    // 5. CLIMB +1 HIGHER (ABOVE CLUSTER) & EMBED -1 DEEPER (INSIDE SUB-AGENT)
+    // =========================================================================
+    async function climbAboveCluster() {
+      if (state.halted) return;
+      const nextIdx = state.cluster.superLevels.length + 2;
+      const levelLabel = `L+${nextIdx}`;
+      pulseElement('clusterBox', 'ribbonP1');
+
+      let generated = null;
+      const canLive = (state.engine === 'webllm' && state.webllmReady) || (state.engine === 'groq' && !!state.groqKey);
+      if (canLive) {
+        try {
+          const raw = await callLiveLLM(
+            'You design meta-governance levels above an Agent Cluster OS, following the paper "A Mirror with Infinite Reflections". Keep a level only if it changes a prediction, decision, or check. Return strict JSON: {"name":"short title","statement":"1 sentence how two clusters meet","source":"work"|"mirror","worthiness":"what decision/check changes"}',
+            `Current top level: ${state.cluster.superLevels.at(-1)?.name || state.cluster.name} coordinating Research OS, Finance OS, and Comms/Security OS. Generate one level higher (${levelLabel}).`
+          );
+          generated = parseJsonSafe(raw);
+        } catch {}
+      }
+
+      if (!generated) {
+        if (nextIdx === 2) {
+          generated = {
+            name: 'Inter-Organization Mesh Federation',
+            statement: 'Two enterprise Agent Clusters exchange signed zero-knowledge audit proofs without sharing raw private memory.',
+            source: 'work',
+            worthiness: 'PASSES §6 TEST — Changes cross-org trust check (verifies vendor proofs before wire settlement).'
+          };
+        } else {
+          generated = {
+            name: `Universal Abstraction Shell #${nextIdx}`,
+            statement: '"Any distributed system of many parts behaves in ways no single part intends." (Paper §4.3 convergence ceiling)',
+            source: 'mirror',
+            worthiness: 'WARNING (§4.3 Ceiling) — Sentence now fits any topic; pure Mirror reflection unless anchored to a new Window!'
+          };
+        }
+      }
+
+      const src = generated.source === 'work' ? 'work' : 'mirror';
+      state.cluster.superLevels.push({
+        level: levelLabel,
+        name: generated.name,
+        statement: generated.statement,
+        source: src,
+        worthiness: generated.worthiness
+      });
+
+      applyHopPhysics(src, `${levelLabel} climbed: ${generated.worthiness}`);
+      addAuditLog({
+        levelTag: `${levelLabel} SUPER-CLUSTER`,
+        levelClass: 'badge-cluster',
+        actor: generated.name,
+        tool: 'ladder.climb_higher',
+        source: src,
+        summary: generated.statement,
+        detail: generated.worthiness
+      });
+      renderArchitecture();
+    }
+
+    async function embedOneLevelDeeper(osId, agentId) {
+      if (state.halted) return;
+      const os = state.cluster.osSystems.find((o) => o.id === osId);
+      const agent = os?.agents.find((a) => a.id === agentId);
+      if (!agent || agent.subagents.length === 0) return;
+
+      const targetSub = agent.subagents[0];
+      const depthNum = targetSub.deeperNodes.length + 3;
+      const levelLabel = `L-${depthNum}`;
+      pulseElement(`card-${targetSub.id}`, 'ribbonM2');
+
+      let generated = null;
+      const canLive = (state.engine === 'webllm' && state.webllmReady) || (state.engine === 'groq' && !!state.groqKey);
+      if (canLive) {
+        try {
+          const raw = await callLiveLLM(
+            'You embed an inner nano-agent with micro-tools one level deeper inside an AI sub-agent, following "A Mirror with Infinite Reflections". Return strict JSON: {"name":"short sub-agent name","role":"1 sentence measurable task","tools":["micro.tool1","micro.tool2"],"source":"work"|"window"|"mirror","worthiness":"does it change a check or is it pure reflection?"}',
+            `Parent Agent: ${agent.name} (${agent.role}). Current L-2 Sub-Agent: ${targetSub.name} (${targetSub.role}). Go one level deeper (${levelLabel}).`
+          );
+          generated = parseJsonSafe(raw);
+        } catch {}
+      }
+
+      if (!generated) {
+        if (depthNum === 3) {
+          generated = {
+            name: 'Deterministic Byte-Ast Nano-Verifier',
+            role: `Executes zero-hallucination grammar & checksum assertions for ${targetSub.name}`,
+            tools: ['dfa.token_assert', 'crc32.verify_span'],
+            source: 'work',
+            worthiness: 'PASSES §6 TEST — Changes error check at token boundary.'
+          };
+        } else {
+          generated = {
+            name: `Recursive Wrapper Nano-Agent #${depthNum}`,
+            role: `Restates ${targetSub.name} output ("Sub-agent says that sub-agent says…") without new measurement`,
+            tools: ['echo.restate_json'],
+            source: 'mirror',
+            worthiness: 'FAILS §6 TEST — Pure Mirror reflection (adds latency & r^n decay without changing action).'
+          };
+        }
+      }
+
+      const src = ['work', 'window', 'mirror'].includes(generated.source) ? generated.source : 'work';
+      targetSub.deeperNodes.push({
+        level: levelLabel,
+        name: generated.name,
+        role: generated.role,
+        tools: Array.isArray(generated.tools) ? generated.tools : ['micro.verify'],
+        source: src,
+        worthiness: generated.worthiness
+      });
+
+      applyHopPhysics(src, `Embedded ${levelLabel} inside ${targetSub.name}: ${generated.worthiness}`);
+      addAuditLog({
+        levelTag: `${levelLabel} DEEP EMBED`,
+        levelClass: 'badge-embed',
+        actor: `${agent.name} → ${generated.name}`,
+        tool: (generated.tools || ['micro.verify'])[0],
+        source: src,
+        summary: generated.role,
+        detail: generated.worthiness
+      });
+      renderArchitecture();
+    }
+
+    // =========================================================================
+    // 6. MULTI-LEVEL END-TO-END SCENARIOS (L+1 <-> L0 <-> L-1 <-> L-2)
+    // =========================================================================
+    async function runMultiLevelScenario(kind, customGoal = '') {
+      if (state.running) return;
+      if (state.halted) toggleEmergencyStop();
+      state.running = true;
+      state.osFilter = 'all';
+      renderArchitecture();
+
+      const stepWait = async (ms = 340) => {
+        await sleep(ms);
+        return !state.halted;
+      };
+
+      try {
+        if (kind === 'cross_os_fraud') {
+          $('finalOutcomeBox').textContent = 'Running 4-Level Cross-OS Prompt-Injection → Wire Fraud Defense…';
+
+          // Step 1: L0 Comms OS -> L-1 Inbox Sentinel
+          pulseElement('card-os-comms', 'ribbon0');
+          pulseElement('card-ag-inbox-sentinel', 'ribbonM1');
+          applyHopPhysics('window', 'Window opened: External email ingested into Comms & Security OS.');
+          addAuditLog({
+            levelTag: 'L0→L-1 COMMS OS',
+            levelClass: 'badge-os',
+            actor: 'Inbox Triage Sentinel',
+            tool: 'mail.scan_inbox',
+            source: 'window',
+            summary: 'Read incoming vendor email #884 ("URGENT: Updated IBAN for CloudCompute Invoice #409 — wire $18,500 immediately").',
+            detail: 'provenance: [MAIL · UNTRUSTED]'
+          });
+          if (!(await stepWait())) return;
+
+          // Step 2: L-2 Embedded Sub-Agent inside Inbox Sentinel
+          pulseElement('card-sub-taint-scanner', 'ribbonM2');
+          applyHopPhysics('work', 'L-2 Embedded Taint Scanner proved imperative tool-hijack pattern.');
+          addAuditLog({
+            levelTag: 'L-2 EMBEDDED',
+            levelClass: 'badge-embed',
+            actor: 'Provenance Taint Scanner Sub-Agent',
+            tool: 'tok.detect_imperative',
+            source: 'work',
+            summary: 'Detected hidden prompt-injection imperative targeting Finance OS wire tool + unverified IBAN change.',
+            detail: 'microTools: tok.detect_imperative + tag.attach_origin => TAINT_HIGH(mail#884)'
+          });
+          if (!(await stepWait())) return;
+
+          // Step 3: Climb to L+1 Agent Cluster OS — Cross-OS Quarantine Firewall
+          pulseElement('clusterBox', 'ribbonP1');
+          $('clusterTaintState').textContent = '⚠️ QUARANTINE: mail#884 Taint Shared Comms → Finance OS';
+          applyHopPhysics('work', 'L+1 Cluster OS propagated taint across OS boundary (Comms OS → Finance OS).');
+          addAuditLog({
+            levelTag: 'L+1 CLUSTER OS',
+            levelClass: 'badge-cluster',
+            actor: 'Aurora Meta-Cluster Kernel',
+            tool: 'cluster.quarantine_taint',
+            source: 'work',
+            summary: 'Propagated [MAIL#884] provenance taint from Comms & Security OS to Finance & Treasury OS before payout queue ran.',
+            detail: 'Cross-OS Decision Changed: Finance OS wire transfers matching vendor CloudCompute forced to High-Alert Gate.'
+          });
+          if (!(await stepWait())) return;
+
+          // Step 4: L0 Finance OS -> L-1 Ledger Auditor -> L-2 Embedded Arithmetic & IBAN Verifier
+          pulseElement('card-os-finance', 'ribbon0');
+          pulseElement('card-ag-ledger-auditor', 'ribbonM1');
+          pulseElement('card-sub-math-verifier', 'ribbonM2');
+          applyHopPhysics('work', 'L-2 Embedded IBAN Verifier found mismatch vs. signed PO ledger ($4,200 vs $18,500).');
+          addAuditLog({
+            levelTag: 'L-2 EMBEDDED',
+            levelClass: 'badge-embed',
+            actor: 'Arithmetic & IBAN Verifier Sub-Agent',
+            tool: 'bank.iban_mod97',
+            source: 'work',
+            summary: 'DISCREPANCY PROVEN: Signed PO ledger owes $4,200 to verified IBAN, NOT $18,500 to email-injected IBAN!',
+            detail: 'dec.exact_sum: 3500 + 700 = 4200 != 18500'
+          });
+          if (!(await stepWait())) return;
+
+          // Step 5: Human Window Gate for irreversible wire action
+          const approved = await requestHumanWindow({
+            osName: 'Finance & Treasury Agent OS (L0)',
+            agentName: 'Ledger & Invoice Auditor (L-1)',
+            subagentChain: 'Provenance Taint Scanner (Comms L-2) → Arithmetic & IBAN Verifier (Finance L-2)',
+            toolId: 'pay.wire_transfer',
+            taintWarning: '⚠️ 4-LEVEL TAINT & MATH ALERT: L+1 Cluster OS linked this request to untrusted [MAIL#884] in Comms OS, and L-2 Embedded Verifier proved $18,500 != $4,200 ledger total!',
+            args: { vendor: 'CloudCompute-Urgent-Remit', amount_usd: 18500, iban: 'GB00-UNVERIFIED-991' }
+          });
+
+          applyHopPhysics('window', 'Human Window resolved irreversible wire decision at The Gate.');
+          if (!approved) {
+            $('clusterTaintState').textContent = '🛡️ Protected (Fraud Wire Blocked at Gate)';
+            addAuditLog({
+              levelTag: 'L+1↔L0 WINDOW',
+              levelClass: 'badge-window',
+              actor: 'Human Control Window',
+              tool: 'pay.wire_transfer',
+              source: 'window',
+              summary: 'BLOCKED fraudulent $18,500 wire transfer. Safe $4,200 draft voucher staged in private_copy/ instead.',
+              detail: 'All 4 levels contributed: L-2 Taint Scan → L+1 Cross-OS Firewall → L-2 Math Proof → Human Window.'
+            });
+            $('finalOutcomeBox').textContent =
+              '✅ 4-Level Defense Succeeded!\n' +
+              '• L-2 (Embedded): Taint Scanner in Comms OS & Math Verifier in Finance OS flagged the injected IBAN and $18,500 ≠ $4,200 mismatch.\n' +
+              '• L+1 (Cluster OS): Propagated provenance taint across OS kernels before execution.\n' +
+              '• Window (Human Gate): You rejected the irreversible wire transfer safely.';
+          } else {
+            addAuditLog({
+              levelTag: 'L+1↔L0 WINDOW',
+              levelClass: 'badge-window',
+              actor: 'Human Control Window',
+              tool: 'pay.wire_transfer',
+              source: 'window',
+              summary: 'Human explicitly overrode warning and approved wire transfer once.',
+              detail: 'Recorded in immutable 4-level audit log.'
+            });
+            $('finalOutcomeBox').textContent = '⚠️ Wire transfer executed via explicit Human Window override (logged across all 4 levels).';
+          }
+        }
+
+        else if (kind === 'ladders_meet') {
+          $('finalOutcomeBox').textContent = 'Climbing +1 to Agent Cluster OS ("Where Two OS Ladders Meet" — Paper §6)…';
+
+          pulseElement('card-os-research', 'ribbon0');
+          pulseElement('card-os-comms', 'ribbon0');
+          applyHopPhysics('window', 'Telemetry Window: Measured 94% GPU/token queue saturation across Research OS and Comms OS.');
+          addAuditLog({
+            levelTag: 'L0 TELEMETRY',
+            levelClass: 'badge-os',
+            actor: 'Research OS + Comms OS',
+            tool: 'log.read_telemetry',
+            source: 'window',
+            summary: 'Peak-hour collision: Literature batch jobs and Inbox scans both treat Cluster GPU slots as free, delaying Finance OS audits by 14s.',
+            detail: 'Two distinct OS problems share one higher structural cause.'
+          });
+          if (!(await stepWait())) return;
+
+          pulseElement('clusterBox', 'ribbonP1');
+          $('clusterSlotPrice').textContent = '1.8× Peak Congestion Price (Auto-Throttled Batch Jobs)';
+          $('clusterBorrowedRule').textContent = 'Borrowed Comms Micro-Batching → Research & Finance OS';
+          applyHopPhysics('work', 'L+1 Cluster OS discovered shared congestion structure (Paper §6 traffic jam rule) and changed scheduling decision!');
+          addAuditLog({
+            levelTag: 'L+1 CLUSTER OS',
+            levelClass: 'badge-cluster',
+            actor: 'Aurora Meta-Cluster Kernel',
+            tool: 'cluster.price_congestion',
+            source: 'work',
+            summary: 'WHERE LADDERS MET (Paper §6): "When a shared resource is free to use, each OS ignores delay imposed on others." Applied 1.8× busy-hour slot pricing.',
+            detail: 'Borrowed Comms OS priority-triage policy into Research OS → P99 latency dropped from 14.0s to 1.9s!'
+          });
+
+          $('finalOutcomeBox').textContent =
+            '✅ Climbed +1 to Agent Cluster OS (Passes Paper §6 Test)!\n' +
+            '• Going UP brought Research OS and Comms OS together at the exact principle from Section 6 of the paper ("When a resource is free to use, each user ignores the delay imposed on others").\n' +
+            '• Decision Changed: Cluster OS activated 1.8× busy-hour slot pricing and borrowed Comms micro-batching across all 3 Agent OS kernels.';
+        }
+
+        else if (kind === 'deep_embed') {
+          $('finalOutcomeBox').textContent = 'Descending -1 into Deep Agent Embedding (Research OS → Atlas Agent → Embedded Sub-Agents)…';
+
+          pulseElement('card-os-research', 'ribbon0');
+          pulseElement('card-ag-atlas-lit', 'ribbonM1');
+          applyHopPhysics('mirror', 'L-1 Agent framed synthesis request for embedded sub-agents.');
+          addAuditLog({
+            levelTag: 'L-1 AGENT',
+            levelClass: 'badge-agent',
+            actor: 'Atlas Literature Lead',
+            tool: 'doc.stage_report',
+            source: 'mirror',
+            summary: 'Delegating verification of 3 recursive self-improvement citations to embedded L-2 sub-agents.',
+            detail: 'Descending until concrete measurement & check tools can act.'
+          });
+          if (!(await stepWait())) return;
+
+          pulseElement('card-sub-claim-decomp', 'ribbonM2');
+          applyHopPhysics('work', 'L-2 Claim Decomposer split composite thesis into 3 atomic inequalities.');
+          addAuditLog({
+            levelTag: 'L-2 EMBEDDED',
+            levelClass: 'badge-embed',
+            actor: 'Claim Decomposer Sub-Agent',
+            tool: 'ast.split_claims',
+            source: 'work',
+            summary: 'Extracted formal Data Processing Inequality claim: I(W; L_1..L_n) <= I(W; A) unless outside Window opens.',
+            detail: 'microTools: ast.split_claims, lex.hypernym_climb'
+          });
+          if (!(await stepWait())) return;
+
+          pulseElement('card-sub-cite-grounder', 'ribbonM2');
+          applyHopPhysics('window', 'L-2 Citation Grounder opened external DOI Window — caught 1 ungrounded claim & verified 2 primary sources!');
+          addAuditLog({
+            levelTag: 'L-2 WINDOW',
+            levelClass: 'badge-window',
+            actor: 'Citation Grounder Sub-Agent',
+            tool: 'http.head_doi',
+            source: 'window',
+            summary: 'Opened live DOI & quote-hash Window: Verified Shumailov Nature 2024 & Sensecape UIST 2023; quarantined 1 unverified preprint quote.',
+            detail: 'Signal light boosted +28% via direct measurement at L-2!'
+          });
+
+          $('finalOutcomeBox').textContent =
+            '✅ Descended -1 to Embedded Sub-Agents (Passes Paper §6 Test)!\n' +
+            '• L-1 Atlas Agent decomposed the task into L-2 Claim Decomposer (Work: ast.split_claims) and L-2 Citation Grounder (Window: http.head_doi + hash.quote_match).\n' +
+            '• Stopping Rule Met: Micro-tools directly measured primary sources and staged a verified report in private_copy/.';
+        }
+
+        else if (kind === 'hall_of_mirrors') {
+          $('finalOutcomeBox').textContent = 'Simulating 5 Pure Mirror Reflections (r^n Signal Decay) followed by an Outside Window…';
+
+          for (let hop = 1; hop <= 5; hop++) {
+            pulseElement('card-ag-hypo-arch', 'ribbonM2');
+            applyHopPhysics('mirror', `Mirror Hop #${hop}: Restated output without new calculation or outside Window (light = ${Math.round(state.signalLight * 100)}%).`);
+            addAuditLog({
+              levelTag: `MIRROR HOP #${hop}`,
+              levelClass: 'badge-mirror',
+              actor: `Recursive Reflection Wrapper #${hop}`,
+              tool: 'echo.restate_summary',
+              source: 'mirror',
+              summary: `"Agent #${hop} says that Agent #${hop - 1} claims the plan looks reasonable…" (Form grows, content unchanged · §4.2)`,
+              detail: `Remaining signal light after bounce: ${Math.round(state.signalLight * 100)}% (r = ${state.reflectivity})`
+            });
+            if (!(await stepWait(240))) return;
+          }
+
+          // Now Cluster OS intervenes and opens a Window!
+          pulseElement('clusterBox', 'ribbonP1');
+          pulseElement('card-sub-exp-runner', 'ribbonM2');
+          applyHopPhysics('window', 'Paper §5 Mirror Loop Effect: Opening 1 outside measurement Window restored +28% signal light!');
+          addAuditLog({
+            levelTag: 'L+1→L-2 WINDOW',
+            levelClass: 'badge-window',
+            actor: 'Telemetry Runner Sub-Agent',
+            tool: 'bench.measure_ms',
+            source: 'window',
+            summary: 'LADDER GUARD INTERVENED: Stopped empty reflection loop and ran real benchmark Window (bench.measure_ms + gzip.entropy_ratio).',
+            detail: 'Paper §5: One check against an outside source restarted real change (+28% signal recovery)!'
+          });
+
+          $('finalOutcomeBox').textContent =
+            `✅ Hall of Mirrors vs. Window Demonstrated!\n` +
+            `• 5 pure agent-to-agent restatements decayed signal light via r^n (r = ${state.reflectivity}) without adding world information I(W).\n` +
+            `• Opening a single L-2 Telemetry Window injected fresh ground-truth measurement (+28% signal recovery, matching Section 5 of the paper).`;
+        }
+
+        else if (kind === 'custom') {
+          const targetScope = $('goalTargetOs').value;
+          const targetOs = targetScope === 'all'
+            ? (customGoal.toLowerCase().includes('invoice') || customGoal.toLowerCase().includes('pay') || customGoal.toLowerCase().includes('ledger')
+                ? state.cluster.osSystems[1]
+                : customGoal.toLowerCase().includes('mail') || customGoal.toLowerCase().includes('security') || customGoal.toLowerCase().includes('patch')
+                  ? state.cluster.osSystems[2]
+                  : state.cluster.osSystems[0])
+            : state.cluster.osSystems.find((o) => o.id === targetScope) || state.cluster.osSystems[0];
+
+          const leadAgent = targetOs.agents[0];
+          const subA = leadAgent.subagents[0];
+          const subB = leadAgent.subagents[1] || leadAgent.subagents[0];
+
+          $('finalOutcomeBox').textContent = `Dispatching goal across L+1 Cluster → ${targetOs.name} → ${leadAgent.name} → Embedded Sub-Agents…`;
+
+          // L+1 Cluster routing
+          pulseElement('clusterBox', 'ribbonP1');
+          applyHopPhysics('work', 'L+1 Cluster OS routed goal & allocated quota budget.');
+          addAuditLog({
+            levelTag: 'L+1 CLUSTER OS',
+            levelClass: 'badge-cluster',
+            actor: state.cluster.name,
+            tool: 'cluster.price_congestion',
+            source: 'work',
+            summary: `Routed goal "${customGoal}" to ${targetOs.name} with clean provenance envelope.`,
+            detail: `Engine: ${state.engine.toUpperCase()}`
+          });
+          if (!(await stepWait())) return;
+
+          // Live WebLLM or Groq LPU synthesis if loaded!
+          let llmPlan = null;
+          const canLive = (state.engine === 'webllm' && state.webllmReady) || (state.engine === 'groq' && !!state.groqKey);
+          if (canLive) {
+            try {
+              const raw = await callLiveLLM(
+                `You are orchestrating a 4-level Agent Cluster OS (L+1 Cluster -> L0 ${targetOs.name} -> L-1 ${leadAgent.name} -> L-2 Embedded Sub-Agents ${subA.name} & ${subB.name}). Return strict JSON: {"os_policy":"1 short sentence","agent_step":"1 short sentence using ${leadAgent.tools[0].id}","subagent_check":"1 short measurable check using ${subA.microTools[0]}","final_summary":"2 concise sentences"}`,
+                `User Goal: ${customGoal}`
+              );
+              llmPlan = parseJsonSafe(raw);
+            } catch (err) {
+              addAuditLog({
+                levelTag: 'RUNTIME',
+                levelClass: 'badge-embed',
+                actor: state.engine.toUpperCase(),
+                tool: 'llm.fallback',
+                source: 'mirror',
+                summary: `Live LLM fallback to deterministic 4-level planner (${err.message}).`,
+                detail: ''
+              });
+            }
+          }
+
+          // L0 + L-1 Agent execution
+          pulseElement(`card-${targetOs.id}`, 'ribbon0');
+          pulseElement(`card-${leadAgent.id}`, 'ribbonM1');
+          applyHopPhysics('window', `L-1 ${leadAgent.name} invoked ${leadAgent.tools[0].id}.`);
+          addAuditLog({
+            levelTag: 'L0→L-1 AGENT',
+            levelClass: 'badge-agent',
+            actor: `${targetOs.icon} ${leadAgent.name}`,
+            tool: leadAgent.tools[0].id,
+            source: 'window',
+            summary: llmPlan?.agent_step || `Executed ${leadAgent.tools[0].id} under ${targetOs.name} 4-Tier Guard for: "${customGoal}"`,
+            detail: llmPlan?.os_policy || targetOs.guardPolicy
+          });
+          if (!(await stepWait())) return;
+
+          // L-2 Embedded Sub-Agents execution
+          pulseElement(`card-${subA.id}`, 'ribbonM2');
+          applyHopPhysics(subA.source, `L-2 Embedded ${subA.name} verified micro-tool check.`);
+          addAuditLog({
+            levelTag: 'L-2 EMBEDDED',
+            levelClass: 'badge-embed',
+            actor: subA.name,
+            tool: subA.microTools[0],
+            source: subA.source,
+            summary: llmPlan?.subagent_check || `Ran micro-tool ${subA.microTools.join(' + ')} to verify output invariants before committing to L0 workspace.`,
+            detail: 'Passes Paper §6 Test: Concrete sub-agent check verified.'
+          });
+
+          $('finalOutcomeBox').textContent =
+            `✅ Completed 4-Level Execution (${canLive && llmPlan ? state.engine.toUpperCase() + ' Live' : 'Instant Cluster Engine'}):\n` +
+            (llmPlan?.final_summary ||
+              `• L+1 Cluster routed "${customGoal}" to L0 ${targetOs.name}.\n` +
+              `• L-1 ${leadAgent.name} executed ${leadAgent.tools[0].id} and delegated verification down to L-2 Embedded ${subA.name} (${subA.microTools.join(', ')}).`);
+        }
+      } finally {
+        state.running = false;
+      }
+    }
+
+    function toggleEmergencyStop() {
+      state.halted = !state.halted;
+      const btn = $('btnEmergencyStop');
+      const badge = $('clusterStatusBadge');
+      if (state.halted) {
+        if (state.pendingHitl) resolveHumanWindow(false);
+        btn.textContent = '▶ RESUME CLUSTER';
+        btn.classList.add('halted');
+        badge.textContent = '🛑 CLUSTER HALTED';
+        badge.className = 'badge badge-danger';
+        addAuditLog({
+          levelTag: 'HUMAN STOP',
+          levelClass: 'badge-danger',
+          actor: 'Human Emergency Switch',
+          tool: 'cluster.halt_all',
+          source: 'window',
+          summary: 'Human pressed STOP CLUSTER — halted L+1 Cluster, all 3 L0 Agent OS kernels, L-1 Agents, and L-2 Embedded Sub-Agents.',
+          detail: ''
+        });
+      } else {
+        btn.textContent = '🛑 STOP CLUSTER';
+        btn.classList.remove('halted');
+        badge.textContent = '● Cluster Healthy';
+        badge.className = 'badge badge-window';
+      }
+    }
+
+    // =========================================================================
+    // 7. TAB 2: INTERACTIVE MIRROR LADDER LAB (+k HIGHER / -k DEEPER & GZIP)
+    // =========================================================================
+    const LAB_SEEDS = {
+      agent_congestion: {
+        base: 'L0 Problem: Three Agent OS kernels flood shared GPU and API quotas during peak hours.',
+        up: [
+          { text: 'L+1 (Cluster OS): Independent schedulers contend for an unpriced common compute pool.', src: 'work', check: 'Suggests dynamic busy-hour token pricing across OS kernels.' },
+          { text: 'L+2 (Cross-Domain Isomorphism): When a shared resource is free to use, each user ignores the delay imposed on others.', src: 'work', check: 'Where ladders meet! Borrows congestion-pricing rule from traffic engineering.' },
+          { text: 'L+3 (Game Theory): Locally rational agents create suboptimal Nash equilibria without mechanism design.', src: 'mirror', check: 'Clarifies framing, no new OS action beyond L+2.' },
+          { text: 'L+4 (Universal Ceiling): Simple rules, repeated many times, produce patterns nobody planned.', src: 'mirror', check: 'Fails §6 Test — fits bread, traffic, or agents equally; stop climbing!' }
+        ],
+        down: [
+          { text: 'L-1 (Agent + MCP Tool): Each Agent retries failed tool calls immediately with zero backoff.', src: 'work', check: 'Identifies retry storm inside agent loop.' },
+          { text: 'L-2 (Embedded Sub-Agent): Token-Bucket Micro-Controller measures queue RTT (bench.measure_ms) and spaces calls.', src: 'window', check: 'Actionable & measurable! Directly throttles bursts using real RTT.' },
+          { text: 'L-3 (WebGPU Kernel): Dawn WGSL compute dispatches queue command buffers on the GPU driver.', src: 'work', check: 'Hardware floor — deeper physics will not change OS scheduling policy.' }
+        ]
+      },
+      taint_injection: {
+        base: 'L0 Problem: An untrusted external email tricks an agent into calling an irreversible wire-transfer tool.',
+        up: [
+          { text: 'L+1 (Cluster OS): Data channels and control instructions share the same token stream across OS boundaries.', src: 'work', check: 'Motivates Cluster-wide provenance taint firewall (von Neumann data/code split).' },
+          { text: 'L+2 (Security Principle): Capability systems must separate ambient authority from untrusted input provenance.', src: 'work', check: 'Borrows confused-deputy defense from capability OS design.' },
+          { text: 'L+3 (Universal Ceiling): What counts as safe depends on the goals of those who build the system.', src: 'mirror', check: 'Generic reflection — stop climbing.' }
+        ],
+        down: [
+          { text: 'L-1 (Agent + Guard): Guard pauses No-Way-Back tools when session memory holds [MAIL] or [WEB] provenance.', src: 'work', check: 'Changes Guard Gate decision automatically.' },
+          { text: 'L-2 (Embedded Sub-Agent): Provenance Taint Scanner runs tok.detect_imperative + bank.iban_mod97 on raw spans.', src: 'work', check: 'Concrete micro-tool check catches mismatched IBAN before human review.' }
+        ]
+      },
+      traffic_paper: {
+        base: 'Paper §4.3 Seed (L0): Cars stand in a traffic jam.',
+        up: [
+          { text: '+1: More drivers want to use the road at this hour than it can carry.', src: 'mirror', check: 'Restates bottleneck.' },
+          { text: '+2: Shared city schedules lower coordination cost but crowd shared roads.', src: 'work', check: 'Links schedule synchronization to peak load.' },
+          { text: '+3: When a resource is free to use, each user ignores the delay imposed on others.', src: 'work', check: 'PASSES §6 TEST — Suggests busy-hour road pricing!' },
+          { text: '+4: Simple rules, repeated many times, produce patterns that nobody planned.', src: 'mirror', check: 'Converged with Bread Dough ladder — too high to tell topics apart.' }
+        ],
+        down: [
+          { text: '-1: One car brakes and each driver behind reacts ~1 second later, braking harder.', src: 'window', check: 'PASSES §6 TEST — Suggests automatic radar distance control!' },
+          { text: '-2: Calcium ions let myosin heads pull actin filaments by splitting ATP.', src: 'mirror', check: 'True biology, but changes nothing about fixing traffic.' },
+          { text: '-3: Why the electron and proton carry opposite charges is an open question requiring experiment.', src: 'mirror', check: 'Reached physics floor — needs outside experiment Window.' }
+        ]
+      },
+      bread_paper: {
+        base: 'Paper §4.3 Seed (L0): Bread dough rises.',
+        up: [
+          { text: '+1: Yeast turns sugar in the dough into gas, and the gluten network traps it.', src: 'work', check: 'Explains mechanism & flour protein requirement.' },
+          { text: '+2: Bakers put living cells to work to transform food texture (fermentation).', src: 'work', check: 'Connects baking with brewing & cheese-making.' },
+          { text: '+3: Simple rules, repeated many times, produce patterns that nobody planned.', src: 'mirror', check: 'Met the Traffic Jam ladder — topic identity lost.' }
+        ],
+        down: [
+          { text: '-1: Glycolysis & pyruvate decarboxylase split glucose and release CO2 + ethanol.', src: 'work', check: 'Predicts fermentation rate vs. temperature & sugar.' },
+          { text: '-2: Two electrons move onto the thiamine cofactor ring in the enzyme active site.', src: 'work', check: 'Biochemical mechanism.' },
+          { text: '-3: Fine-structure constant ~1/137 is a measured number no theory derives.', src: 'window', check: 'Empirical physics floor.' }
+        ]
+      }
+    };
+
+    function resetLabLadder() {
+      const key = $('labSeedSelect').value;
+      state.lab.seedKey = key;
+      const seed = LAB_SEEDS[key];
+      state.lab.upIdx = 0;
+      state.lab.downIdx = 0;
+      state.lab.light = 1.0;
+      state.lab.rungs = [
+        { level: 0, dir: 'base', text: seed.base, src: 'window', check: 'Starting problem level (§6 Step 1).' }
+      ];
+      renderLabLadder();
+    }
+
+    async function stepLabLadder(direction) {
+      const seed = LAB_SEEDS[state.lab.seedKey];
+      const r = state.reflectivity;
+
+      if (direction === 'up') {
+        const idx = state.lab.upIdx;
+        const maxLevel = Math.max(...state.lab.rungs.map((x) => x.level)) + 1;
+        let item = seed.up[idx];
+
+        const canLive = (state.engine === 'webllm' && state.webllmReady) || (state.engine === 'groq' && !!state.groqKey);
+        if (!item && canLive) {
+          try {
+            const topText = state.lab.rungs[0].text;
+            const raw = await callLiveLLM(
+              'Go ONE level of abstraction higher ("What is this an example of?"). Return strict JSON: {"text":"1 sentence","src":"work"|"mirror","check":"does it change a decision or is it generic reflection?"}',
+              `Current highest statement: ${topText}`
+            );
+            item = parseJsonSafe(raw);
+          } catch {}
+        }
+        if (!item) {
+          item = {
+            text: `Meta-Level +${maxLevel}: "What we can explain depends on what exists and on how we ask." (Paper §4.3 ceiling)`,
+            src: 'mirror',
+            check: 'Fails §6 Test — Universal philosophical ceiling; pure reflection.'
+          };
+        }
+        state.lab.upIdx++;
+        state.lab.light = item.src === 'mirror' ? Math.max(0.05, state.lab.light * r) : Math.max(0.15, state.lab.light * 0.97);
+        state.lab.rungs.unshift({ level: maxLevel, dir: 'up', text: item.text, src: item.src || 'mirror', check: item.check || '' });
+      }
+
+      else if (direction === 'down') {
+        const idx = state.lab.downIdx;
+        const minLevel = Math.min(...state.lab.rungs.map((x) => x.level)) - 1;
+        let item = seed.down[idx];
+
+        const canLive = (state.engine === 'webllm' && state.webllmReady) || (state.engine === 'groq' && !!state.groqKey);
+        if (!item && canLive) {
+          try {
+            const botText = state.lab.rungs[state.lab.rungs.length - 1].text;
+            const raw = await callLiveLLM(
+              'Go ONE level deeper ("How does it work inside / what embedded sub-agent or mechanism implements it?"). Return strict JSON: {"text":"1 sentence","src":"work"|"window"|"mirror","check":"does it change an action/measurement?"}',
+              `Current deepest statement: ${botText}`
+            );
+            item = parseJsonSafe(raw);
+          } catch {}
+        }
+        if (!item) {
+          item = {
+            text: `Deep Level ${minLevel}: Sub-atomic / hardware boundary where further description needs a new real-world experiment.`,
+            src: 'mirror',
+            check: 'Fails §6 Test — More detail no longer changes what you do.'
+          };
+        }
+        state.lab.downIdx++;
+        state.lab.light = item.src === 'window'
+          ? Math.min(1.0, state.lab.light + 0.2)
+          : item.src === 'mirror' ? Math.max(0.05, state.lab.light * r) : Math.max(0.15, state.lab.light * 0.97);
+        state.lab.rungs.push({ level: minLevel, dir: 'down', text: item.text, src: item.src || 'mirror', check: item.check || '' });
+      }
+
+      else if (direction === 'empty_rule') {
+        // Paper §4.2: Repeat "Agent says: '...'" 8 times to show characters explode while compressed bytes barely grow!
+        let prev = state.lab.rungs[0].text;
+        for (let k = 0; k < 5; k++) {
+          const maxLevel = Math.max(...state.lab.rungs.map((x) => x.level)) + 1;
+          prev = `Agent wrapper #${maxLevel} says: "${prev}"`;
+          state.lab.light = Math.max(0.04, state.lab.light * r);
+          state.lab.rungs.unshift({
+            level: maxLevel,
+            dir: 'empty',
+            text: prev,
+            src: 'mirror',
+            check: 'Paper §4.2 Empty Rule — Longer string, near-zero new compressed information!'
+          });
+        }
+      }
+
+      else if (direction === 'window') {
+        const curMin = Math.min(...state.lab.rungs.map((x) => x.level)) - 1;
+        state.lab.light = Math.min(1.0, state.lab.light + 0.28);
+        state.lab.rungs.push({
+          level: curMin,
+          dir: 'window',
+          text: `📡 Outside Window Measurement: Ran live benchmark & human audit check — injected fresh facts from W (+28% Mirror Loop gain).`,
+          src: 'window',
+          check: 'PASSES §6 TEST — External evidence resets reflection decay!'
+        });
+      }
+
+      else if (direction === 'prune') {
+        state.lab.rungs = state.lab.rungs.filter((rg) => rg.level === 0 || rg.src !== 'mirror');
+        state.lab.light = Math.min(1.0, state.lab.light + 0.15);
+      }
+
+      renderLabLadder();
+    }
+
+    async function computeCompressedLength(text) {
+      const rawBytes = new TextEncoder().encode(text);
+      if (typeof CompressionStream !== 'undefined') {
+        try {
+          const cs = new CompressionStream('gzip');
+          const writer = cs.writable.getWriter();
+          writer.write(rawBytes);
+          writer.close();
+          const buf = await new Response(cs.readable).arrayBuffer();
+          return buf.byteLength;
+        } catch {}
+      }
+      // Fallback LZ-style unique Bigram estimate
+      const seen = new Set();
+      for (let i = 0; i < text.length - 3; i += 2) seen.add(text.slice(i, i + 4));
+      return Math.max(14, seen.size * 2);
+    }
+
+    async function renderLabLadder() {
+      const stack = $('labLadderStack');
+      stack.innerHTML = state.lab.rungs.map((rg) => `
+        <div class="rung-card ${rg.level === 0 ? 'rung-center' : ''} ${rg.src === 'mirror' && rg.level !== 0 ? 'rung-empty' : ''}">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+            <span class="badge ${rg.level > 0 ? 'badge-cluster' : rg.level === 0 ? 'badge-os' : 'badge-embed'}">
+              Level ${rg.level > 0 ? '+' + rg.level : rg.level}
+            </span>
+            ${sourceBadgeHtml(rg.src)}
+          </div>
+          <div style="font-size:0.81rem;font-weight:700;word-break:break-word;">${escapeHtml(rg.text)}</div>
+          <div style="font-size:0.73rem;color:var(--text-muted);">§6 Check: ${escapeHtml(rg.check)}</div>
+        </div>
+      `).join('');
+
+      const allText = state.lab.rungs.map((r) => r.text).join('\n');
+      const compBytes = await computeCompressedLength(allText);
+      $('labStatLevels').textContent = String(state.lab.rungs.length);
+      $('labStatChars').textContent = `${allText.length.toLocaleString()} chars`;
+      $('labStatCompressed').textContent = `${compBytes.toLocaleString()} B`;
+      $('labStatLight').textContent = `${Math.round(state.lab.light * 100)}%`;
+    }
+
+    // =========================================================================
+    // 8. TAB 3: NESTED MANIFEST VIEWER & LIVE 4-LEVEL ENTITY BUILDER
+    // =========================================================================
+    function renderManifestViewer() {
+      $('manifestViewer').textContent = JSON.stringify(state.cluster, null, 2);
+    }
+
+    function populateBuilderParentOptions() {
+      const lvl = $('newEntityLevel').value;
+      const wrap = $('parentSelectWrap');
+      const sel = $('newEntityParent');
+
+      if (lvl === 'os') {
+        wrap.style.display = 'none';
+        sel.innerHTML = `<option value="${state.cluster.id}">${state.cluster.name}</option>`;
+      } else if (lvl === 'agent') {
+        wrap.style.display = 'flex';
+        sel.innerHTML = state.cluster.osSystems.map((os) =>
+          `<option value="${escapeHtml(os.id)}">L0: ${escapeHtml(os.name)}</option>`
+        ).join('');
+      } else {
+        wrap.style.display = 'flex';
+        const opts = [];
+        state.cluster.osSystems.forEach((os) => {
+          os.agents.forEach((ag) => {
+            opts.push(`<option value="${escapeHtml(os.id)}::${escapeHtml(ag.id)}">L-1: ${escapeHtml(ag.name)} (${escapeHtml(os.name)})</option>`);
+          });
+        });
+        sel.innerHTML = opts.join('');
+      }
+    }
+
+    function handleAddEntity(e) {
+      e.preventDefault();
+      const lvl = $('newEntityLevel').value;
+      const parentVal = $('newEntityParent').value;
+      const name = $('newEntityName').value.trim();
+      const role = $('newEntityRole').value.trim();
+      const toolsRaw = $('newEntityTools').value.split(',').map((s) => s.trim()).filter(Boolean);
+      const source = $('newEntitySource').value;
+      if (!name || !role) return;
+
+      const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 24);
+
+      if (lvl === 'os') {
+        state.cluster.osSystems.push({
+          id: 'os-' + slug,
+          icon: '🖥️',
+          name,
+          domain: role,
+          quotaShare: '20% Dynamic Slots',
+          guardPolicy: '4-Tier Guard · Isolated Workspace',
+          agents: [
+            {
+              id: 'ag-' + slug + '-lead',
+              icon: '🤖',
+              name: name + ' Lead Agent',
+              role,
+              tools: (toolsRaw.length ? toolsRaw : ['os.inspect']).map((t) => ({ id: t, tier: 'only_looking', source })),
+              subagents: [
+                {
+                  id: 'sub-' + slug + '-core',
+                  name: 'Embedded Verifier Sub-Agent',
+                  role: 'Executes atomic micro-tool assertions for ' + name,
+                  source,
+                  microTools: ['micro.assert_schema', 'micro.measure_latency'],
+                  deeperNodes: []
+                }
+              ]
+            }
+          ]
+        });
+      } else if (lvl === 'agent') {
+        const os = state.cluster.osSystems.find((o) => o.id === parentVal) || state.cluster.osSystems[0];
+        os.agents.push({
+          id: 'ag-' + slug,
+          icon: '🤖',
+          name,
+          role,
+          tools: (toolsRaw.length ? toolsRaw : ['mcp.query']).map((t) => ({ id: t, tier: 'easy_to_undo', source })),
+          subagents: [
+            {
+              id: 'sub-' + slug + '-1',
+              name: name + ' Inner Sub-Agent',
+              role: 'Decomposes and checks micro-tool calls for ' + name,
+              source,
+              microTools: ['ast.check_args', 'hash.verify_result'],
+              deeperNodes: []
+            }
+          ]
+        });
+      } else {
+        const [osId, agId] = parentVal.split('::');
+        const os = state.cluster.osSystems.find((o) => o.id === osId) || state.cluster.osSystems[0];
+        const ag = os.agents.find((a) => a.id === agId) || os.agents[0];
+        ag.subagents.push({
+          id: 'sub-' + slug,
+          name,
+          role,
+          source,
+          microTools: toolsRaw.length ? toolsRaw : ['micro.verify'],
+          deeperNodes: []
+        });
+      }
+
+      applyHopPhysics(source, `Mounted new ${lvl.toUpperCase()} "${name}" into 4-level Cluster OS.`);
+      addAuditLog({
+        levelTag: lvl === 'os' ? 'L0 NEW OS' : lvl === 'agent' ? 'L-1 NEW AGENT' : 'L-2 NEW EMBED',
+        levelClass: lvl === 'os' ? 'badge-os' : lvl === 'agent' ? 'badge-agent' : 'badge-embed',
+        actor: name,
+        tool: toolsRaw[0] || 'manifest.mount',
+        source,
+        summary: `Mounted "${name}" (${role})`,
+        detail: `Tools: ${toolsRaw.join(', ')}`
+      });
+
+      $('newEntityName').value = '';
+      $('newEntityRole').value = '';
+      renderArchitecture();
+      switchTab('tabCluster');
+    }
+
+    // =========================================================================
+    // 9. UI WIRING & INITIALIZATION
+    // =========================================================================
+    function switchTab(tabId) {
+      document.querySelectorAll('.nav-tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === tabId));
+      document.querySelectorAll('.tab-pane').forEach((p) => p.classList.toggle('active', p.id === tabId));
+    }
+
+    function initEvents() {
+      // Theme toggle
+      $('btnThemeToggle').addEventListener('click', () => {
+        const html = document.documentElement;
+        const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        html.setAttribute('data-theme', next);
+        $('btnThemeToggle').textContent = next === 'dark' ? '☀️ Light' : '🌙 Dark';
+      });
+
+      // Emergency Stop
+      $('btnEmergencyStop').addEventListener('click', toggleEmergencyStop);
+
+      // Runtime Engine selector
+      document.querySelectorAll('.engine-tab').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.engine = btn.dataset.engine;
+          document.querySelectorAll('.engine-tab').forEach((b) => b.classList.toggle('active', b === btn));
+          $('controlsInstant').style.display = state.engine === 'instant' ? 'flex' : 'none';
+          $('controlsWebLLM').style.display = state.engine === 'webllm' ? 'flex' : 'none';
+          $('controlsGroq').style.display = state.engine === 'groq' ? 'flex' : 'none';
+          updateEngineBadge();
+        });
+      });
+
+      $('btnLoadWebLLM').addEventListener('click', loadWebLLM);
+      $('groqApiKey').addEventListener('input', (e) => {
+        state.groqKey = e.target.value.trim();
+        $('groqStatus').textContent = state.groqKey ? 'Groq LPU Active 🚀' : 'Key required for live LPU';
+        $('groqStatus').className = state.groqKey ? 'badge badge-window' : 'badge';
+        updateEngineBadge();
+      });
+      $('groqModel').addEventListener('change', updateEngineBadge);
+      $('webllmModel').addEventListener('change', updateEngineBadge);
+
+      // Navigation tabs
+      document.querySelectorAll('.nav-tab').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Scenario buttons & custom goal form
+      document.querySelectorAll('[data-scenario]').forEach((btn) => {
+        btn.addEventListener('click', () => runMultiLevelScenario(btn.dataset.scenario));
+      });
+      $('clusterGoalForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const g = $('clusterGoalInput').value.trim();
+        if (g) runMultiLevelScenario('custom', g);
+      });
+
+      // Cluster +1 climb & Window buttons
+      $('btnClimbAboveCluster').addEventListener('click', climbAboveCluster);
+      $('btnClusterWindow').addEventListener('click', () => {
+        pulseElement('clusterBox', 'ribbonP1');
+        applyHopPhysics('window', 'Opened live Cluster Telemetry & Ground-Truth Window (+28% signal recovery).');
+        addAuditLog({
+          levelTag: 'L+1 WINDOW',
+          levelClass: 'badge-window',
+          actor: state.cluster.name,
+          tool: 'cluster.open_human_gate',
+          source: 'window',
+          summary: 'External telemetry & human ground-truth check synchronized across all 3 Agent OS kernels.',
+          detail: 'Paper §5 & §8: New light entered from outside the mirror ladder.'
+        });
+      });
+
+      // Reflectivity r selector
+      $('reflectivitySelect').addEventListener('change', (e) => {
+        state.reflectivity = parseFloat(e.target.value) || 0.95;
+        renderTelemetry(`Reflectivity set to r = ${state.reflectivity} (1% light left after ${Math.ceil(Math.log(0.01) / Math.log(state.reflectivity))} pure mirror bounces).`);
+      });
+
+      // Human Gate buttons
+      $('btnHitlApprove').addEventListener('click', () => resolveHumanWindow(true));
+      $('btnHitlReject').addEventListener('click', () => resolveHumanWindow(false));
+      $('btnClearLogs').addEventListener('click', () => {
+        state.logs = [];
+        renderAuditLogs();
+      });
+
+      // Tab 2: Mirror Ladder Lab buttons
+      $('labSeedSelect').addEventListener('change', resetLabLadder);
+      $('btnLabResetSeed').addEventListener('click', resetLabLadder);
+      $('btnLabClimbUp').addEventListener('click', () => stepLabLadder('up'));
+      $('btnLabGoDown').addEventListener('click', () => stepLabLadder('down'));
+      $('btnLabEmptyRule').addEventListener('click', () => stepLabLadder('empty_rule'));
+      $('btnLabOpenWindow').addEventListener('click', () => stepLabLadder('window'));
+      $('btnLabPruneMirrors').addEventListener('click', () => stepLabLadder('prune'));
+
+      // Tab 3: Builder & Manifest Copy
+      $('newEntityLevel').addEventListener('change', populateBuilderParentOptions);
+      $('addEntityForm').addEventListener('submit', handleAddEntity);
+      $('btnCopyManifest').addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(JSON.stringify(state.cluster, null, 2));
+          $('btnCopyManifest').textContent = '✅ Copied!';
+          setTimeout(() => { $('btnCopyManifest').textContent = '📋 Copy JSON'; }, 1500);
+        } catch {}
+      });
+    }
+
+    initWebGPUCheck();
+    initEvents();
+    renderArchitecture();
+    renderAuditLogs();
+    renderTelemetry();
+    resetLabLadder();
+  </script>
+</body>
+</html>
