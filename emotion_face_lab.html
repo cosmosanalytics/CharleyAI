@@ -876,9 +876,10 @@
         <!-- Clean Avatar Switcher, Lighting & Camera Reset Strip (never covers face on mobile) -->
         <div class="light-strip">
           <div class="hud-controls">
-            <button class="hud-mini active" data-avatar="whale" title="CC0 Chibi toddler-proportioned VRM 1.0 avatar with 46 expressions, chubby cheeks &amp; flared bow dress">🧸 Chibi Toddler</button>
-            <button class="hud-mini" data-avatar="vivi" title="CC0 stylized child avatar with bangs, twin buns, 54-bone hands/fingers &amp; hair physics">👧 Child (Vivi)</button>
-            <button class="hud-mini" data-avatar="facecap" title="Pristine 52-ARKit realistic studio head + articulated bust">🗿 Studio Head</button>
+            <button class="hud-mini active" data-avatar="toddler" title="Custom toddler-proportioned CC0 VRM matching the MP4: yellow cardigan, cream shirt, charcoal pinstripe skirt, brown bangs &amp; twin buns + 54-bone hands">💛 Toddler MP4</button>
+            <button class="hud-mini" data-avatar="whale" title="CC0 Chibi toddler-proportioned VRM 1.0 avatar with 46 expressions">🧸 Chibi Whale</button>
+            <button class="hud-mini" data-avatar="vivi" title="Original CC0 Vivi child avatar">👧 Vivi</button>
+            <button class="hud-mini" data-avatar="facecap" title="Pristine 52-ARKit realistic studio head + articulated bust">🗿 Studio</button>
           </div>
           <div class="hud-controls">
             <button class="hud-mini active" data-light="studio">Studio Soft</button>
@@ -1007,11 +1008,11 @@
         <div class="tab-pane" id="tab-mimic">
           <div class="director-box">
             <div class="section-title">
-              <span>🎬 Built-In 3-Episode Kalidokit 15-FPS Full-Body + Face Mimic</span>
-              <span id="mocapStatusBadge" style="color:var(--emerald);">Ready (3 Episodes · 15 FPS)</span>
+              <span>🎬 Built-In 3-Episode 30-FPS Silhouette-Locked 3D Mimic</span>
+              <span id="mocapStatusBadge" style="color:var(--emerald);">Ready (3 Episodes · 30 FPS)</span>
             </div>
             <div style="font-size:12px;color:var(--muted);">
-              Real MediaPipe Face (52 ARKit) + Pose Full (33 3D landmarks) + HandLandmarker (fingers) solved through <b>Kalidokit 3D Kinematics</b> at 15 FPS across all 3 episodes (including 360° twirls!).
+              Real MediaPipe Face (52 ARKit) + Pose Full (33 landmarks) + HandLandmarker (fingers) solved via <b>30-FPS 2D-Silhouette-Locked Direct 3D Quaternion Alignment + Foot Grounding</b> across all 3 episodes (including 360° twirls!).
             </div>
             <div id="episodePickerGrid" class="emotion-grid" style="margin:2px 0 4px;"></div>
             <div style="display:flex;flex-wrap:wrap;gap:7px;align-items:center;">
@@ -1390,6 +1391,8 @@
       currentBody: JSON.parse(JSON.stringify(DEFAULT_BODY)),
       targetKRig: null,
       currentKRig: null,
+      targetVRig: null,
+      currentVRig: null,
       bodyRig: null,
       liveTracking: false,
       liveLandmarker: null,
@@ -1403,7 +1406,7 @@
       activeVrm: null,
       isVrm1: false,
       vrmBaseY: 0,
-      avatarType: 'whale',
+      avatarType: 'toddler',
       avatarCache: {},
       headRoot: null,
       headMesh: null,
@@ -1884,6 +1887,142 @@
       if (rEye) { rEye.rotation.y = gazeYaw; rEye.rotation.x = gazePitch; }
     }
 
+    // =========================================================================
+    // 5C. DIRECT 30-FPS 2D-SILHOUETTE-LOCKED 3D QUATERNION ALIGNMENT + FOOT LOCK
+    // =========================================================================
+    const _UP = new THREE.Vector3(0, 1, 0);
+    const _ID_Q = new THREE.Quaternion();
+    const _TMP_Q = new THREE.Quaternion();
+    const _TMP_Q2 = new THREE.Quaternion();
+    const _TMP_V = new THREE.Vector3();
+    const _TMP_V2 = new THREE.Vector3();
+
+    function applyDirectVec3DPoseToVrm(vrm, vr, headEuler, t, speakGesture) {
+      if (!vrm?.humanoid || !vr) return;
+      const bone = (n) => vrm.humanoid.getNormalizedBoneNode(n);
+      const showB = state.showBody;
+      const bScale = showB ? state.bodyMotionScale : 0;
+      const isV1 = state.isVrm1;
+      const sx = isV1 ? -1 : 1;
+      const sz = isV1 ? -1 : 1;
+
+      const breathY = state.idleSway ? Math.sin(t * 1.65) * 0.005 : 0;
+      const fullSpinYaw = showB ? (vr.ry || 0) * bScale : 0;
+      const posX = showB ? (vr.sx || 0) * 0.95 * bScale : 0;
+
+      // Reset root & bone rotations cleanly before hierarchical alignment
+      characterRoot.position.set(posX, (showB ? (vr.by || 0) * 0.65 * bScale : 0) + breathY, 0);
+      characterRoot.rotation.set(0, fullSpinYaw, 0);
+      pivotGroup.rotation.set(0, 0, 0);
+      pivotGroup.position.set(0, 0, 0);
+      characterRoot.updateWorldMatrix(true, true);
+
+      // Rest local unit vectors per VRM normalized bone space:
+      // VRM 1.0 faces +Z (left arm = +X, right arm = -X); VRM 0.x (after rotateVRM0) local frame faces -Z (left arm = -X, right arm = +X)!
+      const REST_UP = new THREE.Vector3(0, 1, 0);
+      const REST_DN = new THREE.Vector3(0, -1, 0);
+      const REST_LA = new THREE.Vector3(isV1 ? 1 : -1, 0, 0);
+      const REST_RA = new THREE.Vector3(isV1 ? -1 : 1, 0, 0);
+
+      const alignBone = (boneName, restLocal, targetArr, weight = 1.0) => {
+        const b = bone(boneName);
+        if (!b || !b.parent || !targetArr) return;
+        b.parent.updateWorldMatrix(true, false);
+        b.parent.getWorldQuaternion(_TMP_Q);
+        // Rotate target vector by characterRoot's spin yaw into scene world space
+        _TMP_V.set(targetArr[0], targetArr[1], targetArr[2]).normalize();
+        if (Math.abs(fullSpinYaw) > 1e-4) _TMP_V.applyAxisAngle(_UP, fullSpinYaw);
+        // Express inside parent's local frame
+        _TMP_V.applyQuaternion(_TMP_Q.invert()).normalize();
+        _TMP_Q2.setFromUnitVectors(restLocal, _TMP_V);
+        const effW = Math.max(0, Math.min(1, weight * bScale));
+        if (effW < 0.999) _TMP_Q2.slerp(_ID_Q, 1.0 - effW);
+        b.quaternion.copy(_TMP_Q2);
+        b.updateWorldMatrix(false, false);
+      };
+
+      if (showB) {
+        // 1. Hips subtle tilt & yaw from hip line vector vr.hp (unless 360 spinning where rootYaw handles yaw)
+        const hips = bone('hips');
+        if (hips && vr.hp) {
+          const hipRoll = Math.atan2(vr.hp[1], Math.max(0.25, Math.abs(vr.hp[0]))) * 0.55;
+          const hipYaw = Math.abs(fullSpinYaw) > 0.25 ? 0 : Math.atan2(-vr.hp[2], Math.max(0.25, Math.abs(vr.hp[0]))) * 0.45;
+          hips.rotation.set(0, hipYaw * bScale, -hipRoll * sz * bScale);
+          hips.updateWorldMatrix(false, false);
+        }
+
+        // 2. Spine & Chest aligned directly to 2D+3D spine lean vector vr.sp + shoulder twist vr.sh!
+        alignBone('spine', REST_UP, vr.sp, 0.45);
+        alignBone('chest', REST_UP, vr.sp, 0.50);
+        const chest = bone('chest');
+        if (chest && vr.sh) {
+          const shYaw = Math.abs(fullSpinYaw) > 0.25 ? 0 : Math.atan2(-vr.sh[2], Math.max(0.25, Math.abs(vr.sh[0]))) * 0.42 * bScale;
+          chest.rotateY(shYaw);
+          chest.updateWorldMatrix(false, false);
+        }
+
+        // Reset shoulders so upperArm alignment is exact
+        const lSh = bone('leftShoulder'), rSh = bone('rightShoulder');
+        if (lSh) { lSh.quaternion.identity(); lSh.updateWorldMatrix(false, false); }
+        if (rSh) { rSh.quaternion.identity(); rSh.updateWorldMatrix(false, false); }
+
+        // 3. Arms aligned DIRECTLY to exact 2D-silhouette-locked 3D bone vectors (zero Euler distortion!)
+        alignBone('leftUpperArm', REST_LA, vr.lUA, 1.0);
+        alignBone('leftLowerArm', REST_LA, vr.lLA, 1.0);
+        alignBone('rightUpperArm', REST_RA, vr.rUA, 1.0);
+        alignBone('rightLowerArm', REST_RA, vr.rLA, 1.0);
+
+        // Relax hands neutrally along forearms
+        const lH = bone('leftHand'), rH = bone('rightHand');
+        if (lH) lH.rotation.set(0.05 * sx, 0, 0.08 * sz);
+        if (rH) rH.rotation.set(0.05 * sx, 0, -0.08 * sz);
+
+        // 4. Legs aligned DIRECTLY to exact 2D-silhouette-locked 3D thigh & shin vectors!
+        alignBone('leftUpperLeg', REST_DN, vr.lUL, 0.90);
+        alignBone('leftLowerLeg', REST_DN, vr.lLL, 0.92);
+        alignBone('rightUpperLeg', REST_DN, vr.rUL, 0.90);
+        alignBone('rightLowerLeg', REST_DN, vr.rLL, 0.92);
+
+        // Keep feet gently level with floor
+        const lFt = bone('leftFoot'), rFt = bone('rightFoot');
+        if (lFt) lFt.quaternion.identity();
+        if (rFt) rFt.quaternion.identity();
+
+        // 5. FOOT GROUNDING LOCK: keep lowest shoe planted firmly on floor y = -1.33 (+ true upward hop if jumping!)
+        vrm.scene.updateWorldMatrix(true, true);
+        const lFootBone = bone('leftFoot') || bone('leftLowerLeg');
+        const rFootBone = bone('rightFoot') || bone('rightLowerLeg');
+        if (lFootBone && rFootBone) {
+          lFootBone.getWorldPosition(_TMP_V);
+          rFootBone.getWorldPosition(_TMP_V2);
+          const minFootY = Math.min(_TMP_V.y, _TMP_V2.y);
+          const floorY = -1.30;
+          const hop = Math.max(0, (vr.by || 0) * 0.45 * bScale);
+          characterRoot.position.y += (floorY - minFootY) + hop;
+        }
+      } else {
+        const lUA = bone('leftUpperArm'), rUA = bone('rightUpperArm');
+        if (lUA) lUA.rotation.set(0, 0, 1.18 * sz);
+        if (rUA) rUA.rotation.set(0, 0, -1.18 * sz);
+      }
+
+      floorShadow.position.x = posX;
+      floorShadow.scale.setScalar(1.0);
+
+      // 6. Real Finger Curls from MediaPipe HandLandmarker (peace signs, waving fingers, cute fists!)
+      applyVrmFingerCurls(vrm, vr.lF, vr.rF);
+
+      // 7. Head + Neck split (relax local head yaw past 90deg during 360 twirls!)
+      const frontness = Math.max(0, Math.cos(fullSpinYaw));
+      const hPitch = headEuler.x * (0.35 + 0.65 * frontness) * sx;
+      const hYaw = headEuler.y * frontness;
+      const hRoll = -headEuler.z * (0.3 + 0.7 * frontness) * sz;
+      const neck = bone('neck');
+      const head = bone('head');
+      if (neck) neck.rotation.set(hPitch * 0.35, hYaw * 0.35, hRoll * 0.35);
+      if (head) head.rotation.set(hPitch * 0.65, hYaw * 0.65, hRoll * 0.65);
+    }
+
     // Apply exact Kalidokit 3D Kinematic Pose (Hips, Spine, Arms, Hands, Legs + Fingers + 360° Twirl!) to VRM 0.x or VRM 1.0
     function applyKalidokitPoseToVrm(vrm, kr, headEuler, t, speakGesture) {
       if (!vrm?.humanoid || !kr) return;
@@ -2107,7 +2246,13 @@
         pivotGroup.add(root);
         root.updateWorldMatrix(true, true);
 
-        // Auto-normalize ANY VRM (Chibi Whale-chan, Vivi, or custom uploaded .vrm) to exact 1.62 stage height with shoes grounded at y = -1.36!
+        // Optional adorable compact toddler proportions when using our custom Toddler MP4 avatar (bigger cute head ~1.22x!)
+        if (state.avatarType === 'toddler') {
+          const rawHead = vrm.humanoid?.getRawBoneNode('head');
+          if (rawHead) rawHead.scale.setScalar(1.22);
+        }
+
+        // Auto-normalize ANY VRM (Toddler MP4, Chibi Whale-chan, Vivi, or custom uploaded .vrm) to exact 1.62 stage height with shoes grounded at y = -1.36!
         const rawBox = new THREE.Box3().setFromObject(root);
         const rawH = Math.max(0.4, rawBox.max.y - rawBox.min.y);
         const vrmScale = 1.62 / rawH;
@@ -2233,6 +2378,10 @@
       const txt = document.getElementById('loaderText');
       overlay.style.display = 'flex';
       const catalogs = {
+        toddler: [
+          { url: './assets/models/toddler_mp4.vrm', label: 'Toddler MP4 Avatar (Yellow Cardigan · CC0)' },
+          { url: './assets/models/vivi.vrm', label: 'Vivi Child Avatar (Fallback)' }
+        ],
         whale: [
           { url: './assets/models/whale_chan.vrm', label: 'Whale-chan Chibi Toddler (CC0 VRM 1.0)' },
           { url: 'https://cdn.jsdelivr.net/gh/neko-legends/whale-chan@main/Whale-chan.vrm', label: 'Whale-chan Chibi (CDN)' }
@@ -2246,7 +2395,7 @@
           { url: 'https://cdn.jsdelivr.net/gh/mrdoob/three.js@r168/examples/models/gltf/facecap.glb', label: 'facecap.glb (CDN)' }
         ]
       };
-      const urls = catalogs[avatarKey] || catalogs.whale;
+      const urls = catalogs[avatarKey] || catalogs.toddler;
       for (const item of urls) {
         try {
           txt.textContent = `Loading ${item.label}…`;
@@ -2435,9 +2584,41 @@
       state.pose.yaw = -(p0.yaw + (p1.yaw - p0.yaw) * frac) * sc;
       state.pose.roll = -(p0.roll + (p1.roll - p0.roll) * frac) * sc;
 
-      // Interpolate Kalidokit 3D Rig (15 FPS exact Pose + Finger curls!) if present, else fallback to legacy body angles
+      // Interpolate 30-FPS Direct 3D Silhouette-Locked Bone Vectors (vRig) -> fallback Kalidokit (kRig) -> fallback legacy body
+      const v0 = f0.vRig, v1 = f1.vRig;
       const k0 = f0.kRig, k1 = f1.kRig;
-      if (k0 && k1) {
+      if (v0 && v1) {
+        state.targetKRig = null;
+        const lerpUnit = (a, b) => {
+          const x = (a?.[0] || 0) + ((b?.[0] || 0) - (a?.[0] || 0)) * frac;
+          const y = (a?.[1] || 0) + ((b?.[1] || 0) - (a?.[1] || 0)) * frac;
+          const z = (a?.[2] || 0) + ((b?.[2] || 0) - (a?.[2] || 0)) * frac;
+          const l = Math.hypot(x, y, z) || 1;
+          return [x / l, y / l, z / l];
+        };
+        const lerpArr5 = (a, b) => [0, 1, 2, 3, 4].map(idx => (a?.[idx] ?? 0.28) + ((b?.[idx] ?? 0.28) - (a?.[idx] ?? 0.28)) * frac);
+        state.targetVRig = {
+          sx: (v0.sx || 0) + ((v1.sx || 0) - (v0.sx || 0)) * frac,
+          by: (v0.by || 0) + ((v1.by || 0) - (v0.by || 0)) * frac,
+          ry: (v0.ry || 0) + ((v1.ry || 0) - (v0.ry || 0)) * frac,
+          sp: lerpUnit(v0.sp, v1.sp), sh: lerpUnit(v0.sh, v1.sh), hp: lerpUnit(v0.hp, v1.hp),
+          lUA: lerpUnit(v0.lUA, v1.lUA), lLA: lerpUnit(v0.lLA, v1.lLA),
+          rUA: lerpUnit(v0.rUA, v1.rUA), rLA: lerpUnit(v0.rLA, v1.rLA),
+          lUL: lerpUnit(v0.lUL, v1.lUL), lLL: lerpUnit(v0.lLL, v1.lLL),
+          rUL: lerpUnit(v0.rUL, v1.rUL), rLL: lerpUnit(v0.rLL, v1.rLL),
+          lF: lerpArr5(v0.lF, v1.lF), rF: lerpArr5(v0.rF, v1.rF)
+        };
+        // Mirror to Studio Head bust cleanly if user switches to facecap
+        const lu = state.targetVRig.lUA, ru = state.targetVRig.rUA;
+        state.targetBody = {
+          ...DEFAULT_BODY,
+          swayX: state.targetVRig.sx, bobY: state.targetVRig.by, rootYaw: state.targetVRig.ry,
+          shRoll: Math.atan2(state.targetVRig.sh[1], Math.max(0.2, Math.abs(state.targetVRig.sh[0]))),
+          armR: { spread: Math.max(0, Math.atan2(Math.max(0, lu[0]), -lu[1])), fwd: Math.max(-0.2, lu[2]), bend: 0.65, wrIn: 0.1 },
+          armL: { spread: Math.max(0, Math.atan2(Math.max(0, -ru[0]), -ru[1])), fwd: Math.max(-0.2, ru[2]), bend: 0.65, wrIn: 0.1 }
+        };
+      } else if (k0 && k1) {
+        state.targetVRig = null;
         const lerpVec = (a, b) => [
           (a?.[0] || 0) + ((b?.[0] || 0) - (a?.[0] || 0)) * frac,
           (a?.[1] || 0) + ((b?.[1] || 0) - (a?.[1] || 0)) * frac,
@@ -2456,18 +2637,8 @@
           rUL: lerpVec(k0.rUL, k1.rUL), rLL: lerpVec(k0.rLL, k1.rLL),
           lF: lerpArr5(k0.lF, k1.lF), rF: lerpArr5(k0.rF, k1.rF)
         };
-        // Also mirror key channels to targetBody so Studio Head bust stays animated if user switches avatars!
-        state.targetBody = {
-          ...DEFAULT_BODY,
-          swayX: state.targetKRig.swayX,
-          bobY: state.targetKRig.bobY,
-          rootYaw: state.targetKRig.rootYaw,
-          shRoll: state.targetKRig.spine[2],
-          torsoYaw: state.targetKRig.spine[1],
-          armL: { spread: Math.max(0, 1.2 + state.targetKRig.rUA[2]), fwd: Math.max(-0.2, -state.targetKRig.rUA[1]), bend: Math.max(0.15, Math.abs(state.targetKRig.rLA[1]) + Math.abs(state.targetKRig.rLA[2])), wrIn: 0.1 },
-          armR: { spread: Math.max(0, 1.2 - state.targetKRig.lUA[2]), fwd: Math.max(-0.2, state.targetKRig.lUA[1]), bend: Math.max(0.15, Math.abs(state.targetKRig.lLA[1]) + Math.abs(state.targetKRig.lLA[2])), wrIn: 0.1 }
-        };
       } else {
+        state.targetVRig = null;
         state.targetKRig = null;
         const b0 = f0.body || DEFAULT_BODY;
         const b1 = f1.body || DEFAULT_BODY;
@@ -2490,13 +2661,13 @@
       // Update live UI readouts
       const dur = state.mocapData.duration || 29.3;
       const activeEp = EPISODES.find(e => e.id === state.activeEpisodeId) || EPISODES[0];
-      const ryNow = state.targetKRig ? state.targetKRig.rootYaw : (state.targetBody.rootYaw || 0);
+      const ryNow = state.targetVRig ? state.targetVRig.ry : (state.targetKRig ? state.targetKRig.rootYaw : (state.targetBody.rootYaw || 0));
       const spinDeg = Math.round(Math.abs(ryNow * 180 / Math.PI)) % 360;
       const spinTxt = Math.abs(ryNow) > 0.35 ? ` · Spin ${spinDeg}°` : '';
       document.getElementById('mocapScrub').value = timeSec.toFixed(2);
       document.getElementById('mocapTimeReadout').textContent = `${timeSec.toFixed(1)}s / ${dur.toFixed(1)}s`;
       document.getElementById('hudEmotionTitle').textContent = `${activeEp.emoji} ${activeEp.short} · ${timeSec.toFixed(1)}s`;
-      document.getElementById('hudFacsCodes').textContent = `Kalidokit 15 FPS · Head (${state.pose.pitch.toFixed(0)}°, ${state.pose.yaw.toFixed(0)}°)${spinTxt}`;
+      document.getElementById('hudFacsCodes').textContent = `30 FPS 3D Lock · Head (${state.pose.pitch.toFixed(0)}°, ${state.pose.yaw.toFixed(0)}°)${spinTxt}`;
       document.getElementById('mocapLiveTelemetry').textContent = formatActiveVector(state.baseWeights);
     }
 
@@ -2716,7 +2887,28 @@
         state._vrmHeadSmooth.y += (THREE.MathUtils.degToRad(state.pose.yaw) + swayY + gazeHeadY - state._vrmHeadSmooth.y) * poseAlpha;
         state._vrmHeadSmooth.z += (THREE.MathUtils.degToRad(state.pose.roll) + swayZ - state._vrmHeadSmooth.z) * poseAlpha;
 
-        if (state.targetKRig) {
+        if (state.targetVRig) {
+          // Smooth 30-FPS 2D-Silhouette-Locked 3D Unit Vectors into crisp 60-FPS fluid dance motion!
+          const tv = state.targetVRig;
+          if (!state.currentVRig) state.currentVRig = JSON.parse(JSON.stringify(tv));
+          const cv = state.currentVRig;
+          const vAlpha = 1 - Math.exp(-22.0 * dt);
+          cv.sx += (tv.sx - cv.sx) * vAlpha;
+          cv.by += (tv.by - cv.by) * vAlpha;
+          if (Math.abs(tv.ry - cv.ry) > Math.PI * 1.45) cv.ry = tv.ry;
+          else cv.ry += (tv.ry - cv.ry) * vAlpha;
+          for (const vn of ['sp', 'sh', 'hp', 'lUA', 'lLA', 'rUA', 'rLA', 'lUL', 'lLL', 'rUL', 'rLL']) {
+            const x = cv[vn][0] + (tv[vn][0] - cv[vn][0]) * vAlpha;
+            const y = cv[vn][1] + (tv[vn][1] - cv[vn][1]) * vAlpha;
+            const z = cv[vn][2] + (tv[vn][2] - cv[vn][2]) * vAlpha;
+            const len = Math.hypot(x, y, z) || 1;
+            cv[vn][0] = x / len; cv[vn][1] = y / len; cv[vn][2] = z / len;
+          }
+          for (const fn of ['lF', 'rF']) {
+            for (let fi = 0; fi < 5; fi++) cv[fn][fi] += (tv[fn][fi] - cv[fn][fi]) * vAlpha;
+          }
+          applyDirectVec3DPoseToVrm(state.activeVrm, cv, state._vrmHeadSmooth, t, speakGesture);
+        } else if (state.targetKRig) {
           // Smooth Kalidokit 15-FPS rig into 60-FPS fluid motion
           const tk = state.targetKRig;
           if (!state.currentKRig) state.currentKRig = JSON.parse(JSON.stringify(tk));
@@ -2841,6 +3033,7 @@
         }
       }
       state.pose = opts.pose ? { ...opts.pose } : { ...emo.pose };
+      state.targetVRig = null;
       state.targetKRig = null;
       state.targetBody = JSON.parse(JSON.stringify(emo.body || DEFAULT_BODY));
 
@@ -3290,6 +3483,7 @@ Output raw JSON only, no markdown fences.`;
         state.mocapTime = 0;
         state.currentBody.rootYaw = 0;
         state.currentKRig = null;
+        state.currentVRig = null;
         // Adjust camera automatically to match episode framing (Full Body for Ep1/Ep2, Upper Body & Face for Ep3)
         if (state.activeVrm && state.showBody && ep.camera) {
           document.getElementById('camPresetSelect').value = ep.camera;
@@ -3649,14 +3843,14 @@ Output raw JSON only, no markdown fences.`;
       a.click();
     });
 
-    // Initialize UI & Load CC0 Chibi Toddler Avatar (Whale-chan VRM 1.0)
+    // Initialize UI & Load Custom Yellow-Cardigan Toddler MP4 Avatar
     buildEmotionGrid();
     buildMuscleSliders();
     renderSequencer();
     applyEmotionPreset('joy', {
-      interpretation: 'Loaded Whale-chan (CC0 Chibi Toddler VRM 1.0 with 46 expressions & Kalidokit 15-FPS motion)! Click 🎬 Play Ep 1–3 to watch full-body dances.'
+      interpretation: 'Loaded Toddler MP4 Avatar (yellow cardigan, cream shirt, charcoal pinstripe skirt, dark brown toddler eyes + 30-FPS 2D-silhouette-locked 3D motion)! Click 🎬 Play Ep 1–3.'
     });
-    loadAvatar('whale');
+    loadAvatar('toddler');
   </script>
 </body>
 </html>
