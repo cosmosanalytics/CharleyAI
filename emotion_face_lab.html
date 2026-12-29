@@ -2264,6 +2264,7 @@
         root.position.set(-headPos.x * vrmScale, -rawBox.min.y * vrmScale - 1.36, -headPos.z * vrmScale);
         state.vrmBaseY = root.position.y;
         root.updateWorldMatrix(true, true);
+        vrm.springBoneManager?.reset();
         const headWorldAfter = new THREE.Vector3(0, -0.10, 0);
         if (headBone) headBone.getWorldPosition(headWorldAfter);
         // Center face target slightly above neck/head bone (head center is ~0.12 above head bone pivot on chibi, ~0.08 on standard)
