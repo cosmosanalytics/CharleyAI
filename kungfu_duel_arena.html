@@ -1,0 +1,2293 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kung Fu Leitai 3D — Detailed Biomechanical Martial Arts Duel (WebLLM WebGPU & Groq LPU)</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23991b1b'/><text x='50' y='68' font-size='56' text-anchor='middle'>武</text></svg>" />
+  <style>
+    :root {
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-soft: #182236;
+      --border: #273552;
+      --border-strong: #3b4f78;
+      --text: #f1f5f9;
+      --text-muted: #96a8c8;
+
+      --crimson: #ef4444;
+      --crimson-soft: rgba(239, 68, 68, 0.16);
+      --jade: #10b981;
+      --jade-soft: rgba(16, 185, 129, 0.16);
+      --gold: #f59e0b;
+      --gold-soft: rgba(245, 158, 11, 0.16);
+      --qi: #38bdf8;
+      --accent: #6366f1;
+
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.42);
+      --sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="light"] {
+      --bg: #f2f5fb;
+      --surface: #ffffff;
+      --surface-soft: #ebf0f8;
+      --border: #d4deee;
+      --border-strong: #b6c6e0;
+      --text: #101a2d;
+      --text-muted: #50617b;
+      --crimson: #dc2626;
+      --crimson-soft: #fee2e2;
+      --jade: #059669;
+      --jade-soft: #d1fae5;
+      --gold: #d97706;
+      --gold-soft: #fef3c7;
+      --qi: #0284c7;
+      --accent: #4f46e5;
+      --shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.4;
+    }
+
+    .app-wrap {
+      max-width: 1460px;
+      margin: 0 auto;
+      padding: 10px 12px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Compact Header so Arena is immediately visible on Mobile! */
+    .topbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+    .brand-crest {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #b91c1c 0%, #d97706 52%, #047857 100%);
+      color: #fff;
+      font-weight: 900;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(220, 38, 38, 0.32);
+    }
+    .brand-info { min-width: 0; }
+    .brand-info h1 {
+      margin: 0;
+      font-size: 1.04rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .brand-info p {
+      margin: 1px 0 0;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-soft);
+      color: var(--text);
+      max-width: 100%;
+    }
+    .badge-crimson { background: var(--crimson-soft); border-color: var(--crimson); color: var(--crimson); }
+    .badge-jade { background: var(--jade-soft); border-color: var(--jade); color: var(--jade); }
+    .badge-gold { background: var(--gold-soft); border-color: var(--gold); color: var(--gold); }
+
+    button, select, input {
+      font-family: var(--sans);
+      font-size: 0.77rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-soft);
+      color: var(--text);
+      padding: 6px 9px;
+      min-width: 0;
+    }
+    button {
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      touch-action: manipulation;
+      transition: background 0.12s ease, transform 0.06s ease, border-color 0.12s ease;
+    }
+    button:hover:not(:disabled) { border-color: var(--gold); filter: brightness(1.08); }
+    button:active:not(:disabled) { transform: scale(0.97); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-crimson { background: #dc2626; border-color: #b91c1c; color: #fff; }
+    .btn-jade { background: #059669; border-color: #047857; color: #fff; }
+    .btn-gold { background: #d97706; border-color: #b45309; color: #fff; }
+
+    /* Runtime Bar */
+    .runtime-bar {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      padding: 6px 8px;
+      border-radius: 9px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+    }
+    .engine-tabs {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      padding: 2px;
+      gap: 2px;
+      flex-wrap: wrap;
+    }
+    .engine-tab {
+      border: none;
+      background: transparent;
+      padding: 4px 8px;
+      font-size: 0.73rem;
+      color: var(--text-muted);
+    }
+    .engine-tab.active { background: var(--accent); color: #fff; }
+    .runtime-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      flex: 1;
+      min-width: 0;
+    }
+    .runtime-controls .badge { white-space: normal; }
+
+    .progress-wrap { display: none; width: 100%; flex-direction: column; gap: 3px; }
+    .progress-wrap.show { display: flex; }
+    .progress-track { height: 6px; border-radius: 999px; background: var(--border); overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--crimson), var(--gold), var(--jade)); }
+
+    /* Main Layout */
+    .arena-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.65fr) minmax(300px, 0.95fr);
+      gap: 12px;
+      align-items: start;
+    }
+
+    .stage-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    /* Fighter Vitals HUD */
+    .hud-fighters {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      gap: 8px;
+      padding: 8px 11px;
+      background: linear-gradient(90deg, rgba(220, 38, 38, 0.15) 0%, var(--surface-soft) 50%, rgba(16, 185, 129, 0.15) 100%);
+      border-bottom: 1px solid var(--border);
+      align-items: center;
+    }
+    .fighter-hud { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .fighter-hud.right { text-align: right; }
+    .fighter-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      flex-wrap: wrap;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+    .fighter-hud.right .fighter-title-row { flex-direction: row-reverse; }
+
+    .bar-track {
+      height: 9px;
+      background: rgba(15, 23, 42, 0.5);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill-hp-1 { height: 100%; width: 100%; background: linear-gradient(90deg, #991b1b, #ef4444); transition: width 0.12s ease; }
+    .bar-fill-hp-2 { height: 100%; width: 100%; background: linear-gradient(90deg, #10b981, #047857); transition: width 0.12s ease; margin-left: auto; }
+
+    .sub-bars { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+    .mini-track { height: 5px; background: rgba(15, 23, 42, 0.42); border-radius: 999px; overflow: hidden; }
+    .mini-posture { height: 100%; width: 100%; background: var(--gold); transition: width 0.1s ease; }
+    .mini-qi { height: 100%; width: 35%; background: var(--qi); transition: width 0.1s ease; }
+
+    .hud-center-clock {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 3px 9px;
+      border-radius: 9px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      min-width: 74px;
+    }
+    .round-label { font-size: 0.63rem; font-weight: 800; color: var(--gold); letter-spacing: 0.05em; }
+    .clock-num { font-family: var(--mono); font-size: 1.05rem; font-weight: 900; }
+
+    /* 3D Canvas Stage */
+    .canvas-stage {
+      position: relative;
+      width: 100%;
+      height: 490px;
+      background: #0a101e;
+      overflow: hidden;
+      touch-action: none;
+      cursor: grab;
+    }
+    .canvas-stage:active { cursor: grabbing; }
+    #kungfuCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .stage-overlay-top {
+      position: absolute;
+      top: 8px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      pointer-events: none;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .move-callout {
+      background: rgba(10, 15, 28, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #f8fafc;
+      padding: 5px 9px;
+      border-radius: 8px;
+      font-size: 0.72rem;
+      max-width: 48%;
+    }
+    .move-callout strong { display: block; font-size: 0.78rem; }
+    .move-callout .cn { color: #fbbf24; font-weight: 700; }
+
+    .drag-hint {
+      position: absolute;
+      bottom: 7px;
+      right: 10px;
+      font-size: 0.67rem;
+      color: rgba(226, 232, 240, 0.68);
+      background: rgba(10, 15, 28, 0.62);
+      padding: 2px 7px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    .impact-toast {
+      position: absolute;
+      top: 54%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.92);
+      padding: 5px 13px;
+      border-radius: 11px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 2px solid #fbbf24;
+      color: #fef08a;
+      font-weight: 900;
+      font-size: clamp(0.72rem, 2.2vw, 0.9rem);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.12s ease, transform 0.12s ease;
+      text-align: center;
+      max-width: calc(100% - 20px);
+      white-space: normal;
+      word-break: break-word;
+    }
+    .impact-toast.show { opacity: 1; transform: translate(-50%, -50%) scale(1.03); }
+
+    /* Immediate Thumb-Friendly Quick-Fight Action Strip right under 3D Stage! */
+    .quick-action-strip {
+      padding: 8px 10px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .quick-action-strip .q-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--gold);
+      margin-right: 2px;
+    }
+
+    .biomech-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 6px;
+      padding: 7px 11px;
+      background: var(--surface-soft);
+      border-top: 1px solid var(--border);
+      font-size: 0.71rem;
+    }
+
+    .stage-toolbar {
+      padding: 8px 11px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .toolbar-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    /* Right Sidebar */
+    .side-stack { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 11px 12px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+    .panel h2 {
+      margin: 0;
+      font-size: 0.89rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .thought-card {
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 0.74rem;
+      background: var(--surface-soft);
+      border-left: 4px solid var(--crimson);
+      word-break: break-word;
+    }
+    .thought-card.jade { border-left-color: var(--jade); }
+
+    .move-deck {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 5px;
+      max-height: 235px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .move-btn {
+      justify-content: flex-start;
+      text-align: left;
+      padding: 5px 8px;
+      font-size: 0.71rem;
+      line-height: 1.24;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1px;
+    }
+    .move-btn span.sub { font-size: 0.64rem; color: var(--text-muted); font-weight: 600; }
+
+    .combat-log {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 195px;
+      overflow-y: auto;
+      font-size: 0.72rem;
+    }
+    .log-row {
+      padding: 5px 8px;
+      border-radius: 7px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      gap: 6px;
+      word-break: break-word;
+    }
+
+    @media (max-width: 1040px) {
+      .arena-layout { grid-template-columns: minmax(0, 1fr); }
+      .canvas-stage { height: 410px; }
+    }
+    @media (max-width: 620px) {
+      .app-wrap { padding: 6px 7px 24px; gap: 8px; }
+      .brand-info p { display: none; }
+      .hud-fighters { grid-template-columns: 1fr 1fr; padding: 6px 8px; gap: 6px; }
+      .hud-center-clock { grid-column: 1 / -1; order: -1; flex-direction: row; gap: 10px; padding: 2px 8px; }
+      .canvas-stage { height: 320px; }
+      .move-callout { max-width: 49%; font-size: 0.66rem; padding: 4px 6px; }
+      .move-callout strong { font-size: 0.71rem; }
+      .move-deck { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-wrap">
+    <!-- COMPACT TOPBAR & AI ENGINE SWITCHER -->
+    <header class="topbar">
+      <div class="topbar-row">
+        <div class="brand">
+          <div class="brand-crest" aria-hidden="true">武</div>
+          <div class="brand-info">
+            <h1>
+              Kung Fu Leitai 3D
+              <span id="activeBrainBadge" class="badge badge-gold">AI: Instant Grandmaster ⚡</span>
+            </h1>
+            <p>22-Joint 3D Biomechanics · 18 Kung Fu Techniques · Frame Data, Sash Physics &amp; Parries (Zero-CDN Engine)</p>
+          </div>
+        </div>
+
+        <div class="toolbar-group">
+          <button id="btnPausePlay" type="button" class="btn-gold">⏸ Pause Fight</button>
+          <button id="btnResetMatch" type="button" class="btn-crimson">↻ New Bout</button>
+          <button id="btnAudioToggle" type="button">🔊 Foley</button>
+          <button id="btnThemeToggle" type="button">☀️ Light</button>
+        </div>
+      </div>
+
+      <div class="runtime-bar">
+        <div class="engine-tabs" role="tablist" aria-label="AI Tactical Runtime">
+          <button type="button" class="engine-tab active" data-engine="instant">⚡ Instant AI</button>
+          <button type="button" class="engine-tab" data-engine="webllm">🧠 WebLLM (WebGPU)</button>
+          <button type="button" class="engine-tab" data-engine="groq">🚀 Groq LPU</button>
+        </div>
+
+        <div id="ctrlInstant" class="runtime-controls">
+          <span class="badge">Live 60 FPS frame-trap, parry/counter &amp; distance-spacing Kung Fu AI</span>
+        </div>
+
+        <div id="ctrlWebLLM" class="runtime-controls" style="display:none;">
+          <select id="webllmModel" aria-label="WebLLM Model">
+            <option value="SmolLM2-360M-Instruct-q4f16_1-MLC">SmolLM2-360M (~290 MB · Fast)</option>
+            <option value="Qwen2.5-0.5B-Instruct-q4f16_1-MLC">Qwen2.5-0.5B (~400 MB)</option>
+            <option value="Llama-3.2-1B-Instruct-q4f16_1-MLC">Llama-3.2-1B (~800 MB)</option>
+          </select>
+          <button id="btnLoadWebLLM" type="button" class="btn-primary">⬇ Load WebGPU</button>
+          <span id="webllmStatus" class="badge">Ready to load</span>
+        </div>
+
+        <div id="ctrlGroq" class="runtime-controls" style="display:none;">
+          <select id="groqModel" aria-label="Groq LPU Model">
+            <option value="llama-3.1-8b-instant">llama-3.1-8b-instant</option>
+            <option value="llama-3.3-70b-versatile">llama-3.3-70b-versatile</option>
+            <option value="qwen/qwen3-32b">qwen/qwen3-32b</option>
+          </select>
+          <input id="groqApiKey" type="password" placeholder="Groq API key (gsk_…)" style="flex:1 1 160px;" />
+          <span id="groqStatus" class="badge">Paste key</span>
+        </div>
+
+        <div id="webllmProgressWrap" class="progress-wrap">
+          <div class="progress-track"><div id="webllmProgressFill" class="progress-fill"></div></div>
+          <div id="webllmProgressText" style="font-size:0.71rem;color:var(--text-muted);">Loading WebGPU model…</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN 3D ARENA + CONTROLS -->
+    <div class="arena-layout">
+      <section class="stage-panel">
+        <!-- Fighter Vitals -->
+        <div class="hud-fighters">
+          <div class="fighter-hud">
+            <div class="fighter-title-row">
+              <span style="color:var(--crimson);">🐉 Wei (Crimson Dragon)</span>
+              <span id="f1HpText" style="font-family:var(--mono);">100 HP · W:0</span>
+            </div>
+            <div class="bar-track"><div id="f1HpBar" class="bar-fill-hp-1"></div></div>
+            <div class="sub-bars">
+              <div>
+                <div style="font-size:0.62rem;color:var(--text-muted);">Posture</div>
+                <div class="mini-track"><div id="f1PostureBar" class="mini-posture"></div></div>
+              </div>
+              <div>
+                <div style="font-size:0.62rem;color:var(--text-muted);">Qi <span id="f1QiText">35</span>%</div>
+                <div class="mini-track"><div id="f1QiBar" class="mini-qi"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="hud-center-clock">
+            <span id="roundLabel" class="round-label">ROUND 1</span>
+            <span id="matchTimer" class="clock-num">99</span>
+            <span id="distanceBadge" style="font-size:0.65rem;color:var(--text-muted);">1.32m</span>
+          </div>
+
+          <div class="fighter-hud right">
+            <div class="fighter-title-row">
+              <span style="color:var(--jade);">Lin (Jade Crane) 💠</span>
+              <span id="f2HpText" style="font-family:var(--mono);">100 HP · W:0</span>
+            </div>
+            <div class="bar-track"><div id="f2HpBar" class="bar-fill-hp-2"></div></div>
+            <div class="sub-bars">
+              <div>
+                <div style="font-size:0.62rem;color:var(--text-muted);">Posture</div>
+                <div class="mini-track"><div id="f2PostureBar" class="mini-posture"></div></div>
+              </div>
+              <div>
+                <div style="font-size:0.62rem;color:var(--text-muted);">Qi <span id="f2QiText">35</span>%</div>
+                <div class="mini-track"><div id="f2QiBar" class="mini-qi"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3D Perspective Stage (Zero-CDN Built-in 3D Projection & Shaded Capsule Engine) -->
+        <div class="canvas-stage" id="canvasStage">
+          <canvas id="kungfuCanvas"></canvas>
+
+          <div class="stage-overlay-top">
+            <div class="move-callout" id="f1Callout">
+              <strong style="color:#f87171;">Master Wei · Wing Chun Guard</strong>
+              <span class="cn">咏春钳羊马</span> · <span>ACTIVE</span>
+            </div>
+            <div class="move-callout" id="f2Callout" style="text-align:right;">
+              <strong style="color:#34d399;">Master Lin · Crane Guard</strong>
+              <span class="cn">白鹤亮翅</span> · <span>ACTIVE</span>
+            </div>
+          </div>
+
+          <div id="impactToast" class="impact-toast">BRIDGE CLASH!</div>
+          <div class="drag-hint">Drag to Orbit 360° · Pinch/Wheel Zoom</div>
+        </div>
+
+        <!-- THUMB-FRIENDLY QUICK-STRIKE BAR (Immediately visible right below stage on mobile!) -->
+        <div class="quick-action-strip">
+          <span class="q-label">⚡ Tap Move:</span>
+          <button type="button" class="q-move btn-crimson" data-f="0" data-m="chain_punch">👊 Chain Punch</button>
+          <button type="button" class="q-move btn-crimson" data-f="0" data-m="tornado_kick">🌪️ 360° Tornado</button>
+          <button type="button" class="q-move btn-crimson" data-f="0" data-m="iron_broom">🧹 Low Sweep</button>
+          <button type="button" class="q-move btn-crimson" data-f="0" data-m="shadowless_kick">⚡ Shadowless Kick</button>
+          <button type="button" class="q-move btn-jade" data-f="1" data-m="tan_pak_parry">🛡️ Lin Parry</button>
+          <button type="button" class="q-move btn-jade" data-f="1" data-m="taiji_fajin">🔥 Lin Taiji Fa Jin</button>
+        </div>
+
+        <!-- Live Frame-Data & Kinetic Chain Telemetry -->
+        <div class="biomech-strip">
+          <div id="f1Biomech"><strong style="color:var(--crimson);">🐉 Wei Frames:</strong> Initializing…</div>
+          <div id="f2Biomech"><strong style="color:var(--jade);">💠 Lin Frames:</strong> Initializing…</div>
+        </div>
+
+        <!-- Speed & Camera Angles -->
+        <div class="stage-toolbar">
+          <div class="toolbar-group">
+            <label for="speedSelect" style="font-size:0.73rem;font-weight:700;">Speed:</label>
+            <select id="speedSelect" aria-label="Simulation Speed">
+              <option value="0.25">0.25× Slow-Mo Study</option>
+              <option value="0.5">0.50× Technical</option>
+              <option value="1" selected>1.00× Live Speed</option>
+              <option value="1.35">1.35× Grandmaster Blitz</option>
+            </select>
+            <label style="font-size:0.73rem;display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
+              <input id="chkImpactSlowMo" type="checkbox" checked /> Counter Slow-Mo
+            </label>
+          </div>
+
+          <div class="toolbar-group">
+            <button type="button" class="cam-btn btn-primary" data-cam="director">🎬 Director Cam</button>
+            <button type="button" class="cam-btn" data-cam="side">Side View</button>
+            <button type="button" class="cam-btn" data-cam="close">Close Clash</button>
+            <button type="button" class="cam-btn" data-cam="top">Bagua Top</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT SIDEBAR: AI FIGHT DIRECTOR, FULL 18-MOVE DECK & LOG -->
+      <aside class="side-stack">
+        <section class="panel">
+          <h2>
+            <span>🧠 AI Fight Director &amp; Style Presets</span>
+            <button id="btnAskAiNow" type="button" class="btn-primary" style="font-size:0.71rem;padding:4px 8px;">⚡ Trigger AI Tactics</button>
+          </h2>
+
+          <form id="coachForm" style="display:flex;gap:6px;flex-wrap:wrap;">
+            <input id="coachPromptInput" type="text" style="flex:1 1 170px;" value="Close-quarters Wing Chun chain punches & Tan Sao parries vs spinning Northern kicks and low Iron Broom sweeps" />
+            <button type="submit" class="btn-gold">Apply</button>
+          </form>
+
+          <div style="display:flex;gap:5px;flex-wrap:wrap;">
+            <button type="button" class="preset-bout-btn" data-directive="Wing Chun centerline blitz! Rapid chain punches, Pak Sao hand traps, Baji elbow rams, and crisp counter-parries">Wing Chun Blitz</button>
+            <button type="button" class="preset-bout-btn" data-directive="Aerial Northern Shaolin vs Wudang! Tornado 360 kicks, spinning heel hooks, Iron Broom low sweeps, and Taiji Fa Jin">Spinning Kicks &amp; Sweeps</button>
+            <button type="button" class="preset-bout-btn" data-directive="Defensive masterclass! Matrix lean-back slips, Bagua circle-stepping, shin checks, and explosive Fa Jin counters">Evasion &amp; Counters</button>
+          </div>
+
+          <div class="thought-card" id="f1AiThought">
+            <strong>🐉 Master Wei:</strong> Probing centerline with Tan Tui snap kick into Lian Huan Quan vertical chain punches.
+          </div>
+          <div class="thought-card jade" id="f2AiThought">
+            <strong>💠 Master Lin:</strong> Circling off centerline via Bagua step; timing Tan Sao deflection into Iron Broom sweep.
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>
+            <span>⚔️ All 18 Kung Fu Techniques</span>
+            <select id="manualFighterSelect" aria-label="Target Fighter" style="font-size:0.72rem;padding:3px 6px;">
+              <option value="0">Command: 🐉 Wei (Crimson)</option>
+              <option value="1">Command: 💠 Lin (Jade)</option>
+            </select>
+          </h2>
+          <div id="techniqueDeck" class="move-deck"></div>
+        </section>
+
+        <section class="panel">
+          <h2>
+            <span>📜 Frame-by-Frame Clash &amp; Parry Log</span>
+            <span id="exchangeCounterBadge" class="badge">0 Exchanges</span>
+          </h2>
+          <div id="combatLog" class="combat-log"></div>
+        </section>
+      </aside>
+    </div>
+  </div>
+
+  <!-- STANDARD ZERO-DEPENDENCY SCRIPT: WORKS 100% IN SANDBOXED PREVIEW, OFFLINE & MOBILE! -->
+  <script>
+    (function () {
+      'use strict';
+      const $ = (id) => document.getElementById(id);
+
+      // =======================================================================
+      // 1. 18 AUTHENTIC KUNG FU TECHNIQUES (STARTUP / ACTIVE / RECOVERY FRAMES)
+      // =======================================================================
+      const TECHNIQUES = [
+        { id: 'chain_punch', name: 'Wing Chun Chain Punch', cn: '咏春连环拳', type: 'strike', zone: 'mid', limb: 'fists', handShape: 'fist', startup: 0.14, active: 0.34, recovery: 0.20, range: 1.56, damage: 12, postureDmg: 15, qiGain: 11, qiCost: 0, lunge: 0.55, desc: 'Rapid 3-fist vertical centerline blitz' },
+        { id: 'iron_palm', name: 'Shaolin Iron Palm Thrust', cn: '少林铁掌', type: 'strike', zone: 'mid', limb: 'handR', handShape: 'palm', startup: 0.22, active: 0.18, recovery: 0.25, range: 1.66, damage: 17, postureDmg: 26, qiGain: 14, qiCost: 0, lunge: 0.72, desc: 'Deep bow-stance hip-driven heavy palm burst' },
+        { id: 'tiger_claw', name: 'Black Tiger Tears Heart', cn: '黑虎掏心', type: 'strike', zone: 'high', limb: 'fists', handShape: 'claw', startup: 0.21, active: 0.18, recovery: 0.24, range: 1.65, damage: 16, postureDmg: 20, qiGain: 13, qiCost: 0, lunge: 0.70, desc: 'Lunging double tiger-claw rip to high guard' },
+        { id: 'crane_beak', name: 'White Crane Beak Strike', cn: '白鹤嘴击', type: 'strike', zone: 'high', limb: 'handL', handShape: 'beak', startup: 0.13, active: 0.15, recovery: 0.18, range: 1.70, damage: 12, postureDmg: 13, qiGain: 12, qiCost: 0, lunge: 0.45, desc: 'Ultra-fast whipping crane-wrist peck to temple' },
+        { id: 'baji_elbow', name: 'Baji Driving Elbow Ram', cn: '八极顶心肘', type: 'strike', zone: 'mid', limb: 'elbowR', handShape: 'fist', startup: 0.18, active: 0.16, recovery: 0.24, range: 1.44, damage: 19, postureDmg: 30, qiGain: 15, qiCost: 0, lunge: 0.82, desc: 'Explosive stamping close-range elbow & shoulder check' },
+        { id: 'dragon_backfist', name: 'Spinning Dragon Backfist', cn: '神龙摆尾鞭拳', type: 'strike', zone: 'high', limb: 'handR', handShape: 'fist', startup: 0.24, active: 0.18, recovery: 0.25, range: 1.74, damage: 17, postureDmg: 22, qiGain: 14, qiCost: 0, lunge: 0.65, desc: '360° whipping spinning backfist to jaw' },
+        { id: 'snap_kick', name: 'Northern Tan Tui Snap Kick', cn: '潭腿弹踢', type: 'kick', zone: 'mid', limb: 'footR', handShape: 'palm', startup: 0.18, active: 0.17, recovery: 0.22, range: 2.02, damage: 14, postureDmg: 18, qiGain: 12, qiCost: 0, lunge: 0.50, desc: 'Crisp chambered front snap kick to ribs' },
+        { id: 'side_kick', name: 'Piercing Side Heel Kick', cn: '侧踹腿', type: 'kick', zone: 'mid', limb: 'footL', handShape: 'palm', startup: 0.24, active: 0.20, recovery: 0.26, range: 2.15, damage: 18, postureDmg: 28, qiGain: 14, qiCost: 0, lunge: 0.68, desc: 'Bladed side thrust kick with heavy knockback' },
+        { id: 'tornado_kick', name: '360° Tornado Crescent Kick', cn: '旋风脚', type: 'kick', zone: 'high', limb: 'footR', handShape: 'palm', startup: 0.30, active: 0.24, recovery: 0.28, range: 2.18, damage: 22, postureDmg: 28, qiGain: 18, qiCost: 0, lunge: 0.92, desc: 'Airborne 360° spinning inside-crescent kick' },
+        { id: 'spin_hook_kick', name: 'Spinning Dragon Heel Whip', cn: '后旋扫踢', type: 'kick', zone: 'high', limb: 'footL', handShape: 'palm', startup: 0.28, active: 0.20, recovery: 0.26, range: 2.10, damage: 23, postureDmg: 26, qiGain: 17, qiCost: 0, lunge: 0.60, desc: 'High-torque spinning heel hook kick to head' },
+        { id: 'iron_broom', name: 'Iron Broom 360° Low Sweep', cn: '铁扫帚', type: 'sweep', zone: 'low', limb: 'footR', handShape: 'palm', startup: 0.25, active: 0.22, recovery: 0.28, range: 2.00, damage: 15, postureDmg: 35, qiGain: 15, qiCost: 0, lunge: 0.52, desc: 'Drop-crouch 360° floor sweep — trips standing guards' },
+        { id: 'shadowless_kick', name: 'Foshan Shadowless Kick (Qi)', cn: '佛山无影脚', type: 'qi', zone: 'mid', limb: 'footR', handShape: 'fist', startup: 0.20, active: 0.42, recovery: 0.24, range: 2.22, damage: 27, postureDmg: 36, qiGain: 0, qiCost: 35, lunge: 1.00, desc: 'Airborne triple-bicycle kick flurry [35 Qi]' },
+        { id: 'taiji_fajin', name: 'Wudang Taiji Fa Jin Blast (Qi)', cn: '太极螺旋发劲', type: 'qi', zone: 'mid', limb: 'fists', handShape: 'palm', startup: 0.24, active: 0.22, recovery: 0.26, range: 1.98, damage: 30, postureDmg: 55, qiGain: 0, qiCost: 45, lunge: 0.85, desc: 'Coiled spiral Qi burst — crushes passive blocks [45 Qi]' },
+        { id: 'tan_pak_parry', name: 'Tan Sao & Pak Sao Deflection', cn: '摊手拍手化劲', type: 'defend', zone: 'high_mid', limb: 'fists', handShape: 'palm', startup: 0.04, active: 0.38, recovery: 0.14, range: 1.6, damage: 0, postureDmg: 0, qiGain: 15, qiCost: 0, lunge: 0.0, desc: 'Deflects High/Mid strikes & triggers frame counter' },
+        { id: 'shin_check', name: 'Golden Rooster Shin Check', cn: '金鸡独立格挡', type: 'defend', zone: 'low_mid', limb: 'footL', handShape: 'palm', startup: 0.05, active: 0.40, recovery: 0.14, range: 1.6, damage: 0, postureDmg: 0, qiGain: 15, qiCost: 0, lunge: 0.0, desc: 'High knee/shin shield stuffing Low sweeps & Mid kicks' },
+        { id: 'lean_slip', name: 'Cloud-Swallow Head Slip', cn: '燕子闪身', type: 'evade', zone: 'evade_high', limb: 'torso', handShape: 'palm', startup: 0.04, active: 0.36, recovery: 0.13, range: 1.5, damage: 0, postureDmg: 0, qiGain: 12, qiCost: 0, lunge: -0.15, desc: 'Deep waist lean-back slipping High punches & kicks' },
+        { id: 'bagua_step', name: 'Bagua Circle-Walk Step', cn: '八卦游身步', type: 'evade', zone: 'evade_linear', limb: 'torso', handShape: 'palm', startup: 0.04, active: 0.38, recovery: 0.12, range: 2.0, damage: 0, postureDmg: 0, qiGain: 10, qiCost: 0, lunge: 0.35, desc: '3D circular sidestep flanking off the attack line' },
+        { id: 'backflip_vault', name: 'Shaolin Back-Handspring', cn: '后空翻脱身', type: 'evade', zone: 'evade_all', limb: 'torso', handShape: 'palm', startup: 0.06, active: 0.42, recovery: 0.16, range: 2.5, damage: 0, postureDmg: 0, qiGain: 8, qiCost: 0, lunge: -1.35, desc: 'Acrobatic backflip creating space & restoring posture' }
+      ];
+      const TECH_MAP = {};
+      TECHNIQUES.forEach((t) => { TECH_MAP[t.id] = t; });
+
+      // =======================================================================
+      // 2. PROCEDURAL WEBAUDIO FOLEY SYNTHESIZER
+      // =======================================================================
+      const sfx = {
+        enabled: true,
+        ctx: null,
+        ensure() {
+          if (!this.enabled) return null;
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) this.ctx = new AC();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+          return this.ctx;
+        },
+        whoosh(pitch = 320, dur = 0.13) {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const len = Math.floor(ctx.sampleRate * dur);
+          const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+          const d = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.sin((i / len) * Math.PI);
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+          const flt = ctx.createBiquadFilter();
+          flt.type = 'bandpass';
+          flt.frequency.setValueAtTime(pitch, now);
+          flt.frequency.exponentialRampToValueAtTime(pitch * 0.45, now + dur);
+          const g = ctx.createGain();
+          g.gain.setValueAtTime(0.14, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          src.connect(flt).connect(g).connect(ctx.destination);
+          src.start(now);
+        },
+        impact(heavy) {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(heavy ? 155 : 210, now);
+          osc.frequency.exponentialRampToValueAtTime(36, now + (heavy ? 0.22 : 0.13));
+          g.gain.setValueAtTime(heavy ? 0.32 : 0.22, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + (heavy ? 0.24 : 0.14));
+          osc.connect(g).connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + (heavy ? 0.25 : 0.15));
+          this.whoosh(heavy ? 650 : 880, 0.06);
+        },
+        parry() {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          [530, 860].forEach((f, i) => {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(f, now);
+            osc.frequency.exponentialRampToValueAtTime(f * 0.55, now + 0.11);
+            g.gain.setValueAtTime(0.16 / (i + 1), now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+            osc.connect(g).connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.13);
+          });
+        },
+        gong() {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          [140, 210, 280].forEach((f, i) => {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = i === 0 ? 'sine' : 'triangle';
+            osc.frequency.setValueAtTime(f, now);
+            g.gain.setValueAtTime(0.2 / (i + 1), now);
+            g.gain.exponentialRampToValueAtTime(0.0008, now + 1.1);
+            osc.connect(g).connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 1.15);
+          });
+        }
+      };
+
+      // =======================================================================
+      // 3. SELF-CONTAINED 3D MATRIX, KINEMATICS & PERSPECTIVE CAMERA ENGINE
+      // =======================================================================
+      function v3(x = 0, y = 0, z = 0) { return { x, y, z }; }
+      function vAdd(a, b) { return { x: a.x + b.x, y: a.y + b.y, z: a.z + b.z }; }
+      function vSub(a, b) { return { x: a.x - b.x, y: a.y - b.y, z: a.z - b.z }; }
+      function vScale(a, s) { return { x: a.x * s, y: a.y * s, z: a.z * s }; }
+      function vLerp(a, b, t) { return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: a.z + (b.z - a.z) * t }; }
+      function vDot(a, b) { return a.x * b.x + a.y * b.y + a.z * b.z; }
+      function vCross(a, b) { return { x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z: a.x * b.y - a.y * b.x }; }
+      function vLen(a) { return Math.hypot(a.x, a.y, a.z); }
+      function vNorm(a) { const l = vLen(a) || 1; return { x: a.x / l, y: a.y / l, z: a.z / l }; }
+      function lerp(a, b, t) { return a + (b - a) * t; }
+      function smooth01(t) { const c = Math.max(0, Math.min(1, t)); return c * c * (3 - 2 * c); }
+
+      // 3x3 Rotation Matrix utilities (Intrinsic XYZ Euler matching hierarchical rig)
+      function matIdent() { return [1, 0, 0, 0, 1, 0, 0, 0, 1]; }
+      function matMul(A, B) {
+        return [
+          A[0]*B[0] + A[1]*B[3] + A[2]*B[6], A[0]*B[1] + A[1]*B[4] + A[2]*B[7], A[0]*B[2] + A[1]*B[5] + A[2]*B[8],
+          A[3]*B[0] + A[4]*B[3] + A[5]*B[6], A[3]*B[1] + A[4]*B[4] + A[5]*B[7], A[3]*B[2] + A[4]*B[5] + A[5]*B[8],
+          A[6]*B[0] + A[7]*B[3] + A[8]*B[6], A[6]*B[1] + A[7]*B[4] + A[8]*B[7], A[6]*B[2] + A[7]*B[5] + A[8]*B[8]
+        ];
+      }
+      function matEulerXYZ(rx, ry, rz) {
+        const cx = Math.cos(rx), sx = Math.sin(rx);
+        const cy = Math.cos(ry), sy = Math.sin(ry);
+        const cz = Math.cos(rz), sz = Math.sin(rz);
+        const Rx = [1, 0, 0, 0, cx, -sx, 0, sx, cx];
+        const Ry = [cy, 0, sy, 0, 1, 0, -sy, 0, cy];
+        const Rz = [cz, -sz, 0, sz, cz, 0, 0, 0, 1];
+        return matMul(Rx, matMul(Ry, Rz));
+      }
+      function matVec(M, v) {
+        return {
+          x: M[0]*v.x + M[1]*v.y + M[2]*v.z,
+          y: M[3]*v.x + M[4]*v.y + M[5]*v.z,
+          z: M[6]*v.x + M[7]*v.y + M[8]*v.z
+        };
+      }
+      function makeTransform(pos, rotMat) { return { pos, rot: rotMat }; }
+      function childTransform(parent, localOffset, rx, ry, rz) {
+        const worldPos = vAdd(parent.pos, matVec(parent.rot, localOffset));
+        const worldRot = matMul(parent.rot, matEulerXYZ(rx, ry, rz));
+        return { pos: worldPos, rot: worldRot };
+      }
+      function localPoint(tf, lx, ly, lz) {
+        return vAdd(tf.pos, matVec(tf.rot, { x: lx, y: ly, z: lz }));
+      }
+
+      // Camera State (Supports Auto-Director + Presets + Touch/Mouse 360° Orbit!)
+      const cam = {
+        pos: v3(0, 1.75, 4.5),
+        target: v3(0, 1.0, 0),
+        fovDeg: 40,
+        orbitYaw: 0.0,
+        orbitPitch: 0.24,
+        orbitDist: 4.35,
+        isDragging: false,
+        lastX: 0,
+        lastY: 0,
+        shake: 0,
+        right: v3(1, 0, 0),
+        up: v3(0, 1, 0),
+        fwd: v3(0, 0, -1)
+      };
+
+      function updateCameraBasis() {
+        const shk = cam.shake > 0 ? {
+          x: (Math.random() - 0.5) * cam.shake * 0.14,
+          y: (Math.random() - 0.5) * cam.shake * 0.14,
+          z: 0
+        } : v3();
+        const eye = vAdd(cam.pos, shk);
+        cam.eye = eye;
+        cam.fwd = vNorm(vSub(cam.target, eye));
+        cam.right = vNorm(vCross(cam.fwd, v3(0, 1, 0)));
+        cam.up = vCross(cam.right, cam.fwd);
+      }
+
+      function project3D(pt, width, height) {
+        const rel = vSub(pt, cam.eye);
+        const z = vDot(rel, cam.fwd);
+        if (z < 0.18) return null;
+        const x = vDot(rel, cam.right);
+        const y = vDot(rel, cam.up);
+        const f = (height * 0.5) / Math.tan((cam.fovDeg * Math.PI) / 360);
+        return {
+          sx: width * 0.5 + (x / z) * f,
+          sy: height * 0.5 - (y / z) * f,
+          z,
+          scale: f / z
+        };
+      }
+
+      // =======================================================================
+      // 4. FIGHTER STATE & 22-JOINT WORLD SKELETON SOLVER
+      // =======================================================================
+      const LEITAI_RADIUS = 4.1;
+
+      function createFighter(cfg) {
+        return {
+          id: cfg.id,
+          name: cfg.name,
+          style: cfg.style,
+          palette: cfg.palette,
+          pos: v3(cfg.startX, 0, cfg.startZ),
+          facingYaw: cfg.startYaw,
+          hp: 100,
+          posture: 100,
+          qi: 35,
+          wins: 0,
+          action: null,
+          hitStun: 0,
+          hitZone: 'mid',
+          knockVel: v3(),
+          comboQueue: [],
+          aiCooldown: cfg.id === 0 ? 0.10 : 0.24,
+          habitCounts: { high: 1, mid: 1, low: 1 },
+          trail: [],
+          floatingTexts: [],
+          worldJoints: {}
+        };
+      }
+
+      const fighter1 = createFighter({
+        id: 0,
+        name: 'Master Wei',
+        style: 'dragon',
+        startX: -0.68,
+        startZ: 0.05,
+        startYaw: Math.PI / 2,
+        palette: {
+          tunic: '#b91c1c', tunicDark: '#7f1d1d', tunicLit: '#ef4444',
+          pants: '#1e293b', pantsDark: '#0f172a',
+          trim: '#f59e0b', sash: '#ef4444', trail: 'rgba(248, 113, 113,',
+          skin: '#eab896', skinDark: '#c58c68', hair: '#18181b', wrap: '#e2e8f0'
+        }
+      });
+
+      const fighter2 = createFighter({
+        id: 1,
+        name: 'Master Lin',
+        style: 'crane',
+        startX: 0.68,
+        startZ: -0.05,
+        startYaw: -Math.PI / 2,
+        palette: {
+          tunic: '#047857', tunicDark: '#064e3b', tunicLit: '#10b981',
+          pants: '#0f172a', pantsDark: '#020617',
+          trim: '#fbbf24', sash: '#34d399', trail: 'rgba(52, 211, 153,',
+          skin: '#f0c4a6', skinDark: '#c99676', hair: '#18181b', wrap: '#e2e8f0'
+        }
+      });
+
+      const fighters = [fighter1, fighter2];
+
+      function zeroPose() {
+        return {
+          pelvisY: 0.88, pelvisPitch: 0, pelvisYaw: 0, pelvisRoll: 0, pelvisZ: 0,
+          spinePitch: 0.06, spineYaw: 0, spineRoll: 0,
+          chestPitch: 0.05, chestYaw: 0, chestRoll: 0,
+          headPitch: -0.04, headYaw: 0,
+          shL: [-0.75, 0.25, 0.22], elL: [-1.15, 0, 0], wrL: [0, 0, 0], handL: 'fist',
+          shR: [-0.55, -0.25, -0.22], elR: [-1.35, 0, 0], wrR: [0, 0, 0], handR: 'fist',
+          hipL: [-0.32, 0.12, 0.08], knL: [0.52, 0, 0], anL: [-0.18, 0, 0],
+          hipR: [0.24, -0.15, -0.08], knR: [0.34, 0, 0], anR: [-0.45, 0, 0]
+        };
+      }
+
+      function baseStancePose(f, t) {
+        const p = zeroPose();
+        const br = Math.sin(t * 3.6) * 0.028;
+        const bob = Math.cos(t * 6.4) * 0.018;
+        if (f.style === 'dragon') {
+          p.pelvisY = 0.85 + bob;
+          p.pelvisYaw = -0.36;
+          p.chestYaw = 0.26;
+          p.headYaw = 0.10;
+          p.shL = [-1.08 + br, 0.22, 0.16]; p.elL = [-0.92, 0, 0]; p.handL = 'palm';
+          p.shR = [-0.62 - br, -0.24, -0.22]; p.elR = [-1.45, 0, 0]; p.handR = 'fist';
+          p.hipL = [-0.44, 0.14, 0.10]; p.knL = [0.66, 0, 0]; p.anL = [-0.22, 0, 0];
+          p.hipR = [0.30, -0.18, -0.10]; p.knR = [0.42, 0, 0]; p.anR = [-0.52, 0, 0];
+        } else {
+          p.pelvisY = 0.87 + bob;
+          p.pelvisYaw = 0.40;
+          p.chestYaw = -0.28;
+          p.headYaw = -0.10;
+          p.shR = [-1.18 + br, -0.30, -0.26]; p.elR = [-0.76, 0, 0]; p.handR = 'beak';
+          p.shL = [-0.70 - br, 0.34, 0.36]; p.elL = [-1.12, 0, 0]; p.handL = 'palm';
+          p.hipR = [-0.40, -0.14, -0.10]; p.knR = [0.60, 0, 0]; p.anR = [-0.20, 0, 0];
+          p.hipL = [0.28, 0.18, 0.10]; p.knL = [0.40, 0, 0]; p.anL = [-0.50, 0, 0];
+        }
+        return p;
+      }
+
+      function computeTechniquePose(f, base, action) {
+        const p = JSON.parse(JSON.stringify(base));
+        const tech = action.tech;
+        const e = action.elapsed;
+        const t1 = tech.startup;
+        const t2 = tech.startup + tech.active;
+        const t3 = t2 + tech.recovery;
+
+        let u = 0, wind = 0;
+        if (e < t1) {
+          wind = smooth01(e / t1);
+        } else if (e < t2) {
+          const a = (e - t1) / tech.active;
+          wind = 1 - smooth01(Math.min(1, a * 2.5));
+          u = Math.sin(Math.min(1, a * 1.15) * (Math.PI / 2));
+        } else {
+          u = 1 - smooth01((e - t2) / Math.max(0.05, tech.recovery));
+        }
+
+        p.handL = tech.handShape || 'fist';
+        p.handR = tech.handShape || 'fist';
+
+        switch (tech.id) {
+          case 'chain_punch': {
+            const cyc = e < t1 ? 0 : ((e - t1) / tech.active) * Math.PI * 3;
+            const lE = e < t1 ? 0 : Math.max(0, Math.sin(cyc));
+            const rE = e < t1 ? 0 : Math.max(0, Math.sin(cyc + Math.PI));
+            p.pelvisY = 0.82; p.chestPitch = 0.15; p.chestYaw = (rE - lE) * 0.30;
+            p.shL = [-1.54 * Math.max(0.42, lE) - 0.55 * (1 - lE), 0.10, 0.08]; p.elL = [-1.35 * (1 - lE) - 0.06, 0, 0];
+            p.shR = [-1.54 * Math.max(0.42, rE) - 0.55 * (1 - rE), -0.10, -0.08]; p.elR = [-1.35 * (1 - rE) - 0.06, 0, 0];
+            break;
+          }
+          case 'iron_palm': {
+            p.pelvisY = lerp(0.86, 0.73, Math.max(wind * 0.5, u));
+            p.pelvisYaw = lerp(-0.55, 0.50, u); p.chestYaw = lerp(-0.42, 0.54, u); p.chestPitch = 0.18 * u;
+            p.shR = [lerp(-0.3, -1.58, u), lerp(-0.4, 0.08, u), -0.14]; p.elR = [lerp(-1.75, -0.06, u), 0, 0]; p.wrR = [-0.85 * u, 0, 0];
+            p.shL = [-0.55, 0.35, 0.3]; p.elL = [-1.55, 0, 0];
+            p.hipL = [-0.74 * u - 0.34, 0.1, 0.1]; p.knL = [0.85 * u + 0.4, 0, 0];
+            p.hipR = [0.55 * u + 0.2, -0.1, -0.1]; p.knR = [0.16, 0, 0];
+            break;
+          }
+          case 'tiger_claw': {
+            p.pelvisY = lerp(0.88, 0.75, u); p.chestPitch = lerp(-0.14 * wind, 0.24, u);
+            p.shL = [lerp(-0.4, -1.68, u), 0.18, 0.18]; p.elL = [lerp(-1.7, -0.20, u), 0, 0];
+            p.shR = [lerp(-0.4, -1.68, u), -0.18, -0.18]; p.elR = [lerp(-1.7, -0.20, u), 0, 0];
+            break;
+          }
+          case 'crane_beak': {
+            p.pelvisY = 0.90 + 0.04 * u; p.pelvisYaw = -0.35 * u; p.chestYaw = -0.46 * u;
+            p.shL = [lerp(-0.8, -1.72, u), lerp(0.3, -0.04, u), 0.12]; p.elL = [lerp(-1.3, -0.08, u), 0, 0]; p.wrL = [0.65 * u, 0, 0];
+            p.shR = [-0.95, -0.6, -0.78 * u - 0.3]; p.elR = [-0.45, 0, 0];
+            break;
+          }
+          case 'baji_elbow': {
+            p.pelvisY = lerp(0.85, 0.69, Math.max(wind * 0.4, u));
+            p.pelvisYaw = lerp(-0.5, 0.68, u); p.chestYaw = lerp(-0.4, 0.68, u); p.chestPitch = 0.28 * u;
+            p.shR = [lerp(-0.4, -1.46, u), lerp(-0.3, 0.46, u), -0.36]; p.elR = [-2.18, 0, 0];
+            p.shL = [-1.1, 0.4, 0.2]; p.elL = [-1.6, 0, 0];
+            break;
+          }
+          case 'dragon_backfist': {
+            p.pelvisYaw += smooth01(Math.min(1, e / Math.max(0.01, t2))) * Math.PI * 2;
+            p.pelvisY = 0.84;
+            p.shR = [-1.50 * u - 0.5, -0.55 * u, -0.4]; p.elR = [lerp(-1.4, -0.10, u), 0, 0];
+            break;
+          }
+          case 'snap_kick': {
+            const ch = Math.max(wind, u * 0.4);
+            p.pelvisY = 0.88; p.pelvisPitch = -0.20 * u; p.chestPitch = -0.12 * u;
+            p.hipR = [lerp(0.2, -1.58, Math.max(ch * 0.65, u)), -0.05, -0.06];
+            p.knR = [lerp(1.65 * ch, 0.06, u), 0, 0]; p.anR = [0.35 * u, 0, 0];
+            p.hipL = [0.12 * u, 0.08, 0.06]; p.knL = [0.22, 0, 0];
+            break;
+          }
+          case 'side_kick': {
+            p.pelvisY = 0.86; p.pelvisYaw = 1.25 * Math.max(wind * 0.6, u); p.pelvisRoll = 0.38 * u;
+            p.hipL = [lerp(-0.3, -1.38, Math.max(wind * 0.7, u)), 0.35 * u, 0.56 * u];
+            p.knL = [lerp(1.7 * wind, 0.05, u), 0, 0]; p.anL = [-0.35 * u, 0, 0.3];
+            break;
+          }
+          case 'tornado_kick': {
+            const prog = Math.min(1, e / t3);
+            const air = Math.sin(prog * Math.PI);
+            p.pelvisY = 0.88 + air * 0.60;
+            p.pelvisYaw += smooth01(Math.min(1, e / t2)) * Math.PI * 2;
+            p.hipR = [lerp(-0.5, -1.70, u), -0.25 * u, -0.35 * u]; p.knR = [lerp(1.2, 0.06, u), 0, 0];
+            p.hipL = [-0.88 * air, 0.15, 0.15]; p.knL = [1.38 * air, 0, 0];
+            p.shL = [-1.2, 0.5, 0.65 * air]; p.shR = [-1.2, -0.5, -0.65 * air];
+            break;
+          }
+          case 'spin_hook_kick': {
+            p.pelvisYaw -= smooth01(Math.min(1, e / t2)) * Math.PI * 2;
+            p.pelvisY = 0.87; p.pelvisPitch = 0.24 * u;
+            p.hipL = [lerp(-0.3, -1.60, u), 0.3 * u, 0.48 * u]; p.knL = [lerp(1.1, 0.08, u), 0, 0];
+            break;
+          }
+          case 'iron_broom': {
+            const cr = Math.max(wind * 0.7, u);
+            p.pelvisY = lerp(0.86, 0.38, cr);
+            p.pelvisYaw += smooth01(Math.min(1, e / t2)) * Math.PI * 2;
+            p.chestPitch = 0.45 * cr;
+            p.hipL = [-0.95 * cr, 0.2, 0.2]; p.knL = [1.85 * cr, 0, 0];
+            p.hipR = [-0.35 * u, -0.3, -1.08 * u]; p.knR = [0.06, 0, 0];
+            break;
+          }
+          case 'shadowless_kick': {
+            const air = Math.sin(Math.min(1, e / t3) * Math.PI);
+            const fl = e * 25;
+            p.pelvisY = 0.92 + air * 0.64; p.pelvisPitch = -0.24 * air;
+            const kL = Math.max(0, Math.sin(fl)), kR = Math.max(0, Math.sin(fl + Math.PI));
+            p.hipL = [-1.58 * kL - 0.5, 0.1, 0.1]; p.knL = [1.3 * (1 - kL) + 0.06, 0, 0];
+            p.hipR = [-1.58 * kR - 0.5, -0.1, -0.1]; p.knR = [1.3 * (1 - kR) + 0.06, 0, 0];
+            break;
+          }
+          case 'taiji_fajin': {
+            p.pelvisY = lerp(0.86, 0.72, Math.max(wind * 0.8, u));
+            p.pelvisYaw = lerp(-0.5 * wind, 0.15, u); p.chestPitch = lerp(-0.12 * wind, 0.22 * u, u);
+            p.shL = [lerp(-0.5, -1.56, u), lerp(0.5 * wind, -0.12, u), 0.15]; p.elL = [lerp(-1.65, -0.10, u), 0, 0];
+            p.shR = [lerp(-0.5, -1.56, u), lerp(-0.5 * wind, 0.12, u), -0.15]; p.elR = [lerp(-1.65, -0.10, u), 0, 0];
+            break;
+          }
+          case 'tan_pak_parry': {
+            const g = Math.max(wind, u);
+            p.pelvisY = 0.83; p.chestYaw = 0.35 * Math.sin(e * 13);
+            p.shL = [-1.32, 0.38 * g, 0.22]; p.elL = [-1.02, 0, 0.35 * g];
+            p.shR = [-1.18, -0.35 * g, -0.22]; p.elR = [-1.12, 0, -0.25 * g];
+            break;
+          }
+          case 'shin_check': {
+            const g = Math.max(wind, u);
+            p.pelvisY = 0.90;
+            p.hipL = [lerp(-0.4, -1.44, g), 0.15, 0.12]; p.knL = [lerp(0.6, 1.65, g), 0, 0];
+            p.shL = [-1.35 * g - 0.6, 0.2, 0.25]; p.elL = [-1.1, 0, 0];
+            break;
+          }
+          case 'lean_slip': {
+            const g = Math.max(wind, u);
+            p.pelvisY = 0.79; p.pelvisZ = -0.15 * g;
+            p.spinePitch = -0.54 * g; p.chestPitch = -0.36 * g; p.headPitch = 0.28 * g;
+            break;
+          }
+          case 'bagua_step': {
+            const g = Math.max(wind, u);
+            p.pelvisY = 0.81; p.pelvisYaw = 0.68 * g; p.chestYaw = -0.55 * g;
+            p.shL = [-1.25, 0.45, 0.3]; p.elL = [-0.65, 0, 0];
+            break;
+          }
+          case 'backflip_vault': {
+            const prog = smooth01(Math.min(1, e / t3));
+            const arc = Math.sin(prog * Math.PI);
+            p.pelvisY = 0.86 + arc * 0.72; p.pelvisPitch = -prog * Math.PI * 2;
+            p.hipL = [-0.95 * arc, 0.1, 0.1]; p.knL = [1.4 * arc, 0, 0];
+            p.hipR = [-0.95 * arc, -0.1, -0.1]; p.knR = [1.4 * arc, 0, 0];
+            break;
+          }
+        }
+        return p;
+      }
+
+      // Compute exact 3D world positions of all 22 joints + sash ribbons + facial vectors!
+      function solveWorldSkeleton(f, p, simTime) {
+        if (f.hitStun > 0) {
+          const s = Math.min(1, f.hitStun * 3.2);
+          if (f.hitZone === 'high') { p.headPitch -= 0.48 * s; p.chestPitch -= 0.28 * s; }
+          else if (f.hitZone === 'low') { p.pelvisY -= 0.22 * s; p.chestPitch += 0.38 * s; p.knL[0] += 0.55 * s; }
+          else { p.spinePitch += 0.36 * s; p.pelvisZ -= 0.12 * s; }
+        }
+
+        const rootTf = makeTransform(v3(f.pos.x, 0, f.pos.z), matEulerXYZ(0, f.facingYaw, 0));
+        const pelvisTf = childTransform(rootTf, v3(0, p.pelvisY, p.pelvisZ || 0), p.pelvisPitch, p.pelvisYaw, p.pelvisRoll);
+        const spineTf = childTransform(pelvisTf, v3(0, 0.08, 0), p.spinePitch, p.spineYaw, p.spineRoll);
+        const chestTf = childTransform(spineTf, v3(0, 0.20, 0), p.chestPitch, p.chestYaw, p.chestRoll || 0);
+        const neckTf = childTransform(chestTf, v3(0, 0.29, 0), 0, 0, 0);
+        const headTf = childTransform(neckTf, v3(0, 0.08, 0), p.headPitch, p.headYaw, 0);
+        const headCenter = localPoint(headTf, 0, 0.11, 0);
+
+        // Arms
+        const shLTf = childTransform(chestTf, v3(0.22, 0.24, 0), p.shL[0], p.shL[1], p.shL[2]);
+        const elLTf = childTransform(shLTf, v3(0, -0.27, 0), p.elL[0], p.elL[1], p.elL[2]);
+        const wrLTf = childTransform(elLTf, v3(0, -0.25, 0), p.wrL[0], p.wrL[1], p.wrL[2]);
+        const handLTip = localPoint(wrLTf, 0, -0.10, 0.02);
+
+        const shRTf = childTransform(chestTf, v3(-0.22, 0.24, 0), p.shR[0], p.shR[1], p.shR[2]);
+        const elRTf = childTransform(shRTf, v3(0, -0.27, 0), p.elR[0], p.elR[1], p.elR[2]);
+        const wrRTf = childTransform(elRTf, v3(0, -0.25, 0), p.wrR[0], p.wrR[1], p.wrR[2]);
+        const handRTip = localPoint(wrRTf, 0, -0.10, 0.02);
+
+        // Legs
+        const hipLTf = childTransform(pelvisTf, v3(0.105, -0.04, 0), p.hipL[0], p.hipL[1], p.hipL[2]);
+        const knLTf = childTransform(hipLTf, v3(0, -0.42, 0), p.knL[0], p.knL[1], p.knL[2]);
+        const anLTf = childTransform(knLTf, v3(0, -0.41, 0), p.anL[0], p.anL[1], p.anL[2]);
+        const footLTip = localPoint(anLTf, 0, -0.04, 0.16);
+        const heelL = localPoint(anLTf, 0, -0.04, -0.04);
+
+        const hipRTf = childTransform(pelvisTf, v3(-0.105, -0.04, 0), p.hipR[0], p.hipR[1], p.hipR[2]);
+        const knRTf = childTransform(hipRTf, v3(0, -0.42, 0), p.knR[0], p.knR[1], p.knR[2]);
+        const anRTf = childTransform(knRTf, v3(0, -0.41, 0), p.anR[0], p.anR[1], p.anR[2]);
+        const footRTip = localPoint(anRTf, 0, -0.04, 0.16);
+        const heelR = localPoint(anRTf, 0, -0.04, -0.04);
+
+        // Multi-segment silk waist sash tails
+        const whip = (f.action ? 0.55 : 0.15) + Math.min(0.8, Math.abs(p.pelvisYaw) * 0.28);
+        const sashes = [-1, 1].map((side, cIdx) => {
+          const pts = [localPoint(pelvisTf, side * 0.11, 0.03, -0.13)];
+          let curTf = pelvisTf;
+          let curPos = pts[0];
+          for (let s = 1; s <= 4; s++) {
+            const wv = Math.sin(simTime * 8.4 - s * 0.8 + cIdx * 1.3);
+            curTf = makeTransform(curPos, matMul(curTf.rot, matEulerXYZ(-(0.20 + whip * 0.22) + wv * 0.14, 0, side * 0.08 + wv * 0.12)));
+            curPos = localPoint(curTf, 0, -0.12, 0);
+            pts.push(curPos);
+          }
+          return pts;
+        });
+
+        f.worldJoints = {
+          pelvis: pelvisTf.pos, pelvisTf,
+          spine: spineTf.pos,
+          chest: chestTf.pos, chestTop: localPoint(chestTf, 0, 0.27, 0), chestTf,
+          neck: neckTf.pos,
+          headCenter, headTf,
+          shL: shLTf.pos, elL: elLTf.pos, wrL: wrLTf.pos, handLTip, handLShape: p.handL,
+          shR: shRTf.pos, elR: elRTf.pos, wrR: wrRTf.pos, handRTip, handRShape: p.handR,
+          hipL: hipLTf.pos, knL: knLTf.pos, anL: anLTf.pos, heelL, footLTip,
+          hipR: hipRTf.pos, knR: knRTf.pos, anR: anRTf.pos, heelR, footRTip,
+          sashes
+        };
+
+        // Record weapon motion ribbon trail during offensive strikes!
+        if (f.action && ['strike', 'kick', 'sweep', 'qi'].includes(f.action.tech.type)) {
+          const limb = f.action.tech.limb;
+          const tip = limb === 'footL' ? footLTip
+            : limb === 'footR' ? footRTip
+            : limb === 'handL' ? handLTip
+            : limb === 'elbowR' ? elRTf.pos
+            : handRTip;
+          f.trail.unshift({ p: tip, age: 0 });
+          if (f.trail.length > 12) f.trail.pop();
+        } else if (f.trail.length > 0) {
+          f.trail.pop();
+        }
+      }
+
+      // =======================================================================
+      // 5. 3D SHADED PAINTER'S CANVAS RENDERER (BAGUA LEITAI + 22-JOINT MASTERS)
+      // =======================================================================
+      const canvas = $('kungfuCanvas');
+      const ctx = canvas.getContext('2d');
+      const vfx = [];
+
+      function spawnVFX(pos, color, heavy = false, isParry = false) {
+        vfx.push({ kind: 'ring', pos, color: isParry ? '#fde047' : color, age: 0, maxAge: heavy ? 0.34 : 0.22, maxR: heavy ? 0.65 : 0.38 });
+        const n = heavy ? 14 : 8;
+        for (let i = 0; i < n; i++) {
+          vfx.push({
+            kind: 'spark',
+            pos: { ...pos },
+            vel: v3((Math.random() - 0.5) * 4.6, (Math.random() - 0.15) * 3.8, (Math.random() - 0.5) * 4.6),
+            color: isParry ? '#fef08a' : '#ffffff',
+            age: 0,
+            maxAge: 0.25
+          });
+        }
+      }
+
+      function drawPoly3D(pts3D, fillStyle, strokeStyle, lineWidth = 1.5) {
+        const W = canvas.width, H = canvas.height;
+        const proj = [];
+        for (let i = 0; i < pts3D.length; i++) {
+          const pr = project3D(pts3D[i], W, H);
+          if (!pr) return;
+          proj.push(pr);
+        }
+        ctx.beginPath();
+        ctx.moveTo(proj[0].sx, proj[0].sy);
+        for (let i = 1; i < proj.length; i++) ctx.lineTo(proj[i].sx, proj[i].sy);
+        ctx.closePath();
+        if (fillStyle) { ctx.fillStyle = fillStyle; ctx.fill(); }
+        if (strokeStyle) { ctx.strokeStyle = strokeStyle; ctx.lineWidth = lineWidth; ctx.stroke(); }
+      }
+
+      function drawLine3D(a, b, strokeStyle, widthMeters) {
+        const W = canvas.width, H = canvas.height;
+        const pa = project3D(a, W, H), pb = project3D(b, W, H);
+        if (!pa || !pb) return;
+        ctx.beginPath();
+        ctx.moveTo(pa.sx, pa.sy);
+        ctx.lineTo(pb.sx, pb.sy);
+        ctx.strokeStyle = strokeStyle;
+        ctx.lineCap = 'round';
+        ctx.lineWidth = Math.max(1, ((pa.scale + pb.scale) * 0.5) * widthMeters);
+        ctx.stroke();
+      }
+
+      function drawTaperedCapsule2D(pa, pb, r1Px, r2Px, mainColor, darkColor, litColor) {
+        const dx = pb.sx - pa.sx, dy = pb.sy - pa.sy;
+        const len = Math.hypot(dx, dy);
+        if (len < 0.5) {
+          ctx.beginPath();
+          ctx.arc(pa.sx, pa.sy, Math.max(1.5, r1Px), 0, Math.PI * 2);
+          ctx.fillStyle = mainColor;
+          ctx.fill();
+          return;
+        }
+        const nx = -dy / len, ny = dx / len;
+        const grad = ctx.createLinearGradient(
+          pa.sx + nx * r1Px, pa.sy + ny * r1Px,
+          pa.sx - nx * r1Px, pa.sy - ny * r1Px
+        );
+        grad.addColorStop(0, litColor || mainColor);
+        grad.addColorStop(0.45, mainColor);
+        grad.addColorStop(1, darkColor || mainColor);
+
+        const ang = Math.atan2(dy, dx);
+        ctx.beginPath();
+        ctx.arc(pa.sx, pa.sy, Math.max(1, r1Px), ang + Math.PI * 0.5, ang + Math.PI * 1.5);
+        ctx.arc(pb.sx, pb.sy, Math.max(1, r2Px), ang - Math.PI * 0.5, ang + Math.PI * 0.5);
+        ctx.closePath();
+        ctx.fillStyle = grad;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(7, 11, 20, 0.55)';
+        ctx.lineWidth = 1.1;
+        ctx.stroke();
+      }
+
+      function renderScene() {
+        const W = canvas.width, H = canvas.height;
+        const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+
+        // 1. Atmospheric Temple Courtyard Sky Gradient
+        const sky = ctx.createLinearGradient(0, 0, 0, H);
+        if (isLight) {
+          sky.addColorStop(0, '#cbd5e1');
+          sky.addColorStop(0.55, '#e2e8f0');
+          sky.addColorStop(1, '#94a3b8');
+        } else {
+          sky.addColorStop(0, '#070b14');
+          sky.addColorStop(0.52, '#131d33');
+          sky.addColorStop(1, '#090e1a');
+        }
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, W, H);
+
+        updateCameraBasis();
+
+        // 2. 3D Perspective Octagonal Stone Leitai Platform & Bagua Floor Rings
+        const octPtsTop = [], octPtsBot = [];
+        for (let i = 0; i < 8; i++) {
+          const a = (i * Math.PI) / 4 + Math.PI / 8;
+          octPtsTop.push(v3(Math.cos(a) * LEITAI_RADIUS, 0, Math.sin(a) * LEITAI_RADIUS));
+          octPtsBot.push(v3(Math.cos(a) * (LEITAI_RADIUS + 0.18), -0.32, Math.sin(a) * (LEITAI_RADIUS + 0.18)));
+        }
+        // Side stone faces of raised Leitai
+        for (let i = 0; i < 8; i++) {
+          const j = (i + 1) % 8;
+          drawPoly3D([octPtsTop[i], octPtsTop[j], octPtsBot[j], octPtsBot[i]], isLight ? '#475569' : '#1e293b', 'rgba(245,158,11,0.28)', 1);
+        }
+        // Top stone deck
+        drawPoly3D(octPtsTop, isLight ? '#334155' : '#172136', '#d97706', 2.4);
+
+        // Concentric 3D Bagua Rings on y=0 plane
+        [3.35, 2.35, 1.35].forEach((rad, idx) => {
+          const ringPts = [];
+          for (let s = 0; s < 36; s++) {
+            const a = (s / 36) * Math.PI * 2;
+            ringPts.push(v3(Math.cos(a) * rad, 0.004, Math.sin(a) * rad));
+          }
+          drawPoly3D(ringPts, idx === 2 ? 'rgba(245, 158, 11, 0.06)' : null, 'rgba(245, 158, 11, 0.36)', 1.4);
+        });
+
+        // 8 Bagua Trigram Spokes on floor
+        for (let k = 0; k < 8; k++) {
+          const a = (k * Math.PI) / 4;
+          drawLine3D(
+            v3(Math.cos(a) * 1.35, 0.005, Math.sin(a) * 1.35),
+            v3(Math.cos(a) * 3.35, 0.005, Math.sin(a) * 3.35),
+            'rgba(148, 163, 184, 0.18)',
+            0.02
+          );
+        }
+
+        // 3. Soft Floor Contact Shadows under Both Fighters
+        fighters.forEach((f) => {
+          const shPts = [];
+          const airLift = Math.max(0, (f.worldJoints.pelvis?.y || 0.86) - 0.85);
+          const sr = Math.max(0.18, 0.36 - airLift * 0.2);
+          for (let s = 0; s < 16; s++) {
+            const a = (s / 16) * Math.PI * 2;
+            shPts.push(v3(f.pos.x + Math.cos(a) * sr, 0.006, f.pos.z + Math.sin(a) * sr));
+          }
+          drawPoly3D(shPts, 'rgba(2, 6, 23, 0.48)', null);
+        });
+
+        // 4. Collect All 3D Primitives (Pillars + Both 22-Joint Fighters + Trails + VFX) & Depth-Sort!
+        const drawQueue = [];
+
+        // 4 Corner Temple Pillars & Glowing Paper Lanterns
+        for (let i = 0; i < 4; i++) {
+          const a = (i * Math.PI) / 2 + Math.PI / 4;
+          const px = Math.cos(a) * (LEITAI_RADIUS + 0.35);
+          const pz = Math.sin(a) * (LEITAI_RADIUS + 0.35);
+          const pBot = project3D(v3(px, 0, pz), W, H);
+          const pTop = project3D(v3(px, 2.85, pz), W, H);
+          const pLan = project3D(v3(px * 0.92, 2.55, pz * 0.92), W, H);
+          if (pBot && pTop) {
+            drawQueue.push({
+              z: (pBot.z + pTop.z) * 0.5,
+              fn: () => {
+                drawTaperedCapsule2D(pBot, pTop, 0.12 * pBot.scale, 0.11 * pTop.scale, '#7f1d1d', '#450a0a', '#b91c1c');
+                if (pLan) {
+                  const lr = 0.21 * pLan.scale;
+                  const glow = ctx.createRadialGradient(pLan.sx, pLan.sy, lr * 0.2, pLan.sx, pLan.sy, lr * 2.6);
+                  glow.addColorStop(0, 'rgba(254, 240, 138, 0.95)');
+                  glow.addColorStop(0.45, 'rgba(245, 158, 11, 0.45)');
+                  glow.addColorStop(1, 'rgba(245, 158, 11, 0)');
+                  ctx.fillStyle = glow;
+                  ctx.beginPath(); ctx.arc(pLan.sx, pLan.sy, lr * 2.6, 0, Math.PI * 2); ctx.fill();
+                }
+              }
+            });
+          }
+        }
+
+        // Queue Fighter 3D Body Segments, Clothing, Head/Face Details, Hands & Sash Ribbons
+        fighters.forEach((f) => {
+          const j = f.worldJoints;
+          if (!j.pelvis) return;
+          const pal = f.palette;
+
+          function pushCapsule(a3, b3, r1, r2, cMain, cDark, cLit) {
+            const pa = project3D(a3, W, H), pb = project3D(b3, W, H);
+            if (!pa || !pb) return;
+            drawQueue.push({
+              z: (pa.z + pb.z) * 0.5,
+              fn: () => drawTaperedCapsule2D(pa, pb, r1 * pa.scale, r2 * pb.scale, cMain, cDark, cLit)
+            });
+          }
+
+          // Legs: Thighs, Wrapped Shins, Cloth Kung Fu Shoes with White Soles
+          pushCapsule(j.hipL, j.knL, 0.082, 0.066, pal.pants, pal.pantsDark, '#334155');
+          pushCapsule(j.hipR, j.knR, 0.082, 0.066, pal.pants, pal.pantsDark, '#334155');
+
+          const midShinL = vLerp(j.knL, j.anL, 0.42), midShinR = vLerp(j.knR, j.anR, 0.42);
+          pushCapsule(j.knL, midShinL, 0.064, 0.056, pal.pants, pal.pantsDark, '#334155');
+          pushCapsule(midShinL, j.anL, 0.054, 0.045, pal.wrap, '#94a3b8', '#ffffff');
+          pushCapsule(j.knR, midShinR, 0.064, 0.056, pal.pants, pal.pantsDark, '#334155');
+          pushCapsule(midShinR, j.anR, 0.054, 0.045, pal.wrap, '#94a3b8', '#ffffff');
+
+          pushCapsule(j.heelL, j.footLTip, 0.046, 0.038, '#111827', '#020617', '#374151');
+          pushCapsule(j.heelR, j.footRTip, 0.046, 0.038, '#111827', '#020617', '#374151');
+
+          // Torso: Pelvis, Kung Fu Tunic Skirt Flaps, Abdomen, Chest, Gold Collar & Placket
+          const skirtHem = localPoint(j.pelvisTf, 0, -0.15, 0);
+          pushCapsule(j.pelvis, skirtHem, 0.145, 0.175, pal.tunic, pal.tunicDark, pal.tunicLit);
+          pushCapsule(j.pelvis, j.chest, 0.145, 0.158, pal.tunic, pal.tunicDark, pal.tunicLit);
+          pushCapsule(j.chest, j.chestTop, 0.162, 0.178, pal.tunic, pal.tunicDark, pal.tunicLit);
+
+          // Waist Sash Belt & Flowing Multi-Segment Sash Tails
+          const beltL = localPoint(j.pelvisTf, 0.13, 0.04, 0), beltR = localPoint(j.pelvisTf, -0.13, 0.04, 0);
+          pushCapsule(beltL, beltR, 0.042, 0.042, pal.sash, pal.tunicDark, pal.trim);
+          j.sashes.forEach((pts) => {
+            for (let s = 0; s < pts.length - 1; s++) {
+              pushCapsule(pts[s], pts[s + 1], 0.025 - s * 0.003, 0.022 - s * 0.003, pal.sash, pal.tunicDark, pal.trim);
+            }
+          });
+
+          // Gold Frog-Button Center Placket
+          const plBot = localPoint(j.chestTf, 0, 0.02, 0.13), plTop = localPoint(j.chestTf, 0, 0.27, 0.12);
+          pushCapsule(plBot, plTop, 0.018, 0.022, pal.trim, '#92400e', '#fde047');
+
+          // Arms: Upper Arm Tunic Sleeves, Forearms, Cloth Bracers, Gold Cuffs & Articulated Hands
+          pushCapsule(j.shL, j.elL, 0.058, 0.050, pal.tunic, pal.tunicDark, pal.tunicLit);
+          pushCapsule(j.shR, j.elR, 0.058, 0.050, pal.tunic, pal.tunicDark, pal.tunicLit);
+
+          const midForeL = vLerp(j.elL, j.wrL, 0.45), midForeR = vLerp(j.elR, j.wrR, 0.45);
+          pushCapsule(j.elL, midForeL, 0.048, 0.044, pal.skin, pal.skinDark, '#fde6d5');
+          pushCapsule(midForeL, j.wrL, 0.046, 0.040, pal.sash, pal.tunicDark, pal.trim);
+          pushCapsule(j.elR, midForeR, 0.048, 0.044, pal.skin, pal.skinDark, '#fde6d5');
+          pushCapsule(midForeR, j.wrR, 0.046, 0.040, pal.sash, pal.tunicDark, pal.trim);
+
+          // Detailed Hands (Fist vs Open Iron Palm / Tiger Claw / Crane Beak)
+          [
+            { wr: j.wrL, tip: j.handLTip, shape: j.handLShape },
+            { wr: j.wrR, tip: j.handRTip, shape: j.handRShape }
+          ].forEach((h) => {
+            if (h.shape === 'fist') {
+              const fistMid = vLerp(h.wr, h.tip, 0.65);
+              pushCapsule(h.wr, fistMid, 0.044, 0.046, pal.skin, pal.skinDark, '#fde6d5');
+            } else {
+              pushCapsule(h.wr, h.tip, 0.038, 0.026, pal.skin, pal.skinDark, '#fde6d5');
+            }
+          });
+
+          // Neck & Sculpted 3D Martial Artist Head (Cranium, Hair, Headband/Topknot, Eyes & Brows!)
+          pushCapsule(j.chestTop, j.neck, 0.062, 0.055, pal.skin, pal.skinDark, '#fde6d5');
+          const pHead = project3D(j.headCenter, W, H);
+          if (pHead) {
+            const eyeL3 = localPoint(j.headTf, 0.038, 0.12, 0.10);
+            const eyeR3 = localPoint(j.headTf, -0.038, 0.12, 0.10);
+            const crown3 = localPoint(j.headTf, 0, 0.23, -0.02);
+            const headFwd = matVec(j.headTf.rot, v3(0, 0, 1));
+            const facingCam = vDot(headFwd, vSub(cam.eye, j.headCenter)) > 0;
+
+            drawQueue.push({
+              z: pHead.z,
+              fn: () => {
+                const hr = 0.112 * pHead.scale;
+                // Shaded Cranium
+                const hg = ctx.createRadialGradient(pHead.sx - hr * 0.28, pHead.sy - hr * 0.28, hr * 0.15, pHead.sx, pHead.sy, hr);
+                hg.addColorStop(0, '#fde6d5');
+                hg.addColorStop(0.55, pal.skin);
+                hg.addColorStop(1, pal.skinDark);
+                ctx.beginPath(); ctx.arc(pHead.sx, pHead.sy, hr, 0, Math.PI * 2);
+                ctx.fillStyle = hg; ctx.fill();
+                ctx.strokeStyle = 'rgba(7,11,20,0.6)'; ctx.lineWidth = 1.1; ctx.stroke();
+
+                // Hair Top Dome
+                ctx.beginPath();
+                ctx.arc(pHead.sx, pHead.sy - hr * 0.08, hr * 1.01, Math.PI * 1.08, Math.PI * 1.92);
+                ctx.fillStyle = pal.hair; ctx.fill();
+
+                if (f.style === 'dragon') {
+                  // Crimson Martial Headband
+                  ctx.strokeStyle = pal.sash;
+                  ctx.lineWidth = Math.max(2.5, hr * 0.26);
+                  ctx.beginPath();
+                  ctx.moveTo(pHead.sx - hr * 0.96, pHead.sy - hr * 0.22);
+                  ctx.lineTo(pHead.sx + hr * 0.96, pHead.sy - hr * 0.22);
+                  ctx.stroke();
+                } else {
+                  // Wudang Topknot + Gold/Jade Hairpin
+                  const pCr = project3D(crown3, W, H);
+                  if (pCr) {
+                    const br = hr * 0.42;
+                    ctx.beginPath(); ctx.arc(pCr.sx, pCr.sy, br, 0, Math.PI * 2);
+                    ctx.fillStyle = pal.hair; ctx.fill();
+                    ctx.strokeStyle = pal.trim; ctx.lineWidth = Math.max(1.8, hr * 0.12);
+                    ctx.beginPath(); ctx.moveTo(pCr.sx - br * 1.5, pCr.sy); ctx.lineTo(pCr.sx + br * 1.5, pCr.sy); ctx.stroke();
+                  }
+                }
+
+                // Focused Martial Eyes & Brows when facing toward camera hemisphere
+                if (facingCam) {
+                  [eyeL3, eyeR3].forEach((e3) => {
+                    const pe = project3D(e3, W, H);
+                    if (pe) {
+                      ctx.beginPath();
+                      ctx.arc(pe.sx, pe.sy, Math.max(1.3, hr * 0.12), 0, Math.PI * 2);
+                      ctx.fillStyle = '#0f172a';
+                      ctx.fill();
+                    }
+                  });
+                }
+              }
+            });
+          }
+
+          // Glowing 3D Strike Motion Ribbon Trail
+          if (f.trail.length >= 2) {
+            drawQueue.push({
+              z: pHead ? pHead.z - 0.15 : 3,
+              fn: () => {
+                for (let i = 0; i < f.trail.length - 1; i++) {
+                  const pa = project3D(f.trail[i].p, W, H);
+                  const pb = project3D(f.trail[i + 1].p, W, H);
+                  if (!pa || !pb) continue;
+                  const alpha = (1 - i / f.trail.length) * 0.72;
+                  ctx.strokeStyle = `${pal.trail}${alpha})`;
+                  ctx.lineCap = 'round';
+                  ctx.lineWidth = Math.max(2, (1 - i / f.trail.length) * 0.085 * pa.scale);
+                  ctx.beginPath(); ctx.moveTo(pa.sx, pa.sy); ctx.lineTo(pb.sx, pb.sy); ctx.stroke();
+                }
+              }
+            });
+          }
+        });
+
+        // Impact Shockwaves & Sparks
+        vfx.forEach((fx) => {
+          const pr = project3D(fx.pos, W, H);
+          if (!pr) return;
+          const t = fx.age / fx.maxAge;
+          drawQueue.push({
+            z: pr.z - 0.2,
+            fn: () => {
+              ctx.save();
+              ctx.globalAlpha = Math.max(0, 1 - t);
+              if (fx.kind === 'ring') {
+                ctx.strokeStyle = fx.color;
+                ctx.lineWidth = Math.max(2, (1 - t) * 6);
+                ctx.beginPath();
+                ctx.arc(pr.sx, pr.sy, (0.08 + fx.maxR * t) * pr.scale, 0, Math.PI * 2);
+                ctx.stroke();
+              } else {
+                ctx.fillStyle = fx.color;
+                ctx.beginPath();
+                ctx.arc(pr.sx, pr.sy, Math.max(1.8, 0.03 * pr.scale), 0, Math.PI * 2);
+                ctx.fill();
+              }
+              ctx.restore();
+            }
+          });
+        });
+
+        // Painter's Algorithm Depth Sort (Back-to-Front)
+        drawQueue.sort((a, b) => b.z - a.z);
+        for (let i = 0; i < drawQueue.length; i++) drawQueue[i].fn();
+      }
+
+      // =======================================================================
+      // 6. COMBAT ENGINE, PARRIES, CLASHES & AI GRANDMASTER TACTICS
+      // =======================================================================
+      const match = {
+        round: 1,
+        timeLeft: 99,
+        paused: false,
+        speed: 1.0,
+        hitstop: 0,
+        slowMo: 0,
+        camMode: 'director',
+        exchanges: 0,
+        directive: 'Close-quarters Wing Chun chain punches & Tan Sao parries vs spinning Northern kicks and low Iron Broom sweeps',
+        engine: 'instant',
+        webllmEngine: null,
+        webllmReady: false,
+        groqKey: '',
+        aiBusy: false
+      };
+
+      function showToast(txt, color = '#fbbf24') {
+        const el = $('impactToast');
+        el.textContent = txt;
+        el.style.borderColor = color;
+        el.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove('show'), 780);
+      }
+
+      function logExchange(msg, tag) {
+        match.exchanges++;
+        $('exchangeCounterBadge').textContent = `${match.exchanges} Exchanges`;
+        const box = $('combatLog');
+        const row = document.createElement('div');
+        row.className = 'log-row';
+        row.innerHTML = `<span>${msg}</span><strong style="color:var(--gold);white-space:nowrap;">${tag}</strong>`;
+        box.prepend(row);
+        while (box.children.length > 32) box.lastChild.remove();
+      }
+
+      function startTechnique(f, techId, isManual = false) {
+        const tech = TECH_MAP[techId];
+        if (!tech) return false;
+        if (tech.qiCost > f.qi && !isManual) return false;
+        if (f.hitStun > 0.08 && !isManual) return false;
+
+        if (tech.qiCost > 0 && !isManual) f.qi = Math.max(0, f.qi - tech.qiCost);
+        f.hitStun = 0;
+        f.action = { tech, elapsed: 0, checked: false };
+        if (['high', 'mid', 'low'].includes(tech.zone)) {
+          f.habitCounts[tech.zone] = (f.habitCounts[tech.zone] || 1) + 1;
+        }
+        sfx.whoosh(tech.type === 'kick' || tech.type === 'sweep' ? 250 : 420, 0.12);
+        return true;
+      }
+
+      function resolveHit(att, def) {
+        const tech = att.action.tech;
+        if (!['strike', 'kick', 'sweep', 'qi'].includes(tech.type)) return;
+
+        const dist = vLen(vSub(att.pos, def.pos));
+        if (dist > tech.range + 0.14) return;
+
+        const hitPos = vLerp(att.pos, def.pos, 0.62);
+        hitPos.y = tech.zone === 'high' ? 1.44 : tech.zone === 'low' ? 0.25 : 1.05;
+
+        const dTech = def.action && def.action.tech;
+        const dActive = def.action &&
+          def.action.elapsed >= dTech.startup * 0.45 &&
+          def.action.elapsed <= dTech.startup + dTech.active + 0.08;
+
+        // 1. Clean Evasion
+        if (dActive && dTech.type === 'evade') {
+          if (
+            dTech.zone === 'evade_all' ||
+            (dTech.zone === 'evade_high' && tech.zone === 'high') ||
+            (dTech.zone === 'evade_linear' && tech.id !== 'iron_broom')
+          ) {
+            def.qi = Math.min(100, def.qi + 14);
+            showToast(`${def.name.toUpperCase()} EVADES (${dTech.cn})!`, '#38bdf8');
+            logExchange(`${def.name} slipped ${att.name}'s ${tech.name} via ${dTech.name}`, 'EVADE +14 Qi');
+            return;
+          }
+        }
+        if (tech.zone === 'low' && dTech && (dTech.id === 'tornado_kick' || dTech.id === 'shadowless_kick')) {
+          showToast('AIRBORNE VAULT OVER SWEEP!', '#38bdf8');
+          logExchange(`${def.name} leaped over ${att.name}'s Iron Broom Sweep!`, 'AIR EVADE');
+          return;
+        }
+
+        // 2. Active Kung Fu Parry / Shin Check -> Frame-Advantage Counter!
+        if (dActive && dTech.type === 'defend' && tech.id !== 'taiji_fajin') {
+          const okHighMid = dTech.zone === 'high_mid' && (tech.zone === 'high' || tech.zone === 'mid');
+          const okLowMid = dTech.zone === 'low_mid' && (tech.zone === 'low' || tech.zone === 'mid');
+          if (okHighMid || okLowMid) {
+            sfx.parry();
+            spawnVFX(hitPos, '#fde047', false, true);
+            match.hitstop = 0.055;
+            if ($('chkImpactSlowMo').checked) match.slowMo = 0.26;
+            def.qi = Math.min(100, def.qi + 18);
+            att.posture = Math.max(0, att.posture - 18);
+            att.hitStun = 0.24;
+            att.action = null;
+            def.comboQueue.unshift(def.qi >= 45 ? 'taiji_fajin' : 'iron_palm');
+            showToast(`PARRY COUNTER! ${dTech.cn}`, '#fde047');
+            logExchange(`${def.name} parried ${att.name}'s ${tech.name} (${tech.cn}) & countered!`, 'PARRY +18 Qi');
+            return;
+          }
+        }
+
+        // 3. Simultaneous Bridge Clash
+        if (dActive && ['strike', 'kick'].includes(dTech.type) && Math.abs(def.action.elapsed - att.action.elapsed) < 0.09) {
+          sfx.parry();
+          spawnVFX(hitPos, '#fbbf24', true, true);
+          match.hitstop = 0.065;
+          cam.shake = 0.25;
+          const push = vNorm(vSub(def.pos, att.pos));
+          att.knockVel = vScale(push, -2.2);
+          def.knockVel = vScale(push, 2.2);
+          showToast('BRIDGE CLASH (硬桥硬马)!', '#fbbf24');
+          logExchange(`${att.name}'s ${tech.name} clashed with ${def.name}'s ${dTech.name}!`, 'CLASH');
+          return;
+        }
+
+        // 4. Passive Block vs Clean Strike
+        const push = vNorm(vSub(def.pos, att.pos));
+        const blocked = !def.action && def.hitStun <= 0 && def.posture > 22 && tech.zone !== 'low' && tech.id !== 'taiji_fajin' && Math.random() < 0.34;
+        if (blocked) {
+          sfx.parry();
+          spawnVFX(hitPos, '#fbbf24', false, true);
+          def.hp = Math.max(1, def.hp - Math.round(tech.damage * 0.25));
+          def.posture = Math.max(0, def.posture - tech.postureDmg);
+          def.knockVel = vScale(push, 1.6);
+          if (def.posture <= 0) {
+            def.hitStun = 0.50; def.posture = 45;
+            showToast(`GUARD CRUSHED (${tech.cn})!`, '#ef4444');
+            logExchange(`${att.name}'s ${tech.name} crushed ${def.name}'s guard structure!`, 'GUARD BREAK');
+          } else {
+            logExchange(`${def.name} guarded ${att.name}'s ${tech.name} (-${tech.postureDmg} Posture)`, 'BLOCK');
+          }
+          return;
+        }
+
+        const heavy = tech.damage >= 17 || tech.type === 'qi' || tech.type === 'sweep';
+        sfx.impact(heavy);
+        spawnVFX(hitPos, att.palette.sash, heavy, false);
+        match.hitstop = heavy ? 0.07 : 0.04;
+        cam.shake = heavy ? 0.32 : 0.14;
+        if (heavy && $('chkImpactSlowMo').checked) match.slowMo = 0.28;
+
+        def.hp = Math.max(0, def.hp - tech.damage);
+        def.posture = Math.max(0, def.posture - Math.round(tech.postureDmg * 0.6));
+        def.hitStun = heavy ? 0.34 : 0.20;
+        def.hitZone = tech.zone;
+        def.action = null;
+        def.knockVel = vScale(push, heavy ? 3.2 : 1.7);
+        att.qi = Math.min(100, att.qi + tech.qiGain);
+
+        showToast(`${tech.name.toUpperCase()} (${tech.cn}) · -${tech.damage} HP`, att.id === 0 ? '#ef4444' : '#10b981');
+        logExchange(`${att.name} landed ${tech.name} (${tech.cn}) [${tech.zone.toUpperCase()}]`, `-${tech.damage} HP`);
+
+        if (def.hp <= 0) {
+          att.wins++;
+          sfx.gong();
+          showToast(`${att.name.toUpperCase()} WINS ROUND ${match.round}!`, '#fbbf24');
+          logExchange(`${att.name} won Round ${match.round} by knockout!`, 'ROUND WIN');
+          setTimeout(startNextRound, 1400);
+        }
+      }
+
+      function startNextRound() {
+        match.round++;
+        match.timeLeft = 99;
+        $('roundLabel').textContent = `ROUND ${match.round}`;
+        fighter1.hp = 100; fighter1.posture = 100; fighter1.qi = Math.min(100, fighter1.qi + 25);
+        fighter2.hp = 100; fighter2.posture = 100; fighter2.qi = Math.min(100, fighter2.qi + 25);
+        fighter1.pos = v3(-0.72, 0, 0.05);
+        fighter2.pos = v3(0.72, 0, -0.05);
+        fighter1.action = null; fighter2.action = null;
+        fighter1.hitStun = 0; fighter2.hitStun = 0;
+        sfx.gong();
+      }
+
+      function pickAiMove(me, opp) {
+        const dist = vLen(vSub(me.pos, opp.pos));
+        const oAct = opp.action;
+        const dir = match.directive.toLowerCase();
+
+        if (oAct && oAct.elapsed < oAct.tech.startup + 0.05 && Math.random() < 0.56) {
+          if (oAct.tech.zone === 'high') return Math.random() < 0.52 ? 'lean_slip' : 'tan_pak_parry';
+          if (oAct.tech.zone === 'low') return Math.random() < 0.65 ? 'shin_check' : 'tornado_kick';
+          return Math.random() < 0.5 ? 'tan_pak_parry' : 'bagua_step';
+        }
+        if (me.qi >= 45 && dist < 2.0 && Math.random() < 0.42) return me.style === 'crane' ? 'taiji_fajin' : 'shadowless_kick';
+        if (me.qi >= 35 && dist < 2.15 && Math.random() < 0.35) return 'shadowless_kick';
+        if (me.posture < 26 && dist < 1.5 && Math.random() < 0.48) return 'backflip_vault';
+
+        if (dist > 1.85) {
+          const far = ['tornado_kick', 'side_kick', 'snap_kick', 'spin_hook_kick'];
+          return far[Math.floor(Math.random() * far.length)];
+        }
+        if (dir.includes('evasion')) {
+          const ev = ['bagua_step', 'tan_pak_parry', 'lean_slip', 'crane_beak', 'iron_palm'];
+          return ev[Math.floor(Math.random() * ev.length)];
+        }
+        if (dir.includes('spinning') || dir.includes('aerial')) {
+          const sp = ['tornado_kick', 'spin_hook_kick', 'iron_broom', 'dragon_backfist', 'side_kick'];
+          return sp[Math.floor(Math.random() * sp.length)];
+        }
+        const pool = me.style === 'dragon'
+          ? ['chain_punch', 'baji_elbow', 'iron_palm', 'snap_kick', 'tiger_claw', 'iron_broom', 'dragon_backfist']
+          : ['crane_beak', 'side_kick', 'iron_broom', 'spin_hook_kick', 'bagua_step', 'iron_palm', 'tornado_kick'];
+        return pool[Math.floor(Math.random() * pool.length)];
+      }
+
+      async function callLiveAiChoreographer() {
+        if (match.aiBusy) return;
+        const canWeb = match.engine === 'webllm' && match.webllmReady && match.webllmEngine;
+        const canGroq = match.engine === 'groq' && !!match.groqKey;
+
+        if (!canWeb && !canGroq) {
+          const m1 = pickAiMove(fighter1, fighter2), m2 = pickAiMove(fighter2, fighter1);
+          fighter1.comboQueue.push(m1, 'iron_palm');
+          fighter2.comboQueue.push(m2, 'side_kick');
+          $('f1AiThought').innerHTML = `<strong>🐉 Master Wei:</strong> Queued <em>${TECH_MAP[m1].name} (${TECH_MAP[m1].cn}) → Iron Palm</em>.`;
+          $('f2AiThought').innerHTML = `<strong>💠 Master Lin:</strong> Counter-queued <em>${TECH_MAP[m2].name} (${TECH_MAP[m2].cn}) → Piercing Side Kick</em>.`;
+          startTechnique(fighter1, fighter1.comboQueue.shift(), false);
+          return;
+        }
+
+        match.aiBusy = true;
+        $('btnAskAiNow').textContent = '⏳ Thinking…';
+        const validIds = TECHNIQUES.map((t) => t.id).join(', ');
+        const sys = `You are a Kung Fu Grandmaster AI directing Master Wei and Master Lin. Valid move IDs: ${validIds}. Return strict JSON: {"wei":["id1","id2"],"wei_note":"short tactic","lin":["id1","id2"],"lin_note":"short tactic"}`;
+        const usr = `Directive: ${match.directive}. Wei HP=${fighter1.hp} Qi=${Math.round(fighter1.qi)}; Lin HP=${fighter2.hp} Qi=${Math.round(fighter2.qi)}.`;
+
+        try {
+          let raw = '';
+          if (canWeb) {
+            const r = await match.webllmEngine.chat.completions.create({
+              messages: [{ role: 'system', content: sys }, { role: 'user', content: usr }],
+              temperature: 0.35, max_tokens: 200
+            });
+            raw = r.choices?.[0]?.message?.content || '';
+          } else {
+            const resp = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${match.groqKey}` },
+              body: JSON.stringify({
+                model: $('groqModel').value,
+                messages: [{ role: 'system', content: sys }, { role: 'user', content: usr }],
+                temperature: 0.35, max_tokens: 220
+              })
+            });
+            if (!resp.ok) throw new Error(`Groq HTTP ${resp.status}`);
+            const d = await resp.json();
+            raw = d.choices?.[0]?.message?.content || '';
+          }
+          const m = raw.match(/\{[\s\S]*\}/);
+          if (m) {
+            const j = JSON.parse(m[0]);
+            const w = (j.wei || []).filter((x) => TECH_MAP[x]);
+            const l = (j.lin || []).filter((x) => TECH_MAP[x]);
+            if (w.length) fighter1.comboQueue.push(...w);
+            if (l.length) fighter2.comboQueue.push(...l);
+            if (j.wei_note) $('f1AiThought').innerHTML = `<strong>🐉 Master Wei (${match.engine.toUpperCase()}):</strong> ${j.wei_note}`;
+            if (j.lin_note) $('f2AiThought').innerHTML = `<strong>💠 Master Lin (${match.engine.toUpperCase()}):</strong> ${j.lin_note}`;
+          }
+        } catch (err) {
+          logExchange(`AI fallback (${err.message})`, 'NOTICE');
+        } finally {
+          match.aiBusy = false;
+          $('btnAskAiNow').textContent = '⚡ Trigger AI Tactics';
+        }
+      }
+
+      // =======================================================================
+      // 7. 60 FPS SIMULATION LOOP & UI WIRING
+      // =======================================================================
+      let lastT = performance.now();
+      let simTime = 0, secAcc = 0, aiAcc = 0;
+
+      function stepFighter(f, opp, dt) {
+        const diffVec = vSub(opp.pos, f.pos);
+        diffVec.y = 0;
+        const dist = Math.max(0.001, vLen(diffVec));
+        const dir = vScale(diffVec, 1 / dist);
+        const targetYaw = Math.atan2(dir.x, dir.z);
+
+        let dYaw = targetYaw - f.facingYaw;
+        while (dYaw > Math.PI) dYaw -= Math.PI * 2;
+        while (dYaw < -Math.PI) dYaw += Math.PI * 2;
+        f.facingYaw += dYaw * Math.min(1, dt * 13);
+
+        if (!f.action && f.hitStun <= 0) f.posture = Math.min(100, f.posture + dt * 12);
+        if (vLen(f.knockVel) > 0.02) {
+          f.pos = vAdd(f.pos, vScale(f.knockVel, dt));
+          f.knockVel = vScale(f.knockVel, Math.pow(0.04, dt));
+        }
+        if (f.hitStun > 0) f.hitStun = Math.max(0, f.hitStun - dt);
+
+        if (f.action) {
+          f.action.elapsed += dt;
+          const t = f.action.tech;
+          const dur = t.startup + t.active + t.recovery;
+
+          if (f.action.elapsed < t.startup + t.active * 0.65) {
+            if (t.id === 'bagua_step') {
+              const side = v3(-dir.z * (f.id === 0 ? 1 : -1), 0, dir.x * (f.id === 0 ? 1 : -1));
+              f.pos = vAdd(f.pos, vScale(side, 2.4 * dt));
+            } else if (dist > 0.86 || t.lunge < 0) {
+              f.pos = vAdd(f.pos, vScale(dir, (t.lunge / Math.max(0.18, t.startup + t.active)) * dt * 0.85));
+            }
+          }
+          if (!f.action.checked && f.action.elapsed >= t.startup + t.active * 0.35) {
+            f.action.checked = true;
+            resolveHit(f, opp);
+          }
+          if (f.action && f.action.elapsed >= dur) f.action = null;
+        } else if (f.hitStun <= 0) {
+          const ideal = 1.28 + Math.sin(simTime * 1.6 + f.id) * 0.14;
+          if (dist > ideal + 0.08) f.pos = vAdd(f.pos, vScale(dir, 2.05 * dt));
+          else if (dist < 0.84) f.pos = vAdd(f.pos, vScale(dir, -1.35 * dt));
+
+          const tang = v3(-dir.z, 0, dir.x);
+          f.pos = vAdd(f.pos, vScale(tang, Math.sin(simTime * 0.8) * 0.55 * dt));
+
+          f.aiCooldown -= dt;
+          if (f.aiCooldown <= 0) {
+            if (f.comboQueue.length === 0 && Math.random() < 0.5) {
+              const chains = f.style === 'dragon'
+                ? [['snap_kick', 'chain_punch', 'iron_palm'], ['iron_broom', 'tiger_claw'], ['chain_punch', 'baji_elbow']]
+                : [['crane_beak', 'side_kick'], ['bagua_step', 'iron_broom', 'spin_hook_kick'], ['snap_kick', 'tornado_kick']];
+              f.comboQueue.push(...chains[Math.floor(Math.random() * chains.length)]);
+            }
+            const nextMove = f.comboQueue.length > 0 ? f.comboQueue.shift() : pickAiMove(f, opp);
+            startTechnique(f, nextMove, false);
+            f.aiCooldown = 0.06 + Math.random() * 0.14;
+          }
+        }
+
+        // Body separation & Leitai ring clamp
+        const sep = vSub(opp.pos, f.pos); sep.y = 0;
+        const nd = vLen(sep);
+        if (nd < 0.74 && nd > 0.001) f.pos = vAdd(f.pos, vScale(vNorm(sep), -(0.74 - nd) * 0.5));
+        const r = Math.hypot(f.pos.x, f.pos.z);
+        if (r > LEITAI_RADIUS - 0.5) {
+          const s = (LEITAI_RADIUS - 0.5) / r;
+          f.pos.x *= s; f.pos.z *= s;
+        }
+      }
+
+      function updateDirectorCamera(rawDt) {
+        if (cam.shake > 0) cam.shake = Math.max(0, cam.shake - rawDt * 1.8);
+        const mid = vScale(vAdd(fighter1.pos, fighter2.pos), 0.5);
+        const dist = vLen(vSub(fighter2.pos, fighter1.pos));
+        const axis = vNorm(vSub(fighter2.pos, fighter1.pos));
+        const perp = v3(-axis.z, 0, axis.x);
+
+        let wantTarget = v3(mid.x, 0.98, mid.z);
+        let wantPos;
+
+        if (match.camMode === 'orbit') {
+          const cp = Math.cos(cam.orbitPitch), sp = Math.sin(cam.orbitPitch);
+          wantPos = v3(
+            mid.x + Math.sin(cam.orbitYaw) * cp * cam.orbitDist,
+            0.95 + sp * cam.orbitDist,
+            mid.z + Math.cos(cam.orbitYaw) * cp * cam.orbitDist
+          );
+        } else if (match.camMode === 'side') {
+          wantPos = vAdd(mid, vScale(perp, 4.35)); wantPos.y = 1.42;
+        } else if (match.camMode === 'close') {
+          wantPos = vAdd(vAdd(mid, vScale(perp, 2.55)), vScale(axis, -0.7)); wantPos.y = 1.32;
+          wantTarget.y = 1.08;
+        } else if (match.camMode === 'top') {
+          wantPos = v3(mid.x, 6.2, mid.z + 1.2);
+        } else {
+          const sway = Math.sin(simTime * 0.42) * 0.65;
+          const zoom = Math.max(3.15, Math.min(5.0, 2.45 + dist * 0.9));
+          wantPos = vAdd(vAdd(mid, vScale(perp, zoom)), vScale(axis, sway));
+          wantPos.y = 1.52 + dist * 0.12;
+        }
+
+        cam.pos = vLerp(cam.pos, wantPos, Math.min(1, rawDt * 6));
+        cam.target = vLerp(cam.target, wantTarget, Math.min(1, rawDt * 8));
+      }
+
+      function updateDomHud() {
+        $('f1HpBar').style.width = `${fighter1.hp}%`;
+        $('f2HpBar').style.width = `${fighter2.hp}%`;
+        $('f1HpText').textContent = `${fighter1.hp} HP · W:${fighter1.wins}`;
+        $('f2HpText').textContent = `${fighter2.hp} HP · W:${fighter2.wins}`;
+        $('f1PostureBar').style.width = `${Math.round(fighter1.posture)}%`;
+        $('f2PostureBar').style.width = `${Math.round(fighter2.posture)}%`;
+        $('f1QiBar').style.width = `${Math.round(fighter1.qi)}%`;
+        $('f2QiBar').style.width = `${Math.round(fighter2.qi)}%`;
+        $('f1QiText').textContent = String(Math.round(fighter1.qi));
+        $('f2QiText').textContent = String(Math.round(fighter2.qi));
+        $('distanceBadge').textContent = `${vLen(vSub(fighter1.pos, fighter2.pos)).toFixed(2)}m`;
+
+        fighters.forEach((f) => {
+          const callEl = f.id === 0 ? $('f1Callout') : $('f2Callout');
+          const bioEl = f.id === 0 ? $('f1Biomech') : $('f2Biomech');
+          const col = f.id === 0 ? '#f87171' : '#34d399';
+          const tag = f.id === 0 ? '<strong style="color:var(--crimson);">🐉 Wei Frames:</strong> ' : '<strong style="color:var(--jade);">💠 Lin Frames:</strong> ';
+
+          if (!f.action) {
+            const st = f.id === 0 ? ['Wing Chun Guard', '咏春钳羊马'] : ['White Crane Guard', '白鹤亮翅'];
+            callEl.innerHTML = `<strong style="color:${col};">${f.name} · ${st[0]}</strong><span class="cn">${st[1]}</span> · <span>FOOTWORK</span>`;
+            bioEl.innerHTML = tag + (f.hitStun > 0
+              ? `<span style="color:#f59e0b;">HIT-RECOIL (${Math.round(f.hitStun * 60)}f · ${f.hitZone.toUpperCase()})</span>`
+              : `<span style="color:var(--text-muted);">Active Guard · Centerline Spacing</span>`);
+          } else {
+            const t = f.action.tech;
+            const ph = f.action.elapsed < t.startup ? 'CHAMBER' : f.action.elapsed < t.startup + t.active ? 'STRIKE' : 'RECOVER';
+            callEl.innerHTML = `<strong style="color:${col};">${f.name} · ${t.name}</strong><span class="cn">${t.cn}</span> · <span>${ph} (${t.zone.toUpperCase()})</span>`;
+            const sF = Math.round(t.startup * 60), aF = Math.round(t.active * 60), rF = Math.round(t.recovery * 60);
+            const cF = Math.min(sF + aF + rF, Math.round(f.action.elapsed * 60));
+            const chain = (t.type === 'kick' || t.type === 'sweep') ? 'Ankle Pivot → Hip Whip → Foot Blade' : 'Root Push → Hip Torque → Hand/Forearm';
+            bioEl.innerHTML = tag + `<strong>${t.cn}</strong> [${cF}/${sF + aF + rF}f · S:${sF} A:${aF} R:${rF}] · ${chain}`;
+          }
+        });
+      }
+
+      function syncCanvasSize() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.max(260, Math.floor(rect.width * dpr));
+        const h = Math.max(220, Math.floor(rect.height * dpr));
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w;
+          canvas.height = h;
+        }
+      }
+
+      function tick(now) {
+        requestAnimationFrame(tick);
+        syncCanvasSize();
+        const rawDt = Math.min(0.05, (now - lastT) / 1000);
+        lastT = now;
+
+        if (!match.paused) {
+          if (match.hitstop > 0) {
+            match.hitstop -= rawDt;
+          } else {
+            let scale = match.speed;
+            if (match.slowMo > 0) { match.slowMo -= rawDt; scale *= 0.28; }
+            const dt = rawDt * scale;
+            simTime += dt;
+
+            secAcc += dt;
+            if (secAcc >= 1) {
+              secAcc -= 1;
+              match.timeLeft = Math.max(0, match.timeLeft - 1);
+              $('matchTimer').textContent = String(match.timeLeft).padStart(2, '0');
+              if (match.timeLeft === 0) {
+                if (fighter1.hp >= fighter2.hp) fighter1.wins++; else fighter2.wins++;
+                startNextRound();
+              }
+            }
+
+            aiAcc += rawDt;
+            if (aiAcc >= 4.5) {
+              aiAcc = 0;
+              if ((match.engine === 'webllm' && match.webllmReady) || (match.engine === 'groq' && match.groqKey)) {
+                callLiveAiChoreographer();
+              }
+            }
+
+            stepFighter(fighter1, fighter2, dt);
+            stepFighter(fighter2, fighter1, dt);
+
+            for (let i = vfx.length - 1; i >= 0; i--) {
+              vfx[i].age += dt;
+              if (vfx[i].vel) {
+                vfx[i].pos = vAdd(vfx[i].pos, vScale(vfx[i].vel, dt));
+                vfx[i].vel.y -= 9.5 * dt;
+              }
+              if (vfx[i].age >= vfx[i].maxAge) vfx.splice(i, 1);
+            }
+          }
+        }
+
+        fighters.forEach((f) => {
+          const base = baseStancePose(f, simTime + f.id * 1.5);
+          const pose = f.action ? computeTechniquePose(f, base, f.action) : base;
+          solveWorldSkeleton(f, pose, simTime);
+        });
+
+        updateDirectorCamera(rawDt);
+        renderScene();
+        updateDomHud();
+      }
+
+      // =======================================================================
+      // 8. INTERACTIVE CONTROLS, TOUCH 360° ORBIT & OPTIONAL WEBLLM LOADER
+      // =======================================================================
+      function initControls() {
+        // Populate 18-technique deck
+        const deck = $('techniqueDeck');
+        deck.innerHTML = TECHNIQUES.map((t) => `
+          <button type="button" class="move-btn" data-tech="${t.id}">
+            <strong>${t.name}</strong>
+            <span class="sub">${t.cn} · ${t.zone.toUpperCase()}${t.qiCost ? ` · ${t.qiCost} Qi` : ''}</span>
+          </button>
+        `).join('');
+
+        deck.querySelectorAll('[data-tech]').forEach((b) => {
+          b.addEventListener('click', () => {
+            const f = fighters[parseInt($('manualFighterSelect').value, 10) || 0];
+            startTechnique(f, b.dataset.tech, true);
+          });
+        });
+
+        // Quick-action bar right under stage!
+        document.querySelectorAll('.q-move').forEach((b) => {
+          b.addEventListener('click', () => {
+            const f = fighters[parseInt(b.dataset.f, 10) || 0];
+            startTechnique(f, b.dataset.m, true);
+          });
+        });
+
+        // Touch & Mouse 360° Orbit on 3D Canvas
+        const stage = $('canvasStage');
+        stage.addEventListener('pointerdown', (e) => {
+          cam.isDragging = true;
+          cam.lastX = e.clientX;
+          cam.lastY = e.clientY;
+          match.camMode = 'orbit';
+          document.querySelectorAll('.cam-btn').forEach((b) => b.classList.remove('btn-primary'));
+          try { stage.setPointerCapture(e.pointerId); } catch (_) {}
+        });
+        stage.addEventListener('pointermove', (e) => {
+          if (!cam.isDragging) return;
+          const dx = e.clientX - cam.lastX;
+          const dy = e.clientY - cam.lastY;
+          cam.lastX = e.clientX;
+          cam.lastY = e.clientY;
+          cam.orbitYaw -= dx * 0.009;
+          cam.orbitPitch = Math.max(0.05, Math.min(1.25, cam.orbitPitch + dy * 0.007));
+        });
+        stage.addEventListener('pointerup', () => { cam.isDragging = false; });
+        stage.addEventListener('pointercancel', () => { cam.isDragging = false; });
+        stage.addEventListener('wheel', (e) => {
+          e.preventDefault();
+          match.camMode = 'orbit';
+          cam.orbitDist = Math.max(2.2, Math.min(8.5, cam.orbitDist + e.deltaY * 0.004));
+        }, { passive: false });
+
+        // Pause, Reset, Audio, Theme, Speed, Camera Presets
+        $('btnPausePlay').addEventListener('click', () => {
+          match.paused = !match.paused;
+          $('btnPausePlay').textContent = match.paused ? '▶ Resume Fight' : '⏸ Pause Fight';
+        });
+        $('btnResetMatch').addEventListener('click', () => {
+          fighter1.wins = 0; fighter2.wins = 0; match.round = 0;
+          startNextRound();
+        });
+        $('btnAudioToggle').addEventListener('click', () => {
+          sfx.enabled = !sfx.enabled;
+          $('btnAudioToggle').textContent = sfx.enabled ? '🔊 Foley' : '🔇 Muted';
+        });
+        $('btnThemeToggle').addEventListener('click', () => {
+          const html = document.documentElement;
+          const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+          html.setAttribute('data-theme', next);
+          $('btnThemeToggle').textContent = next === 'dark' ? '☀️ Light' : '🌙 Dark';
+        });
+        $('speedSelect').addEventListener('change', (e) => {
+          match.speed = parseFloat(e.target.value) || 1.0;
+        });
+        document.querySelectorAll('.cam-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            match.camMode = btn.dataset.cam;
+            document.querySelectorAll('.cam-btn').forEach((b) => b.classList.toggle('btn-primary', b === btn));
+          });
+        });
+
+        // AI Engine Tabs (Instant / WebLLM / Groq)
+        $('webllmStatus').textContent = navigator.gpu ? 'WebGPU Available ✓' : 'WebGPU N/A in Preview';
+        document.querySelectorAll('.engine-tab').forEach((tab) => {
+          tab.addEventListener('click', () => {
+            match.engine = tab.dataset.engine;
+            document.querySelectorAll('.engine-tab').forEach((t) => t.classList.toggle('active', t === tab));
+            $('ctrlInstant').style.display = match.engine === 'instant' ? 'flex' : 'none';
+            $('ctrlWebLLM').style.display = match.engine === 'webllm' ? 'flex' : 'none';
+            $('ctrlGroq').style.display = match.engine === 'groq' ? 'flex' : 'none';
+            updateBrainBadge();
+          });
+        });
+
+        $('btnLoadWebLLM').addEventListener('click', async () => {
+          if (!navigator.gpu) {
+            $('webllmStatus').textContent = 'Open outside sandboxed Preview for WebGPU';
+            return;
+          }
+          const modelId = $('webllmModel').value;
+          $('btnLoadWebLLM').disabled = true;
+          $('webllmProgressWrap').classList.add('show');
+          try {
+            const webllm = await import('https://esm.run/@mlc-ai/web-llm');
+            match.webllmEngine = await webllm.CreateMLCEngine(modelId, {
+              initProgressCallback: (rep) => {
+                const pct = Math.round((rep.progress || 0) * 100);
+                $('webllmProgressFill').style.width = `${Math.max(6, pct)}%`;
+                $('webllmProgressText').textContent = rep.text || `Loading ${pct}%`;
+              }
+            });
+            match.webllmReady = true;
+            $('webllmStatus').textContent = 'WebGPU Active ⚡';
+            updateBrainBadge();
+            callLiveAiChoreographer();
+          } catch (err) {
+            $('webllmStatus').textContent = 'Blocked in Preview (Use Instant AI or GitHub Pages)';
+            $('webllmProgressText').textContent = String(err.message || err);
+          } finally {
+            $('btnLoadWebLLM').disabled = false;
+          }
+        });
+
+        $('groqApiKey').addEventListener('input', (e) => {
+          match.groqKey = e.target.value.trim();
+          $('groqStatus').textContent = match.groqKey ? 'Groq LPU Ready 🚀' : 'Paste key';
+          updateBrainBadge();
+        });
+
+        $('coachForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          match.directive = $('coachPromptInput').value.trim() || match.directive;
+          callLiveAiChoreographer();
+        });
+        $('btnAskAiNow').addEventListener('click', callLiveAiChoreographer);
+        document.querySelectorAll('.preset-bout-btn').forEach((b) => {
+          b.addEventListener('click', () => {
+            $('coachPromptInput').value = b.dataset.directive;
+            match.directive = b.dataset.directive;
+            callLiveAiChoreographer();
+          });
+        });
+      }
+
+      function updateBrainBadge() {
+        const b = $('activeBrainBadge');
+        if (match.engine === 'webllm') {
+          b.textContent = match.webllmReady ? 'AI: WebLLM WebGPU ⚡' : 'AI: WebLLM (Reflex Active)';
+        } else if (match.engine === 'groq') {
+          b.textContent = match.groqKey ? 'AI: Groq LPU 🚀' : 'AI: Groq (Reflex Active)';
+        } else {
+          b.textContent = 'AI: Instant Grandmaster ⚡';
+        }
+      }
+
+      initControls();
+      logExchange('Leitai Round 1 — Master Wei (Shaolin/Wing Chun) vs. Master Lin (Wudang/Crane)!', 'FIGHT!');
+      startTechnique(fighter1, 'snap_kick', false);
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
