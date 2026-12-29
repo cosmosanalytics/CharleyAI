@@ -2,7 +2,7 @@
 <html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width" />
   <title>Kung Fu Leitai 3D — Detailed Biomechanical Martial Arts Duel (WebLLM WebGPU & Groq LPU)</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23991b1b'/><text x='50' y='68' font-size='56' text-anchor='middle'>武</text></svg>" />
   <style>
@@ -65,11 +65,13 @@
 
     .app-wrap {
       max-width: 1460px;
+      width: 100%;
       margin: 0 auto;
       padding: 10px 12px 32px;
       display: flex;
       flex-direction: column;
       gap: 10px;
+      overflow-x: hidden;
     }
 
     /* Compact Header so Arena is immediately visible on Mobile! */
@@ -231,6 +233,8 @@
       box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
+      width: 100%;
+      max-width: 100%;
       min-width: 0;
     }
 
@@ -286,10 +290,11 @@
     .round-label { font-size: 0.63rem; font-weight: 800; color: var(--gold); letter-spacing: 0.05em; }
     .clock-num { font-family: var(--mono); font-size: 1.05rem; font-weight: 900; }
 
-    /* 3D Canvas Stage */
+    /* 3D Canvas Stage — position:absolute canvas prevents Retina width attribute from expanding mobile layout! */
     .canvas-stage {
       position: relative;
       width: 100%;
+      max-width: 100%;
       height: 490px;
       background: #0a101e;
       overflow: hidden;
@@ -298,8 +303,12 @@
     }
     .canvas-stage:active { cursor: grabbing; }
     #kungfuCanvas {
-      width: 100%;
-      height: 100%;
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100% !important;
+      height: 100% !important;
+      max-width: 100%;
       display: block;
     }
 
@@ -477,14 +486,23 @@
       .arena-layout { grid-template-columns: minmax(0, 1fr); }
       .canvas-stage { height: 410px; }
     }
+    body.force-mobile .arena-layout { grid-template-columns: minmax(0, 1fr); }
+    body.force-mobile .brand-info p { display: none; }
+    body.force-mobile .hud-fighters { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: 6px 8px; gap: 6px; }
+    body.force-mobile .hud-center-clock { grid-column: 1 / -1; order: -1; flex-direction: row; gap: 10px; padding: 2px 8px; }
+    body.force-mobile .canvas-stage { height: 325px; }
+    body.force-mobile .biomech-strip { grid-template-columns: minmax(0, 1fr); }
+    body.force-mobile .move-deck { grid-template-columns: minmax(0, 1fr); }
+
     @media (max-width: 620px) {
       .app-wrap { padding: 6px 7px 24px; gap: 8px; }
       .brand-info p { display: none; }
-      .hud-fighters { grid-template-columns: 1fr 1fr; padding: 6px 8px; gap: 6px; }
+      .hud-fighters { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: 6px 8px; gap: 6px; }
       .hud-center-clock { grid-column: 1 / -1; order: -1; flex-direction: row; gap: 10px; padding: 2px 8px; }
-      .canvas-stage { height: 320px; }
-      .move-callout { max-width: 49%; font-size: 0.66rem; padding: 4px 6px; }
-      .move-callout strong { font-size: 0.71rem; }
+      .canvas-stage { height: 325px; }
+      .biomech-strip { grid-template-columns: minmax(0, 1fr); }
+      .move-callout { max-width: 49%; font-size: 0.65rem; padding: 4px 6px; }
+      .move-callout strong { font-size: 0.7rem; }
       .move-deck { grid-template-columns: minmax(0, 1fr); }
     }
   </style>
@@ -651,10 +669,12 @@
           </div>
 
           <div class="toolbar-group">
-            <button type="button" class="cam-btn btn-primary" data-cam="director">🎬 Director Cam</button>
-            <button type="button" class="cam-btn" data-cam="side">Side View</button>
+            <button type="button" class="cam-btn btn-primary" data-cam="arena">🏟️ Whole Arena</button>
+            <button type="button" class="cam-btn" data-cam="director">🎬 Action Cam</button>
             <button type="button" class="cam-btn" data-cam="close">Close Clash</button>
             <button type="button" class="cam-btn" data-cam="top">Bagua Top</button>
+            <button type="button" id="btnZoomOut" title="Zoom Out">➖</button>
+            <button type="button" id="btnZoomIn" title="Zoom In">➕</button>
           </div>
         </div>
       </section>
@@ -876,14 +896,15 @@
         return vAdd(tf.pos, matVec(tf.rot, { x: lx, y: ly, z: lz }));
       }
 
-      // Camera State (Supports Auto-Director + Presets + Touch/Mouse 360° Orbit!)
+      // Camera State (Supports Whole-Arena Default + Auto-Director + Touch/Mouse 360° Orbit & Zoom!)
       const cam = {
-        pos: v3(0, 1.75, 4.5),
-        target: v3(0, 1.0, 0),
-        fovDeg: 40,
+        pos: v3(0, 2.55, 5.5),
+        target: v3(0, 0.75, 0),
+        fovDeg: 42,
         orbitYaw: 0.0,
-        orbitPitch: 0.24,
-        orbitDist: 4.35,
+        orbitPitch: 0.36,
+        orbitDist: 5.8,
+        zoomMult: 1.0,
         isDragging: false,
         lastX: 0,
         lastY: 0,
@@ -912,10 +933,12 @@
         if (z < 0.18) return null;
         const x = vDot(rel, cam.right);
         const y = vDot(rel, cam.up);
-        const f = (height * 0.5) / Math.tan((cam.fovDeg * Math.PI) / 360);
+        // Horizontal-and-vertical aspect-aware focal length so portrait mobile screens show the ENTIRE arena!
+        const effectiveSpan = Math.min(width * 0.96, height * 1.18);
+        const f = (effectiveSpan * 0.5) / Math.tan((cam.fovDeg * Math.PI) / 360);
         return {
           sx: width * 0.5 + (x / z) * f,
-          sy: height * 0.5 - (y / z) * f,
+          sy: height * 0.52 - (y / z) * f,
           z,
           scale: f / z
         };
@@ -924,7 +947,7 @@
       // =======================================================================
       // 4. FIGHTER STATE & 22-JOINT WORLD SKELETON SOLVER
       // =======================================================================
-      const LEITAI_RADIUS = 4.1;
+      const LEITAI_RADIUS = 2.85;
 
       function createFighter(cfg) {
         return {
@@ -1383,22 +1406,22 @@
         drawPoly3D(octPtsTop, isLight ? '#334155' : '#172136', '#d97706', 2.4);
 
         // Concentric 3D Bagua Rings on y=0 plane
-        [3.35, 2.35, 1.35].forEach((rad, idx) => {
+        [2.35, 1.65, 0.95].forEach((rad, idx) => {
           const ringPts = [];
           for (let s = 0; s < 36; s++) {
             const a = (s / 36) * Math.PI * 2;
             ringPts.push(v3(Math.cos(a) * rad, 0.004, Math.sin(a) * rad));
           }
-          drawPoly3D(ringPts, idx === 2 ? 'rgba(245, 158, 11, 0.06)' : null, 'rgba(245, 158, 11, 0.36)', 1.4);
+          drawPoly3D(ringPts, idx === 2 ? 'rgba(245, 158, 11, 0.07)' : null, 'rgba(245, 158, 11, 0.40)', 1.4);
         });
 
         // 8 Bagua Trigram Spokes on floor
         for (let k = 0; k < 8; k++) {
           const a = (k * Math.PI) / 4;
           drawLine3D(
-            v3(Math.cos(a) * 1.35, 0.005, Math.sin(a) * 1.35),
-            v3(Math.cos(a) * 3.35, 0.005, Math.sin(a) * 3.35),
-            'rgba(148, 163, 184, 0.18)',
+            v3(Math.cos(a) * 0.95, 0.005, Math.sin(a) * 0.95),
+            v3(Math.cos(a) * 2.35, 0.005, Math.sin(a) * 2.35),
+            'rgba(148, 163, 184, 0.20)',
             0.02
           );
         }
@@ -1421,11 +1444,11 @@
         // 4 Corner Temple Pillars & Glowing Paper Lanterns
         for (let i = 0; i < 4; i++) {
           const a = (i * Math.PI) / 2 + Math.PI / 4;
-          const px = Math.cos(a) * (LEITAI_RADIUS + 0.35);
-          const pz = Math.sin(a) * (LEITAI_RADIUS + 0.35);
+          const px = Math.cos(a) * (LEITAI_RADIUS + 0.16);
+          const pz = Math.sin(a) * (LEITAI_RADIUS + 0.16);
           const pBot = project3D(v3(px, 0, pz), W, H);
-          const pTop = project3D(v3(px, 2.85, pz), W, H);
-          const pLan = project3D(v3(px * 0.92, 2.55, pz * 0.92), W, H);
+          const pTop = project3D(v3(px, 2.25, pz), W, H);
+          const pLan = project3D(v3(px * 0.93, 2.02, pz * 0.93), W, H);
           if (pBot && pTop) {
             drawQueue.push({
               z: (pBot.z + pTop.z) * 0.5,
@@ -1641,7 +1664,7 @@
         speed: 1.0,
         hitstop: 0,
         slowMo: 0,
-        camMode: 'director',
+        camMode: 'arena',
         exchanges: 0,
         directive: 'Close-quarters Wing Chun chain punches & Tan Sao parries vs spinning Northern kicks and low Iron Broom sweeps',
         engine: 'instant',
@@ -1989,29 +2012,42 @@
         const dist = vLen(vSub(fighter2.pos, fighter1.pos));
         const axis = vNorm(vSub(fighter2.pos, fighter1.pos));
         const perp = v3(-axis.z, 0, axis.x);
+        const zm = cam.zoomMult;
 
-        let wantTarget = v3(mid.x, 0.98, mid.z);
+        let wantTarget = v3(mid.x * 0.45, 0.72, mid.z * 0.45);
         let wantPos;
 
         if (match.camMode === 'orbit') {
           const cp = Math.cos(cam.orbitPitch), sp = Math.sin(cam.orbitPitch);
+          const d = cam.orbitDist * zm;
           wantPos = v3(
-            mid.x + Math.sin(cam.orbitYaw) * cp * cam.orbitDist,
-            0.95 + sp * cam.orbitDist,
-            mid.z + Math.cos(cam.orbitYaw) * cp * cam.orbitDist
+            Math.sin(cam.orbitYaw) * cp * d,
+            0.75 + sp * d,
+            Math.cos(cam.orbitYaw) * cp * d
           );
-        } else if (match.camMode === 'side') {
-          wantPos = vAdd(mid, vScale(perp, 4.35)); wantPos.y = 1.42;
+          wantTarget = v3(0, 0.75, 0);
+        } else if (match.camMode === 'arena') {
+          // Full Leitai Arena framing: scales distance on narrow portrait screens so all 8 stone corners & 4 pillars fit 100%!
+          const aspect = (canvas.width || 600) / Math.max(1, canvas.height || 400);
+          const portraitBoost = aspect < 1.25 ? 1.16 : 1.0;
+          const gentleOrbit = Math.sin(simTime * 0.22) * 0.26;
+          const d = 6.45 * portraitBoost * zm;
+          wantPos = v3(Math.sin(gentleOrbit) * d, 2.85 * portraitBoost * zm, Math.cos(gentleOrbit) * d);
+          wantTarget = v3(0, 0.58, 0);
         } else if (match.camMode === 'close') {
-          wantPos = vAdd(vAdd(mid, vScale(perp, 2.55)), vScale(axis, -0.7)); wantPos.y = 1.32;
-          wantTarget.y = 1.08;
+          wantTarget = v3(mid.x, 1.02, mid.z);
+          wantPos = vAdd(vAdd(mid, vScale(perp, 2.65 * zm)), vScale(axis, -0.65));
+          wantPos.y = 1.35;
         } else if (match.camMode === 'top') {
-          wantPos = v3(mid.x, 6.2, mid.z + 1.2);
+          wantTarget = v3(0, 0.2, 0);
+          wantPos = v3(0, 7.2 * zm, 1.35);
         } else {
-          const sway = Math.sin(simTime * 0.42) * 0.65;
-          const zoom = Math.max(3.15, Math.min(5.0, 2.45 + dist * 0.9));
+          // Action Director Cam
+          wantTarget = v3(mid.x * 0.7, 0.88, mid.z * 0.7);
+          const sway = Math.sin(simTime * 0.38) * 0.55;
+          const zoom = Math.max(3.8, Math.min(5.4, 3.2 + dist * 0.85)) * zm;
           wantPos = vAdd(vAdd(mid, vScale(perp, zoom)), vScale(axis, sway));
-          wantPos.y = 1.52 + dist * 0.12;
+          wantPos.y = 1.85 * zm + dist * 0.1;
         }
 
         cam.pos = vLerp(cam.pos, wantPos, Math.min(1, rawDt * 6));
@@ -2205,8 +2241,15 @@
         document.querySelectorAll('.cam-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             match.camMode = btn.dataset.cam;
+            cam.zoomMult = 1.0;
             document.querySelectorAll('.cam-btn').forEach((b) => b.classList.toggle('btn-primary', b === btn));
           });
+        });
+        $('btnZoomOut').addEventListener('click', () => {
+          cam.zoomMult = Math.min(1.8, cam.zoomMult + 0.16);
+        });
+        $('btnZoomIn').addEventListener('click', () => {
+          cam.zoomMult = Math.max(0.55, cam.zoomMult - 0.16);
         });
 
         // AI Engine Tabs (Instant / WebLLM / Groq)
@@ -2282,6 +2325,27 @@
           b.textContent = 'AI: Instant Grandmaster ⚡';
         }
       }
+
+      function fitMobileWebView() {
+        const vv = window.visualViewport;
+        const cw = document.documentElement.clientWidth;
+        const isPhone = window.screen && Math.min(window.screen.width, window.screen.height) <= 560;
+        const wrap = document.querySelector('.app-wrap');
+        if (isPhone && vv && cw > 600 && vv.width < cw * 0.85 && Math.abs((vv.scale || 1) - 1) < 0.15) {
+          wrap.style.width = Math.floor(vv.width) + 'px';
+          wrap.style.maxWidth = Math.floor(vv.width) + 'px';
+          wrap.style.margin = '0';
+          document.body.classList.add('force-mobile');
+        } else if (!isPhone || (vv && vv.width >= cw * 0.9)) {
+          wrap.style.width = '';
+          wrap.style.maxWidth = '';
+          wrap.style.margin = '';
+          document.body.classList.remove('force-mobile');
+        }
+      }
+      window.addEventListener('resize', fitMobileWebView);
+      if (window.visualViewport) window.visualViewport.addEventListener('resize', fitMobileWebView);
+      fitMobileWebView();
 
       initControls();
       logExchange('Leitai Round 1 — Master Wei (Shaolin/Wing Chun) vs. Master Lin (Wudang/Crane)!', 'FIGHT!');
