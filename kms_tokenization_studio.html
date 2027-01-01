@@ -6,19 +6,19 @@
 <title>KMS Tokenization Studio — Deterministic Security Core + WebLLM / Groq Analytics</title>
 <style>
   :root {
-    --bg: #0b1120;
-    --panel: #111827;
-    --panel2: #1e293b;
-    --border: #334155;
-    --text: #e2e8f0;
-    --muted: #94a3b8;
-    --cyan: #38bdf8;
-    --teal: #2dd4bf;
-    --purple: #a78bfa;
-    --pink: #f472b6;
-    --amber: #fbbf24;
-    --green: #4ade80;
-    --red: #f87171;
+    --bg: #f1f5f9;
+    --panel: #ffffff;
+    --panel2: #f8fafc;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #475569;
+    --cyan: #0284c7;
+    --teal: #0f766e;
+    --purple: #6d28d9;
+    --pink: #be185d;
+    --amber: #b45309;
+    --green: #15803d;
+    --red: #b91c1c;
   }
   * { box-sizing: border-box; }
   body {
@@ -29,23 +29,25 @@
     line-height: 1.45;
   }
   header {
-    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 55%, #0f766e 100%);
+    background: linear-gradient(135deg, #ffffff 0%, #e0f2fe 55%, #ccfbf1 100%);
+    color: #0f172a;
     padding: 18px 24px;
-    border-bottom: 1px solid rgba(255,255,255,0.12);
+    border-bottom: 1px solid #cbd5e1;
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
     gap: 12px;
   }
-  header h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.3px; }
-  header .sub { font-size: 12.5px; color: #cbd5e1; margin-top: 3px; }
+  header h1 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.3px; color: #0f172a; }
+  header .sub { font-size: 12.5px; color: #334155; margin-top: 3px; }
   .badges { display: flex; flex-wrap: wrap; gap: 8px; }
   .badge {
     font-size: 11px; font-weight: 700; padding: 5px 10px; border-radius: 99px;
-    background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.2); color: #99f6e4;
+    background: #ffffff; border: 1px solid #99f6e4; color: #0f766e;
+    box-shadow: 0 1px 2px rgba(15,23,42,0.05);
   }
-  .badge.warn { color: #fde68a; border-color: rgba(251,191,36,0.45); }
+  .badge.warn { color: #b45309; border-color: #fcd34d; background: #fffbeb; }
 
   main { max-width: 1420px; margin: 0 auto; padding: 18px 20px 36px; display: flex; flex-direction: column; gap: 16px; }
 
@@ -56,11 +58,12 @@
   .stage-pill {
     background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
     padding: 9px 12px; font-size: 11.5px;
+    box-shadow: 0 1px 4px rgba(15,23,42,0.04);
   }
   .stage-pill .s-num { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: var(--cyan); }
-  .stage-pill .s-title { font-weight: 800; margin-top: 2px; color: #f8fafc; }
+  .stage-pill .s-title { font-weight: 800; margin-top: 2px; color: #0f172a; }
   .stage-pill .s-sub { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
-  .stage-pill.ai-pill { border-color: #7c3aed; background: #1a1536; }
+  .stage-pill.ai-pill { border-color: #c4b5fd; background: #f5f3ff; }
   .stage-pill.ai-pill .s-num { color: var(--purple); }
 
   /* Grid layout */
@@ -68,12 +71,13 @@
   .card {
     background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
     overflow: hidden;
+    box-shadow: 0 2px 8px rgba(15,23,42,0.05);
   }
   .card-hdr {
-    padding: 11px 15px; background: rgba(30,41,59,0.75); border-bottom: 1px solid var(--border);
+    padding: 11px 15px; background: #f8fafc; border-bottom: 1px solid #e2e8f0;
     display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
   }
-  .card-hdr h2 { margin: 0; font-size: 13.5px; font-weight: 800; letter-spacing: 0.2px; }
+  .card-hdr h2 { margin: 0; font-size: 13.5px; font-weight: 800; letter-spacing: 0.2px; color: #0f172a; }
   .card-body { padding: 14px 15px; display: flex; flex-direction: column; gap: 12px; }
 
   .sec-label {
@@ -81,72 +85,75 @@
     color: var(--cyan); margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center;
   }
   textarea, input, select {
-    width: 100%; background: #0f172a; color: var(--text); border: 1px solid var(--border);
+    width: 100%; background: #ffffff; color: var(--text); border: 1px solid #cbd5e1;
     border-radius: 8px; padding: 9px 11px; font-family: inherit; font-size: 12.5px;
   }
+  textarea:focus, input:focus, select:focus { outline: 2px solid #bae6fd; border-color: #0284c7; }
   textarea { min-height: 92px; resize: vertical; font-family: Consolas, monospace; line-height: 1.45; }
   .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   .btn {
-    background: #1e293b; color: #f8fafc; border: 1px solid #475569; border-radius: 8px;
+    background: #ffffff; color: #0f172a; border: 1px solid #cbd5e1; border-radius: 8px;
     padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer; transition: 0.15s;
   }
-  .btn:hover { background: #334155; }
-  .btn.primary { background: linear-gradient(135deg, #0284c7, #0f766e); border-color: #38bdf8; }
-  .btn.purple { background: linear-gradient(135deg, #6d28d9, #0284c7); border-color: #a78bfa; }
-  .btn.active { background: #0284c7; border-color: #7dd3fc; box-shadow: 0 0 0 2px rgba(56,189,248,0.25); }
+  .btn:hover { background: #f1f5f9; border-color: #94a3b8; }
+  .btn.primary { background: linear-gradient(135deg, #0284c7, #0f766e); border-color: #0284c7; color: #ffffff; }
+  .btn.primary:hover { filter: brightness(1.06); }
+  .btn.purple { background: linear-gradient(135deg, #6d28d9, #0284c7); border-color: #6d28d9; color: #ffffff; }
+  .btn.purple:hover { filter: brightness(1.06); }
+  .btn.active { background: #0284c7; border-color: #0284c7; color: #ffffff; box-shadow: 0 0 0 2px rgba(2,132,199,0.22); }
   .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
   /* Highlighted PII spans */
   .transcript-box {
-    background: #090e1a; border: 1px solid var(--border); border-radius: 9px;
+    background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 9px;
     padding: 11px 13px; font-family: Consolas, monospace; font-size: 12.2px;
-    white-space: pre-wrap; line-height: 1.6;
+    white-space: pre-wrap; line-height: 1.65; color: #0f172a;
   }
   .tok { padding: 1px 5px; border-radius: 4px; font-weight: 700; }
-  .tok-basic { background: rgba(45,212,191,0.18); color: #5eead4; border: 1px solid rgba(45,212,191,0.45); }
-  .tok-restricted { background: rgba(244,114,182,0.18); color: #f9a8d4; border: 1px solid rgba(244,114,182,0.45); }
-  .tok-pci { background: rgba(248,113,113,0.22); color: #fca5a5; border: 1px solid rgba(248,113,113,0.55); }
-  .tok-unmasked { background: rgba(74,222,128,0.20); color: #86efac; border: 1px solid rgba(74,222,128,0.55); }
+  .tok-basic { background: #ccfbf1; color: #0f766e; border: 1px solid #5eead4; }
+  .tok-restricted { background: #fce7f3; color: #be185d; border: 1px solid #f9a8d4; }
+  .tok-pci { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+  .tok-unmasked { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
 
   /* Stage details table */
   table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
-  th { text-align: left; padding: 6px 8px; background: #0f172a; color: var(--muted); font-size: 10.5px; text-transform: uppercase; border-bottom: 1px solid var(--border); }
-  td { padding: 6px 8px; border-bottom: 1px solid rgba(51,65,85,0.5); font-family: Consolas, monospace; vertical-align: top; }
+  th { text-align: left; padding: 6px 8px; background: #f1f5f9; color: #334155; font-size: 10.5px; text-transform: uppercase; border-bottom: 1px solid #cbd5e1; }
+  td { padding: 6px 8px; border-bottom: 1px solid #e2e8f0; font-family: Consolas, monospace; vertical-align: top; color: #0f172a; }
   .allow { color: var(--green); font-weight: 800; }
   .deny { color: var(--red); font-weight: 800; }
 
   /* Role buttons */
   .role-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .role-btn {
-    background: #0f172a; border: 1.5px solid var(--border); border-radius: 10px;
+    background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 10px;
     padding: 9px 10px; text-align: left; cursor: pointer; color: var(--text);
   }
-  .role-btn.active { border-color: var(--cyan); background: rgba(14,165,233,0.14); }
+  .role-btn.active { border-color: var(--cyan); background: #e0f2fe; }
   .role-btn .r-name { font-size: 12.5px; font-weight: 800; }
   .role-btn .r-desc { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
 
   /* Audit log */
   .audit-log {
-    max-height: 170px; overflow-y: auto; background: #060a14; border: 1px solid var(--border);
-    border-radius: 8px; padding: 8px 10px; font-family: Consolas, monospace; font-size: 11px;
+    max-height: 170px; overflow-y: auto; background: #f8fafc; border: 1px solid #cbd5e1;
+    border-radius: 8px; padding: 8px 10px; font-family: Consolas, monospace; font-size: 11px; color: #1e293b;
   }
-  .audit-line { padding: 3px 0; border-bottom: 1px dashed rgba(51,65,85,0.5); }
+  .audit-line { padding: 3px 0; border-bottom: 1px dashed #cbd5e1; }
 
   /* AI Panel */
   .ai-output {
-    background: #090e1a; border: 1px solid #4c1d95; border-radius: 9px;
-    padding: 12px 14px; font-size: 13px; min-height: 110px; white-space: pre-wrap; line-height: 1.55;
+    background: #f8fafc; border: 1px solid #c4b5fd; border-radius: 9px;
+    padding: 12px 14px; font-size: 13px; min-height: 110px; white-space: pre-wrap; line-height: 1.55; color: #0f172a;
   }
   .progress-wrap {
-    background: #0f172a; border: 1px solid var(--border); border-radius: 7px;
+    background: #e2e8f0; border: 1px solid #cbd5e1; border-radius: 7px;
     height: 10px; overflow: hidden; display: none;
   }
-  .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #8b5cf6, #38bdf8); transition: width 0.2s; }
+  .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #7c3aed, #0284c7); transition: width 0.2s; }
   details {
-    background: #0f172a; border: 1px solid var(--border); border-radius: 8px; padding: 7px 10px; font-size: 11.5px;
+    background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 7px 10px; font-size: 11.5px;
   }
   summary { cursor: pointer; font-weight: 700; color: var(--teal); }
-  .mono-pre { font-family: Consolas, monospace; font-size: 11px; color: #cbd5e1; white-space: pre-wrap; margin-top: 6px; }
+  .mono-pre { font-family: Consolas, monospace; font-size: 11px; color: #334155; white-space: pre-wrap; margin-top: 6px; }
   @media (max-width: 980px) {
     .grid-2 { grid-template-columns: 1fr; }
     .arch-bar { grid-template-columns: 1fr 1fr; }
@@ -305,8 +312,8 @@
 
     <!-- RIGHT COLUMN: STAGE 5 OPTIONAL AI ANALYTICS (WEBLLM WEBGPU OR GROQ LPU) -->
     <div style="display:flex; flex-direction:column; gap:16px;">
-      <div class="card" style="border-color:#5b21b6;">
-        <div class="card-hdr" style="background:rgba(49,46,129,0.55);">
+      <div class="card" style="border-color:#c4b5fd;">
+        <div class="card-hdr" style="background:#f5f3ff;">
           <h2>Stage 5 &mdash; Optional AI Analytics (Reads ONLY Tokenized Data)</h2>
           <span class="badge" style="font-size:10px;">ZERO RAW PII SENT TO LLM</span>
         </div>
@@ -319,7 +326,7 @@
           </div>
 
           <!-- Groq Config -->
-          <div id="cfg-groq" style="display:flex; flex-direction:column; gap:8px; background:#0f172a; padding:10px; border-radius:9px; border:1px solid var(--border);">
+          <div id="cfg-groq" style="display:flex; flex-direction:column; gap:8px; background:#f8fafc; padding:10px; border-radius:9px; border:1px solid var(--border);">
             <div class="sec-label" style="margin:0;"><span>Groq LPU Settings (Key stays in browser RAM only)</span></div>
             <input id="groqKey" type="password" placeholder="Paste Groq API Key (gsk_...) — never stored on disk" />
             <select id="groqModel">
@@ -329,7 +336,7 @@
           </div>
 
           <!-- WebLLM Config -->
-          <div id="cfg-webllm" style="display:none; flex-direction:column; gap:8px; background:#0f172a; padding:10px; border-radius:9px; border:1px solid var(--border);">
+          <div id="cfg-webllm" style="display:none; flex-direction:column; gap:8px; background:#f8fafc; padding:10px; border-radius:9px; border:1px solid var(--border);">
             <div class="sec-label" style="margin:0;"><span>WebLLM (100% In-Browser WebGPU &mdash; Zero Cloud)</span></div>
             <select id="webllmModel">
               <option value="Llama-3.2-1B-Instruct-q4f16_1-MLC">Llama-3.2-1B-Instruct (~850 MB, Fastest)</option>
@@ -372,11 +379,11 @@
       <!-- Deterministic Security Guarantee Box -->
       <div class="card">
         <div class="card-hdr"><h2>Why This Architecture Is Compliance-Safe</h2></div>
-        <div class="card-body" style="font-size:12px; color:#cbd5e1; gap:7px;">
-          <div>&bull; <strong style="color:#5eead4;">Zero AI in Crypto/Auth:</strong> PII span detection, KMS DEK derivation, FPE tokenization, and role unmasking are 100% deterministic code.</div>
-          <div>&bull; <strong style="color:#f9a8d4;">Permanent PCI Redaction:</strong> Card numbers &amp; CVVs are scrubbed irreversibly at Stage 1 &mdash; not even the Fraud role can unmask them.</div>
-          <div>&bull; <strong style="color:#7dd3fc;">Deterministic Joins:</strong> Switch between Sample 1 and Sample 2 &mdash; notice Sarah's phone &amp; SSN produce the <em>exact same format-preserving tokens</em>, so analytics teams can link repeat callers without plaintext.</div>
-          <div>&bull; <strong style="color:#c4b5fd;">CloudFront Ready:</strong> Drop this single HTML file onto S3 + CloudFront (with a real Python/AWS KMS API behind API Gateway in production).</div>
+        <div class="card-body" style="font-size:12px; color:#334155; gap:7px;">
+          <div>&bull; <strong style="color:#0f766e;">Zero AI in Crypto/Auth:</strong> PII span detection, KMS DEK derivation, FPE tokenization, and role unmasking are 100% deterministic code.</div>
+          <div>&bull; <strong style="color:#be185d;">Permanent PCI Redaction:</strong> Card numbers &amp; CVVs are scrubbed irreversibly at Stage 1 &mdash; not even the Fraud role can unmask them.</div>
+          <div>&bull; <strong style="color:#0284c7;">Deterministic Joins:</strong> Switch between Sample 1 and Sample 2 &mdash; notice Sarah's phone &amp; SSN produce the <em>exact same format-preserving tokens</em>, so analytics teams can link repeat records without plaintext.</div>
+          <div>&bull; <strong style="color:#6d28d9;">CloudFront Ready:</strong> Drop this single HTML file onto S3 + CloudFront (with a real Python/AWS KMS API behind API Gateway in production).</div>
         </div>
       </div>
     </div>
@@ -622,9 +629,9 @@ async function runPipeline() {
     <tr>
       <td><strong>${r.type}</strong></td>
       <td>${r.kmsKey}</td>
-      <td style="color:#94a3b8">${escapeHtml(r.value)}</td>
-      <td style="color:${r.tier==='pci'?'#fca5a5':'#5eead4'}">${escapeHtml(r.token)}</td>
-      <td style="color:#94a3b8">${escapeHtml(JSON.stringify(r.context))}</td>
+      <td style="color:#475569">${escapeHtml(r.value)}</td>
+      <td style="color:${r.tier==='pci'?'#b91c1c':'#0f766e'}; font-weight:700">${escapeHtml(r.token)}</td>
+      <td style="color:#475569">${escapeHtml(JSON.stringify(r.context))}</td>
     </tr>
   `).join('');
 
