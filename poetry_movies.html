@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Classical Poetry in Motion — 6-Film Short Movie Anthology</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --panel: #131722;
+      --panel-hover: #1b2131;
+      --border: rgba(255, 255, 255, 0.08);
+      --gold: #d9b675;
+      --jade: #6bc5b6;
+      --text: #eef1f6;
+      --muted: #98a2b3;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+      background: radial-gradient(circle at top, #171d2c 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.55;
+    }
+    header {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 36px 20px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .kicker {
+      color: var(--gold);
+      font-size: 12px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    h1 {
+      font-size: clamp(1.6rem, 3vw, 2.3rem);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+    .lead {
+      max-width: 720px;
+      color: var(--muted);
+      font-size: 0.96rem;
+      margin-top: 8px;
+    }
+    .back-link {
+      color: var(--jade);
+      text-decoration: none;
+      font-size: 0.9rem;
+      border: 1px solid rgba(107, 197, 182, 0.35);
+      padding: 8px 14px;
+      border-radius: 999px;
+      transition: background 0.2s ease;
+    }
+    .back-link:hover { background: rgba(107, 197, 182, 0.12); }
+
+    main {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+
+    .stage {
+      background: #000;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+    video {
+      width: 100%;
+      display: block;
+      aspect-ratio: 16 / 9;
+      background: #000;
+    }
+    .now-playing {
+      background: var(--panel);
+      padding: 18px 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      border-top: 1px solid var(--border);
+    }
+    .np-title {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: var(--gold);
+    }
+    .np-meta {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+    .np-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      background: var(--panel-hover);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.86rem;
+      cursor: pointer;
+      text-decoration: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .btn:hover { border-color: var(--gold); background: #22293d; }
+
+    .section-title {
+      margin: 34px 0 16px;
+      font-size: 0.92rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(217, 182, 117, 0.5);
+      background: var(--panel-hover);
+    }
+    .card.active {
+      border-color: var(--gold);
+      box-shadow: 0 0 0 1px rgba(217, 182, 117, 0.35);
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .badge {
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--jade);
+      background: rgba(107, 197, 182, 0.1);
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .card h3 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .card p {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .tag {
+      font-size: 0.74rem;
+      color: #c7d0df;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.82rem;
+      padding: 20px;
+      border-top: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <div class="kicker">ScrollVision AI · 6-Film Cinema Anthology</div>
+      <h1>Classical Poetry in Motion</h1>
+      <p class="lead">
+        Six 1-minute (1080p, 24 fps, 2.39:1 anamorphic) short films crafted from classical Chinese poetry motion scenes,
+        combining tailored cinematography, color grading, poetic subtitles, and synthesized pentatonic stereo scores.
+      </p>
+    </div>
+    <a class="back-link" href="poetry_scroll_explainer.html">&larr; Back to Poetry Scroll Explainer</a>
+  </header>
+
+  <main>
+    <section class="stage">
+      <video id="player" controls playsinline preload="metadata" poster="poetry_movies/seasons_contact_sheet.jpg">
+        <source id="playerSrc" src="poetry_movies/01_seasons_of_the_river_60s.mp4" type="video/mp4" />
+      </video>
+      <div class="now-playing">
+        <div>
+          <div class="np-title" id="npTitle">01. Seasons of the River</div>
+          <div class="np-meta" id="npMeta">Dawn poet to winter boatman across all four seasons · 60s · 1080p 24fps</div>
+        </div>
+        <div class="np-actions">
+          <button class="btn" id="prevBtn">&larr; Prev</button>
+          <button class="btn" id="nextBtn">Next &rarr;</button>
+          <a class="btn" id="dlBtn" href="poetry_movies/01_seasons_of_the_river_60s.mp4" download>Download MP4</a>
+        </div>
+      </div>
+    </section>
+
+    <h2 class="section-title">Select a 1-Minute Film (Auto-Plays in Sequence)</h2>
+    <section class="grid" id="playlist"></section>
+  </main>
+
+  <footer>
+    Classical Poetry in Motion · 6 × 60s Anthology · 1920×1080 Anamorphic 2.39:1 · Stereo Pentatonic Scores
+  </footer>
+
+  <script>
+    const FILMS = [
+      {
+        num: "01",
+        title: "Seasons of the River",
+        theme: "Four Seasons Arc",
+        file: "poetry_movies/01_seasons_of_the_river_60s.mp4",
+        desc: "Dawn poet to winter boatman: willow sunrise, rain-dappled lotus pond, golden capital sunset, Red Cliff storm, moonlit pear petals, and misty shan-shui river.",
+        tags: ["Rack Focus", "Golden Flare", "D-Pentatonic Guzheng", "60s"]
+      },
+      {
+        num: "02",
+        title: "Petals of Spring",
+        theme: "Garden Romance",
+        file: "poetry_movies/02_petals_of_spring_60s.mp4",
+        desc: "Lyrical spring waltz through blooming courtyards, flying magpies, emerald koi ponds, peach-blossom songbirds, and a herdboy's bamboo flute.",
+        tags: ["Pastel-Jade LUT", "Silk Dissolves", "G-Major Dizi & Guzheng", "60s"]
+      },
+      {
+        num: "03",
+        title: "Moon Over the Spring River",
+        theme: "Nocturne",
+        file: "poetry_movies/03_moon_over_spring_river_60s.mp4",
+        desc: "Hypnotic dusk-to-midnight journey from molten sunset coves and glowing harbor lanterns to blossom-lit moonrise and silver courtyard stillness.",
+        tags: ["Silver-Indigo Grade", "Slow Dollies", "A-Minor Xiao & Bells", "60s"]
+      },
+      {
+        num: "04",
+        title: "Winds of Autumn & Storm",
+        theme: "Elemental Epic",
+        file: "poetry_movies/04_winds_of_autumn_storm_60s.mp4",
+        desc: "Dynamic variable-paced showcase of rising flocks, scarlet maple rapids, surging Yangtze leaves, thunderous Red Cliff breakers, and fiery sunset skies.",
+        tags: ["8–12s Variable Cuts", "Handheld Shake", "Taiko Drums & Surf", "60s"]
+      },
+      {
+        num: "05",
+        title: "Ink & Mountain Mist",
+        theme: "Shan-Shui Scroll",
+        file: "poetry_movies/05_ink_and_mountain_mist_60s.mp4",
+        desc: "A living Chinese handscroll gliding from ink-wash waterfalls and peach-blossom bridges to jade river boats, green rain, and snowy mountain solitude.",
+        tags: ["Scroll Pans", "Ink-Wash Grade", "Zen Guqin & Flute", "60s"]
+      },
+      {
+        num: "06",
+        title: "Solitude of Four Waters",
+        theme: "Journey Home",
+        file: "poetry_movies/06_solitude_of_four_waters_60s.mp4",
+        desc: "A traveler's quiet passage from an empty tethered skiff through emerald gorges, rainy village lanes, and a loyal cottage welcome to winter River Snow.",
+        tags: ["Narrative Arc", "Warm Nostalgic LUT", "C-Pentatonic Strings", "60s"]
+      }
+    ];
+
+    let current = 0;
+    const player = document.getElementById("player");
+    const playerSrc = document.getElementById("playerSrc");
+    const npTitle = document.getElementById("npTitle");
+    const npMeta = document.getElementById("npMeta");
+    const dlBtn = document.getElementById("dlBtn");
+    const playlist = document.getElementById("playlist");
+
+    function renderPlaylist() {
+      playlist.innerHTML = "";
+      FILMS.forEach((f, idx) => {
+        const card = document.createElement("article");
+        card.className = "card" + (idx === current ? " active" : "");
+        card.innerHTML = `
+          <div>
+            <div class="card-top">
+              <h3>${f.num}. ${f.title}</h3>
+              <span class="badge">${f.theme}</span>
+            </div>
+            <p style="margin-top:8px">${f.desc}</p>
+          </div>
+          <div class="tags">${f.tags.map(t => `<span class="tag">${t}</span>`).join("")}</div>
+        `;
+        card.addEventListener("click", () => selectFilm(idx, true));
+        playlist.appendChild(card);
+      });
+    }
+
+    function selectFilm(idx, autoplay = true) {
+      current = (idx + FILMS.length) % FILMS.length;
+      const f = FILMS[current];
+      playerSrc.src = f.file;
+      player.load();
+      if (autoplay) player.play().catch(() => {});
+      npTitle.textContent = `${f.num}. ${f.title}`;
+      npMeta.textContent = `${f.desc} · 1080p 24fps`;
+      dlBtn.href = f.file;
+      renderPlaylist();
+    }
+
+    document.getElementById("prevBtn").addEventListener("click", () => selectFilm(current - 1, true));
+    document.getElementById("nextBtn").addEventListener("click", () => selectFilm(current + 1, true));
+    player.addEventListener("ended", () => selectFilm(current + 1, true));
+
+    renderPlaylist();
+  </script>
+</body>
+</html>
